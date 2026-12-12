@@ -13,13 +13,21 @@ import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion, SPRING_THUMB } from ".
 
 type Input = "pointer" | "keyboard";
 let lastInput: Input = "pointer";
+let escapeAt = -Infinity;
 let listening = false;
 
 function listen() {
   if (listening || typeof document === "undefined") return;
   listening = true;
   const opts = { capture: true, passive: true } as const;
-  document.addEventListener("keydown", () => (lastInput = "keyboard"), opts);
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      lastInput = "keyboard";
+      if (e.key === "Escape") escapeAt = performance.now();
+    },
+    opts,
+  );
   document.addEventListener("pointerdown", () => (lastInput = "pointer"), opts);
   document.addEventListener(
     "pointermove",
@@ -193,36 +201,55 @@ export function trackSelected(root: HTMLElement, surface: HTMLElement, target: (
  * keyboard `data-instant`, which skips the entrance. Returns a cleanup.
  */
 export function trackPopupSide(content: HTMLElement) {
+  const positioner = content.closest<HTMLElement>("[data-popper-positioner]");
+  // The travel runs on the separate `translate` property, so it adds to the scale and fade that
+  // `popupMotion` plays on `transform` instead of fighting them.
+  const offset = (side: string, px: number) =>
+    side === "bottom" ? `0 ${-px}px` : side === "top" ? `0 ${px}px` : side === "right" ? `${-px}px 0` : `${px}px 0`;
+  let travelled = false;
+  const travel = () => {
+    const side = content.dataset.side;
+    if (!side || travelled || content.dataset.instant !== undefined || reducedMotion() || !content.hasAttribute("data-expanded")) return;
+    travelled = true;
+    content.animate([{ translate: offset(side, 6) }, { translate: "0 0" }], { duration: DURATION.standard * 1000, easing: "cubic-bezier(0.22, 1, 0.36, 1)" });
+  };
+  // Leave a little way back toward the trigger, inside the exit's time.
+  const leave = () => {
+    const side = content.dataset.side;
+    if (!side || content.dataset.instant !== undefined || reducedMotion()) return;
+    content.animate([{ translate: "0 0" }, { translate: offset(side, 3) }], { duration: DURATION.instant * 1000, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" });
+  };
   // Decided on each open: content held through an exit can be opened again.
-  const opened = () => {
+  const state = () => {
+    if (content.hasAttribute("data-closed")) {
+      // Escape closes the whole stack at once (a submenu too), as the keyboard asked for it.
+      if (performance.now() - escapeAt < 100) content.dataset.instant = "";
+      return leave();
+    }
     if (!content.hasAttribute("data-expanded")) return;
+    travelled = false;
     if (fromKeyboard()) content.dataset.instant = "";
     else delete content.dataset.instant;
+    travel();
   };
-  opened();
-  const open = new MutationObserver(opened);
-  open.observe(content, { attributes: true, attributeFilter: ["data-expanded"] });
-  const positioner = content.closest<HTMLElement>("[data-popper-positioner]");
-  if (!positioner) return () => open.disconnect();
   const read = () => {
-    const origin = positioner.style.getPropertyValue("--kb-popper-content-transform-origin").trim();
+    const origin = positioner?.style.getPropertyValue("--kb-popper-content-transform-origin").trim() ?? "";
     const first = origin.split(" ")[0];
     // The origin names the edge nearest the trigger, so the popup sits on the opposite side.
     const side = first === "top" ? "bottom" : first === "bottom" ? "top" : first === "left" ? "right" : first === "right" ? "left" : "";
-    if (side && content.dataset.side !== side) content.dataset.side = side;
+    if (!side) return;
+    if (content.dataset.side !== side) content.dataset.side = side;
+    travel();
   };
   read();
-  const mo = new MutationObserver(read);
-  mo.observe(positioner, { attributes: true, attributeFilter: ["style"] });
-  // Escape closes at once, as the keyboard opened or reached it.
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") content.dataset.instant = "";
-  };
-  content.addEventListener("keydown", onKey);
+  state();
+  const states = new MutationObserver(state);
+  states.observe(content, { attributes: true, attributeFilter: ["data-expanded", "data-closed"] });
+  const sides = new MutationObserver(read);
+  if (positioner) sides.observe(positioner, { attributes: true, attributeFilter: ["style"] });
   return () => {
-    mo.disconnect();
-    open.disconnect();
-    content.removeEventListener("keydown", onKey);
+    states.disconnect();
+    sides.disconnect();
   };
 }
 

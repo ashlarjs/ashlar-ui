@@ -32,6 +32,8 @@ export function exitsSettled(): Promise<void> {
       requestAnimationFrame(() => {
         const leaving = document.getAnimations().filter((a) => {
           const t = (a.effect as KeyframeEffect | null)?.target;
+          // CSS transitions are state changes (a trigger's hover fill, a press dip), not exits.
+          if (typeof CSSTransition !== "undefined" && a instanceof CSSTransition) return false;
           return t instanceof Element && t.closest("[data-closed],[data-closing]") !== null && a.playState !== "finished";
         });
         Promise.all(leaving.map((a) => a.finished.catch(() => undefined))).then(() => {

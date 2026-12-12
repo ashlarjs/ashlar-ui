@@ -52,16 +52,9 @@ export function reducedMotion(): boolean {
 const reducedScale =
   "data-closed:pointer-events-none motion-reduce:data-expanded:[--tw-enter-scale:1] motion-reduce:data-expanded:[--tw-enter-translate-y:0] motion-reduce:data-expanded:[--tw-enter-translate-x:0] motion-reduce:data-closed:[--tw-exit-scale:1] motion-reduce:data-closed:[--tw-exit-translate-y:0] motion-reduce:data-closed:[--tw-exit-translate-x:0]";
 
-/*
- * Travel toward the trigger. `trackPopupSide` (lib/glide.ts) writes the resolved side as `data-side`;
- * the popup starts 6px back toward its trigger and leaves 3px the same way. `data-instant` (opened or
- * closed from the keyboard) skips the animation.
- */
-const travel = [
-  "data-expanded:data-[side=bottom]:slide-in-from-top-1.5 data-expanded:data-[side=top]:slide-in-from-bottom-1.5 data-expanded:data-[side=left]:slide-in-from-right-1.5 data-expanded:data-[side=right]:slide-in-from-left-1.5",
-  "data-closed:data-[side=bottom]:slide-out-to-top-0.75 data-closed:data-[side=top]:slide-out-to-bottom-0.75 data-closed:data-[side=left]:slide-out-to-right-0.75 data-closed:data-[side=right]:slide-out-to-left-0.75",
-  "data-instant:animate-none",
-].join(" ");
+/* `data-instant` (opened or closed from the keyboard) skips the animation. The travel toward the
+   trigger is added by `trackPopupSide` (lib/glide.tsx) once the resolved side is known. */
+const travel = "data-instant:animate-none";
 
 /** Menus, popovers, select and combobox lists, hover cards, pickers. */
 export const popupMotion = [
