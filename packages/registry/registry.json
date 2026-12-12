@@ -3554,6 +3554,32 @@
    }
   },
   {
+   "name": "floating-outline",
+   "type": "registry:ui",
+   "title": "Floating Outline",
+   "description": "The page outline folded into a rail of lines at the screen edge that opens into the full list and track.",
+   "dependencies": [
+    "@kobalte/core",
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "locale-provider",
+    "motion",
+    "outline"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/floating-outline.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
    "name": "file-tree",
    "type": "registry:ui",
    "title": "File Tree",
