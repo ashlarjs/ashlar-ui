@@ -136,11 +136,12 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
               );
             }}
           </For>
-          <For each={values()}>
+          {/* By position, not by value: keyed by value, every move rebuilt the thumb and Kobalte lost the drag. */}
+          <For each={values()} keyed={false}>
             {(_, index) => (
               <KSlider.Thumb
                 data-slot="slider-thumb"
-                aria-label={props.getThumbLabel?.(index())}
+                aria-label={props.getThumbLabel?.(index)}
                 class={cn(
                   // The primitive centres the thumb along the track; this centres it across.
                   "group/thumb block rounded-full bg-card shadow-raised outline-none",
@@ -163,7 +164,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
                         : "scale-75 opacity-0 group-hover/thumb:scale-100 group-hover/thumb:opacity-100 group-has-focus-visible/thumb:scale-100 group-has-focus-visible/thumb:opacity-100 group-active/thumb:scale-100 group-active/thumb:opacity-100",
                     )}
                   >
-                    {format(values()[index()] ?? 0)}
+                    {format(values()[index] ?? 0)}
                   </span>
                 </Show>
               </KSlider.Thumb>
