@@ -11,6 +11,7 @@ export const CATEGORIES = [
   "Navigation",
   "Text",
   "Motion",
+  "Effects",
   "Data",
   "Charts",
   "Agents",

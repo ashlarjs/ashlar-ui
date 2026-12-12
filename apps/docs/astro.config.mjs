@@ -45,6 +45,8 @@ export default defineConfig({
     shikiConfig: { themes: { light: "github-light", dark: "github-dark" }, defaultColor: false },
   },
   devToolbar: { enabled: false },
+  // Links load on hover, so a page change under the ClientRouter is usually instant.
+  prefetch: { prefetchAll: true, defaultStrategy: "hover" },
   vite: {
     plugins: [tailwindcss()],
     resolve: {

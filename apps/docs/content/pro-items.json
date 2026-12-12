@@ -28,5 +28,15 @@
       "category": "Data",
       "pro": true
     }
+  },
+  {
+    "name": "mega-menu",
+    "type": "registry:block",
+    "title": "Mega Menu",
+    "description": "A header panel for a catalogue: categories with counts, live preview cards and a footer link.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
   }
 ]
