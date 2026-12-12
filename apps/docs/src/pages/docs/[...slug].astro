@@ -7,7 +7,8 @@ import Pager from "@/components/astro/Pager.astro";
 import UsageSection from "@/components/astro/UsageSection.astro";
 import Breadcrumbs from "@/components/astro/Breadcrumbs.astro";
 import { Demo } from "@/components/docs/demo";
-import Toc, { TocPopover } from "@/components/site/toc";
+import Guidance from "@/components/astro/Guidance.astro";
+import Toc from "@/components/site/toc";
 import PmCommand from "@/components/site/pm-command";
 import ComponentStudio, { type StudioEntry } from "@/components/docs/component-studio";
 import { docNav, getItem, getItems } from "@/lib/docs";
@@ -57,7 +58,7 @@ const RTL_CATEGORIES = new Set(["Forms", "Navigation", "Overlays", "Data"]);
 const showRtl = !!doc && (doc.rtl ?? RTL_CATEGORIES.has(category));
 const nav = docNav(`/docs/${item?.name}/`);
 const arrow =
-  "grid size-8 place-items-center rounded-full text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 const toc = doc
   ? [
       { depth: 2, slug: "preview", text: t.preview },
@@ -85,7 +86,7 @@ const toc = doc
 )}
 
 {item && (
-  <Docs title={item.title} description={item.description}>
+  <Docs toc={toc} title={item.title} description={item.description}>
     <div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-5 pt-8 pb-12 sm:px-8 lg:px-10 lg:pt-10 xl:grid-cols-[minmax(0,1fr)_11rem]">
       <article class="flex min-w-0 w-full flex-col gap-12">
         <header class="flex flex-col gap-3">
@@ -116,8 +117,7 @@ const toc = doc
             </UsageSection>}
             {doc && (
               <UsageSection id="usage" title={t.usage} open>
-                <Code code={doc.usage.imports} />
-                <Code code={doc.usage.code} />
+                <Code code={`${doc.usage.imports}\n\n${doc.usage.code}`} />
               </UsageSection>
             )}
             <UsageSection id="code" title={t.code} open={pro}>
@@ -138,23 +138,9 @@ const toc = doc
             )}
           </div>
         </div>
-        <div class="-mt-6 xl:hidden"><TocPopover client:idle items={toc} locale={locale} /></div>
 
         {(doc?.whenToUse || doc?.whenNotToUse) && (
-          <section id="when-to-use" class="grid scroll-mt-20 gap-3 sm:grid-cols-2">
-            {doc?.whenToUse && (
-              <div class="flex flex-col gap-2.5 rounded-xl bg-card p-4 shadow-raised">
-                <h3 class="flex items-center gap-2 text-ui font-medium"><span class="grid size-5 place-items-center rounded-full bg-success-subtle text-success-text">✓</span>{t.whenToUse}</h3>
-                <ul class="flex flex-col gap-1.5 text-ui text-muted-foreground">{doc.whenToUse.map((l) => <li class="flex gap-2"><span class="text-fg-tertiary">–</span><span set:html={inline(l)} /></li>)}</ul>
-              </div>
-            )}
-            {doc?.whenNotToUse && (
-              <div class="flex flex-col gap-2.5 rounded-xl bg-card p-4 shadow-raised">
-                <h3 class="flex items-center gap-2 text-ui font-medium"><span class="grid size-5 place-items-center rounded-full bg-destructive-subtle text-destructive-text">✕</span>{t.whenNotToUse}</h3>
-                <ul class="flex flex-col gap-1.5 text-ui text-muted-foreground">{doc.whenNotToUse.map((l) => <li class="flex gap-2"><span class="text-fg-tertiary">–</span><span set:html={inline(l)} /></li>)}</ul>
-              </div>
-            )}
-          </section>
+          <Guidance use={doc.whenToUse} alternatives={doc.whenNotToUse} />
         )}
 
         {doc && doc.examples.length > 0 && (
@@ -163,14 +149,13 @@ const toc = doc
             {doc.examples.map((ex) => (
               <div id={`example-${ex.id}`} class="flex scroll-mt-20 flex-col gap-3">
                 <h3 class="text-lg font-medium">{ex.title}</h3>
-                {ex.description && <p class="text-ui text-muted-foreground" set:html={inline(ex.description)} />}
-                <div class="flex min-h-40 items-center justify-center overflow-auto rounded-xl border border-border p-5 sm:p-8">
+                {ex.description && <p class="text-ui text-muted-foreground" set:html={inline(ex.description, locale)} />}
+                <div class="flex min-h-40 items-center justify-center overflow-auto rounded-xl bg-shell p-5 sm:p-8">
                   <Demo client:visible id={`${item.name}/${ex.id}`} pro={pro} />
                 </div>
-                {!pro && <details class="text-ui">
-                  <summary class="mb-2 w-fit cursor-pointer text-ui font-medium text-muted-foreground hover:text-foreground">{t.code}</summary>
+                {!pro && <UsageSection compact title={t.code}>
                   <Code title="example.tsx" code={src(demoPath(item.name, ex.id))} />
-                </details>}
+                </UsageSection>}
               </div>
             ))}
           </section>
@@ -179,8 +164,8 @@ const toc = doc
         {showRtl && (
           <section id="rtl" class="flex scroll-mt-20 flex-col gap-3">
             <h2 class="text-xl font-semibold tracking-tight">{t.rtl}</h2>
-            <p class="text-ui text-muted-foreground" set:html={inline(t.rtlNote)} />
-            <div dir="rtl" class="flex min-h-40 items-center justify-center overflow-auto rounded-xl border border-border p-5 sm:p-8">
+            <p class="text-ui text-muted-foreground" set:html={inline(t.rtlNote, locale)} />
+            <div dir="rtl" class="flex min-h-40 items-center justify-center overflow-auto rounded-xl bg-shell p-5 sm:p-8">
               <Demo client:visible id={item.name} pro={pro} />
             </div>
           </section>
@@ -195,8 +180,8 @@ const toc = doc
                   <h3 class="font-mono text-ui-lg font-medium">{part.name}</h3>
                   {part.extends && <span class="text-ui-sm text-muted-foreground">{t.extends} <code class="font-mono">{part.extends}</code></span>}
                 </div>
-                {part.description && <p class="text-ui text-muted-foreground" set:html={inline(part.description)} />}
-                <div class="overflow-x-auto rounded-xl bg-card shadow-raised">
+                {part.description && <p class="text-ui text-muted-foreground" set:html={inline(part.description, locale)} />}
+                <div class="overflow-x-auto rounded-xl bg-shell">
                   <table class="w-full text-ui">
                     <thead>
                       <tr class="border-b border-border text-ui-sm text-muted-foreground">
@@ -212,7 +197,7 @@ const toc = doc
                           <td class="px-4 py-2.5 whitespace-nowrap"><code class="font-mono text-ui-sm font-medium">{p.name}{p.required ? "" : "?"}</code></td>
                           <td class="max-w-56 px-4 py-2.5"><code class="font-mono text-ui-sm break-words text-muted-foreground">{p.type}</code></td>
                           <td class="px-4 py-2.5 whitespace-nowrap"><code class="font-mono text-ui-sm text-muted-foreground">{p.default ?? "–"}</code></td>
-                          <td class="min-w-56 px-4 py-2.5 text-ui-sm text-muted-foreground" set:html={inline(p.description)} />
+                          <td class="min-w-56 px-4 py-2.5 text-ui-sm text-muted-foreground" set:html={inline(p.description, locale)} />
                         </tr>
                       ))}
                     </tbody>
@@ -220,7 +205,7 @@ const toc = doc
                 </div>
                 {part.dataAttributes && (
                   <ul class="flex flex-col gap-1 text-ui-sm text-muted-foreground">
-                    {part.dataAttributes.map((a) => <li><code class="font-mono text-foreground">{a.name}</code> <span set:html={inline(a.description)} /></li>)}
+                    {part.dataAttributes.map((a) => <li><code class="font-mono text-foreground">{a.name}</code> <span set:html={inline(a.description, locale)} /></li>)}
                   </ul>
                 )}
               </div>
@@ -231,9 +216,9 @@ const toc = doc
         {(doc?.accessibility || doc?.keyboard) && (
           <section id="accessibility" class="flex scroll-mt-20 flex-col gap-4">
             <h2 class="text-xl font-semibold tracking-tight">{t.accessibility}</h2>
-            {doc.accessibility && <ul class="flex flex-col gap-2 text-ui text-muted-foreground">{doc.accessibility.map((l) => <li class="flex gap-2"><span class="text-fg-tertiary">–</span><span set:html={inline(l)} /></li>)}</ul>}
+            {doc.accessibility && <ul class="flex flex-col gap-2 text-ui text-muted-foreground">{doc.accessibility.map((l) => <li class="flex gap-2"><span class="text-fg-tertiary">–</span><span set:html={inline(l, locale)} /></li>)}</ul>}
             {doc.keyboard && (
-              <div class="overflow-x-auto rounded-xl bg-card shadow-raised">
+              <div class="overflow-x-auto rounded-xl bg-shell">
                 <table class="w-full text-ui">
                   <thead>
                     <tr class="border-b border-border text-ui-sm text-muted-foreground">
@@ -247,7 +232,7 @@ const toc = doc
                         <td class="px-4 py-2.5 whitespace-nowrap">
                           {k.keys.split(" + ").map((key, i) => <>{i > 0 && <span class="mx-1 text-fg-tertiary">+</span>}<kbd class="rounded-[4px] border border-border bg-secondary px-1.5 py-0.5 font-mono text-ui-xs">{key}</kbd></>)}
                         </td>
-                        <td class="px-4 py-2.5 text-ui-sm text-muted-foreground" set:html={inline(k.action)} />
+                        <td class="px-4 py-2.5 text-ui-sm text-muted-foreground" set:html={inline(k.action, locale)} />
                       </tr>
                     ))}
                   </tbody>
@@ -262,9 +247,9 @@ const toc = doc
             <h2 class="text-xl font-semibold tracking-tight">{t.notes}</h2>
             <div class="grid gap-3 sm:grid-cols-2">
               {doc.notes.map((n) => (
-                <div class="flex flex-col gap-1.5 rounded-xl bg-card px-4 py-3.5 shadow-raised">
+                <div class="flex flex-col gap-1.5 rounded-xl bg-shell px-4 py-3.5">
                   <h3 class="text-ui font-medium">{n.title}</h3>
-                  <p class="text-ui text-muted-foreground" set:html={inline(n.body)} />
+                  <p class="text-ui text-muted-foreground" set:html={inline(n.body, locale)} />
                 </div>
               ))}
             </div>

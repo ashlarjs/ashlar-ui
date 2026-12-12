@@ -76,7 +76,7 @@ export default function Search(props: { entries: SearchEntry[]; locale?: Locale 
 
   return (
     <>
-      <SearchButton label={t.searchDocs} onClick={() => show(true)} class="max-sm:size-8 sm:h-8 sm:w-44 md:max-lg:w-24 lg:max-xl:size-8 lg:max-xl:[&>span]:hidden lg:max-xl:p-0 lg:max-xl:justify-center sm:rounded-full xl:w-64" />
+      <SearchButton label={t.searchDocs} onClick={() => show(true)} class="[&]:shadow-none max-xl:justify-center max-xl:bg-transparent max-xl:p-0 max-xl:hover:bg-secondary max-xl:[&>span]:hidden xl:w-60 xl:bg-shell" />
       <CommandDialog
         open={open()}
         onOpenChange={show}

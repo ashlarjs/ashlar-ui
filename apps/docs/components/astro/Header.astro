@@ -1,5 +1,4 @@
 ---
-import { ThemeSwitch } from "@/components/site/theme-controls";
 import AccentMenu from "@/components/site/accent-menu";
 import MobileNav from "@/components/site/mobile-nav";
 import Search from "@/components/site/search";
@@ -18,12 +17,13 @@ const t = ui(locale);
 const path = unlocalize(Astro.url.pathname);
 const name = path.match(/^\/docs\/([^/]+)\/$/)?.[1];
 const section =
-  path === COMPONENTS_HREF || (name && getItem(name)) ? "components" : path.startsWith("/docs/") ? "docs" : path.startsWith("/blog/") ? "blog" : "home";
+  path === COMPONENTS_HREF || (name && getItem(name)) ? "components" : path.startsWith("/docs/") ? "docs" : path === "/icons/" ? "icons" : path.startsWith("/blog/") ? "blog" : "home";
 const links = [
   { id: "docs", href: "/docs/", title: t.docs },
   { id: "components", href: COMPONENTS_HREF, title: t.components },
   { id: "blocks", href: COMPONENTS_HREF + "#blocks", title: t.cat.Blocks },
   { id: "charts", href: COMPONENTS_HREF + "#charts", title: t.cat.Charts },
+  { id: "icons", href: "/icons/", title: t.icons },
   { id: "blog", href: "/blog/", title: t.blog },
 ];
 /* Builds that have buyer sign-in (UAT today) set PUBLIC_ACCOUNT=on; the page at /account is served
@@ -34,6 +34,7 @@ const groups = navGroups(locale).map((g) => ({ ...g, links: g.links.map((l) => (
 groups[0]?.links.push(
   { href: localize(COMPONENTS_HREF + "#blocks", locale), title: t.cat.Blocks },
   { href: localize(COMPONENTS_HREF + "#charts", locale), title: t.cat.Charts },
+  { href: localize("/icons/", locale), title: t.icons },
   { href: localize("/blog/", locale), title: t.blog },
   { href: REPO_URL, title: "GitHub" },
 );
@@ -66,19 +67,19 @@ const menuCategories: MenuCategory[] = megaMenu
     })
   : [];
 const headerLink =
-  "flex h-8 items-center whitespace-nowrap rounded-lg px-2 xl:px-3 text-ui font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-secondary aria-[current=page]:text-foreground";
+  "flex h-8 items-center whitespace-nowrap rounded-lg px-2 xl:px-3 text-ui font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-foreground";
 const iconLink =
   "grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 ---
 
-<header data-site-header data-section={section} class="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 border-b border-transparent bg-background px-3 backdrop-blur-xl backdrop-saturate-150 transition-[border-color,background-color] duration-200 motion-reduce:transition-none data-scrolled:border-border data-scrolled:bg-background/90 lg:px-5">
-  <MobileNav client:idle groups={groups} pathname={Astro.url.pathname} locale={locale} />
+<header data-site-header data-section={section} class="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 bg-background ps-4 pe-2 lg:px-5">
   <a
+    aria-label="AshlarUI"
     href={localize("/", locale)}
-    class="-ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-base font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    class="ashlar-home -ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-base font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
     <AshlarMark size={20} class="text-foreground" />
-    <span class="max-[360px]:sr-only">AshlarUI</span>
+    <span class="max-[320px]:sr-only">AshlarUI</span>
   </a>
   <nav aria-label={t.docs} class="xl:ms-4 flex items-center gap-0.5 max-lg:hidden">
     {links.map((l) =>
@@ -102,15 +103,14 @@ const iconLink =
       ),
     )}
   </nav>
-  <div class="ms-auto flex items-center gap-1 xl:gap-1.5">
+  <div class="ms-auto flex items-center gap-1 max-xl:[&_button]:size-10 max-xl:[&_button>svg]:size-4.5 max-xl:[&_button]:text-foreground/85 xl:gap-1.5">
     <Search client:idle entries={entries} locale={locale} />
-    <span role="none" class="mx-2 h-5 w-px bg-border max-sm:hidden"></span>
     <a href={REPO_URL} aria-label={t.github} class={`${iconLink} max-lg:hidden`}>
       <GithubIcon class="size-4" />
     </a>
     <LanguageMenu client:idle value={locale} locales={langs} />
     <AccentMenu client:idle locale={locale} />
-    <div class="ms-1 hidden items-center sm:flex"><ThemeSwitch client:idle locale={locale} /></div>
+    <MobileNav client:idle groups={groups} pathname={Astro.url.pathname} locale={locale} />
     {account && (
       <a href="/account" data-account-link data-signed-in={t.account} aria-current={path === "/shell/account/" ? "page" : undefined} class={`${headerLink} ms-1 max-lg:hidden`}>
         {t.signIn}

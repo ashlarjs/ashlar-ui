@@ -649,6 +649,15 @@ export const UsersIcon = (p: IconProps) => (
   </Icon>
 );
 
+/** A divided colour disc. The cut follows the angle of the AshlarUI mark. */
+export const AppearanceIcon = (p: IconProps) => (
+  <Icon {...p}>
+    <circle {...line} cx="12" cy="12" r="9.25" />
+    <path {...dot} d="M15.25 3.34a9.25 9.25 0 0 1-6.5 17.32Z" />
+    <circle {...dot} cx="8" cy="9.75" r="1.45" />
+  </Icon>
+);
+
 export const PaletteIcon = (p: IconProps) => (
   <Icon {...p}>
     <path {...line} d="M12 2.5a9.5 9.5 0 0 0 0 19c1.2 0 2-.8 2-1.9 0-1.3-1-1.7-1-2.8 0-1 .8-1.8 1.8-1.8h2c2.7 0 4.7-2 4.7-4.6C21.5 6.1 17.3 2.5 12 2.5z" />

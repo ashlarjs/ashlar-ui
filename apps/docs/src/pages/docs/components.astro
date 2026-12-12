@@ -34,7 +34,7 @@ const chip =
             href={localize(`/docs/${item.name}/`, locale)}
             class="group flex flex-col gap-2.5 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
-            <div class="overflow-hidden rounded-2xl bg-card shadow-[inset_0_0_0_1px_var(--border)] transition-shadow duration-standard group-hover:shadow-[inset_0_0_0_1px_var(--border-strong)]">
+            <div class="overflow-hidden rounded-2xl bg-shell group-hover:bg-fill-active">
               {category === "Templates" || category === "Blocks" ? (
                 hasDemo(item.name) || item.meta?.pro ? (
                   <div class="pointer-events-none relative h-72 overflow-hidden" inert aria-hidden="true">

@@ -4,7 +4,7 @@ import Docs from "./Docs.astro";
 import Pager from "@/components/astro/Pager.astro";
 import Breadcrumbs from "@/components/astro/Breadcrumbs.astro";
 import CopyPage from "@/components/site/copy-page";
-import Toc, { TocPopover } from "@/components/site/toc";
+import Toc from "@/components/site/toc";
 import { SITE } from "@/lib/site";
 import { getLocale, ui } from "@/lib/i18n";
 
@@ -16,7 +16,7 @@ const locale = getLocale(Astro.url);
 const t = ui(locale);
 ---
 
-<Docs title={title} description={description}>
+<Docs toc={toc} title={title} description={description}>
   <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 py-8 sm:px-8 lg:px-10 lg:py-12 xl:grid-cols-[minmax(0,1fr)_13rem]">
     <article class="flex min-w-0 max-w-3xl flex-col gap-10">
       <header class="flex flex-col gap-3">
@@ -28,7 +28,6 @@ const t = ui(locale);
         <p lang="en" class="max-w-2xl text-lg text-muted-foreground">{description}</p>
         {locale !== "en" && <p class="w-fit rounded-control-md bg-secondary px-2.5 py-1 text-ui-sm text-muted-foreground">{t.untranslated}</p>}
       </header>
-      <div class="-mt-4 xl:hidden"><TocPopover client:idle items={toc} locale={locale} /></div>
       <div lang="en" class="typeset [&_table]:text-ui"><slot /></div>
       <Pager />
     </article>

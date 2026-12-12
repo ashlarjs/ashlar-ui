@@ -1,16 +1,25 @@
-import { createSignal, onSettled } from "solid-js";
+import { createSignal, onSettled, Show } from "solid-js";
+import { ColorPickerPanel } from "@ashlar-ui/ui/components/color-picker";
+import { AppearanceIcon, PlusIcon, CheckIcon } from "@ashlar-ui/ui/icons";
 import { Button } from "@ashlar-ui/ui/components/button";
 import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@ashlar-ui/ui/components/popover";
-import { ACCENTS, storedAccent, onThemeChange, type Accent } from "@/lib/theme";
+import { ACCENTS, applyAccent, contrast, customStyle, isCustom, storedAccent, onThemeChange, type Accent, type CustomAccent } from "@/lib/theme";
 import { ui, type Locale } from "@/lib/i18n";
 import { AccentPicker, ThemeSwitch } from "./theme-controls";
 import { AshlarMark } from "./logo";
 
 /** Each layer takes its colour from the scoped preset, independently of the page. */
 function AccentPreview(props: { accent: Accent }) {
-  const position = () => ACCENTS.indexOf(props.accent);
+  const position = () => {
+    const value = props.accent;
+    return isCustom(value) ? 6 : ACCENTS.indexOf(value);
+  };
+  const style = () => {
+    const value = props.accent;
+    return isCustom(value) ? customStyle(value) : {};
+  };
   return (
-    <div aria-hidden="true" data-accent={props.accent} class="accent-scene relative isolate grid h-24 place-items-center overflow-hidden rounded-xl bg-primary text-primary-foreground">
+    <div aria-hidden="true" data-accent={isCustom(props.accent) ? "custom" : props.accent} style={style()} class="accent-scene relative isolate grid h-24 place-items-center overflow-hidden rounded-xl bg-primary text-primary-foreground">
       <svg viewBox="0 0 280 96" preserveAspectRatio="none" class="absolute inset-0 -z-10 size-full">
         <g style={{ transform: `translateX(${position() * -7}px)` }}>
           <path fill="currentColor" opacity=".15" d="M-10 78C65 62 47 -4 148 13S272 70 338 -4V-10H-10Z"/>
@@ -24,7 +33,7 @@ function AccentPreview(props: { accent: Accent }) {
           ))}
         </g>
       </svg>
-      <AshlarMark size={32} class="[&_rect]:fill-current!" />
+      <AshlarMark size={32} />
     </div>
   );
 }
@@ -33,21 +42,33 @@ export default function AccentMenu(props: { locale?: Locale }) {
   const t = ui(props.locale ?? "en");
   const [accent, setAccent] = createSignal<Accent>("neutral");
   const [hover, setHover] = createSignal<Accent>();
-  const preview = () => hover() ?? accent();
-  const label = (a: Accent) => t.accents[a] ?? a;
+  let customButton!: HTMLButtonElement;
+  const [editing, setEditing] = createSignal(false);
+  const [draft, setDraft] = createSignal<CustomAccent>("#000000");
+  const preview = () => hover() ?? (editing() ? draft() : accent());
+  const label = (a: Accent) => isCustom(a) ? a.toUpperCase() : (t.accents[a] ?? a);
+  const toggleEditor = (button: HTMLButtonElement) => {
+    if (!editing()) {
+      // Resolve the current token in the active colour scheme, including OKLCH presets.
+      const ctx = document.createElement("canvas").getContext("2d");
+      if (ctx) {
+        ctx.fillStyle = getComputedStyle(button).getPropertyValue("--primary").trim();
+        ctx.fillRect(0, 0, 1, 1);
+        const rgb = ctx.getImageData(0, 0, 1, 1).data;
+        setDraft(`#${Array.from(rgb.slice(0, 3), n => n.toString(16).padStart(2, "0")).join("")}`);
+      }
+    }
+    setEditing(!editing());
+  };
   onSettled(() => {
     const sync = () => setAccent(storedAccent());
     sync();
     return onThemeChange(sync);
   });
   return (
-    <Popover align="end" sideOffset={10} onOpenChange={() => setHover(undefined)}>
+    <Popover align="end" sideOffset={10} onOpenChange={() => { setHover(undefined); setEditing(false); }}>
       <PopoverTrigger as={Button} size="icon" variant="ghost" class="accent-trigger rounded-full" aria-label={`${t.accent}: ${label(accent())}`}>
-        <span aria-hidden="true" class="accent-fan">
-          <span data-accent={accent() === "blue" ? "violet" : "blue"} />
-          <span data-accent={accent() === "rose" ? "orange" : "rose"} />
-          <span />
-        </span>
+        <AppearanceIcon class="size-[18px]" />
       </PopoverTrigger>
       <PopoverContent class="w-[19rem] max-h-[calc(100svh-1rem)] gap-3 overflow-y-auto rounded-2xl p-3">
         <AccentPreview accent={preview()} />
@@ -55,8 +76,29 @@ export default function AccentMenu(props: { locale?: Locale }) {
           <PopoverTitle>{t.accent}</PopoverTitle>
           <span class="text-ui-sm text-muted-foreground">{label(preview())}</span>
         </div>
-        <AccentPicker locale={props.locale} size="palette" onPreview={setHover} />
-        <div class="flex items-center justify-between border-t border-border px-0.5 pt-3">
+        <div class="flex items-center gap-1.5">
+          <AccentPicker locale={props.locale} size="palette" onPreview={setHover} onPick={() => setEditing(false)} />
+          <button ref={customButton} type="button" aria-label={t.palette.custom} aria-expanded={editing() ? "true" : "false"}
+            class="custom-accent grid h-11 w-9 shrink-0 cursor-pointer place-items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            onClick={(e) => toggleEditor(e.currentTarget)}>
+            <span class="grid size-5 place-items-center rounded-full bg-popover text-popover-foreground shadow-chip">
+              <Show when={isCustom(accent()) && !editing()} fallback={<PlusIcon class="size-3.5" />}>
+                <CheckIcon class="size-3.5" />
+              </Show>
+            </span>
+          </button>
+        </div>
+        <Show when={editing()}>
+          <div class="flex flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200">
+            <ColorPickerPanel value={draft()} labels={t.palette} aria-label={t.palette.custom}
+              class="w-full" onChange={(hex) => { if (isCustom(hex)) setDraft(hex); }} />
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-ui-sm text-muted-foreground">{t.palette.contrast} <strong class="font-mono font-medium text-foreground">{contrast(draft()).ratio.toFixed(2)}:1</strong></span>
+              <Button size="sm" onClick={() => { applyAccent(draft()); setEditing(false); customButton.focus({ preventScroll: true }); }}>{t.palette.apply}</Button>
+            </div>
+          </div>
+        </Show>
+        <div class="flex items-center justify-between px-0.5 pt-1">
           <span class="font-medium">{t.theme}</span>
           <ThemeSwitch locale={props.locale} />
         </div>

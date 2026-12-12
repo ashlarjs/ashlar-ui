@@ -2,12 +2,20 @@
 @import "@ashlar-ui/tokens/styles/loading.css";
 @import "@ashlar-ui/tokens/styles/fonts.css";
 
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+
 @source "../../../../packages/ui/src";
 @source "../../components";
 @source "../../registry";
 /* The private Pro checkout, when it sits beside this repo (CI and local); ignored when missing. */
 @source "../../../../../ashlar-ui-pro/src";
 @source "../../../../../ashlar-ui-pro/examples";
+
+/* The docs canvas is slightly warm. Preserve a visible step for borderless previews. */
+:root.dark {
+  --background: #0e0e0d;
+  --shell: color-mix(in srgb, var(--background) 96%, var(--foreground));
+}
 
 /* Highlighted code: Shiki emits both themes as CSS variables; pick one per mode. */
 .shiki,
@@ -37,8 +45,7 @@
 }
 .typeset pre.astro-code {
   border-radius: var(--radius-xl);
-  background: var(--card) !important;
-  box-shadow: var(--shadow-raised);
+  background: var(--shell) !important;
   padding: 0.875rem 1rem;
   font-size: 0.75rem;
   line-height: 1.25rem;
@@ -128,9 +135,7 @@ html[data-vt="theme"]::view-transition-new(*) {
 /* ── Page changes ────────────────────────────────────────────────────────────────────── */
 /* Keep the shell still and replace the old text immediately. A brief fade on the
    incoming page avoids overlapping headings and keeps rapid clicks responsive. */
-[data-site-header] {
-  view-transition-name: site-header;
-}
+/* Leave the header in the root transition. A named snapshot isolates its blur from the page. */
 [data-docs-sidebar] {
   view-transition-name: docs-sidebar;
 }
@@ -158,56 +163,14 @@ html:not([data-vt="theme"]):has([data-docs-main])::view-transition-old(*) {
 
 /* Fade the dot grid behind the demo so small controls stay legible. */
 .studio-stage {
-  background-color: color-mix(in oklab, var(--secondary) 45%, var(--background));
+  background-color: var(--shell);
   background-image:
-    radial-gradient(ellipse at center, var(--background) 0%, transparent 72%),
-    radial-gradient(ellipse at 50% 105%, var(--info-subtle), transparent 65%),
+    radial-gradient(ellipse at center, var(--shell) 12%, transparent 75%),
     radial-gradient(var(--border) 0.75px, transparent 0.9px);
-  background-size: auto, auto, 18px 18px;
+  background-size: auto, 18px 18px;
   background-position: center;
 }
 
-/* Header colour samples pivot on the same pin as the selected strip. */
-.accent-fan {
-  position: relative;
-  width: 22px;
-  height: 22px;
-}
-.accent-fan > span {
-  position: absolute;
-  bottom: 2px;
-  left: 6px;
-  width: 10px;
-  height: 18px;
-  border-radius: 3px;
-  background: var(--primary);
-  box-shadow: 0 0 0 1px var(--background);
-  transform-origin: 50% 14px;
-  transition: transform 280ms var(--ease-ash), background-color 180ms;
-}
-.accent-fan > span:first-child { transform: rotate(-37deg); }
-.accent-fan > span:nth-child(2) { transform: rotate(37deg); }
-.accent-fan > span::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 7px;
-  border-radius: inherit;
-  background: linear-gradient(to bottom, transparent 33%, var(--primary-foreground) 33% 65%, transparent 65%);
-  opacity: .28;
-}
-.accent-fan > span:last-child::after {
-  content: "";
-  position: absolute;
-  bottom: 2.5px;
-  left: 3.5px;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: var(--primary-foreground);
-}
-.accent-scene {
-  transition: background-color 250ms var(--ease-ash), color 250ms var(--ease-ash);
-}
 .accent-scene g {
   transition: transform 480ms var(--ease-ash);
 }
@@ -216,10 +179,117 @@ html:not([data-vt="theme"]):has([data-docs-main])::view-transition-old(*) {
   transition: transform 200ms var(--ease-ash);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .accent-trigger:is(:hover, :focus-visible, [aria-expanded=true]) .accent-fan > span:first-child { transform: rotate(-55deg); }
-  .accent-trigger:is(:hover, :focus-visible, [aria-expanded=true]) .accent-fan > span:nth-child(2) { transform: rotate(55deg); }
   .accent-sample:hover:not(:focus-visible) > span { transform: translateY(-3px); }
 }
 @media (prefers-reduced-motion: reduce) {
   .accent-scene g { transition: none; }
+}
+
+/* Keep headings inside live examples in the component library's UI face. */
+main :is(h1, h2):not(astro-island *) {
+  --heading-font: "Plus Jakarta Sans Variable", "Onest Variable", system-ui, sans-serif;
+  font-family: var(--heading-font);
+}
+
+/* Only a validated six-digit swatch supplies these two variables. Keep text on
+   normal surfaces independent of the accent, even for very pale brand colours. */
+[data-accent="custom"] {
+  --primary: var(--picked);
+  --primary-foreground: var(--picked-ink);
+  /* Move away from the selected ink so interaction never lowers its contrast. */
+  --picked-edge: oklch(from var(--picked-ink) calc(1 - l) 0 0);
+  --primary-hover: color-mix(in srgb, var(--picked) 91%, var(--picked-edge));
+  --primary-active: color-mix(in srgb, var(--picked) 83%, var(--picked-edge));
+  --primary-text: var(--foreground);
+  --primary-subtle: color-mix(in oklab, var(--picked) 12%, transparent);
+  --primary-subtle-hover: color-mix(in oklab, var(--picked) 18%, transparent);
+  --primary-border: color-mix(in oklab, var(--picked) 42%, var(--foreground));
+  --ring: var(--foreground);
+  --selection: color-mix(in oklab, var(--picked) 22%, transparent);
+}
+.custom-accent {
+  background: conic-gradient(from 20deg, var(--chart-1), var(--chart-2), var(--info), var(--chart-6), var(--destructive), var(--chart-1));
+}
+.custom-accent[aria-expanded=true] svg {
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .custom-accent svg { transition: transform 220ms var(--ease-ash); }
+}
+
+/* Sibling layers sample the page independently. Blurring the header itself would
+   clip the backdrop available to its fading edge. */
+[data-site-header][data-scrolled],
+[data-site-header][data-scrolled] ~ div [data-docs-toc] {
+  background: transparent;
+}
+:is([data-site-header][data-scrolled], [data-site-header][data-scrolled] ~ div [data-docs-toc])::before,
+:is([data-site-header][data-scrolled], [data-site-header][data-scrolled] ~ div [data-docs-toc])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  backdrop-filter: blur(24px);
+}
+:is([data-site-header][data-scrolled], [data-site-header][data-scrolled] ~ div [data-docs-toc])::after {
+  inset: 100% 0 auto;
+  height: 1rem;
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(black, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :is([data-site-header][data-scrolled], [data-site-header][data-scrolled] ~ div [data-docs-toc])::before {
+    background: var(--background);
+    backdrop-filter: none;
+  }
+  [data-site-header]::after, [data-docs-toc]::after { display: none; }
+}
+
+/* The narrow outline shares the header surface. Keep anchors below both rows. */
+@media (width < 70rem) {
+  [data-has-toc] [data-site-header]::after { display: none; }
+  [data-docs-toc] [data-slot="outline-popover"] > button {
+    height: 2.5rem;
+    padding-inline: 0.5rem;
+    border-radius: 0;
+    background: transparent;
+    scale: none;
+  }
+  /* Show the page title until the outline supplies the current section. */
+  [data-docs-toc] [data-slot="outline-progress"] ~ span:not(:last-child) {
+    display: none;
+  }
+  [data-docs-toc] [data-slot="outline-progress"] ~ span:last-child {
+    @apply min-w-0 shrink truncate font-medium text-foreground/80;
+  }
+  /* The popover is portalled. Extend its surface across the positioning gutter. */
+  body:has([data-docs-toc] button[aria-expanded="true"]) [data-slot="outline-popover-content"] {
+    border-radius: 0;
+    background: var(--background);
+    box-shadow: 0 0 0 0.5rem var(--background), 0 1px 0 0.5rem var(--border);
+    padding-inline: 0.75rem;
+    max-height: calc(100dvh - 7rem);
+  }
+  [data-has-toc] :is(.scroll-mt-20, .typeset :is(h2, h3, h4)[id]) {
+    scroll-margin-top: 7rem;
+  }
+}
+
+/* The courses separate along their cuts, then settle back into one silhouette. */
+@media (prefers-reduced-motion: no-preference) {
+  .ashlar-home [data-ashlar-mark] { overflow: visible; }
+  .ashlar-home:is(:hover, :focus-visible) [data-ashlar-mark] > path {
+    animation: assemble 560ms cubic-bezier(.22, .8, .3, 1) both;
+  }
+  .ashlar-home path:nth-child(1) { --shift: translate(0, -5px); }
+  .ashlar-home path:nth-child(2) { --shift: translate(-4px, 0); }
+  .ashlar-home path:nth-child(3) { --shift: translate(4px, 0); }
+  .ashlar-home path:nth-child(4) { --shift: translate(0, 3px); }
+  @keyframes assemble {
+    0%, 100% { transform: none; }
+    34% { transform: var(--shift); }
+    76% { transform: translateY(.6px); }
+  }
 }

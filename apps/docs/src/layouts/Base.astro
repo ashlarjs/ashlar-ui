@@ -63,8 +63,6 @@ const abs = (href: string) => new URL(href, origin).href;
     <meta name="twitter:description" content={description} />
     {jsonLd.map((d) => <script type="application/ld+json" set:html={JSON.stringify(d)} />)}
     <script is:inline set:html={themeScript} />
-    {/* Page changes swap <html>'s attributes; put the theme and accent back before the new page paints. */}
-    <script is:inline set:html={`document.addEventListener("astro:after-swap",function(){${themeScript}})`} />
     <ClientRouter />
     <script is:inline set:html={commandGroupScript("package-manager")} />
   </head>

@@ -1,0 +1,146 @@
+---
+import Base from "@/src/layouts/Base.astro";
+import Header from "@/components/astro/Header.astro";
+import PmCommand from "@/components/site/pm-command";
+import * as outline from "@ashlar-ui/ui/icons";
+import { PrismIcon, prismNames } from "@ashlar-ui/ui/icons/prism";
+import { getLocale, ui } from "@/lib/i18n";
+import { SITE } from "@/lib/site";
+
+const t = ui(getLocale(Astro.url));
+const labels = t.iconLibrary;
+// Astro also attaches module metadata to namespace imports. Only include public glyphs.
+const sets = [
+  { id: "prism", label: "Prism", names: prismNames, file: "prism-icon" },
+  { id: "outline", label: labels.outline, names: Object.keys(outline).filter(key => key.endsWith("Icon")).sort(), file: "icons" },
+];
+const tones = ["chart-6", "chart-5", "info", "chart-1", "chart-7", "success", "info", "chart-5", "destructive", "chart-2", "chart-4", "chart-1"];
+const action = "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-ui font-medium text-muted-foreground hover:text-foreground aria-pressed:bg-fill-active aria-pressed:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+---
+
+<Base title={t.icons}>
+  <Header />
+  <main data-icon-library data-copied={t.copied} data-failed={labels.failed} class="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-16">
+    <div class="flex flex-wrap items-center justify-between gap-5">
+      <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Ashlar {t.icons}</h1>
+      <label class="flex h-10 w-full items-center gap-2 rounded-xl bg-shell px-3 text-sm text-muted-foreground focus-within:ring-2 focus-within:ring-ring sm:w-72">
+        <outline.SearchIcon size={17} />
+        <input type="search" aria-label={labels.search} placeholder={labels.search} class="w-full min-w-0 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
+      </label>
+    </div>
+    <div class="mt-8 mb-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex gap-1">
+        {sets.map(set => <button data-set={set.id} aria-pressed={set.id === "prism" ? "true" : "false"} class={action}>{set.label} <span class="text-xs tabular-nums text-muted-foreground">{set.names.length}</span></button>)}
+      </div>
+      <button data-colour aria-pressed="false" class={action}>
+        <outline.AppearanceIcon size={17} />
+        <span>{labels.accent}</span><span hidden>{labels.original}</span>
+      </button>
+    </div>
+    {sets.map(set => (
+      <section data-collection={set.id} aria-label={set.label} hidden={set.id !== "prism"}>
+        <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {set.names.map((name, index) => {
+            const prism = set.id === "prism";
+            const Glyph = outline[name as keyof typeof outline];
+            const title = name.replace(/Icon$/, "").replace(/([a-z])([A-Z])/g, "$1 $2");
+            return (
+              <li data-glyph={name} class="group flex min-w-0 flex-col items-center justify-center rounded-2xl bg-shell p-3">
+                <div data-art style={prism ? `color:var(--${tones[index % tones.length]})` : undefined}
+                  class="grid h-24 place-items-center motion-safe:transition-transform motion-safe:duration-300 motion-safe:ease-ash motion-safe:group-hover:-translate-y-1">
+                  {prism ? <PrismIcon idPrefix={`prism-${name}`} name={name as typeof prismNames[number]} size={64} /> : <Glyph size={32} />}
+                </div>
+                <span class="text-center text-sm font-medium capitalize">{title}</span>
+                <div class="mt-2 flex gap-1 max-sm:[&_button]:px-2">
+                  <button class={action} aria-label={`${labels.svg} · ${title}`} title={labels.svg} data-copy="svg">SVG</button>
+                  <button class={action} aria-label={`${labels.solid} · ${title}`} title={labels.solid} data-copy="solid"><outline.CodeIcon size={16} />Solid</button>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <div class="my-10 max-w-2xl">
+          <h2 class="mb-4 text-xl font-semibold tracking-tight">{t.install}</h2>
+          <PmCommand client:visible command={`pnpm dlx shadcn@latest add ${SITE}/r/${set.file}.json`} />
+        </div>
+      </section>
+    ))}
+    <div data-empty class="py-16 text-center" hidden>
+      <p role="status" class="mb-3 text-muted-foreground">{t.searchEmpty}</p>
+      <button data-clear class={action}>{labels.clear}</button>
+    </div>
+    <output aria-live="polite" class="pointer-events-none fixed inset-x-0 bottom-8 z-40 mx-auto w-fit rounded-full bg-foreground px-4 py-2 text-ui text-background empty:hidden"></output>
+  </main>
+</Base>
+<style>
+  [data-accented] [data-art] { color: var(--primary) !important; }
+</style>
+<script>
+  function setupIcons() {
+    const root = document.querySelector<HTMLElement>("[data-icon-library]");
+    if (!root) return;
+    const search = root.querySelector("input")!;
+    const sets = root.querySelectorAll<HTMLButtonElement>("[data-set]");
+    const sections = root.querySelectorAll<HTMLElement>("[data-collection]");
+    const empty = root.querySelector<HTMLElement>("[data-empty]")!;
+    const colour = root.querySelector<HTMLButtonElement>("[data-colour]")!;
+    const status = root.querySelector("output")!;
+    let selected = "prism";
+    let timer: ReturnType<typeof setTimeout>;
+    function filter() {
+      const q = search.value.toLowerCase().replace(/\s+/g, "");
+      for (const btn of sets) btn.setAttribute("aria-pressed", String(btn.dataset.set === selected));
+      for (const section of sections) {
+        const active = section.dataset.collection === selected;
+        if (active) {
+          let found = false;
+          for (const item of section.querySelectorAll<HTMLElement>("[data-glyph]")) {
+            item.hidden = !item.dataset.glyph!.toLowerCase().includes(q);
+            if (!item.hidden) found = true;
+          }
+          empty.hidden = found;
+        }
+        section.hidden = !active || !empty.hidden;
+      }
+    }
+    for (const btn of sets) btn.onclick = () => { selected = btn.dataset.set!; filter(); };
+    search.oninput = filter;
+    root.querySelector<HTMLButtonElement>("[data-clear]")!.onclick = () => { search.value = ""; filter(); search.focus(); };
+    colour.onclick = () => {
+      const on = root.toggleAttribute("data-accented");
+      colour.setAttribute("aria-pressed", String(on));
+      for (const label of colour.querySelectorAll("span")) label.hidden = !label.hidden;
+    };
+    root.addEventListener("click", async (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>("[data-copy]");
+      if (!button) return;
+      const item = button.closest<HTMLElement>("[data-glyph]")!;
+      const name = item.dataset.glyph!;
+      const svg = item.querySelector("svg")!;
+      const clone = svg.cloneNode(true) as SVGSVGElement;
+      // Resolve theme tokens to portable sRGB for editors that do not support OKLCH.
+      const ctx = document.createElement("canvas").getContext("2d")!;
+      ctx.fillStyle = getComputedStyle(svg).color;
+      ctx.fillRect(0, 0, 1, 1);
+      const rgb = ctx.getImageData(0, 0, 1, 1).data.slice(0, 3);
+      const color = "#" + Array.from(rgb, n => n.toString(16).padStart(2, "0")).join("");
+      for (const el of [clone, ...clone.querySelectorAll("*")]) el.removeAttribute("_hk");
+      clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      clone.setAttribute("color", color);
+      clone.removeAttribute("style");
+      const snippet = selected === "prism"
+        ? `import { PrismIcon } from "@/components/ui/prism-icon"\n\n<PrismIcon name="${name}" color="${color}" size={64} />`
+        : `import { ${name} } from "@/components/ui/icons"\n\n<${name} size={32} color="${color}" />`;
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy === "svg" ? clone.outerHTML : snippet);
+        status.value = root.dataset.copied!;
+      } catch {
+        status.value = root.dataset.failed!;
+      }
+      clearTimeout(timer);
+      timer = setTimeout(() => { status.value = ""; }, 1800);
+    });
+    filter();
+  }
+  document.addEventListener("astro:page-load", setupIcons);
+</script>

@@ -1,0 +1,63 @@
+import { expect, test } from "@playwright/test";
+
+for (const [url, width, target] of [
+  ["/docs/button/", 360, "usage"],
+  ["/docs/installation/", 390, "add-the-theme"],
+  ["/zh-hant/docs/button/", 1024, "examples"],
+] as const) {
+  test(`outline stays below the header on ${url} at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto(url);
+    const bar = page.locator("[data-docs-toc]");
+    const trigger = bar.locator("astro-island:not([ssr]) button");
+    const panel = page.locator('[data-slot="outline-popover-content"]');
+    const gap = () => bar.evaluate((el) =>
+      el.getBoundingClientRect().top - document.querySelector("[data-site-header]")!.getBoundingClientRect().bottom,
+    );
+    await expect(trigger).toBeVisible();
+    const background = await page.locator("[data-docs-main]").evaluate((el) => getComputedStyle(el).backgroundColor);
+    const header = page.locator("[data-site-header]");
+    await expect(header).toHaveCSS("background-color", background);
+    await expect(bar).toHaveCSS("background-color", background);
+    expect(await gap()).toBe(0);
+    await page.evaluate(() => window.scrollTo(0, 640));
+    await expect(header).toHaveAttribute("data-scrolled", "");
+    await expect.poll(() => bar.evaluate(el => getComputedStyle(el, "::after").backdropFilter)).toContain("blur");
+    expect(await gap()).toBe(0);
+    await trigger.click();
+    await expect(panel).toBeVisible();
+    await expect(panel).toHaveCSS("background-color", background);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await page.keyboard.press("Escape");
+    await expect(panel).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await trigger.click();
+    await panel.locator(`[href="#${target}"]`).click();
+    await expect(panel).toBeHidden();
+    await expect(page).toHaveURL(url + "#" + target);
+    await expect.poll(() => page.locator("#" + target).evaluate((el) => {
+      const top = el.getBoundingClientRect().top;
+      return top >= document.querySelector("[data-docs-toc]")!.getBoundingClientRect().bottom && top < innerHeight;
+    })).toBe(true);
+    expect(await gap()).toBe(0);
+  });
+}
+
+test("wide docs keep only the side outline visible", async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 812 });
+  await page.goto("/docs/button/");
+  await expect(page.locator("[data-docs-toc]")).toBeHidden();
+  await expect(page.locator('main aside [data-slot="outline"]')).toBeVisible();
+});
+
+test("medium widths reveal the floating outline from the keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 1160, height: 800 });
+  await page.goto("/docs/pie-chart/");
+  await expect(page.locator("[data-docs-toc]")).toBeHidden();
+  const trigger = page.locator("astro-island:not([ssr]) [data-slot=floating-outline-trigger]");
+  await trigger.press("ArrowDown");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("[data-slot=floating-outline-panel] a:focus")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+});

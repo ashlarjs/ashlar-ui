@@ -1,7 +1,7 @@
 import { createSignal, For, onSettled } from "solid-js";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { cn } from "@ashlar-ui/ui/lib/utils";
-import { ACCENTS, applyAccent, applyTheme, storedAccent, storedTheme, onThemeChange, type Accent, type ThemeMode } from "@/lib/theme";
+import { ACCENTS, isCustom, applyAccent, applyTheme, storedAccent, storedTheme, onThemeChange, type Accent, type ThemeMode } from "@/lib/theme";
 import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "@ashlar-ui/ui/icons";
 import { ui, type Locale } from "@/lib/i18n";
 
@@ -34,7 +34,7 @@ export function ThemeSwitch(props: { class?: string; locale?: Locale }) {
 }
 
 /** Accent presets as a row of swatches (a radio group). */
-export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "palette"; locale?: Locale; onPreview?: (a?: Accent) => void }) {
+export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "palette"; locale?: Locale; onPreview?: (a?: Accent) => void; onPick?: () => void }) {
   const t = ui(props.locale ?? "en");
   let group!: HTMLDivElement;
   const [accent, setAccent] = createSignal<Accent>("neutral");
@@ -43,19 +43,22 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
     sync();
     // The popover normally focuses the first button. Start on the saved selection instead.
     if (props.size === "palette") {
-      const i = ACCENTS.indexOf(storedAccent());
+      const current = storedAccent();
+      const i = isCustom(current) ? 0 : ACCENTS.indexOf(current);
       group.querySelectorAll("button")[i]?.focus({ preventScroll: true });
     }
     return onThemeChange(sync);
   });
   const pick = (a: Accent) => {
     props.onPreview?.();
+    props.onPick?.();
     if (a === accent()) return;
     setAccent(a);
     applyAccent(a);
   };
   function onKeyDown(e: KeyboardEvent) {
-    const i = ACCENTS.indexOf(accent());
+    const current = accent();
+    const i = isCustom(current) ? -1 : ACCENTS.indexOf(current);
     const n = ACCENTS.length;
     const to =
       e.key === "Home" ? 0 :
@@ -63,7 +66,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
       e.key === "ArrowRight" || e.key === "ArrowDown"
         ? (i + 1) % n
         : e.key === "ArrowLeft" || e.key === "ArrowUp"
-          ? (i - 1 + n) % n
+          ? (Math.max(0, i) - 1 + n) % n
           : -1;
     if (to < 0) return;
     e.preventDefault();
@@ -71,7 +74,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
     (e.currentTarget as HTMLElement).querySelectorAll("button")[to]?.focus();
   }
   return (
-    <div ref={group} role="radiogroup" aria-label={t.accent} onKeyDown={onKeyDown} class={cn("flex items-center gap-1", props.size === "palette" && "gap-2", props.class)}>
+    <div ref={group} role="radiogroup" aria-label={t.accent} onKeyDown={onKeyDown} class={cn("flex items-center gap-1", props.size === "palette" && "min-w-0 flex-1 gap-1.5", props.class)}>
       <For each={ACCENTS}>
         {(a) => {
           const on = () => accent() === a;
@@ -82,9 +85,9 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
               aria-checked={on() ? "true" : "false"}
               aria-label={t.accents[a] ?? a}
               title={props.onPreview ? undefined : t.accents[a] ?? a}
-              onPointerMove={(e) => { if (e.pointerType === "mouse") props.onPreview?.(a); }}
+              onPointerEnter={(e) => { if (e.pointerType === "mouse") props.onPreview?.(a); }}
               onPointerLeave={() => props.onPreview?.()}
-              tabindex={on() ? 0 : -1}
+              tabindex={on() || (isCustom(accent()) && a === "neutral") ? 0 : -1}
               onClick={() => pick(a)}
               class={cn(
                 "grid cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",

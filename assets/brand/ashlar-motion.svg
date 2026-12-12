@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-4 -4 40 40" width="32" height="32" role="img" aria-label="AshlarUI" fill="currentColor">
+  <style>
+    svg { color: #0e0e0d }
+    @media (prefers-color-scheme: dark) { svg { color: #fafafa } }
+
+/* The courses separate along their cuts, then settle back into one silhouette. */
+@media (prefers-reduced-motion: no-preference) {
+  svg { overflow: visible; }
+  svg > path {
+    animation: assemble 560ms cubic-bezier(.22, .8, .3, 1) both;
+  }
+  svg path:nth-of-type(1) { --shift: translate(0, -5px); }
+  svg path:nth-of-type(2) { --shift: translate(-4px, 0); }
+  svg path:nth-of-type(3) { --shift: translate(4px, 0); }
+  svg path:nth-of-type(4) { --shift: translate(0, 3px); }
+  @keyframes assemble {
+    0%, 100% { transform: none; }
+    34% { transform: var(--shift); }
+    76% { transform: translateY(.6px); }
+  }
+}
+  </style>
+  <path d="M10.75 2h10.5l3 8H7.75Z" />
+  <path d="M7 12h8.5l-3 8H4Z" />
+  <path d="M18 12h7l3 8H15Z" />
+  <path d="M3.25 22h25.5l3 8h-9.5l-1.125-3H10.875L9.75 30H.25Z" />
+</svg>

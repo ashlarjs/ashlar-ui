@@ -24,7 +24,7 @@ export default function LandingGallery(props: { locale: Locale; groups: Collecti
         <For each={active().examples}>
           {(item) => (
             <article class="group/example flex min-w-0 flex-col sm:max-lg:last:col-span-2">
-              <div class="flex min-h-64 flex-1 items-center justify-center rounded-2xl border border-border bg-shell/60 p-5 sm:max-lg:[&>*]:max-w-sm">
+              <div class="flex min-h-64 flex-1 items-center justify-center rounded-2xl bg-shell p-5 sm:max-lg:[&>*]:max-w-sm">
                 <Demo id={item.demo} />
               </div>
               <a href={localize("/docs/" + item.name + "/", props.locale)}

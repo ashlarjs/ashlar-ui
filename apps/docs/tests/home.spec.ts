@@ -32,6 +32,50 @@ test("header switches categories on the same catalogue page", async ({ page }) =
   await expect(page.locator('[data-category="blocks"]')).toHaveAttribute("aria-pressed", "true");
 });
 
+test("docs use the display face and keep current navigation unfilled", async ({ page }) => {
+  await page.goto("/docs/button/");
+  const transparent = "rgba(0, 0, 0, 0)";
+  const sidebar = page.locator("[data-docs-sidebar]");
+  await expect(sidebar).toHaveCSS("background-color", transparent);
+  await expect(sidebar).toHaveCSS("border-inline-end-width", "0px");
+  await expect(sidebar.locator("label")).toHaveCSS("border-width", "0px");
+  await expect(page.locator("#preview")).toHaveCSS("border-width", "0px");
+  await expect(sidebar.locator("[aria-current=page]")).toHaveCSS("background-color", transparent);
+  await expect(page.locator("body")).toHaveCSS("font-family", /Onest Variable/);
+  await expect(page.locator("main h1").first()).toHaveCSS("font-family", /Plus Jakarta Sans Variable/);
+  const current = page.locator("[data-site-header] nav [aria-current=page]");
+  await expect(current).toHaveCSS("background-color", transparent);
+  if (await current.getAttribute("data-slot") === "navigation-menu-trigger") {
+    await expect(page.locator("header astro-island:not([ssr]) [data-slot=navigation-menu-trigger]")).toBeVisible();
+    await current.hover();
+    await expect(page.locator("[data-slot=mega-menu]")).toBeVisible();
+    await expect(current).not.toHaveCSS("background-color", transparent);
+    await page.keyboard.press("Escape");
+    await expect(current).toHaveCSS("background-color", transparent);
+  }
+});
+
+test("Components reserves the focus ring for keyboard navigation", async ({ page }) => {
+  await page.goto("/");
+  const trigger = page.locator("header [data-slot=navigation-menu-trigger]");
+  test.skip(!(await trigger.count()), "Optional Pro menu unavailable");
+  await expect(page.locator("header astro-island:not([ssr]) [data-slot=navigation-menu-trigger]")).toBeVisible();
+  // The unwanted ring lasts only until the menu takes focus. Sample it at the focus event.
+  await trigger.evaluate((el) => {
+    el.addEventListener("focus", () => { el.dataset.hoverShadow = getComputedStyle(el).boxShadow; }, { once: true });
+  });
+  await trigger.hover();
+  await expect(page.locator("[data-slot=mega-menu]")).toBeVisible();
+  await expect(trigger).toHaveAttribute("data-hover-shadow", /^(?!.*2px).+$/);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveCSS("box-shadow", /2px/);
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toHaveCSS("box-shadow", /2px/);
+});
+
 test("components menu centers charts and blocks and closes with Escape", async ({ page }) => {
   await page.goto("/");
   const trigger = page.locator("header [data-slot=navigation-menu-trigger]");
@@ -101,18 +145,19 @@ test("gallery, calendar and keyboard demo work on a narrow localized page", asyn
   await expect(grid.locator('[tabindex="0"]')).toHaveCount(1);
 });
 
-test("header divider follows page scroll without moving the content", async ({ page }) => {
+test("header blur follows page scroll without moving the content", async ({ page }) => {
   await page.goto("/docs/button/");
   const header = page.locator("[data-site-header]");
-  const clear = "rgba(0, 0, 0, 0)";
-  await expect(header).toHaveCSS("border-bottom-color", clear);
+  const edge = () => header.evaluate(el => getComputedStyle(el, "::after").backdropFilter);
+  await expect.poll(edge).toBe("none");
   const height = (await header.boundingBox())!.height;
   await page.evaluate(() => window.scrollTo(0, 120));
   await expect(header).toHaveAttribute("data-scrolled", "");
-  await expect(header).not.toHaveCSS("border-bottom-color", clear);
+  await expect.poll(edge).toContain("blur");
+  await expect(header).toHaveCSS("view-transition-name", "none");
   expect((await header.boundingBox())!.height).toBe(height);
   await page.evaluate(() => window.scrollTo(0, 0));
-  await expect(header).toHaveCSS("border-bottom-color", clear);
+  await expect.poll(edge).toBe("none");
 });
 
 test("accent previews stay local and keyboard selection persists", async ({ page }) => {
@@ -142,6 +187,18 @@ test("accent previews stay local and keyboard selection persists", async ({ page
   await expect(root).not.toHaveAttribute("data-accent");
 });
 
+test("the docs canvas follows system appearance until a theme is chosen", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
+  await page.goto("/docs/button/");
+  const body = page.locator("body");
+  await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(body).toHaveCSS("background-color", "rgb(14, 14, 13)");
+  await expect(page.locator("[data-site-header]")).toHaveCSS("background-color", "rgb(14, 14, 13)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).not.toHaveClass(/\bdark\b/);
+});
+
 test("mobile palette supports dark mode and reduced motion", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -151,7 +208,69 @@ test("mobile palette supports dark mode and reduced motion", async ({ page }) =>
   await expect(palette).toBeInViewport({ ratio: 1 });
   await palette.getByRole("radio", { name: "深色" }).click();
   await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(page.locator("html")).toHaveClass(/\bdark\b/);
   await palette.getByRole("radio", { name: "紫" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "violet");
   await expect(palette.locator(".accent-scene g").first()).toHaveCSS("transition-duration", "0s");
+});
+
+test("a custom accent previews locally, survives a reload and resets with a preset", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const trigger = page.locator("header astro-island:not([ssr]) .accent-trigger");
+  const palette = page.locator("[data-slot=popover-content]");
+  const custom = palette.getByRole("button", { name: "Custom colour" });
+  const hex = palette.getByLabel("Hex colour");
+  await trigger.click();
+  await custom.click();
+  await expect(palette).toBeInViewport({ ratio: 1 });
+  for (const [value, ink] of [["ffffff", "black"], ["127b75", "white"]]) {
+    await hex.fill(value);
+    await hex.press("Enter");
+    await expect(palette.locator(".accent-scene")).toHaveCSS("--picked-ink", ink);
+    await expect(page.locator("html")).not.toHaveAttribute("data-accent");
+  }
+  await palette.getByRole("button", { name: "Apply" }).click();
+  await expect(custom).toBeFocused();
+  await expect(page.locator("html")).toHaveCSS("--picked", "#127b75");
+  await page.reload();
+  await expect(trigger).toHaveAccessibleName("Accent: #127B75");
+  await expect(page.locator("html")).toHaveCSS("--picked-ink", "white");
+  await trigger.click();
+  await palette.getByRole("radio", { name: "Neutral" }).click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-accent");
+  await expect(page.locator("html")).toHaveCSS("--picked", "");
+});
+
+test("header has one theme picker and honours reduced motion", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/docs/button/");
+  await page.locator(".ashlar-home").hover();
+  await expect(page.locator(".ashlar-home path").first()).toHaveCSS("animation-name", "none");
+  await page.locator("header astro-island:not([ssr]) .accent-trigger").click();
+  await expect(page.getByRole("radiogroup", { name: "Theme", exact: true })).toHaveCount(1);
+});
+
+test("chart guidance links to local examples and exposes the full source", async ({ page }) => {
+  await page.goto("/zh-hant/docs/pie-chart/");
+  await expect(page.locator("#when-to-use a")).toHaveCount(3);
+  await expect(page.locator("#when-to-use a").first()).toHaveAttribute("href", "/zh-hant/docs/bar-chart/");
+  await expect(page.locator("#usage pre")).toContainText("const allocation");
+  const disclosure = page.locator("#example-pie summary");
+  await expect(disclosure).toHaveCSS("list-style-type", "none");
+  await disclosure.press("Enter");
+  await expect(page.locator("#example-pie pre")).toBeVisible();
+});
+
+test("Span briefly assembles on keyboard focus", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/docs/button/");
+  const mark = page.locator(".ashlar-home");
+  await page.keyboard.press("Tab");
+  await mark.focus();
+  await expect(mark.locator("path")).toHaveCount(4);
+  await expect(mark.locator("path").first()).toHaveCSS("animation-name", "assemble");
+  await expect.poll(() => mark.evaluate(el => el.getAnimations({ subtree: true }).every(a => a.playState === "finished"))).toBe(true);
 });

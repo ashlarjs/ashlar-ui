@@ -1,9 +1,8 @@
-import type { JSX } from "@solidjs/web";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 import { CodeBlock, CodeCopyButton } from "@ashlar-ui/ui/components/code-block";
-import { MonitorIcon, CodeIcon, EyeIcon } from "@ashlar-ui/ui/icons";
+import { MonitorIcon, CodeIcon, EyeIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { Demo } from "./demo";
 import { ui, type Locale } from "@/lib/i18n";
 
@@ -21,24 +20,6 @@ export type StudioProps = {
 
 const VIEWPORTS = { fit: "100%", desktop: "1024px", tablet: "768px", mobile: "390px" } as const;
 type Viewport = keyof typeof VIEWPORTS;
-
-const TabletIcon = (p: JSX.SvgSVGAttributes<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" {...p}>
-    <rect x="5" y="3" width="14" height="18" rx="2.5" />
-    <path d="M11 18h2" />
-  </svg>
-);
-const PhoneIcon = (p: JSX.SvgSVGAttributes<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" {...p}>
-    <rect x="7" y="3" width="10" height="18" rx="2.5" />
-    <path d="M11 18h2" />
-  </svg>
-);
-const FitIcon = (p: JSX.SvgSVGAttributes<SVGSVGElement>) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" {...p}>
-    <path d="M4 9V5.5A1.5 1.5 0 0 1 5.5 4H9M15 4h3.5A1.5 1.5 0 0 1 20 5.5V9M20 15v3.5a1.5 1.5 0 0 1-1.5 1.5H15M9 20H5.5A1.5 1.5 0 0 1 4 18.5V15" />
-  </svg>
-);
 
 /**
  * The component page's preview: example tabs and viewport widths over a large stage.
@@ -90,8 +71,8 @@ export default function ComponentStudio(props: StudioProps) {
   }
 
   return (
-    <section id="preview" aria-label={t.preview} class="flex min-w-0 scroll-mt-20 flex-col overflow-hidden rounded-2xl border border-border">
-      <div class="flex h-12 items-center gap-1 border-b border-border px-2.5">
+    <section id="preview" aria-label={t.preview} class="flex min-w-0 scroll-mt-20 flex-col gap-2">
+      <div class="flex h-8 items-center gap-1">
         <button type="button" class={tab} aria-pressed={code() ? "false" : "true"} onClick={() => setCode(false)}>
           <EyeIcon class="size-4" />{t.preview}
         </button>
@@ -109,23 +90,22 @@ export default function ComponentStudio(props: StudioProps) {
             value={viewport()}
             onChange={setViewport}
             options={[
-              { value: "fit", ariaLabel: t.fit, label: <FitIcon /> },
+              { value: "fit", ariaLabel: t.fit, label: <MaximizeIcon /> },
               { value: "desktop", ariaLabel: t.desktop, label: <MonitorIcon /> },
               { value: "tablet", ariaLabel: t.tablet, label: <TabletIcon /> },
-              { value: "mobile", ariaLabel: t.mobile, label: <PhoneIcon /> },
+              { value: "mobile", ariaLabel: t.mobile, label: <SmartphoneIcon /> },
             ]}
           />
         </Show>
         <Show when={!props.pro && entry().source}>
-          <span class="mx-1.5 h-4 w-px bg-border max-sm:hidden" />
           <CodeCopyButton value={source} label={t.copyExample} />
         </Show>
       </div>
       <Show when={code() && !props.pro && entry().source}
         fallback={
-          <div class={cn("studio-stage flex justify-center overflow-auto p-3", props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72")}>
+          <div class={cn("studio-stage flex justify-center overflow-auto rounded-2xl p-3", props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72")}>
             <div
-              class="flex w-full items-center justify-center rounded-xl transition-[max-width] duration-200 ease-out motion-reduce:transition-none data-[framed]:bg-background data-[framed]:shadow-[inset_0_0_0_1px_var(--border)]"
+              class="flex w-full items-center justify-center rounded-xl data-[framed]:bg-background"
               data-framed={viewport() === "fit" ? undefined : ""}
               style={{ "max-width": VIEWPORTS[viewport()] }}
             >
@@ -136,12 +116,12 @@ export default function ComponentStudio(props: StudioProps) {
           </div>
         }
       >
-        <div class={cn("min-w-0 overflow-auto bg-code", props.spacious ? "h-96" : "h-64 sm:h-72")}>
+        <div class={cn("min-w-0 overflow-auto rounded-2xl bg-code", props.spacious ? "h-96" : "h-64 sm:h-72")}>
           <CodeBlock code={source()} language="tsx" lineNumbers copyable={false} class="rounded-none shadow-none" />
         </div>
       </Show>
       <Show when={tooltip()}>
-        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-border px-3 py-2.5 text-ui-sm text-muted-foreground">
+        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 px-3 py-2.5 text-ui-sm text-muted-foreground">
           <label class="flex items-center gap-2">{t.tooltipPlacement}
             <select class={field} value={side()} onChange={(e) => setSide(e.currentTarget.value as ReturnType<typeof side>)}>
               <option value="top">{t.tooltipTop}</option>
@@ -160,8 +140,8 @@ export default function ComponentStudio(props: StudioProps) {
         </div>
       </Show>
       <Show when={props.entries.length > 1}>
-        <div class="flex items-center gap-3 border-t border-border p-2.5">
-          <span class="ps-2 text-ui-sm font-medium text-muted-foreground max-sm:hidden">{t.examples}</span>
+        <div class="flex items-center gap-3">
+          <span class="ps-1 text-ui-sm font-medium text-muted-foreground max-sm:hidden">{t.examples}</span>
           <div role="radiogroup" onKeyDown={moveExample} aria-label={t.example} class="flex min-w-0 flex-1 items-center gap-0.5 overflow-x-auto scroll-fade-x [scrollbar-width:none]">
             <For each={props.entries}>
               {(e) => (
@@ -184,7 +164,7 @@ export default function ComponentStudio(props: StudioProps) {
         </div>
       </Show>
       <Show when={entry().description}>
-        <p class="border-t border-border px-4 py-3 text-ui text-muted-foreground">{entry().description}</p>
+        <p class="px-1 pt-1 text-ui text-muted-foreground">{entry().description}</p>
       </Show>
     </section>
   );

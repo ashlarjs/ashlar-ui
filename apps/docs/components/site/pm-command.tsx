@@ -22,7 +22,7 @@ function convert(cmd: string, pm: Manager): string {
 export default function PmCommand(props: { command: string }) {
   return (
     <CommandGroup
-      class="not-typeset"
+      class="not-typeset bg-shell shadow-none [&_[role=tabpanel]>div]:bg-transparent [&_[role=tabpanel]>div]:shadow-none"
       storageKey="package-manager"
       items={MANAGERS.map((m) => ({ value: m, command: convert(props.command, m) }))}
     />

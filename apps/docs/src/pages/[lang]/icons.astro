@@ -1,0 +1,10 @@
+---
+import Icons from "../icons.astro";
+import { PREFIXED } from "@/lib/i18n";
+
+export function getStaticPaths() {
+  return PREFIXED.map((lang) => ({ params: { lang } }));
+}
+---
+
+<Icons />

@@ -17,9 +17,9 @@ const numbered = Astro.props.lineNumbers ?? (!!title && lines > 3);
 const html = await highlight(code, lang);
 ---
 
-<figure data-slot="code-block" class="not-typeset relative overflow-hidden rounded-xl bg-card shadow-raised">
+<figure data-slot="code-block" class="not-typeset relative overflow-hidden rounded-xl bg-shell">
   {title ? (
-    <figcaption class="flex h-10 items-center gap-2 border-b border-border ps-2 pe-1">
+    <figcaption class="flex h-10 items-center gap-2 ps-2 pe-1">
       <span class="flex h-6 items-center gap-1.5 rounded-md bg-fill-hover px-2 font-mono text-ui-xs">
         <FileIcon class="size-3.5 text-muted-foreground" />{title}
       </span>

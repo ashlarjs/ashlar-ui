@@ -1,4 +1,4 @@
-import { onSettled, type Component } from "solid-js";
+import { createSignal, onSettled, type Component } from "solid-js";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -74,6 +74,15 @@ export default function ComponentsMenu(props: {
         };
       }),
     }));
+  // Kobalte focuses the trigger before opening on hover. That scripted focus
+  // can match :focus-visible until the panel takes focus. Escape may come from the portal.
+  const [pointerFocus, setPointerFocus] = createSignal(false);
+  onSettled(() => {
+    const keyboard = () => setPointerFocus(false);
+    document.addEventListener("keydown", keyboard, true);
+    return () => document.removeEventListener("keydown", keyboard, true);
+  });
+
   // Only warm the first panel. Demo loads the other categories when they are mounted.
   const initial = props.categories[0];
   const preload = () => {
@@ -84,9 +93,13 @@ export default function ComponentsMenu(props: {
       <NavigationMenuItem>
         <NavigationMenuTrigger
           aria-current={props.current ? "page" : undefined}
-          onPointerEnter={preload}
+          data-pointer-focus={pointerFocus() ? "" : undefined}
+          onPointerEnter={() => {
+            setPointerFocus(true);
+            preload();
+          }}
           onFocus={preload}
-          class="h-8 gap-1 rounded-lg px-3 text-ui text-muted-foreground hover:bg-transparent hover:text-foreground data-expanded:bg-secondary data-expanded:text-foreground aria-[current=page]:bg-secondary aria-[current=page]:text-foreground"
+          class="h-8 gap-1 rounded-lg px-3 text-ui text-muted-foreground hover:bg-transparent hover:text-foreground data-pointer-focus:focus-visible:ring-0 data-expanded:bg-secondary data-expanded:text-foreground aria-[current=page]:bg-transparent aria-[current=page]:data-expanded:bg-secondary aria-[current=page]:text-foreground"
         >
           {props.label}
         </NavigationMenuTrigger>
@@ -95,7 +108,7 @@ export default function ComponentsMenu(props: {
             categories={categories()}
             all={props.all}
             locale={props.locale}
-            class="max-h-[calc(100svh-6rem)] overflow-y-auto overscroll-contain [&>div:first-child]:min-h-fit [&_[data-slot=mega-menu-categories]]:border-e [&_[data-slot=mega-menu-categories]]:border-border [&_[data-slot=mega-menu-categories]]:pe-2"
+            class="max-h-[calc(100svh-6rem)] overflow-y-auto overscroll-contain [&>div:first-child]:min-h-fit [&_[data-slot=mega-menu-categories]]:pe-2"
             previewScale={0.62}
             rows={3}
             defaultCategory={initial?.id}

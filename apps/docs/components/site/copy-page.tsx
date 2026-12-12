@@ -25,16 +25,15 @@ export default function CopyPage(props: { markdownUrl: string; pageUrl: string; 
   const prompt = () => encodeURIComponent(`Read ${props.pageUrl} so I can ask questions about it.`);
 
   return (
-    <div class="inline-flex shrink-0 rounded-control-md shadow-raised">
-      <Button size="sm" variant="ghost" onClick={copy} class="rounded-e-none font-medium">
+    <div class="inline-flex shrink-0 rounded-control-md text-muted-foreground">
+      <Button size="sm" variant="ghost" onClick={copy} class="font-medium">
         <Show when={done()} fallback={<CopyIcon data-icon="inline-start" />}>
           <CheckIcon data-icon="inline-start" />
         </Show>
         {done() ? t.copied : t.copyPage}
       </Button>
-      <span class="w-px self-stretch bg-border" />
       <Menu align="end">
-        <MenuTrigger as={Button} size="icon-sm" variant="ghost" aria-label={t.morePageActions} class="rounded-s-none">
+        <MenuTrigger as={Button} size="icon-sm" variant="ghost" aria-label={t.morePageActions}>
           <ChevronDownIcon />
         </MenuTrigger>
         <MenuContent class="w-56">
