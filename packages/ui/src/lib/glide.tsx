@@ -1,7 +1,6 @@
-import { animate } from "motion";
 import { onSettled } from "solid-js";
 import { cn } from "./utils";
-import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion, SPRING_THUMB } from "./motion";
+import { DURATION, FADE_REDUCED, reducedMotion } from "./motion";
 
 /*
  * Input-aware motion. The same change moves differently depending on what caused it:
@@ -72,39 +71,57 @@ export function boxIn(el: HTMLElement, container: HTMLElement): Box {
   return { x, y, width: el.offsetWidth, height: el.offsetHeight };
 }
 
-const running = new WeakMap<HTMLElement, { stop(): void }>();
+const running = new WeakMap<HTMLElement, Animation>();
+const fades = new WeakMap<HTMLElement, Animation>();
+const GLIDE_MS = 280;
+const EASE_OUT_CSS = "cubic-bezier(0.22, 1, 0.36, 1)";
 
-function snap(el: HTMLElement, to: Box) {
-  running.get(el)?.stop();
-  running.set(el, animate(el, { x: to.x, y: to.y, width: `${to.width}px`, height: `${to.height}px` }, { duration: 0 }));
+function place(el: HTMLElement, to: Box) {
+  el.style.transform = `translate(${to.x}px, ${to.y}px)`;
+  el.style.width = `${to.width}px`;
+  el.style.height = `${to.height}px`;
+}
+
+function fade(el: HTMLElement, opacity: number) {
+  const from = getComputedStyle(el).opacity;
+  fades.get(el)?.cancel();
+  el.style.opacity = String(opacity);
+  if (from === String(opacity)) return;
+  fades.set(el, el.animate([{ opacity: from }, { opacity }], { duration: reducedMotion() ? FADE_REDUCED.duration * 1000 : DURATION.instant * 1000, easing: EASE_OUT_CSS }));
 }
 
 /**
  * Moves one shared surface (a highlight, indicator or thumb) to a box.
  * - `appear`: it was hidden, so it snaps into place and fades in.
- * - `jump`: it snaps (keyboard moves, layout shifts).
- * - `glide`: it springs there on `SPRING_THUMB`, retargeting from wherever it is.
- * Under reduced motion every move is a jump.
+ * - `jump`: it snaps (keyboard sweeps, layout shifts).
+ * - `glide`: it eases there from wherever it is on screen right now, so a move that interrupts
+ *   another carries on from the current spot, with no leftover velocity to overshoot.
+ * Under reduced motion every move is a jump. Plain WAAPI, so the final place is also the inline
+ * style and nothing has to keep running.
  */
 export function moveSurface(el: HTMLElement, to: Box, how: "appear" | "jump" | "glide") {
   if (how === "appear") {
-    snap(el, to);
-    void animate(el, { opacity: 1 }, reducedMotion() ? FADE_REDUCED : { duration: DURATION.instant, ease: EASE_OUT });
+    running.get(el)?.cancel();
+    place(el, to);
+    fade(el, 1);
     return;
   }
-  el.style.opacity = "1";
+  if (el.style.opacity !== "1") fade(el, 1);
   if (how === "jump" || reducedMotion()) {
-    snap(el, to);
+    running.get(el)?.cancel();
+    place(el, to);
     return;
   }
-  running.get(el)?.stop();
-  // Snaps go through animate() too, so motion's own x/y never goes stale.
-  running.set(el, animate(el, { x: to.x, y: to.y, width: `${to.width}px`, height: `${to.height}px` }, SPRING_THUMB));
+  const cs = getComputedStyle(el);
+  const from = { transform: cs.transform === "none" ? "translate(0px, 0px)" : cs.transform, width: cs.width, height: cs.height };
+  running.get(el)?.cancel();
+  place(el, to);
+  running.set(el, el.animate([from, { transform: el.style.transform, width: el.style.width, height: el.style.height }], { duration: GLIDE_MS, easing: EASE_OUT_CSS }));
 }
 
 /** Fades a shared surface out where it stands. */
 export function hideSurface(el: HTMLElement) {
-  void animate(el, { opacity: 0 }, reducedMotion() ? FADE_REDUCED : { duration: DURATION.instant, ease: EASE_OUT });
+  fade(el, 0);
 }
 
 /**
