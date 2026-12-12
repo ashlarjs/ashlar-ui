@@ -205,12 +205,13 @@ const SELECT_WIDTH = 44;
 const DEFAULT_COLUMN_WIDTH = 160;
 const DRAG_THRESHOLD = 4;
 
-/** A soft shade on the start side of the first end-pinned column, while content runs under it. */
+/** A hairline on the inner side of the first end-pinned column, while content runs under it. */
 const pinnedEndEdgeClass =
-  "before:pointer-events-none before:absolute before:inset-y-0 before:-start-4 before:hidden before:w-4 before:bg-linear-to-l before:from-foreground/6 before:to-transparent rtl:before:bg-linear-to-r in-data-scrolled-end:before:block";
+  "in-data-scrolled-end:shadow-[inset_1px_0_0_var(--border)] rtl:in-data-scrolled-end:shadow-[inset_-1px_0_0_var(--border)]";
 
+/** A hairline on the inner side of the last start-pinned column, while content runs under it. */
 const pinnedEdgeClass =
-  "after:pointer-events-none after:absolute after:inset-y-0 after:-end-4 after:hidden after:w-4 after:bg-linear-to-r after:from-foreground/6 after:to-transparent rtl:after:bg-linear-to-l in-data-scrolled-start:after:block";
+  "in-data-scrolled-start:shadow-[inset_-1px_0_0_var(--border)] rtl:in-data-scrolled-start:shadow-[inset_1px_0_0_var(--border)]";
 
 const collator = new Intl.Collator(undefined, { numeric: true, sensitivity: "base" });
 

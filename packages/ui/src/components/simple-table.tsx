@@ -231,7 +231,7 @@ const cellPinned =
   "data-pinned:sticky data-pinned:z-10 data-pinned:has-[:focus-visible]:z-30 data-pinned:bg-(--table-bg) group-hover/table-row:data-pinned:bg-(--table-hover) group-data-[state=selected]/table-row:data-pinned:bg-(--table-selected) data-[pinned=start]:start-(--pin-offset,0px) data-[pinned=end]:end-(--pin-offset,0px)";
 
 const cellPinnedEdge =
-  "data-pinned-edge:after:pointer-events-none data-pinned-edge:after:absolute data-pinned-edge:after:inset-y-0 data-pinned-edge:after:hidden data-pinned-edge:after:w-4 data-[pinned=start]:data-pinned-edge:after:-end-4 data-[pinned=start]:data-pinned-edge:after:bg-linear-to-r data-[pinned=start]:data-pinned-edge:after:from-foreground/6 data-[pinned=start]:data-pinned-edge:after:to-transparent data-[pinned=end]:data-pinned-edge:after:-start-4 data-[pinned=end]:data-pinned-edge:after:bg-linear-to-l data-[pinned=end]:data-pinned-edge:after:from-foreground/6 data-[pinned=end]:data-pinned-edge:after:to-transparent in-data-scrolled-start:data-[pinned=start]:data-pinned-edge:after:block in-data-scrolled-end:data-[pinned=end]:data-pinned-edge:after:block";
+  "in-data-scrolled-start:data-[pinned=start]:shadow-[inset_-1px_0_0_var(--border)] rtl:in-data-scrolled-start:data-[pinned=start]:shadow-[inset_1px_0_0_var(--border)] in-data-scrolled-end:data-[pinned=end]:shadow-[inset_1px_0_0_var(--border)] rtl:in-data-scrolled-end:data-[pinned=end]:shadow-[inset_-1px_0_0_var(--border)]";
 
 const pinnedClasses = (pinned: "start" | "end" | undefined, edge: boolean | undefined) =>
   cn(pinned && cellPinned, pinned && edge && cellPinnedEdge);
