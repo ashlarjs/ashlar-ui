@@ -52,10 +52,10 @@ export const MenuTrigger = KMenu.Trigger;
 
 /** Shared by Menu and ContextMenu popups. */
 export const menuPopupClass =
-  "z-50 max-h-(--kb-popper-content-available-height) min-w-44 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1 bg-popover text-popover-foreground shadow-surface outline-none " + popupMotion;
+  "z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1.5 bg-popover text-popover-foreground shadow-surface outline-none " + popupMotion;
 
 const itemClass =
-  "relative flex min-h-6.5 cursor-default items-center gap-2 rounded-inner px-2 py-px text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 data-highlighted:bg-secondary [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-highlighted:[&_svg]:text-foreground";
+  "relative flex min-h-8 cursor-default items-center gap-2.5 rounded-inner px-2.5 py-1 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 data-highlighted:bg-secondary [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-highlighted:[&_svg]:text-foreground";
 
 export function MenuContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
   const rest = omit(props, "class");
@@ -91,7 +91,7 @@ export function MenuItem(props: MenuItemProps) {
       data-variant={props.variant ?? "default"}
       class={cn(
         itemClass,
-        props.inset && "ps-7.5",
+        props.inset && "ps-9",
         "data-[variant=destructive]:text-destructive-text data-[variant=destructive]:data-highlighted:bg-destructive/8 data-[variant=destructive]:[&_svg]:text-destructive-text/80",
         props.class,
       )}
@@ -103,7 +103,7 @@ export function MenuItem(props: MenuItemProps) {
 /** A menu row that is a real link: it navigates with the browser, and modified clicks open a tab. */
 export function MenuLinkItem(props: KobalteAttrs<JSX.AnchorHTMLAttributes<HTMLAnchorElement>> & ItemExtras & { inset?: boolean }) {
   const rest = omit(props, "class", "inset");
-  return <KMenu.Item as="a" data-slot="menu-link-item" class={cn(itemClass, props.inset && "ps-7.5", props.class)} {...(rest as any)} />;
+  return <KMenu.Item as="a" data-slot="menu-link-item" class={cn(itemClass, props.inset && "ps-9", props.class)} {...(rest as any)} />;
 }
 
 export type MenuCheckboxItemProps = KobalteAttrs<Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange" | "onSelect">> &
@@ -116,14 +116,20 @@ export type MenuCheckboxItemProps = KobalteAttrs<Omit<JSX.HTMLAttributes<HTMLDiv
 export function MenuCheckboxItem(props: MenuCheckboxItemProps) {
   const rest = omit(props, "class", "children");
   return (
-    <KMenu.CheckboxItem data-slot="menu-checkbox-item" class={cn(itemClass, "ps-7.5", props.class)} closeOnSelect={false} {...rest}>
-      <span class="absolute start-2 flex size-4 items-center justify-center">
-        <KMenu.ItemIndicator class="data-expanded:animate-in data-expanded:zoom-in-50 data-expanded:fade-in-0 data-expanded:duration-quick">
-          <CheckIcon class="text-foreground!" />
-        </KMenu.ItemIndicator>
-      </span>
+    <KMenu.CheckboxItem data-slot="menu-checkbox-item" class={cn(itemClass, props.class)} closeOnSelect={false} {...rest}>
       {props.children}
+      <MenuCheck />
     </KMenu.CheckboxItem>
+  );
+}
+
+/* Checkbox and radio items show their state at the end of the row, where it doesn't push every
+   label in the menu sideways; both use a check, as a menu choice reads the same either way. */
+function MenuCheck() {
+  return (
+    <KMenu.ItemIndicator class="ms-auto flex size-4 shrink-0 items-center justify-center ps-0 data-expanded:animate-in data-expanded:zoom-in-50 data-expanded:fade-in-0 data-expanded:duration-quick">
+      <CheckIcon class="text-foreground!" />
+    </KMenu.ItemIndicator>
   );
 }
 
@@ -150,11 +156,9 @@ export function MenuRadioGroup(props: MenuRadioGroupProps) {
 export function MenuRadioItem(props: KobalteAttrs<Omit<JSX.HTMLAttributes<HTMLDivElement>, "onSelect">> & ItemExtras & { value: string }) {
   const rest = omit(props, "class", "children");
   return (
-    <KMenu.RadioItem data-slot="menu-radio-item" class={cn(itemClass, "ps-7.5", props.class)} closeOnSelect={false} {...rest}>
-      <span class="absolute start-2 flex size-4 items-center justify-center">
-        <KMenu.ItemIndicator class="size-2 rounded-full bg-foreground data-expanded:animate-in data-expanded:zoom-in-0 data-expanded:duration-quick" />
-      </span>
+    <KMenu.RadioItem data-slot="menu-radio-item" class={cn(itemClass, props.class)} closeOnSelect={false} {...rest}>
       {props.children}
+      <MenuCheck />
     </KMenu.RadioItem>
   );
 }
@@ -171,7 +175,7 @@ export function MenuGroup(props: { children: JSX.Element; class?: string }) {
 export function MenuLabel(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & { inset?: boolean }) {
   const inGroup = useContext(MenuInGroupContext);
   const rest = omit(props, "class", "inset");
-  const cls = () => cn("px-2 pt-1.5 pb-1 text-ui-sm text-muted-foreground", props.inset && "ps-7.5", props.class);
+  const cls = () => cn("px-2.5 pt-2 pb-1 text-ui-sm text-muted-foreground", props.inset && "ps-9", props.class);
   return (
     <Show when={inGroup} fallback={<div data-slot="menu-label" role="presentation" class={cls()} {...(rest as JSX.HTMLAttributes<HTMLDivElement>)} />}>
       <KMenu.GroupLabel as="div" data-slot="menu-label" class={cls()} {...(rest as any)} />
@@ -180,7 +184,7 @@ export function MenuLabel(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>
 }
 
 export function MenuSeparator(props: { class?: string }) {
-  return <KMenu.Separator data-slot="menu-separator" class={cn("mx-2 my-1 h-px border-0 bg-border", props.class)} />;
+  return <KMenu.Separator data-slot="menu-separator" class={cn("-mx-1.5 my-1.5 h-px border-0 bg-border", props.class)} />;
 }
 
 export function MenuShortcut(props: JSX.HTMLAttributes<HTMLSpanElement>) {
