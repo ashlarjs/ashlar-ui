@@ -149,4 +149,13 @@ Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) a
 | Badge, Tag | A changed count rolls; a removed tag shrinks out. | `itemExitMotion` | ◻ |
 | Table | Rows highlight instantly; sorted rows slide to their new place (off while virtualised). | `duration-calm` | ◻ |
 | Number ticker, Animated number | Digits roll from the current value. | Digit wheel | ✓ |
+| Value flash | The background flashes in the success or destructive tone on a rise or a fall and fades out; a new change restarts it. | 900ms `ease-ash`; colour only, so it also plays under reduced motion | ✓ |
+
+### Effects
+
+| Component | Motion | Values | Status |
+| --- | --- | --- | --- |
+| Aurora | Blurred colour clouds drift on slow loops and pause off screen; reduced: still. | 18s loops, each cloud a little slower | ✓ |
+| Spotlight | A light follows the pointer and brightens the nearest border; it fades in on hover and out on leave; touch never shows it. | Fade `duration-calm`; no easing on the follow | ✓ |
+| Border beam | A streak travels around the border; reduced: the whole ring glows still. | 6s per lap, linear | ✓ |
 
