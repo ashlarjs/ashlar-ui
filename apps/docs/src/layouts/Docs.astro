@@ -18,11 +18,11 @@ const hasToc = toc && toc.length > 1;
       <Sidebar />
       <main data-docs-main class="min-w-0 flex-1 bg-background">
         {hasToc && (
-          <div data-docs-toc class="sticky top-14 z-30 bg-background px-2 min-[70rem]:hidden">
-            <TocPopover client:load title={title} items={toc} locale={getLocale(Astro.url)} />
+          <div data-docs-toc class="sticky top-14 z-30 bg-background px-2 lg:hidden">
+            <TocPopover client:media="(width < 64rem)" title={title} items={toc} locale={getLocale(Astro.url)} />
           </div>
         )}
-        {hasToc && <TocFloating client:media="(min-width: 70rem) and (max-width: 79.999rem)" items={toc} locale={getLocale(Astro.url)} />}
+        {hasToc && <TocFloating client:media="(64rem <= width < 80rem)" items={toc} locale={getLocale(Astro.url)} />}
         <slot />
       </main>
     </div>

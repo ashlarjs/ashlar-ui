@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 for (const [url, width, target] of [
   ["/docs/button/", 360, "usage"],
   ["/docs/installation/", 390, "add-the-theme"],
-  ["/zh-hant/docs/button/", 1024, "examples"],
+  ["/zh-hant/docs/button/", 1023, "examples"],
 ] as const) {
   test(`outline stays below the header on ${url} at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 812 });
@@ -60,4 +60,20 @@ test("medium widths reveal the floating outline from the keyboard", async ({ pag
   await expect(page.locator("[data-slot=floating-outline-panel] a:focus")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
+});
+
+test("Highlight shows only one outline after resizing with the popover open", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 840 });
+  await page.goto("/docs/highlight/#example-grid");
+  await page.locator("[data-docs-toc] astro-island:not([ssr]) button").click();
+  const popup = page.locator('[data-slot="outline-popover-content"]');
+  await expect(popup).toBeVisible();
+  for (const width of [1440, 1280, 1279, 1024, 390]) {
+    await page.setViewportSize({ width, height: 840 });
+    await expect(popup).toBeHidden();
+    const active = page.locator('[data-docs-toc]:visible, main > astro-island > [data-slot="floating-outline"]:visible, main aside [data-slot="outline"]:visible');
+    await expect(active).toHaveCount(1);
+    if (width >= 1024) await expect(page.locator("[data-docs-toc]")).toBeHidden();
+    if (width >= 1280) await expect(active).toHaveAttribute("data-slot", "outline");
+  }
 });

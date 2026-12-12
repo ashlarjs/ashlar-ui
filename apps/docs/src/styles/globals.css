@@ -248,7 +248,7 @@ main :is(h1, h2):not(astro-island *) {
 }
 
 /* The narrow outline shares the header surface. Keep anchors below both rows. */
-@media (width < 70rem) {
+@media (width < 64rem) {
   [data-has-toc] [data-site-header]::after { display: none; }
   [data-docs-toc] [data-slot="outline-popover"] > button {
     height: 2.5rem;
@@ -274,22 +274,5 @@ main :is(h1, h2):not(astro-island *) {
   }
   [data-has-toc] :is(.scroll-mt-20, .typeset :is(h2, h3, h4)[id]) {
     scroll-margin-top: 7rem;
-  }
-}
-
-/* The courses separate along their cuts, then settle back into one silhouette. */
-@media (prefers-reduced-motion: no-preference) {
-  .ashlar-home [data-ashlar-mark] { overflow: visible; }
-  .ashlar-home:is(:hover, :focus-visible) [data-ashlar-mark] > path {
-    animation: assemble 560ms cubic-bezier(.22, .8, .3, 1) both;
-  }
-  .ashlar-home path:nth-child(1) { --shift: translate(0, -5px); }
-  .ashlar-home path:nth-child(2) { --shift: translate(-4px, 0); }
-  .ashlar-home path:nth-child(3) { --shift: translate(4px, 0); }
-  .ashlar-home path:nth-child(4) { --shift: translate(0, 3px); }
-  @keyframes assemble {
-    0%, 100% { transform: none; }
-    34% { transform: var(--shift); }
-    76% { transform: translateY(.6px); }
   }
 }

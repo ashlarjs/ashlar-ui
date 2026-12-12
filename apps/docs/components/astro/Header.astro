@@ -2,7 +2,7 @@
 import AccentMenu from "@/components/site/accent-menu";
 import MobileNav from "@/components/site/mobile-nav";
 import Search from "@/components/site/search";
-import { AshlarMark } from "@/components/site/logo";
+import spanMark from "../../../../assets/brand/ashlar-motion.svg?raw";
 import { GithubIcon } from "@ashlar-ui/ui/icons";
 import { COMPONENTS_HREF, REPO_URL } from "@/lib/pages";
 import { navGroups } from "@/lib/nav";
@@ -78,7 +78,7 @@ const iconLink =
     href={localize("/", locale)}
     class="ashlar-home -ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-base font-semibold tracking-tight outline-none focus-visible:ring-2 focus-visible:ring-ring"
   >
-    <AshlarMark size={20} class="text-foreground" />
+    <span transition:persist="span-mark" aria-hidden="true" class="-mx-1 size-8 shrink-0" set:html={spanMark} />
     <span class="max-[320px]:sr-only">AshlarUI</span>
   </a>
   <nav aria-label={t.docs} class="xl:ms-4 flex items-center gap-0.5 max-lg:hidden">
@@ -133,8 +133,16 @@ const iconLink =
   let session: Promise<{ user?: unknown } | null> | undefined;
   document.addEventListener("astro:page-load", () => {
     updateScrolled();
-    // Only the menu island survives the swap. Its selected state belongs to the new header.
     const header = document.querySelector<HTMLElement>("[data-site-header]");
+    // Replay the SVG's own timeline. A short pass over the link still finishes the motion.
+    const home = header?.querySelector<HTMLElement>(".ashlar-home");
+    const replay = () => {
+      const parts = home?.querySelector("svg")?.getAnimations({ subtree: true }) ?? [];
+      if (parts.some(part => part.playState === "running")) return;
+      for (const part of parts) part.play();
+    };
+    home?.addEventListener("pointerenter", replay);
+    home?.addEventListener("focus", () => { if (home.matches(":focus-visible")) replay(); });
     const trigger = header?.querySelector("[data-slot=navigation-menu-trigger]");
     if (header?.dataset.section === "components") trigger?.setAttribute("aria-current", "page");
     else trigger?.removeAttribute("aria-current");

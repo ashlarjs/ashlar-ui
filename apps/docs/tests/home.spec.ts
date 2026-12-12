@@ -264,13 +264,24 @@ test("chart guidance links to local examples and exposes the full source", async
   await expect(page.locator("#example-pie pre")).toBeVisible();
 });
 
-test("Span briefly assembles on keyboard focus", async ({ page }) => {
+test("the header mark completes a staggered assembly and replays on hover and focus", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/docs/button/");
   const mark = page.locator(".ashlar-home");
+  const animations = () => mark.evaluate(el => el.getAnimations({ subtree: true }).map(a => a.playState));
+  const finished = () => expect.poll(animations).toEqual(Array(4).fill("finished"));
+  await expect(mark.locator("path")).toHaveCount(4);
+  await expect(mark.locator("path").first()).toHaveCSS("animation-name", "ashlar-assemble");
+  const endTimes = await mark.evaluate(el => el.getAnimations({ subtree: true })
+    .map(a => Math.round(Number(a.effect!.getComputedTiming().endTime))).sort((a, b) => a - b));
+  expect(endTimes).toEqual([1180, 1240, 1300, 1360]);
+  await finished();
+  await mark.hover();
+  await expect.poll(animations).toContain("running");
+  await page.mouse.move(400, 200);
+  await finished();
   await page.keyboard.press("Tab");
   await mark.focus();
-  await expect(mark.locator("path")).toHaveCount(4);
-  await expect(mark.locator("path").first()).toHaveCSS("animation-name", "assemble");
-  await expect.poll(() => mark.evaluate(el => el.getAnimations({ subtree: true }).every(a => a.playState === "finished"))).toBe(true);
+  await expect.poll(animations).toContain("running");
+  await finished();
 });
