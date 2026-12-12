@@ -140,6 +140,8 @@ export type TableProps<T> = {
   sort?: SortState;
   defaultSort?: SortState;
   onSortChange?: (sort: SortState) => void;
+  /** Keep rows in the order given: a header click only reports the new sort (server-sorted or grouped data). */
+  manualSorting?: boolean;
 
   resizable?: boolean;
   minColumnWidth?: number;
@@ -546,7 +548,7 @@ export function Table<T>(props: TableProps<T>) {
   const sortedRows = createMemo(() => {
     const s = sort();
     const list = rows();
-    if (!s) return list;
+    if (!s || props.manualSorting) return list;
     const column = untrack(columnByKey).get(s.key);
     if (!column) return list;
     const read = column.sortValue ?? ((row: T) => readValue(row, column));
