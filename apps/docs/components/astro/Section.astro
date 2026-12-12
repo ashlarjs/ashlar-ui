@@ -1,0 +1,9 @@
+---
+type Props = { id: string; title: string };
+const { id, title } = Astro.props;
+---
+
+<section id={id} class="flex scroll-mt-16 flex-col gap-4">
+  <h2 class="text-xl font-semibold tracking-tight"><a href={`#${id}`} class="outline-none hover:underline">{title}</a></h2>
+  <slot />
+</section>

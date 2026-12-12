@@ -1,0 +1,35 @@
+---
+import { CodeCopyButton } from "@ashlar-ui/ui/components/code-block";
+import { FileIcon } from "@ashlar-ui/ui/icons";
+import { highlight } from "@/lib/highlight";
+
+type Props = {
+  code: string;
+  lang?: string;
+  /** File name shown in a tab above the code. */
+  title?: string;
+  /** Line numbers; on by default for files with a title and more than 3 lines. */
+  lineNumbers?: boolean;
+};
+const { code, lang = "tsx", title } = Astro.props;
+const lines = code.trim().split("\n").length;
+const numbered = Astro.props.lineNumbers ?? (!!title && lines > 3);
+const html = await highlight(code, lang);
+---
+
+<figure data-slot="code-block" class="not-typeset relative overflow-hidden rounded-xl bg-card shadow-raised">
+  {title ? (
+    <figcaption class="flex h-10 items-center gap-2 border-b border-border ps-2 pe-1">
+      <span class="flex h-6 items-center gap-1.5 rounded-md bg-fill-hover px-2 font-mono text-ui-xs">
+        <FileIcon class="size-3.5 text-muted-foreground" />{title}
+      </span>
+      <span class="ms-auto rounded-sm px-1.5 font-mono text-ui-2xs text-muted-foreground shadow-chip">{lang}</span>
+      <CodeCopyButton client:visible value={code.trim()} label="Copy code" />
+    </figcaption>
+  ) : (
+    <div class="absolute end-1.5 top-1.5 z-10">
+      <CodeCopyButton client:visible value={code.trim()} label="Copy code" />
+    </div>
+  )}
+  <div class:list={["overflow-x-auto px-4 py-3.5", !title && "pe-12", numbered && "line-numbers"]} set:html={html} />
+</figure>

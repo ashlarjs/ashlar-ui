@@ -1,0 +1,21 @@
+---
+/* App shell for every docs page: header, collapsible sidebar, and the content panel. */
+import Base from "./Base.astro";
+import Header from "@/components/astro/Header.astro";
+import Sidebar from "@/components/astro/Sidebar.astro";
+
+type Props = { title: string; description?: string };
+const { title, description } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <div class="min-h-svh bg-shell">
+    <Header />
+    <div class="flex">
+      <Sidebar />
+      <main data-docs-main class="min-w-0 flex-1 bg-background">
+        <slot />
+      </main>
+    </div>
+  </div>
+</Base>

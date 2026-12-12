@@ -1,0 +1,4899 @@
+{
+ "$schema": "https://ui.shadcn.com/schema/registry.json",
+ "name": "ashlar-ui",
+ "homepage": "https://github.com/ashlarui/ashlar-ui",
+ "items": [
+  {
+   "name": "theme",
+   "type": "registry:style",
+   "title": "Theme",
+   "description": "Shared design tokens for every component: neutral surfaces, translucent fills, ten accent roles, status colours, chart palette, shadows and concentric radii.",
+   "dependencies": [
+    "tw-animate-css"
+   ],
+   "files": [
+    {
+     "path": "packages/tokens/styles/globals.css",
+     "type": "registry:file",
+     "target": "src/styles/ashlar/globals.css"
+    },
+    {
+     "path": "packages/tokens/styles/theme-accents.css",
+     "type": "registry:file",
+     "target": "src/styles/ashlar/theme-accents.css"
+    },
+    {
+     "path": "packages/tokens/styles/typeset.css",
+     "type": "registry:file",
+     "target": "src/styles/ashlar/typeset.css"
+    },
+    {
+     "path": "packages/tokens/styles/motion.css",
+     "type": "registry:file",
+     "target": "src/styles/ashlar/motion.css"
+    }
+   ],
+   "meta": {
+    "category": "Foundations"
+   }
+  },
+  {
+   "name": "utils",
+   "type": "registry:lib",
+   "title": "Utils",
+   "dependencies": [
+    "clsx",
+    "tailwind-merge"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/utils.ts",
+     "type": "registry:lib"
+    }
+   ],
+   "registryDependencies": []
+  },
+  {
+   "name": "motion",
+   "type": "registry:lib",
+   "title": "Motion presets",
+   "dependencies": [
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/motion.ts",
+     "type": "registry:lib"
+    }
+   ],
+   "registryDependencies": []
+  },
+  {
+   "name": "presence",
+   "type": "registry:lib",
+   "title": "Presence",
+   "description": "Holds an overlay's content mounted through its exit animation.",
+   "dependencies": [],
+   "registryDependencies": [
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/presence.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "drawer-motion",
+   "type": "registry:lib",
+   "title": "Drawer motion",
+   "files": [
+    {
+     "path": "packages/ui/src/lib/drawer-motion.ts",
+     "type": "registry:lib"
+    }
+   ],
+   "registryDependencies": [
+    "motion"
+   ]
+  },
+  {
+   "name": "dates",
+   "type": "registry:lib",
+   "title": "Dates",
+   "description": "Local-time date helpers for the scheduling components.",
+   "files": [
+    {
+     "path": "packages/ui/src/lib/dates.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "tint",
+   "type": "registry:lib",
+   "title": "Tint",
+   "description": "Tinted colours for scheduled items.",
+   "files": [
+    {
+     "path": "packages/ui/src/lib/tint.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "recurrence",
+   "type": "registry:lib",
+   "title": "Recurrence",
+   "description": "Repeating-event rules: daily, weekly, monthly and yearly.",
+   "registryDependencies": [
+    "dates"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/recurrence.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "control-size",
+   "type": "registry:lib",
+   "title": "Control size",
+   "files": [
+    {
+     "path": "packages/core/src/control-size.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "icons",
+   "type": "registry:lib",
+   "title": "Icons",
+   "description": "Rounded outline icons on a 24px grid, drawn in the text colour.",
+   "dependencies": [],
+   "registryDependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/icons/index.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/icons.tsx"
+    }
+   ]
+  },
+  {
+   "name": "button",
+   "type": "registry:ui",
+   "title": "Button",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/button.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   },
+   "description": "Triggers an action. Six variants and four control sizes."
+  },
+  {
+   "name": "segmented-control",
+   "type": "registry:ui",
+   "title": "Segmented Control",
+   "dependencies": [
+    "class-variance-authority",
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "control-size"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/segmented-control.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   },
+   "description": "Switches a setting between a few options."
+  },
+  {
+   "name": "separator",
+   "type": "registry:ui",
+   "title": "Separator",
+   "description": "Divides groups of content with a hairline.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/separator.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "label",
+   "type": "registry:ui",
+   "title": "Label",
+   "description": "Names a form control.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/label.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "skeleton",
+   "type": "registry:ui",
+   "title": "Skeleton",
+   "description": "Placeholder shape while content loads.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/skeleton.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "kbd",
+   "type": "registry:ui",
+   "title": "Kbd",
+   "description": "Shows a keyboard key or shortcut.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/kbd.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "spinner",
+   "type": "registry:ui",
+   "title": "Spinner",
+   "description": "Shows that something is working right now.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/spinner.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "loading",
+   "type": "registry:ui",
+   "title": "Loading",
+   "description": "36 loading indicators: rings, dots, bars, grids and orbits, sized, coloured and timed with props.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/loading.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/shared.ts",
+     "type": "registry:ui",
+     "target": "components/ui/loading/shared.ts"
+    },
+    {
+     "path": "packages/ui/src/components/loading/arc.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/arc.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/atom.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/atom.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/blocks.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/blocks.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/bouncing-dots.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/bouncing-dots.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/cascade.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/cascade.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/chevrons.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/chevrons.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/circular-dots.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/circular-dots.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/classic.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/classic.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/classic-v2.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/classic-v2.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/clock.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/clock.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/comet.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/comet.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/compass.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/compass.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/dual.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/dual.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/eclipse.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/eclipse.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/fill.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/fill.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/flip.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/flip.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/gather.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/gather.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/leap.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/leap.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/linear-dots.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/linear-dots.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/loading.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/loading.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/loop.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/loop.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/morph.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/morph.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/orbit.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/orbit.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/phases.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/phases.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/pulse.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/pulse.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/radar.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/radar.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/ring.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/ring.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/ripple.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/ripple.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/scan.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/scan.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/slide.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/slide.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/snake.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/snake.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/split.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/split.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/steps.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/steps.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/swirl.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/swirl.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/trace.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/trace.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/wave.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/wave.tsx"
+    },
+    {
+     "path": "packages/tokens/styles/loading.css",
+     "type": "registry:file",
+     "target": "src/styles/ashlar/loading.css"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "textarea",
+   "type": "registry:ui",
+   "title": "Textarea",
+   "description": "A text field that grows with your writing.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/textarea.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "input",
+   "type": "registry:ui",
+   "title": "Input",
+   "description": "Single-line text field.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/input.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "card",
+   "type": "registry:ui",
+   "title": "Card",
+   "description": "Groups related content and actions on one surface.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/card.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "badge",
+   "type": "registry:ui",
+   "title": "Badge",
+   "description": "Labels an item with a short status or category.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/badge.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "switch",
+   "type": "registry:ui",
+   "title": "Switch",
+   "description": "Toggles a setting, with drag, press stretch, async saving and an optional label.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/switch.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "checkbox",
+   "type": "registry:ui",
+   "title": "Checkbox",
+   "description": "Toggles a single option on or off.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/checkbox.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "tooltip",
+   "type": "registry:ui",
+   "title": "Tooltip",
+   "description": "Labels a control with a short hint on hover or focus.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "kbd",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tooltip.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "dialog",
+   "type": "registry:ui",
+   "title": "Dialog",
+   "description": "Asks for a decision or input in a modal window.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/dialog.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "light-rays",
+   "type": "registry:ui",
+   "title": "Light Rays",
+   "description": "A WebGL field of soft vertical light beams for hero and empty-state backgrounds.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/light-rays.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "simple-table",
+   "type": "registry:ui",
+   "title": "Simple Table",
+   "description": "Semantic HTML table with sticky headers, pinned columns and scroll fades.",
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/simple-table.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "comparison-table",
+   "type": "registry:ui",
+   "title": "Comparison Table",
+   "description": "Compares features across plans with included and excluded marks.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/comparison-table.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "schema-tree",
+   "type": "registry:ui",
+   "title": "Schema Tree",
+   "description": "Lists schema properties in a table that nests objects and arrays.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "badge"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/schema-tree.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "virtual",
+   "type": "registry:lib",
+   "title": "Virtual",
+   "description": "Solid adapter for @tanstack/virtual-core: renders only the rows on screen.",
+   "dependencies": [
+    "@tanstack/virtual-core"
+   ],
+   "registryDependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/virtual.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "solid-table",
+   "type": "registry:lib",
+   "title": "Solid Table",
+   "description": "Solid adapter for @tanstack/table-core: filtering, sorting and paging state as signals.",
+   "dependencies": [
+    "@tanstack/table-core"
+   ],
+   "registryDependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/solid-table.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "table",
+   "type": "registry:ui",
+   "title": "Table",
+   "description": "Shows large data sets that people sort, select and resize.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "icons",
+    "virtual",
+    "checkbox",
+    "spinner"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/table.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "table-editable",
+   "type": "registry:ui",
+   "title": "Table Editable",
+   "description": "Lets people edit cells and add or remove rows and columns.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "table"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/table-editable.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "table-async",
+   "type": "registry:ui",
+   "title": "Table Async",
+   "description": "Loads table rows page by page as the reader scrolls.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "table",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/table-async.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "data-table",
+   "type": "registry:ui",
+   "title": "Data Table",
+   "description": "Browses, filters and acts on a set of rows.",
+   "dependencies": [
+    "@tanstack/table-core",
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "button",
+    "input",
+    "table",
+    "solid-table"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/data-table.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "kanban",
+   "type": "registry:ui",
+   "title": "Kanban",
+   "description": "A board of columns with cards you drag, or move from the keyboard, between them.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/kanban.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "event-calendar",
+   "type": "registry:ui",
+   "title": "Event Calendar",
+   "description": "Month, week, day and agenda views with drag to move, resize and create events.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "dates",
+    "recurrence",
+    "tint",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/event-calendar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "gantt",
+   "type": "registry:ui",
+   "title": "Gantt",
+   "description": "A task tree beside a zoomable timeline, with dependency arrows and bars you drag to reschedule.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "dates",
+    "tint",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/gantt.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Data"
+   }
+  },
+  {
+   "name": "chart",
+   "type": "registry:lib",
+   "title": "Chart core",
+   "description": "Shared chart shell: measuring, scales, series registration, hover, keyboard, grid, axes, tooltip and legend.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array",
+    "motion"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/chart-utils.ts",
+     "type": "registry:lib",
+     "target": "components/ui/charts/chart-utils.ts"
+    },
+    {
+     "path": "packages/ui/src/components/charts/chart.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/charts/chart.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/grid.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/charts/grid.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/axis.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/charts/axis.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/tooltip.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/charts/tooltip.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/legend.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/charts/legend.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/frame.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/charts/frame.tsx"
+    }
+   ]
+  },
+  {
+   "name": "line-chart",
+   "type": "registry:ui",
+   "title": "Line Chart",
+   "description": "Plots one or more series over time as lines, with a crosshair tooltip.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/line.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/line.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/line-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/line-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "area-chart",
+   "type": "registry:ui",
+   "title": "Area Chart",
+   "description": "Plots series over time as filled areas, alone or stacked.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart",
+    "line-chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/area.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/area.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/area-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/area-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "bar-chart",
+   "type": "registry:ui",
+   "title": "Bar Chart",
+   "description": "Compares values across categories as bars, grouped or stacked.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/bar.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/bar.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/bar-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/bar-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "candlestick-chart",
+   "type": "registry:ui",
+   "title": "Candlestick Chart",
+   "description": "Shows open, high, low and close per period as candles, with optional volume.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart",
+    "bar-chart",
+    "line-chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/candlestick.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/candlestick.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/candlestick-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/candlestick-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "profit-loss-line",
+   "type": "registry:ui",
+   "title": "Profit Loss Line",
+   "description": "A P&L line that changes colour where it crosses zero.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart",
+    "line-chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/profit-loss-line.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/profit-loss-line.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "composed-chart",
+   "type": "registry:ui",
+   "title": "Composed Chart",
+   "description": "Mixes bars, lines and areas on one time axis, with up to two value axes.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart",
+    "line-chart",
+    "area-chart",
+    "bar-chart",
+    "profit-loss-line"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/composed-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/composed-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "sparkline",
+   "type": "registry:ui",
+   "title": "Sparkline",
+   "description": "A word-sized trend line, area or bar strip with no axes.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/sparkline.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/sparkline.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "heatmap",
+   "type": "registry:ui",
+   "title": "Heatmap",
+   "description": "A calendar of days shaded by value, like a daily P&L or activity calendar.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/heatmap.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/heatmap.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "waterfall-chart",
+   "type": "registry:ui",
+   "title": "Waterfall Chart",
+   "description": "Walks from a starting value to a total through gains and losses.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart",
+    "bar-chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/waterfall.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/waterfall.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "pie-chart",
+   "type": "registry:ui",
+   "title": "Pie Chart",
+   "description": "Shows parts of a whole as slices or a donut with the total in the middle.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/pie-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/pie-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "ring-chart",
+   "type": "registry:ui",
+   "title": "Ring Chart",
+   "description": "Shows progress toward several targets as concentric rings.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/ring-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/ring-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "gauge",
+   "type": "registry:ui",
+   "title": "Gauge",
+   "description": "Shows one value on a dial, with optional coloured ranges.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/gauge.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/gauge.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "live-line-chart",
+   "type": "registry:ui",
+   "title": "Live Line Chart",
+   "description": "Streams a time series through a moving window that scrolls with the clock.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart",
+    "line-chart",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/live-line-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/live-line-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "scatter-chart",
+   "type": "registry:ui",
+   "title": "Scatter Chart",
+   "description": "Plots two numbers per row as points, optionally sized by a third.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/scatter.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/scatter.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/charts/scatter-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/scatter-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "radar-chart",
+   "type": "registry:ui",
+   "title": "Radar Chart",
+   "description": "Compares several measures per series on spokes around a circle.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/radar-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/radar-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "radial-chart",
+   "type": "registry:ui",
+   "title": "Radial Chart",
+   "description": "Arranges bars around a circle for cyclic categories like hours or months.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/radial-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/radial-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "box-plot",
+   "type": "registry:ui",
+   "title": "Box Plot",
+   "description": "Summarises distributions per category as boxes, whiskers and outliers.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart",
+    "bar-chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/box-plot.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/box-plot.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "funnel-chart",
+   "type": "registry:ui",
+   "title": "Funnel Chart",
+   "description": "Shows how many items survive each stage of a process.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/funnel-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/funnel-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "sankey-chart",
+   "type": "registry:ui",
+   "title": "Sankey Chart",
+   "description": "Shows flows between stages as bands sized by amount.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array",
+    "d3-sankey"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array",
+    "@types/d3-sankey"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/sankey-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/sankey-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "sunburst-chart",
+   "type": "registry:ui",
+   "title": "Sunburst Chart",
+   "description": "Shows a hierarchy as nested rings, each segment sized by its share.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/sunburst-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/sunburst-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "gantt-chart",
+   "type": "registry:ui",
+   "title": "Gantt Chart",
+   "description": "Lays tasks out as bars along a timeline, with progress and milestones.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/gantt-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/gantt-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "particle-line",
+   "type": "registry:ui",
+   "title": "Particle Line",
+   "description": "A line that draws itself in with particles, for a headline series.",
+   "dependencies": [
+    "d3-scale",
+    "d3-shape",
+    "d3-array"
+   ],
+   "devDependencies": [
+    "@types/d3-scale",
+    "@types/d3-shape",
+    "@types/d3-array"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart",
+    "line-chart",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/particle-line.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/particle-line.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "choropleth-chart",
+   "type": "registry:ui",
+   "title": "Choropleth Chart",
+   "description": "Shades regions on a map by a value, with optional markers and zoom.",
+   "dependencies": [
+    "d3-geo"
+   ],
+   "devDependencies": [
+    "@types/d3-geo",
+    "@types/geojson"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "chart"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/charts/choropleth-chart.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/charts/choropleth-chart.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
+   "name": "collapsible",
+   "type": "registry:ui",
+   "title": "Collapsible",
+   "description": "Shows and hides one panel of content.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/collapsible.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "accordion",
+   "type": "registry:ui",
+   "title": "Accordion",
+   "description": "Stacked sections that open one or many at a time.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/accordion.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "alert",
+   "type": "registry:ui",
+   "title": "Alert",
+   "description": "An inline message with an icon, actions and a dismiss.",
+   "dependencies": [
+    "class-variance-authority",
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/alert.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "banner",
+   "type": "registry:ui",
+   "title": "Banner",
+   "description": "A dismissible announcement bar across the top of the page.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/banner.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "endpoint",
+   "type": "registry:ui",
+   "title": "Endpoint",
+   "description": "An HTTP method badge and the method and path bar of an API entry.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "badge",
+    "code-block"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/endpoint.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "loader",
+   "type": "registry:ui",
+   "title": "Loader",
+   "description": "A loading indicator in eight styles.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/loader.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "aspect-ratio",
+   "type": "registry:ui",
+   "title": "Aspect Ratio",
+   "description": "Keeps content at a ratio, gliding when the ratio changes.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/aspect-ratio.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "image-zoom",
+   "type": "registry:ui",
+   "title": "Image Zoom",
+   "description": "An image that opens full screen from its thumbnail and zooms and pans.",
+   "dependencies": [
+    "@kobalte/core",
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/image-zoom.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "scroll-area",
+   "type": "registry:ui",
+   "title": "Scroll Area",
+   "description": "Native scrolling with thin overlay scrollbars and edge fades.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/scroll-area.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "theme-toggle",
+   "type": "registry:ui",
+   "title": "Theme Toggle",
+   "description": "Switches light, dark and system themes with a circular reveal.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/theme-toggle.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "avatar",
+   "type": "registry:ui",
+   "title": "Avatar",
+   "description": "A picture, initials or an agent mark, with status and groups.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/avatar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "generated-avatar",
+   "type": "registry:ui",
+   "title": "Generated Avatar",
+   "description": "A deterministic geometric avatar drawn from a seed.",
+   "dependencies": [
+    "blobatar"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "avatar"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/generated-avatar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "avatar-generator",
+   "type": "registry:ui",
+   "title": "Avatar Generator",
+   "description": "A playground for generated avatars with download and copy.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "button",
+    "generated-avatar",
+    "input",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/avatar-generator.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "stat-card",
+   "type": "registry:ui",
+   "title": "Stat Card",
+   "description": "One metric with its change and a small trend line.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "badge"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/stat-card.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "empty-state",
+   "type": "registry:ui",
+   "title": "Empty State",
+   "description": "What to show when there is nothing yet, with the next step.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/empty-state.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "page-header",
+   "type": "registry:ui",
+   "title": "Page Header",
+   "description": "A page title with its description and actions.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/page-header.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "usage-meter",
+   "type": "registry:ui",
+   "title": "Usage Meter",
+   "description": "How much of a quota is used, turning amber and red near the limit.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/usage-meter.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "settings-section",
+   "type": "registry:ui",
+   "title": "Settings Section",
+   "description": "Grouped settings rows with a side navigation.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/settings-section.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "timeline",
+   "type": "registry:ui",
+   "title": "Timeline",
+   "description": "Events in time order with times, tones and actions.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/timeline.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "resizable",
+   "type": "registry:ui",
+   "title": "Resizable",
+   "description": "Panels with handles that resize them, by pointer or keyboard.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/resizable.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "window-frame",
+   "type": "registry:ui",
+   "title": "Window Frame",
+   "description": "A desktop window chrome around a screenshot or demo.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/window-frame.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "progress",
+   "type": "registry:ui",
+   "title": "Progress",
+   "description": "A determinate or indeterminate progress bar.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/progress.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "carousel",
+   "type": "registry:ui",
+   "title": "Carousel",
+   "description": "Slides that scroll by swipe, arrows, dots or keys.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/carousel.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "cover-art",
+   "type": "registry:ui",
+   "title": "Cover Art",
+   "description": "Seeded cover artwork: an image, a mesh gradient or ASCII.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/cover-art.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "tree-view",
+   "type": "registry:ui",
+   "title": "Tree View",
+   "description": "A nested list of folders and files following the tree pattern.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tree-view.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "change-summary",
+   "type": "registry:ui",
+   "title": "Change Summary",
+   "description": "What moved since last time, one metric per row.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/change-summary.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "tips-panel",
+   "type": "registry:ui",
+   "title": "Tips Panel",
+   "description": "Short tips, each with one action that marks it done.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tips-panel.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "smart-recommendation",
+   "type": "registry:ui",
+   "title": "Smart Recommendation",
+   "description": "A suggestion with a confidence signal, alternatives and accept.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "button",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/smart-recommendation.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "progress-tracker",
+   "type": "registry:ui",
+   "title": "Progress Tracker",
+   "description": "A checklist with a progress bar for onboarding steps.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/progress-tracker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "thinking-loader",
+   "type": "registry:ui",
+   "title": "Thinking Loader",
+   "description": "A pill that walks through working phases and settles when done.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "text-cascade",
+    "text-shimmer"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/thinking-loader.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-log",
+   "type": "registry:ui",
+   "title": "Agent Log",
+   "description": "A log of agent steps that draws itself down the page as they arrive.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "icons",
+    "text-shimmer",
+    "thinking-loader"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-log.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "glow-border",
+   "type": "registry:ui",
+   "title": "Glow Border",
+   "description": "A band of light orbiting a rounded box while it works.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/glow-border.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "chat-message",
+   "type": "registry:ui",
+   "title": "Chat Message",
+   "description": "One turn of a chat: a question bubble or a reply that streams in line by line.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/chat-message.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "chat-composer",
+   "type": "registry:ui",
+   "title": "Chat Composer",
+   "description": "A message field that grows with the text, with send, stop and a light while the agent works.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "glow-border"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/chat-composer.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "chat-history",
+   "type": "registry:ui",
+   "title": "Chat History",
+   "description": "A rail of past chats with unread marks, ages and a menu per row.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "menu"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/chat-history.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "grid-background",
+   "type": "registry:ui",
+   "title": "Grid Background",
+   "description": "A drifting line grid behind content, revealed on first view.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/grid-background.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "code-block",
+   "type": "registry:ui",
+   "title": "Code Block",
+   "description": "Highlighted code with a copy button, line numbers and tabs.",
+   "dependencies": [
+    "@kobalte/core",
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "scroll-area"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/code-block.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "command-copy",
+   "type": "registry:ui",
+   "title": "Command Copy",
+   "description": "A shell command or prompt with a copy button, with tabs.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "code-block"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/command-copy.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "text-reveal",
+   "type": "registry:ui",
+   "title": "Text Reveal",
+   "description": "Text that arrives a word or letter at a time out of a blur.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/text-reveal.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "text-shimmer",
+   "type": "registry:ui",
+   "title": "Text Shimmer",
+   "description": "A band of light sweeping across an in-progress label.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/text-shimmer.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "text-scramble",
+   "type": "registry:ui",
+   "title": "Text Scramble",
+   "description": "Text that scrambles through glyphs to its new value.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/text-scramble.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "number-ticker",
+   "type": "registry:ui",
+   "title": "Number Ticker",
+   "description": "An odometer whose digits roll to a new value.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/number-ticker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "animated-number",
+   "type": "registry:ui",
+   "title": "Animated Number",
+   "description": "A number that counts to its value without shifting width.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/animated-number.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "digit-swap",
+   "type": "registry:ui",
+   "title": "Digit Swap",
+   "description": "Fixed-slot digits and glyphs that roll when they change.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/digit-swap.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "marquee",
+   "type": "registry:ui",
+   "title": "Marquee",
+   "description": "Content that scrolls past in an endless loop.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/marquee.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "text-cascade",
+   "type": "registry:ui",
+   "title": "Text Cascade",
+   "description": "A label whose letters roll to a new value.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/text-cascade.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "text-type",
+   "type": "registry:ui",
+   "title": "Text Type",
+   "description": "Text that types itself out behind a caret, one line or several in turn.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/text-type.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "text-rotate",
+   "type": "registry:ui",
+   "title": "Text Rotate",
+   "description": "A word that rolls to the next on a timer, pausing on hover and off screen.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "text-cascade"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/text-rotate.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Text"
+   }
+  },
+  {
+   "name": "magnetic",
+   "type": "registry:ui",
+   "title": "Magnetic",
+   "description": "Makes an element lean toward the cursor.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/magnetic.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "highlight",
+   "type": "registry:ui",
+   "title": "Highlight",
+   "description": "One background that glides to the hovered or selected item in a list, menu, grid or tab row.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/highlight.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "auto-height",
+   "type": "registry:ui",
+   "title": "Auto Height",
+   "description": "A box that eases to the height of its content whenever that content changes.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/auto-height.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "pinned-list",
+   "type": "registry:ui",
+   "title": "Pinned List",
+   "description": "A list with a pinned section on top; pinned items glide into it and back.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/pinned-list.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "questionnaire",
+   "type": "registry:ui",
+   "title": "Questionnaire",
+   "description": "A form that asks one question at a time: choices, scales and written answers, with progress.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "icons",
+    "auto-height",
+    "button",
+    "progress",
+    "textarea"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/questionnaire.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "sortable-stack",
+   "type": "registry:ui",
+   "title": "Sortable Stack",
+   "description": "A drag-to-reorder list with keyboard moves and undo.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/sortable-stack.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "pull-to-refresh",
+   "type": "registry:ui",
+   "title": "Pull to Refresh",
+   "description": "A scroll container that refreshes when pulled down.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "loader",
+    "scroll-area"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/pull-to-refresh.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "smooth-scroll",
+   "type": "registry:ui",
+   "title": "Smooth Scroll",
+   "description": "Eased wheel scrolling with scroll state for other components.",
+   "dependencies": [
+    "lenis"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "scroll-area"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/smooth-scroll.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "scroll-progress",
+   "type": "registry:ui",
+   "title": "Scroll Progress",
+   "description": "Reading progress as a bar along an edge or a ring.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "smooth-scroll"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/scroll-progress.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "scroll-to",
+   "type": "registry:ui",
+   "title": "Scroll To",
+   "description": "A button that eases to a section.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "button",
+    "smooth-scroll"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/scroll-to.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "scroll-reveal",
+   "type": "registry:ui",
+   "title": "Scroll Reveal",
+   "description": "Content that slides in out of a blur as it scrolls into view.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "smooth-scroll"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/scroll-reveal.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
+   "name": "tabs",
+   "type": "registry:ui",
+   "title": "Tabs",
+   "description": "Switches between panels of related content in one place.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tabs.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "breadcrumb",
+   "type": "registry:ui",
+   "title": "Breadcrumb",
+   "description": "Shows where the current page sits in a hierarchy, folding long trails into a menu.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "nav-menu",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/breadcrumb.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "nav-menu",
+   "type": "registry:lib",
+   "title": "Navigation menu parts",
+   "description": "Styled dropdown-menu parts shared by navigation components.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "utils",
+    "icons",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/nav-menu.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/nav-menu.tsx"
+    }
+   ]
+  },
+  {
+   "name": "locale-provider",
+   "type": "registry:ui",
+   "title": "Locale Provider",
+   "description": "Sets the language of every built-in component label, with per-key overrides.",
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/locale-provider.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Foundations"
+   }
+  },
+  {
+   "name": "pagination",
+   "type": "registry:ui",
+   "title": "Pagination",
+   "description": "Moves through pages of a list or table, with a range summary and rows-per-page choice.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "button",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/pagination.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "sidebar-nav",
+   "type": "registry:ui",
+   "title": "Sidebar Nav",
+   "description": "Compact text navigation with search, collapsible sections, groups and page rows.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "kbd",
+    "locale-provider",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/sidebar-nav.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "search-button",
+   "type": "registry:ui",
+   "title": "Search Button",
+   "description": "A field-shaped button that opens your search or command palette.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "kbd",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/search-button.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "tab-bar",
+   "type": "registry:ui",
+   "title": "Tab Bar",
+   "description": "Bottom navigation for phones: icons above labels, with badges.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "locale-provider",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tab-bar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "toolbar",
+   "type": "registry:ui",
+   "title": "Toolbar",
+   "description": "A roving-focus row of actions and toggles.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/toolbar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "menubar",
+   "type": "registry:ui",
+   "title": "Menubar",
+   "description": "A row of menus, as in a desktop app's title bar.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "nav-menu"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/menubar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "navigation-menu",
+   "type": "registry:ui",
+   "title": "Navigation Menu",
+   "description": "Site navigation with panels of links that open from a header.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/navigation-menu.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "user-menu",
+   "type": "registry:ui",
+   "title": "User Menu",
+   "description": "The signed-in user's avatar and name, opening the account menu with optional setup progress.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "nav-menu",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/user-menu.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "workspace-switcher",
+   "type": "registry:ui",
+   "title": "Workspace Switcher",
+   "description": "The current workspace's mark and name at the top of a sidebar, opening a menu of the others.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "nav-menu",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/workspace-switcher.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "version-switcher",
+   "type": "registry:ui",
+   "title": "Version Switcher",
+   "description": "A docs version picker whose options link to the same page in each release.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "nav-menu",
+    "locale-provider",
+    "badge",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/version-switcher.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "locale-switcher",
+   "type": "registry:ui",
+   "title": "Locale Switcher",
+   "description": "A header control listing the site's languages, each a link labelled in its own language.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "nav-menu",
+    "locale-provider",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/locale-switcher.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Foundations"
+   }
+  },
+  {
+   "name": "brand-icon",
+   "type": "registry:ui",
+   "title": "Brand Icon",
+   "description": "A third-party logo at icon size, in its own colours or the current text colour, with light and dark pairs.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/brand-icon.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Foundations"
+   }
+  },
+  {
+   "name": "outline",
+   "type": "registry:ui",
+   "title": "Outline",
+   "description": "The page's headings beside the article, with a track that lights the section being read.",
+   "dependencies": [
+    "@kobalte/core",
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "button",
+    "locale-provider",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/outline.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "file-tree",
+   "type": "registry:ui",
+   "title": "File Tree",
+   "description": "Files and folders like an editor's explorer, with guides, typeahead and tree keyboard navigation.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/file-tree.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "preview-rail",
+   "type": "registry:ui",
+   "title": "Preview Rail",
+   "description": "A rail of ticks that grow into a pyramid under the pointer, with a preview card gliding alongside.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "locale-provider",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/preview-rail.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "tab-strip",
+   "type": "registry:ui",
+   "title": "Tab Strip",
+   "description": "A document tab bar: closable, reorderable tabs that scroll sideways with faded edges.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "locale-provider",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tab-strip.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "app-shell",
+   "type": "registry:ui",
+   "title": "App Shell",
+   "description": "Application frame: header, collapsible sidebar with icon rail, activity rail and main surface, in floating, inset and split layouts.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "locale-provider",
+    "tooltip",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/app-shell.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "popover",
+   "type": "registry:ui",
+   "title": "Popover",
+   "description": "A small floating panel attached to its trigger.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "utils",
+    "icons",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/popover.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "menu",
+   "type": "registry:ui",
+   "title": "Menu",
+   "description": "Actions and choices behind a trigger, with checks, submenus and a data-driven form.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "utils",
+    "icons",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/menu.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "context-menu",
+   "type": "registry:ui",
+   "title": "Context Menu",
+   "description": "A menu that opens at the pointer on right-click or long press.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "menu",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/context-menu.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "hover-card",
+   "type": "registry:ui",
+   "title": "Hover Card",
+   "description": "A preview card that opens while a link is hovered or focused.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "utils",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/hover-card.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "preview-link",
+   "type": "registry:ui",
+   "title": "Preview Link",
+   "description": "A link that previews its page in a card on hover or focus: image, site, title and description.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "hover-card",
+    "skeleton"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/preview-link.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "toast",
+   "type": "registry:ui",
+   "title": "Toast",
+   "description": "Short notifications from anywhere, with types, actions and promises.",
+   "registryDependencies": [
+    "utils",
+    "icons",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/toast.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "alert-dialog",
+   "type": "registry:ui",
+   "title": "Alert Dialog",
+   "description": "A dialog that interrupts for a decision.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "button",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/alert-dialog.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "drawer",
+   "type": "registry:ui",
+   "title": "Drawer",
+   "description": "A side panel over the page that slides in from an edge.",
+   "dependencies": [
+    "@sinhong2011/solid-drawer"
+   ],
+   "registryDependencies": [
+    "utils",
+    "icons",
+    "drawer-motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/drawer.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "bottom-sheet",
+   "type": "registry:ui",
+   "title": "Bottom Sheet",
+   "description": "A panel that rises from the bottom and rests at snap heights.",
+   "dependencies": [
+    "@sinhong2011/solid-drawer"
+   ],
+   "registryDependencies": [
+    "utils",
+    "drawer-motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/bottom-sheet.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "popover-morph",
+   "type": "registry:ui",
+   "title": "Popover Morph",
+   "description": "A popover whose panel grows out of its trigger.",
+   "dependencies": [
+    "@kobalte/core",
+    "motion"
+   ],
+   "registryDependencies": [
+    "utils",
+    "icons",
+    "motion",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/popover-morph.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "morphing-modal",
+   "type": "registry:ui",
+   "title": "Morphing Modal",
+   "description": "One modal with several views that spring between heights.",
+   "dependencies": [
+    "@kobalte/core",
+    "motion"
+   ],
+   "registryDependencies": [
+    "utils",
+    "icons",
+    "motion",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/morphing-modal.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "command",
+   "type": "registry:ui",
+   "title": "Command",
+   "description": "A searchable list of actions, inline or as a palette.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "utils",
+    "icons",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/command.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "menu-list",
+   "type": "registry:ui",
+   "title": "Menu List",
+   "description": "A highlightable list that leaves focus in the editor.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/menu-list.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "overflow-hint",
+   "type": "registry:ui",
+   "title": "Overflow Hint",
+   "description": "Shows the full text of a truncated label on hover.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/overflow-hint.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "bottom-stack",
+   "type": "registry:ui",
+   "title": "Bottom Stack",
+   "description": "A column at the bottom edge so pinned bars never overlap.",
+   "registryDependencies": [
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/bottom-stack.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "consent-banner",
+   "type": "registry:ui",
+   "title": "Consent Banner",
+   "description": "Asks once for analytics consent and remembers the answer.",
+   "registryDependencies": [
+    "bottom-stack",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/consent-banner.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "media-bar",
+   "type": "registry:ui",
+   "title": "Media Bar",
+   "description": "A floating playback bar with status, play/pause, skip and stop.",
+   "registryDependencies": [
+    "bottom-stack",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/media-bar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "field",
+   "type": "registry:ui",
+   "title": "Field",
+   "description": "Label, control, help text and error wired together by ids.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/field.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "select",
+   "type": "registry:ui",
+   "title": "Select",
+   "description": "A button that opens a listbox to choose one option.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "field",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/select.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "toggle-group",
+   "type": "registry:ui",
+   "title": "Toggle Group",
+   "description": "A row of toggles sharing one value, single or multiple.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/toggle-group.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "radio",
+   "type": "registry:ui",
+   "title": "Radio",
+   "description": "Choose exactly one option from a short visible list.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/radio.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "slider",
+   "type": "registry:ui",
+   "title": "Slider",
+   "description": "Pick a value or a range by dragging along a track.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/slider.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "calendar",
+   "type": "registry:ui",
+   "title": "Calendar",
+   "description": "A month grid for picking a date or a range.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/calendar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "native-select",
+   "type": "registry:ui",
+   "title": "Native Select",
+   "description": "The browser's own select, styled as a field.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/native-select.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "password-input",
+   "type": "registry:ui",
+   "title": "Password Input",
+   "description": "A password field with a show and hide button.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "input",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/password-input.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "button-group",
+   "type": "registry:ui",
+   "title": "Button Group",
+   "description": "Joins buttons and inputs into one control.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/button-group.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "input-group",
+   "type": "registry:ui",
+   "title": "Input Group",
+   "description": "An input with icons, text and buttons inside its well.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "button",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/input-group.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "input-otp",
+   "type": "registry:ui",
+   "title": "Input OTP",
+   "description": "A one-time code field with one slot per character.",
+   "dependencies": [
+    "@kobalte/core",
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/input-otp.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "swatch-picker",
+   "type": "registry:ui",
+   "title": "Swatch Picker",
+   "description": "Pick one colour from a fixed palette.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/swatch-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "accent-picker",
+   "type": "registry:ui",
+   "title": "Accent Picker",
+   "description": "Switch the app's accent preset.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/accent-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "stepper",
+   "type": "registry:ui",
+   "title": "Stepper",
+   "description": "A number with minus and plus buttons and rolling digits.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/stepper.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "button-stateful",
+   "type": "registry:ui",
+   "title": "Stateful Button",
+   "description": "A button that shows loading, success and error.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/button-stateful.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "action-swap-blur",
+   "type": "registry:ui",
+   "title": "Action Swap Blur",
+   "description": "A button whose label and icon swap with a blur.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/action-swap-blur.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "action-swap-roll",
+   "type": "registry:ui",
+   "title": "Action Swap Roll",
+   "description": "A button whose label and icon roll to the next state.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "action-swap-blur"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/action-swap-roll.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "combobox",
+   "type": "registry:ui",
+   "title": "Combobox",
+   "description": "A text input that filters a listbox.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "field",
+    "select",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/combobox.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "multi-select",
+   "type": "registry:ui",
+   "title": "Multi Select",
+   "description": "Pick several options, shown as removable chips.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "combobox",
+    "field",
+    "select",
+    "motion",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/multi-select.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "date-picker",
+   "type": "registry:ui",
+   "title": "Date Picker",
+   "description": "A trigger that opens a calendar for one day.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "calendar",
+    "field",
+    "select",
+    "presence",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/date-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "date-range-picker",
+   "type": "registry:ui",
+   "title": "Date Range Picker",
+   "description": "Pick a start and end day, with optional presets.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "calendar",
+    "date-picker",
+    "field",
+    "select",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/date-range-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "color-picker",
+   "type": "registry:ui",
+   "title": "Color Picker",
+   "description": "A colour chip that opens an area, hue and opacity sliders, hex field and presets.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "date-picker",
+    "field",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/color-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "expandable-control",
+   "type": "registry:ui",
+   "title": "Expandable Control",
+   "description": "Buttons and chips that grow to reveal a label or an action.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/expandable-control.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "select-morph",
+   "type": "registry:ui",
+   "title": "Select Morph",
+   "description": "A select whose trigger grows into the option list.",
+   "dependencies": [
+    "@kobalte/core",
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "field",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/select-morph.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "range-slider-inline",
+   "type": "registry:ui",
+   "title": "Range Slider Inline",
+   "description": "A slider with its label and value printed inside the track.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/range-slider-inline.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "rating",
+   "type": "registry:ui",
+   "title": "Rating",
+   "description": "Stars from 1 to max, or thumbs up and down.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/rating.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "tag-input",
+   "type": "registry:ui",
+   "title": "Tag Input",
+   "description": "Free-form values that become removable chips.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "field",
+    "motion",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tag-input.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "time-picker",
+   "type": "registry:ui",
+   "title": "Time Picker",
+   "description": "An editable combobox for a time of day.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "combobox",
+    "date-picker",
+    "field",
+    "select",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/time-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "number-input",
+   "type": "registry:ui",
+   "title": "Number Input",
+   "description": "A number field with step buttons, bounds, prefix and unit.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/number-input.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "filter-menu",
+   "type": "registry:ui",
+   "title": "Filter Menu",
+   "description": "Groups of filter options with the picks shown as chips.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/filter-menu.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "close-button",
+   "type": "registry:ui",
+   "title": "Close Button",
+   "description": "The small × that closes a dialog, panel, tab or notice.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/close-button.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "search-field",
+   "type": "registry:ui",
+   "title": "Search Field",
+   "description": "A search input with a clear button, a loading state and Escape to clear.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "control-size",
+    "icons",
+    "field",
+    "locale-provider",
+    "spinner"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/search-field.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "tag-group",
+   "type": "registry:ui",
+   "title": "Tag Group",
+   "description": "A row of tags to filter by, pick from or remove, with arrow-key navigation.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tag-group.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "file-upload",
+   "type": "registry:ui",
+   "title": "File Upload",
+   "description": "A drop zone and file list that checks type, size and count.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "field",
+    "motion",
+    "presence"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/file-upload.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "auth-split",
+   "type": "registry:block",
+   "title": "Auth Split",
+   "description": "A sign-in screen with a live product panel, plus sign-up, password reset and two-step code views.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "alert",
+    "badge",
+    "button",
+    "candlestick-chart",
+    "field",
+    "input",
+    "input-otp",
+    "light-rays",
+    "password-input",
+    "separator",
+    "stat-card"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/auth-split.tsx",
+     "type": "registry:block",
+     "target": "components/ui/auth-split.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Blocks"
+   }
+  }
+ ]
+}

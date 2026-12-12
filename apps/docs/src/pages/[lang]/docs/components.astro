@@ -1,0 +1,11 @@
+---
+/* The components index in each prefixed language. */
+import Components from "../../docs/components.astro";
+import { PREFIXED } from "@/lib/i18n";
+
+export function getStaticPaths() {
+  return PREFIXED.map((lang) => ({ params: { lang } }));
+}
+---
+
+<Components />

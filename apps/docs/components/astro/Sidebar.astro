@@ -1,0 +1,75 @@
+---
+import { CHANGELOG_HREF, COMPONENTS_HREF } from "@/lib/pages";
+import { sidebar } from "@/lib/nav";
+import { getItems } from "@/lib/docs";
+import { getLocale, localize, ui, unlocalize } from "@/lib/i18n";
+
+const locale = getLocale(Astro.url);
+const t = ui(locale);
+const path = unlocalize(Astro.url.pathname);
+const withBase = (href: string) => localize(href, locale);
+const { guides, categories } = sidebar();
+const link =
+  "flex h-7 items-center rounded-md px-2 text-ui text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-fill-active aria-[current=page]:font-medium aria-[current=page]:text-foreground";
+const summary =
+  "flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-ui font-medium outline-none select-none hover:bg-fill-hover focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden";
+const chevron = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="ms-auto size-3.5 text-muted-foreground transition-transform duration-150 group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+---
+
+<aside data-docs-sidebar class="sticky top-12 hidden h-[calc(100svh-3rem)] w-64 shrink-0 flex-col border-e border-shell-border bg-shell lg:flex">
+  <nav aria-label={t.docs} data-sidebar-scroll class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-4 [scrollbar-width:thin]">
+    <details open class="group flex flex-col">
+      <summary class={summary}>{t.gettingStarted}<Fragment set:html={chevron} /></summary>
+      <div class="flex flex-col pt-0.5">
+        {guides.map((l) => (
+          <a href={withBase(l.href)} aria-current={path === l.href ? "page" : undefined} class={link}>{l.title}</a>
+        ))}
+      </div>
+    </details>
+    <details open class="group flex flex-col">
+      <summary class={summary}>
+        {t.components} <span class="text-ui-xs font-normal text-muted-foreground">{getItems().length}</span>
+        <Fragment set:html={chevron} />
+      </summary>
+      <div class="flex flex-col gap-0.5 pt-0.5">
+        <a href={withBase(COMPONENTS_HREF)} aria-current={path === COMPONENTS_HREF ? "page" : undefined} class={link}>{t.overview}</a>
+        {categories.map((c) => (
+          <details open class="group/cat flex flex-col">
+            <summary class={summary + " ps-2 font-normal text-muted-foreground"}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="size-3 transition-transform duration-150 group-open/cat:rotate-90" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+              <span class="text-foreground">{t.cat[c.title] ?? c.title}</span>
+              <span class="text-ui-xs">{c.links.length}</span>
+            </summary>
+            <div class="ms-3.5 flex flex-col border-s border-border ps-1.5">
+              {c.links.map((l) => (
+                <a href={withBase(l.href)} aria-current={path === l.href ? "page" : undefined} class={link}>
+                  {l.title}
+                  {l.isNew && <span class="ms-auto rounded-full bg-secondary px-1.5 text-[10px] leading-4 font-medium text-muted-foreground">{t.newBadge}</span>}
+                  {l.isPro && <span class="ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
+                </a>
+              ))}
+            </div>
+          </details>
+        ))}
+      </div>
+    </details>
+  </nav>
+  <div class="border-t border-shell-border px-3 py-2">
+    <a href={withBase(CHANGELOG_HREF)} aria-current={path === CHANGELOG_HREF ? "page" : undefined} class={link}>{t.changelog}</a>
+  </div>
+</aside>
+
+<script>
+  /* Keep the sidebar's scroll position from page to page, and bring the current link into view. */
+  const nav = document.querySelector<HTMLElement>("[data-sidebar-scroll]");
+  if (nav) {
+    const saved = Number(sessionStorage.getItem("sidebar-scroll"));
+    if (saved) nav.scrollTop = saved;
+    const current = nav.querySelector<HTMLElement>("[aria-current=page]");
+    if (current) {
+      const n = nav.getBoundingClientRect(), c = current.getBoundingClientRect();
+      if (c.top < n.top || c.bottom > n.bottom) current.scrollIntoView({ block: "center" });
+    }
+    addEventListener("pagehide", () => sessionStorage.setItem("sidebar-scroll", String(nav.scrollTop)));
+  }
+</script>

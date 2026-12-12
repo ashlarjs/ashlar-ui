@@ -1,0 +1,57 @@
+name: Release
+
+# Tags a release when a release pull request ("chore(release): vX.Y.Z", dev → main, merge commit)
+# lands on main. The version is the newest "## vX.Y.Z — date" entry in
+# apps/docs/content/guides/changelog.mdx; when main has no tag for it yet, this creates the
+# annotated tag vX.Y.Z on main's commit with that entry as its message, and publishes a GitHub
+# release with the same text. Any other push to main does nothing.
+#
+# Production docs are not deployed from here. The private repo polls for new tags, deploys the
+# newest one to https://ashlarui.com and tags itself, so no deploy secret or private-repo token
+# is ever stored in this public repository.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # re-run after a failure; it is a no-op once the tag exists
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: version
+        run: |
+          version=$(node scripts/release-notes.mjs latest)
+          if [ -z "$version" ]; then echo "No versioned changelog entry yet; nothing to release."; exit 0; fi
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "v$version is already tagged; nothing to release."; exit 0
+          fi
+          last=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' --sort=-v:refname | head -1)
+          if [ -n "$last" ] && [ "$(printf '%s\n%s\n' "${last#v}" "$version" | sort -V | tail -1)" != "$version" ]; then
+            echo "::error::The newest changelog entry v$version is not newer than $last"; exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Tag and publish
+        if: steps.version.outputs.version != ''
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="$RUNNER_TEMP/notes.md"
+          node scripts/release-notes.mjs extract "$VERSION" > "$notes"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          { printf 'AshlarUI v%s\n\n' "$VERSION"; cat "$notes"; } | git tag -a "v$VERSION" -F - "$GITHUB_SHA"
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$notes"
+          echo "Tagged v$VERSION on $GITHUB_SHA. ashlar-ui-pro deploys it to https://ashlarui.com within 10 minutes." >> "$GITHUB_STEP_SUMMARY"

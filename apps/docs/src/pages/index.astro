@@ -1,0 +1,252 @@
+---
+import Base from "@/src/layouts/Base.astro";
+import Header from "@/components/astro/Header.astro";
+import { Demo } from "@/components/docs/demo";
+import HeroApp from "@/components/site/hero-app";
+import HeroRays from "@/components/site/hero-rays";
+import HeroWord from "@/components/site/hero-word";
+import LandingFigures from "@/components/site/landing-figures";
+import PmCommand from "@/components/site/pm-command";
+import { AccentPicker, ThemeSwitch } from "@/components/site/theme-controls";
+import { AshlarMark } from "@/components/site/logo";
+import { ArrowRightIcon } from "@ashlar-ui/ui/icons";
+import { Badge } from "@ashlar-ui/ui/components/badge";
+import { buttonVariants } from "@ashlar-ui/ui/components/button";
+import { GridBackground } from "@ashlar-ui/ui/components/grid-background";
+import { getGroups, getItem, getItems } from "@/lib/docs";
+import { CHANGELOG_HREF, COMPONENTS_HREF, REPO_URL } from "@/lib/pages";
+import { SITE } from "@/lib/site";
+import { fmt, getLocale, localize, ui } from "@/lib/i18n";
+
+const locale = getLocale(Astro.url);
+const t = ui(locale);
+const withBase = (href: string) => localize(href, locale);
+const count = getItems().filter((i) => !i.meta?.pro).length;
+const categories = getGroups().length;
+
+/* Live demos for the bento: `span` widens a tile on large screens. */
+const tiles = [
+  { id: "calendar", name: "calendar", title: "Calendar", category: "Forms", span: "lg:row-span-2" },
+  { id: "timeline", name: "timeline", title: "Timeline", category: "Display" },
+  { id: "toast/types", name: "toast", title: "Toast", category: "Overlays" },
+  { id: "switch/settings-row", name: "switch", title: "Switch", category: "Forms" },
+  { id: "line-chart", name: "line-chart", title: "Line Chart", category: "Charts", span: "sm:col-span-2" },
+  { id: "thinking-loader", name: "thinking-loader", title: "Thinking Loader", category: "Agents" },
+  { id: "segmented-control/sizes", name: "segmented-control", title: "Segmented Control", category: "Navigation" },
+  { id: "glow-border", name: "glow-border", title: "Glow Border", category: "Motion", span: "sm:col-span-2 lg:col-span-3" },
+];
+
+/* The hero wall: live demos either side of the app, each column drifting at its own pace. */
+const wall = [
+  { drift: -60, ids: ["ring-chart", "rating", "stepper"] },
+  { drift: 40, ids: ["empty-state", "toggle-group", "tag-input"] },
+  { drift: 70, ids: ["calendar", "input-otp"] },
+  { drift: -40, ids: ["line-chart", "progress-tracker", "slider"] },
+];
+const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
+/** A wall tile names its part in the corner, as gallery tiles do. */
+const partName = (id: string) => getItem(id)?.title ?? id;
+
+
+---
+
+<Base
+  jsonLd={[
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      name: "AshlarUI",
+      url: `${SITE}/`,
+      description: "Dense, calm, accessible components for SolidJS 2.",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareSourceCode",
+      name: "AshlarUI",
+      description: "Dense, calm, accessible UI components for SolidJS 2, themed by tokens and installed with the shadcn CLI.",
+      codeRepository: REPO_URL,
+      programmingLanguage: ["TypeScript", "TSX"],
+      license: "https://opensource.org/licenses/MIT",
+    },
+  ]}
+>
+  <Header />
+  <main class="relative overflow-x-clip">
+    {/* Hero: a library page, so the type is centred over a quiet grid and the product sits below it. */}
+    <section class="relative isolate">
+      <GridBackground
+        client:load
+        aria-hidden="true"
+        size={56}
+        speed={0}
+        fade={62}
+        class="landing-grid-box pointer-events-none absolute inset-x-0 top-0 -z-10 h-[44rem]"
+      />
+      <div aria-hidden="true" class="landing-rays pointer-events-none absolute inset-x-0 top-0 -z-10 h-[40rem]">
+        <HeroRays client:idle class="size-full" />
+      </div>
+      <div class="mx-auto flex max-w-6xl flex-col items-center px-5 pt-16 text-center sm:px-8 lg:pt-24">
+        <Badge
+          as="a"
+          href={withBase(CHANGELOG_HREF)}
+          variant="outline"
+          style="--i:0"
+          class="landing-in group h-7 rounded-full bg-background ps-1 pe-2.5 font-normal hover:text-foreground"
+        >
+          <Badge size="sm" live class="rounded-full">{t.newBadge}</Badge>
+          {t.heroBadge}
+          <ArrowRightIcon class="transition-transform group-hover:translate-x-0.5" />
+        </Badge>
+        <h1 style="--i:1" class="landing-in mt-6 max-w-4xl text-4xl font-semibold tracking-[-0.03em] text-balance sm:text-6xl">
+          <span class="landing-ink">{t.heroTitle}</span>
+          <span class="block text-muted-foreground"><HeroWord client:load words={t.heroWords} /></span>
+        </h1>
+        <p style="--i:2" class="landing-in mt-5 max-w-[40rem] text-lg text-pretty text-muted-foreground">
+          {fmt(t.heroLede, count)}
+        </p>
+        <div style="--i:3" class="landing-in mt-8 flex flex-wrap justify-center gap-2">
+          <a href={withBase("/docs/installation/")} class={buttonVariants({ size: "lg" })}>
+            {t.getStarted} <ArrowRightIcon data-icon="inline-end" />
+          </a>
+          <a href={withBase(COMPONENTS_HREF)} class={buttonVariants({ variant: "outline", size: "lg" }) + " bg-background"}>
+            {t.browseComponents}
+          </a>
+        </div>
+        <ul style="--i:4" aria-label={t.builtWith} class="landing-in mt-8 flex flex-wrap justify-center gap-1.5">
+          {stack.map((s) => (
+            <li><Badge variant="outline" size="sm">{s}</Badge></li>
+          ))}
+        </ul>
+      </div>
+      <div style="--i:5" class="landing-in landing-wall mt-14 lg:mt-16">
+        <div class="landing-wall-track mx-auto grid max-w-6xl grid-cols-1 items-start gap-3 px-3 sm:px-8 2xl:w-[150vw] 2xl:max-w-none 2xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,3fr)_minmax(0,1fr)_minmax(0,1fr)] 2xl:px-0">
+          {wall.slice(0, 2).map((col) => (
+            <div aria-hidden="true" inert class="landing-col hidden flex-col gap-3 2xl:flex" style={`--drift:${col.drift}px`}>
+              {col.ids.map((id) => (
+                <div class="landing-card">
+                  <span class="landing-card-name">{partName(id)}</span>
+                  <Demo client:visible id={id} />
+                </div>
+              ))}
+            </div>
+          ))}
+          <div class="landing-hero relative z-10"><div aria-hidden="true" class="landing-halo"></div><HeroApp client:load caption={t.heroCaption} /></div>
+          {wall.slice(2).map((col) => (
+            <div aria-hidden="true" inert class="landing-col hidden flex-col gap-3 2xl:flex" style={`--drift:${col.drift}px`}>
+              {col.ids.map((id) => (
+                <div class="landing-card">
+                  <span class="landing-card-name">{partName(id)}</span>
+                  <Demo client:visible id={id} />
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    {/* Numbers */}
+    <section aria-label={t.atAGlance} class="mx-auto mt-20 max-w-6xl px-5 sm:px-8">
+      <dl class="reveal grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-4">
+        {[
+          [String(count), t.statComponents],
+          [String(categories), t.statCategories],
+          ["2", t.statThemes],
+          ["MIT", t.statLicence],
+        ].map(([n, label]) => (
+          <div class="flex flex-col gap-1 bg-background px-5 py-5">
+            <dt class="order-2 text-ui-sm text-muted-foreground">{label}</dt>
+            <dd class="text-2xl font-semibold tracking-tight tabular-nums">{n}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    {/* Live bento */}
+    <section aria-labelledby="live" class="mx-auto mt-28 max-w-6xl px-5 sm:px-8">
+      <div class="reveal flex flex-col items-start gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div class="flex max-w-xl flex-col gap-3">
+          <h2 id="live" class="text-3xl font-semibold tracking-tight">{t.liveTitle}</h2>
+          <p class="text-ui-lg text-muted-foreground">{t.liveLede}</p>
+        </div>
+        <a href={withBase(COMPONENTS_HREF)} class="group inline-flex items-center gap-1 text-ui font-medium text-muted-foreground hover:text-foreground">
+          {fmt(t.allCount, count)} <ArrowRightIcon class="size-3.5 transition-transform group-hover:translate-x-0.5" />
+        </a>
+      </div>
+      <div class="mt-10 grid auto-rows-[minmax(15rem,auto)] grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {tiles.map((tile, i) => (
+          <article style={`--i:${i % 4}`} class={"reveal group/tile flex flex-col overflow-hidden rounded-2xl border border-border bg-card transition-shadow hover:shadow-raised " + (tile.span ?? "")}>
+            <div class="flex min-h-0 flex-1 items-center justify-center p-5">
+              <Demo client:visible id={tile.id} />
+            </div>
+            <a
+              href={withBase(`/docs/${tile.name}/`)}
+              class="flex items-center gap-2 border-t border-border px-4 py-2.5 text-ui-sm outline-none hover:bg-fill-hover focus-visible:bg-fill-hover"
+            >
+              <span class="font-medium">{tile.title}</span>
+              <span class="text-muted-foreground">{t.cat[tile.category] ?? tile.category}</span>
+              <ArrowRightIcon class="ms-auto size-3.5 text-muted-foreground opacity-0 transition group-hover/tile:translate-x-0.5 group-hover/tile:opacity-100" />
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    {/* Principles */}
+    <section aria-labelledby="why" class="mx-auto mt-28 max-w-6xl px-5 sm:px-8">
+      <h2 id="why" class="reveal max-w-xl text-3xl font-semibold tracking-tight">{t.whyTitle}</h2>
+      <div class="reveal mt-10"><LandingFigures client:visible labels={t.figures} /></div>
+    </section>
+
+    {/* Theming */}
+    <section aria-labelledby="theme" class="mx-auto mt-28 max-w-6xl px-5 sm:px-8">
+      <div class="reveal grid items-center gap-10 overflow-hidden rounded-3xl border border-border bg-shell p-6 sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <div class="flex flex-col gap-5">
+          <h2 id="theme" class="text-3xl font-semibold tracking-tight">{t.themeTitle}</h2>
+          <p class="text-ui-lg text-muted-foreground">
+            {t.themeLede}
+          </p>
+          <div class="flex flex-wrap items-center gap-4">
+            <AccentPicker client:idle size="lg" locale={locale} />
+            <ThemeSwitch client:idle locale={locale} />
+          </div>
+          <a href={withBase("/docs/theming/")} class="group inline-flex w-fit items-center gap-1 text-ui font-medium text-muted-foreground hover:text-foreground">
+            {t.themeLink} <ArrowRightIcon class="size-3.5 transition-transform group-hover:translate-x-0.5" />
+          </a>
+        </div>
+        <div class="grid gap-3 sm:grid-cols-2">
+          <div class="flex min-h-40 items-center justify-center rounded-2xl bg-background p-5 shadow-raised"><Demo client:visible id="button" /></div>
+          <div class="flex min-h-40 items-center justify-center rounded-2xl bg-background p-5 shadow-raised"><Demo client:visible id="slider" /></div>
+          <div class="flex min-h-40 items-center justify-center rounded-2xl bg-background p-5 shadow-raised sm:col-span-2"><Demo client:visible id="stat-card" /></div>
+        </div>
+      </div>
+    </section>
+
+    {/* Install */}
+    <section aria-labelledby="start" class="mx-auto mt-28 mb-24 flex max-w-3xl flex-col items-center px-5 text-center sm:px-8">
+      <AshlarMark size={36} class="reveal text-foreground" />
+      <h2 id="start" class="reveal mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">{t.startTitle}</h2>
+      <p class="reveal mt-3 text-ui-lg text-muted-foreground">{t.startLede}</p>
+      <div class="reveal mt-8 w-full max-w-xl text-start">
+        <PmCommand client:visible command="pnpm dlx shadcn@latest add https://ashlarui.com/r/theme.json" />
+      </div>
+      <a href={withBase("/docs/installation/")} class={"reveal mt-6 " + buttonVariants({ size: "lg" })}>
+        {t.startLink} <ArrowRightIcon data-icon="inline-end" />
+      </a>
+    </section>
+  </main>
+
+  <footer class="border-t border-border">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-6 text-ui-sm text-muted-foreground sm:px-8">
+      <span class="flex items-center gap-2 font-medium text-foreground"><AshlarMark size={16} /> AshlarUI</span>
+      <span>{t.licensed}</span>
+      <nav aria-label={t.footer} class="ms-auto flex gap-4">
+        <a class="hover:text-foreground" href={withBase("/docs/")}>{t.docs}</a>
+        <a class="hover:text-foreground" href={withBase(COMPONENTS_HREF)}>{t.components}</a>
+        <a class="hover:text-foreground" href={localize("/blog/", locale)}>{t.blog}</a>
+        <a class="hover:text-foreground" href={withBase(CHANGELOG_HREF)}>{t.changelog}</a>
+        <a class="hover:text-foreground" href={REPO_URL}>GitHub</a>
+      </nav>
+    </div>
+  </footer>
+</Base>

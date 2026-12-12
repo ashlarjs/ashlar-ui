@@ -1,0 +1,13 @@
+---
+/* One collapsible section of a component's Usage view (native <details>, no JS). */
+type Props = { title: string; open?: boolean; id: string };
+const { title, open = false, id } = Astro.props;
+---
+
+<details id={id} open={open} class="group/section rounded-xl bg-background shadow-[inset_0_0_0_1px_var(--border)] dark:bg-fill-hover dark:shadow-none [&+&]:mt-2">
+  <summary class="flex h-11 cursor-pointer list-none items-center gap-2 px-4 text-ui font-medium outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset [&::-webkit-details-marker]:hidden">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="size-3.5 text-muted-foreground transition-transform duration-150 group-open/section:rotate-90" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+    {title}
+  </summary>
+  <div class="flex flex-col gap-3 px-4 pb-4"><slot /></div>
+</details>

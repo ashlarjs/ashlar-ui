@@ -1,0 +1,211 @@
+import { createSignal, For } from "solid-js";
+import { Badge } from "@ashlar-ui/ui/components/badge";
+import { Button } from "@ashlar-ui/ui/components/button";
+import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
+import { cn } from "@ashlar-ui/ui/lib/utils";
+
+/*
+ * Three small hands-on figures for the landing page, one idea each: density (compare row heights),
+ * keyboard (move through a grid with the arrow keys) and tokens (swap a role and a radius, and a few
+ * real parts follow). Each stage is a live region of the page, not a picture.
+ */
+
+export type FigureText = { title: string; body: string; hint: string };
+export type FiguresLabels = {
+  figure: string;
+  density: FigureText & { compact: string; comfortable: string; rows: string };
+  keyboard: FigureText & { position: string };
+  tokens: FigureText & { roles: Record<Role, string>; radius: string; save: string; cancel: string; shipped: string };
+};
+type Role = "primary" | "success" | "warning" | "destructive";
+
+const ROWS = ["Overview", "Reports", "Playbooks", "Members", "Billing", "Settings", "Audit log", "Integrations"];
+
+function Frame(props: { n: number; label: string; text: FigureText; children: any }) {
+  return (
+    <figure class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+      <div class="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-ui-xs tracking-wide text-muted-foreground uppercase">
+        <span>
+          {props.label} {props.n}
+        </span>
+        <span>{props.text.hint}</span>
+      </div>
+      <div class="relative flex h-60 items-center justify-center overflow-hidden bg-background/60 p-5">{props.children}</div>
+      <figcaption class="flex flex-col gap-1.5 border-t border-border px-4 py-4">
+        <span class="text-ui-lg font-semibold">{props.text.title}</span>
+        <span class="text-ui text-muted-foreground">{props.text.body}</span>
+      </figcaption>
+    </figure>
+  );
+}
+
+function Density(props: { l: FiguresLabels["density"]; figure: string }) {
+  const [mode, setMode] = createSignal<"compact" | "comfortable">("compact");
+  const h = () => (mode() === "compact" ? 28 : 40);
+  const fit = () => Math.floor(168 / (h() + 2));
+  return (
+    <Frame n={1} label={props.figure} text={props.l}>
+      <div class="flex w-full max-w-64 flex-col gap-3">
+        <SegmentedControl
+          size="sm"
+          ariaLabel={props.l.title}
+          value={mode()}
+          onChange={setMode}
+          options={[
+            { value: "compact", label: props.l.compact },
+            { value: "comfortable", label: props.l.comfortable },
+          ]}
+        />
+        <div class="h-42 overflow-hidden rounded-lg border border-border bg-card p-1">
+          <For each={ROWS}>
+            {(r, i) => (
+              <div
+                class={cn(
+                  "flex items-center gap-2 rounded-md px-2 text-ui transition-[height] duration-300 ease-(--ease-ash)",
+                  i() === 0 ? "bg-secondary font-medium" : "text-muted-foreground",
+                )}
+                style={{ height: `${h()}px` }}
+              >
+                <span class="size-1.5 rounded-full bg-current opacity-60" />
+                {r}
+              </div>
+            )}
+          </For>
+        </div>
+        <span class="text-center font-mono text-ui-xs text-muted-foreground tabular-nums">
+          {props.l.rows.replace("{0}", String(fit())).replace("{1}", String(h()))}
+        </span>
+      </div>
+    </Frame>
+  );
+}
+
+function Keyboard(props: { l: FiguresLabels["keyboard"]; figure: string }) {
+  const COLS = 5;
+  const ROWS_N = 3;
+  const [pos, setPos] = createSignal(6);
+  const onKey = (e: KeyboardEvent) => {
+    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: COLS, ArrowUp: -COLS }[e.key];
+    if (d === undefined) return;
+    e.preventDefault();
+    const next = pos() + d;
+    if (next < 0 || next >= COLS * ROWS_N) return;
+    if (Math.abs(d) === 1 && Math.floor(next / COLS) !== Math.floor(pos() / COLS)) return;
+    setPos(next);
+  };
+  return (
+    <Frame n={2} label={props.figure} text={props.l}>
+      <div class="flex flex-col items-center gap-4">
+        <div
+          role="grid"
+          tabindex="0"
+          aria-label={props.l.title}
+          onKeyDown={onKey}
+          class="relative grid grid-cols-5 gap-1.5 rounded-xl p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <For each={Array.from({ length: COLS * ROWS_N }, (_, i) => i)}>
+            {(i) => (
+              <button
+                type="button"
+                tabindex="-1"
+                aria-label={`${Math.floor(i / COLS) + 1}, ${(i % COLS) + 1}`}
+                onClick={() => void setPos(i)}
+                class={cn(
+                  "size-9 rounded-md border transition-colors duration-150",
+                  pos() === i ? "border-transparent bg-primary" : "border-border bg-card hover:bg-fill-hover",
+                )}
+              />
+            )}
+          </For>
+          {/* The ring glides between cells, which is the point of the figure. */}
+          <span
+            aria-hidden="true"
+            class="pointer-events-none absolute top-1.5 left-1.5 size-9 rounded-md ring-2 ring-ring ring-offset-2 ring-offset-background transition-transform duration-200 ease-(--ease-ash) motion-reduce:transition-none"
+            style={{ transform: `translate(${(pos() % COLS) * 42}px, ${Math.floor(pos() / COLS) * 42}px)` }}
+          />
+        </div>
+        <span aria-live="polite" class="font-mono text-ui-xs text-muted-foreground tabular-nums">
+          {props.l.position.replace("{0}", String(Math.floor(pos() / COLS) + 1)).replace("{1}", String((pos() % COLS) + 1))}
+        </span>
+      </div>
+    </Frame>
+  );
+}
+
+const RADII = [0, 6, 12] as const;
+
+function Tokens(props: { l: FiguresLabels["tokens"]; figure: string }) {
+  const [role, setRole] = createSignal<Role>("primary");
+  const [radius, setRadius] = createSignal<(typeof RADII)[number]>(6);
+  // Primary keeps the theme's own value; pointing --primary at itself would leave it unset.
+  const vars = () => ({
+    ...(role() === "primary"
+      ? {}
+      : {
+          "--primary": `var(--${role()})`,
+          "--primary-foreground": `var(--${role()}-foreground)`,
+          "--primary-hover": `color-mix(in oklab, var(--${role()}) 88%, black)`,
+        }),
+    "--control-radius": `${radius()}px`,
+    "--control-radius-md": `${radius()}px`,
+    "--control-radius-sm": `${Math.max(0, radius() - 2)}px`,
+  });
+  return (
+    <Frame n={3} label={props.figure} text={props.l}>
+      <div class="flex w-full max-w-64 flex-col gap-4">
+        <div class="flex flex-wrap justify-center gap-1">
+          <For each={["primary", "success", "warning", "destructive"] as Role[]}>
+            {(r) => (
+              <button
+                type="button"
+                aria-pressed={role() === r ? "true" : "false"}
+                onClick={() => void setRole(r)}
+                class={cn(
+                  "flex h-6 items-center gap-1.5 rounded-full px-2 text-ui-xs transition-colors",
+                  role() === r ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <span class="size-2 rounded-full" style={{ background: `var(--${r === "primary" ? "foreground" : r})` }} />
+                {props.l.roles[r]}
+              </button>
+            )}
+          </For>
+        </div>
+        <div style={vars()} class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-4">
+          <Badge variant="primary">{props.l.shipped}</Badge>
+          <div class="flex gap-2">
+            <Button size="sm">{props.l.save}</Button>
+            <Button size="sm" variant="outline">
+              {props.l.cancel}
+            </Button>
+          </div>
+        </div>
+        <div class="flex items-center justify-center gap-2 font-mono text-ui-xs text-muted-foreground">
+          {props.l.radius}
+          <For each={RADII}>
+            {(r) => (
+              <button
+                type="button"
+                aria-pressed={radius() === r ? "true" : "false"}
+                onClick={() => void setRadius(r)}
+                class={cn("rounded px-1.5 py-0.5 tabular-nums", radius() === r ? "bg-secondary text-foreground" : "hover:text-foreground")}
+              >
+                {r}
+              </button>
+            )}
+          </For>
+        </div>
+      </div>
+    </Frame>
+  );
+}
+
+export default function LandingFigures(props: { labels: FiguresLabels }) {
+  return (
+    <div class="grid gap-3 md:grid-cols-3">
+      <Density l={props.labels.density} figure={props.labels.figure} />
+      <Keyboard l={props.labels.keyboard} figure={props.labels.figure} />
+      <Tokens l={props.labels.tokens} figure={props.labels.figure} />
+    </div>
+  );
+}

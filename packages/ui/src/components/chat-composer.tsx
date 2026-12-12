@@ -1,0 +1,148 @@
+import type { JSX } from "@solidjs/web";
+import { Show, createSignal, createUniqueId, omit, untrack } from "solid-js";
+import { ArrowUpIcon, StopIcon } from "../icons";
+import { cn } from "../lib/utils";
+import { GlowBorder } from "./glow-border";
+
+/*
+ * ChatComposer: where a message is written. A pill with a field that grows with the text (Enter
+ * sends, Shift+Enter breaks the line), slots for controls on either side, and a send button that
+ * becomes stop while the agent works. While `busy`, a GlowBorder light orbits the rim.
+ *
+ *   <ChatComposer onSubmit={send} busy={streaming()} onStop={stop}
+ *     start={<ChatComposerAction label="Attach"><PaperclipIcon /></ChatComposerAction>} />
+ *
+ * Uncontrolled by default (the field clears after a send); pass `value` and `onValueChange` to own
+ * the text.
+ */
+
+export type ChatComposerLabels = { message?: string; send?: string; stop?: string };
+
+export type ChatComposerProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onSubmit" | "children"> & {
+  value?: string;
+  defaultValue?: string;
+  onValueChange?: (value: string) => void;
+  /** Called with the trimmed text when the reader sends. Not called while busy or when empty. */
+  onSubmit: (text: string) => void;
+  /** The agent is answering: the light runs and send becomes stop. */
+  busy?: boolean;
+  /** Called by the stop button. Without it, the send button stays (disabled) while busy. */
+  onStop?: () => void;
+  placeholder?: string;
+  disabled?: boolean;
+  /** Controls before the field, e.g. an attach button. */
+  start?: JSX.Element;
+  /** Controls between the field and send, e.g. a model label. */
+  end?: JSX.Element;
+  /** A line under the pill: status, a hint, a disclaimer. */
+  footer?: JSX.Element;
+  labels?: ChatComposerLabels;
+};
+
+const circle =
+  "inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-[background-color,color,opacity] duration-instant outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4";
+
+/** A round control for the composer's `start` or `end` slot. */
+export function ChatComposerAction(props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
+  const rest = omit(props, "label", "class", "children");
+  return (
+    <button
+      type="button"
+      aria-label={props.label}
+      title={props.label}
+      class={cn(circle, "bg-secondary text-muted-foreground hover:bg-foreground/6 hover:text-foreground", props.class)}
+      {...rest}
+    >
+      {props.children}
+    </button>
+  );
+}
+
+export function ChatComposer(props: ChatComposerProps) {
+  const rest = omit(
+    props,
+    "value", "defaultValue", "onValueChange", "onSubmit", "busy", "onStop", "placeholder", "disabled", "start", "end", "footer", "labels", "class",
+  );
+  const id = createUniqueId();
+  const [own, setOwn] = createSignal(untrack(() => props.defaultValue ?? ""));
+  const value = () => props.value ?? own();
+  const setValue = (v: string) => {
+    if (props.value === undefined) setOwn(v);
+    props.onValueChange?.(v);
+  };
+  const empty = () => value().trim() === "";
+
+  const submit = () => {
+    if (props.busy || props.disabled || empty()) return;
+    const text = value().trim();
+    setValue("");
+    props.onSubmit(text);
+  };
+
+  return (
+    <div data-slot="chat-composer" data-busy={props.busy ? "" : undefined} class={cn("flex w-full flex-col gap-2", props.class)} {...rest}>
+      <GlowBorder active={!!props.busy} radius={26}>
+        <form
+          class="flex min-h-13 w-full items-end gap-2 p-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            submit();
+          }}
+        >
+          {props.start}
+          <label for={id} class="sr-only">
+            {props.labels?.message ?? "Message"}
+          </label>
+          <textarea
+            id={id}
+            rows={1}
+            value={value()}
+            placeholder={props.placeholder ?? "Ask anything"}
+            disabled={props.disabled}
+            autocomplete="off"
+            onInput={(e) => setValue(e.currentTarget.value)}
+            onKeyDown={(e) => {
+              // Not mid-composition (IME), so Enter that confirms a candidate doesn't also send.
+              if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                submit();
+              }
+            }}
+            class={cn(
+              "field-sizing-content max-h-40 min-h-9 min-w-0 flex-1 resize-none bg-transparent py-2 text-ui leading-5 text-foreground outline-none placeholder:text-muted-foreground/72 disabled:cursor-not-allowed",
+              !props.start && "ps-2",
+            )}
+          />
+          {props.end}
+          <Show
+            when={props.busy && props.onStop}
+            fallback={
+              <button
+                type="submit"
+                aria-label={props.labels?.send ?? "Send message"}
+                disabled={props.disabled || props.busy || empty()}
+                class={cn(circle, "bg-primary text-primary-foreground hover:bg-primary/90")}
+              >
+                <ArrowUpIcon />
+              </button>
+            }
+          >
+            <button
+              type="button"
+              aria-label={props.labels?.stop ?? "Stop generating"}
+              onClick={() => props.onStop?.()}
+              class={cn(circle, "bg-secondary text-foreground hover:bg-foreground/6")}
+            >
+              <StopIcon />
+            </button>
+          </Show>
+        </form>
+      </GlowBorder>
+      <Show when={props.footer}>
+        <div data-slot="chat-composer-footer" class="flex min-h-6 items-center justify-between gap-3 px-3 text-ui-sm text-muted-foreground">
+          {props.footer}
+        </div>
+      </Show>
+    </div>
+  );
+}

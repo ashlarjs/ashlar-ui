@@ -1,0 +1,32 @@
+[
+  {
+    "name": "admin-dashboard",
+    "type": "registry:block",
+    "title": "Admin Dashboard",
+    "description": "A store back office: KPIs, revenue, top products, orders and customers in an app shell.",
+    "meta": {
+      "category": "Templates",
+      "pro": true
+    }
+  },
+  {
+    "name": "query-builder",
+    "type": "registry:ui",
+    "title": "Query Builder",
+    "description": "Builds filters from rules and nested all or any groups.",
+    "meta": {
+      "category": "Data",
+      "pro": true
+    }
+  },
+  {
+    "name": "pnl-calendar",
+    "type": "registry:ui",
+    "title": "P&L Calendar",
+    "description": "Daily trading results as a month heatmap with week totals, and a year of mini heatmaps.",
+    "meta": {
+      "category": "Data",
+      "pro": true
+    }
+  }
+]

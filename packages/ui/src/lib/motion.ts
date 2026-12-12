@@ -1,0 +1,87 @@
+/**
+ * Motion with restraint: quick springs that settle without bounce, and a plain
+ * cross-fade (or nothing) under prefers-reduced-motion. Uses motion's vanilla
+ * `animate`, which works with Solid 2 refs.
+ */
+export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+export const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+/** Only for a pop: a small overshoot, never on movement across the screen. */
+export const EASE_SPRING = [0.34, 1.56, 0.64, 1] as const;
+
+/** Durations in seconds, matching the --duration-* tokens. Exits use the next step down. */
+export const DURATION = {
+  /** Hover and press colours, a pressed button's dip. */
+  instant: 0.12,
+  /** Fades, a chevron turning, a tooltip appearing. */
+  quick: 0.16,
+  /** Menus and popovers opening, a highlight gliding. */
+  standard: 0.22,
+  /** Larger morphs: a card moving, a panel resizing. */
+  calm: 0.32,
+  /** Whole lists entering, staggered 30–60ms per item. */
+  slow: 0.42,
+} as const;
+
+/** Sliding thumbs and indicators (segmented controls, tabs). */
+export const SPRING_THUMB = { type: "spring", stiffness: 500, damping: 40, mass: 0.6 } as const;
+/** Panels, popovers and layout shifts. */
+export const SPRING_PANEL = { type: "spring", stiffness: 380, damping: 36, mass: 0.8 } as const;
+/** Cross-fade used in place of movement when motion is reduced. */
+export const FADE_REDUCED = { duration: 0.15 } as const;
+
+export function reducedMotion(): boolean {
+  try {
+    return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  } catch {
+    return false;
+  }
+}
+
+
+/*
+ * Enter and exit recipes for overlays, as Tailwind classes. One per kind of surface, so every
+ * popup in the library opens and closes the same way. Entrances take `standard` time with the
+ * decelerating `ash` curve; exits are a step faster on the accelerating `exit` curve, because
+ * leaving should get out of the way. Scale origins come from each primitive's transform-origin
+ * variable, so a popup grows from its trigger. Under reduced motion only the fade remains.
+ *
+ * Exits only play because overlay roots hold their content with `createOverlayState`.
+ */
+const reducedScale =
+  "data-closed:pointer-events-none motion-reduce:data-expanded:[--tw-enter-scale:1] motion-reduce:data-expanded:[--tw-enter-translate-y:0] motion-reduce:data-closed:[--tw-exit-scale:1] motion-reduce:data-closed:[--tw-exit-translate-y:0]";
+
+/** Menus, popovers, select and combobox lists, hover cards, pickers. */
+export const popupMotion = [
+  "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-96 data-expanded:duration-standard data-expanded:ease-ash",
+  "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-96 data-closed:duration-quick data-closed:ease-exit",
+  reducedScale,
+].join(" ");
+
+/** Tooltips: quicker both ways, and smaller movement. */
+export const tooltipMotion = [
+  "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-quick data-expanded:ease-ash",
+  "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-instant data-closed:ease-exit",
+  reducedScale,
+].join(" ");
+
+/** Centred dialogs: rise a little as they scale in, sink back as they leave. */
+export const dialogMotion = [
+  "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-96 data-expanded:slide-in-from-bottom-2 data-expanded:duration-standard data-expanded:ease-ash",
+  "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-96 data-closed:slide-out-to-bottom-1 data-closed:duration-quick data-closed:ease-exit",
+  reducedScale,
+].join(" ");
+
+/** The dimmed page behind a dialog. */
+export const backdropMotion =
+  "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:duration-quick data-closed:ease-exit";
+
+/**
+ * A tag, chip or row on its way out (see `removeWithExit`): it shrinks and fades in place, quickly,
+ * and stops taking the pointer. Under reduced motion it only fades.
+ */
+export const itemExitMotion =
+  "data-closing:pointer-events-none data-closing:animate-out data-closing:fade-out-0 data-closing:zoom-out-90 data-closing:duration-quick data-closing:ease-exit motion-reduce:data-closing:[--tw-exit-scale:1]";
+
+/** A full-width row on its way out: it fades with only a hint of shrink, since a wide row scaled far looks wrong. */
+export const rowExitMotion =
+  "data-closing:pointer-events-none data-closing:animate-out data-closing:fade-out-0 data-closing:zoom-out-98 data-closing:duration-quick data-closing:ease-exit motion-reduce:data-closing:[--tw-exit-scale:1]";

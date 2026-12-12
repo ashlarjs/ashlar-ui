@@ -1,0 +1,11 @@
+---
+/* The landing page in each prefixed language (/zh-hant/, /ja/). It reads the language from the URL. */
+import Landing from "../index.astro";
+import { PREFIXED } from "@/lib/i18n";
+
+export function getStaticPaths() {
+  return PREFIXED.map((lang) => ({ params: { lang } }));
+}
+---
+
+<Landing />

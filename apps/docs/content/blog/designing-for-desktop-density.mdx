@@ -1,0 +1,36 @@
+---
+title: "Designing for desktop density"
+description: "How AshlarUI sizes controls, type and spacing for screens people use all day, and why 32px controls and a 13px type scale beat roomy defaults for data apps."
+date: "2026-12-10"
+tags: ["design", "density", "dashboards"]
+author: "AshlarUI team"
+category: "Design"
+---
+
+Density is a design decision, not a lack of one. A trader, an analyst or a support agent looks at the same screen for hours. Every pixel of padding they don't need pushes a row they do need below the fold.
+
+## The numbers
+
+AshlarUI's defaults follow native desktop apps rather than mobile-first web kits:
+
+| Part | AshlarUI | Typical web kit |
+| --- | --- | --- |
+| Control height | 32px | 40px |
+| UI text | 13px | 14–16px |
+| Row height in lists | 28–32px | 40–48px |
+
+In a 600px tall panel, 28px rows show 21 items. 44px rows show 13. That is eight more answers on screen before anyone has to scroll.
+
+## Dense is not cramped
+
+Fitting more on screen only helps if it stays readable. A few rules keep a dense screen calm:
+
+- **One strong colour at a time.** Fills are flat and neutral, and only status (success, warning, danger) gets colour, so the eye goes where it should.
+- **Hierarchy from weight and tone, not size.** Headings step up in weight and tracking. Secondary text steps down in tone instead of shrinking.
+- **Generous hit targets where it counts.** Controls are compact, but focus rings are always visible and every composite widget moves with the arrow keys, Home and End.
+
+## When to give more room
+
+Density is a default, not a rule. Settings pages, onboarding and anything read once benefit from more air. Because every size comes from tokens, you can raise the control radius or spacing for one area without forking a component.
+
+See the [theming guide](/docs/theming/) for the tokens, and try the density figure on the [home page](/) to feel the difference between compact and comfortable rows.

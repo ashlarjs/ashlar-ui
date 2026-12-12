@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" role="img" aria-label="AshlarUI">
+  <!-- App icon / favicon: the mark set on an ink tile. Inner wall is 16 units (stones 4, joints 2), pixel-aligned at 16 and 32. -->
+  <rect width="32" height="32" rx="7.5" fill="#141414"/>
+  <rect x="0.5" y="0.5" width="31" height="31" rx="7" fill="none" stroke="#fff" stroke-opacity=".08"/>
+  <g fill="#f7f7f7">
+    <rect x="8"  y="20" width="10" height="4" rx="1"/>
+    <rect x="20" y="20" width="4"  height="4" rx="1"/>
+    <rect x="8"  y="14" width="4"  height="4" rx="1"/>
+    <rect x="14" y="14" width="10" height="4" rx="1"/>
+    <rect x="8"  y="8"  width="10" height="4" rx="1"/>
+  </g>
+  <rect x="20" y="8" width="4" height="4" rx="1" fill="#6f9bff"/>
+</svg>

@@ -1,0 +1,44 @@
+---
+title: "Introducing AshlarUI: dense, calm components for SolidJS 2"
+description: "Why we built an open-code component library for SolidJS 2 at native desktop density, and what you get when you add it to an app."
+date: "2026-12-10"
+tags: ["release", "solidjs", "components"]
+author: "AshlarUI team"
+category: "Announcements"
+---
+
+AshlarUI is a set of dense, calm and accessible components for **SolidJS 2**. It is built for the screens people use all day: dashboards, admin tools, data apps and the new wave of agent interfaces. It is not a kit for marketing pages.
+
+An ashlar is a block of stone cut square and laid in even courses. The name is the goal: plain parts, cut precisely, that fit together without filler.
+
+## Why another component library
+
+Most component libraries are tuned for landing pages and onboarding flows. They use generous padding, large type and plenty of air. That works when a screen shows one thing. It works badly when a screen has to show a table of two hundred rows, a filter bar, a detail panel and a chat with an agent at once.
+
+We wanted components that feel like a native desktop app:
+
+- **32px default controls and a 13px UI type scale**, so a list shows more rows before it scrolls.
+- **Flat fills and quiet borders**, so the data is what stands out, not the chrome.
+- **Neutral selected states**, so an accent colour never turns a busy screen into a wall of blue.
+
+## Open code, not a dependency
+
+AshlarUI is a shadcn-compatible registry. You add a component with one command and its source lands in your project:
+
+```bash
+pnpm dlx shadcn@latest add https://ashlarui.com/r/segmented-control.json
+```
+
+From then on it is your code. Read it, change it and keep what you need. There is no version to upgrade blindly and no wrapper API standing between you and the markup.
+
+## What's in the box
+
+The library has more than 160 parts across forms, overlays, navigation, data display, charts, motion and agent interfaces. Every one of them:
+
+- reads its colours, radii and shadows from **design tokens**, so one change themes everything;
+- uses **Kobalte** primitives where behaviour is subtle, so menus, dialogs and comboboxes have real roles and keyboard support;
+- follows **reduced motion**, so springs become cross-fades for anyone who asks.
+
+## Where to start
+
+Read the [installation guide](/docs/installation/), add the theme, then pick a component from the [component index](/docs/components/). If you build with an AI agent, the [Using with AI](/docs/using-with-ai/) guide shows how to point it at the registry and the `llms.txt` file.

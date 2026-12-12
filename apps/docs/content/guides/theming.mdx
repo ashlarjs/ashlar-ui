@@ -1,0 +1,43 @@
+---
+title: Theming
+description: Tokens, accents, radii, shadows and type.
+order: 3
+keywords: theme tokens dark mode accent colors css variables radius shadow typography
+---
+import Code from "@/components/astro/Code.astro";
+import Swatches from "@/components/astro/Swatches.astro";
+import { AccentPicker } from "@/components/site/theme-controls";
+
+Every component reads these tokens. Change them in one place and every component follows, in both modes.
+
+## Accent
+
+Ten accent roles swap together: the solid, its hover and pressed states, its label, subtle fills, border, text, focus ring and selection. Neutral, the default, is near-black in light mode and near-white in dark mode. Selected states stay neutral under every accent; the accent colours primary actions, links and focus.
+
+<div class="not-typeset"><AccentPicker client:load size="lg" /></div>
+
+<Code lang="html" code={`<html data-accent="blue">  <!-- neutral | blue | green | orange | rose | violet -->`} />
+
+The attribute also works on any element, to give one section its own accent.
+
+## Colour roles
+
+<Swatches part="colors" />
+
+## Elevation
+
+Each level carries its own hairline, so never add a border on top. Dividers inside a surface use `border-border`.
+
+<Swatches part="shadows" />
+
+## Radius
+
+Every radius is a multiple of `--radius`, capped at `--radius-max`. Containers use `frame-*` with `frame-p-*`, and their children use `rounded-inner`, so nested corners stay concentric at every radius.
+
+<Swatches part="radius" />
+
+## Type
+
+A desktop UI scale: 13px (`text-ui`) is the default for controls and body text in app screens.
+
+<Swatches part="type" />

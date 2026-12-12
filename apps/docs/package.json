@@ -1,0 +1,30 @@
+{
+  "name": "@ashlar-ui/docs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "typecheck": "astro sync && tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@ashlar-ui/core": "workspace:*",
+    "@ashlar-ui/tokens": "workspace:*",
+    "@ashlar-ui/ui": "workspace:*",
+    "@astrojs/markdown-remark": "^7.3.10",
+    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/solid-js": "^8.0.0",
+    "@solidjs/web": "^2.0.5",
+    "@tailwindcss/vite": "^4.1.0",
+    "astro": "^7.4.0",
+    "shiki": "^3.0.0",
+    "solid-js": "^2.0.5",
+    "tailwindcss": "^4.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  }
+}

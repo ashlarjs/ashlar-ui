@@ -1,0 +1,184 @@
+import type { ComponentDoc } from "@/lib/doc-types";
+
+export default {
+  whenToUse: [
+    "Details, filters or actions on phones, where a panel from the bottom is easy to reach.",
+    "Content that should peek at one height and expand to another.",
+  ],
+  whenNotToUse: [
+    "Wide screens with plenty of room: use Dialog or Drawer.",
+    "A short choice: use Menu or Alert Dialog.",
+  ],
+  accessibility: [
+    "The sheet is a modal `dialog` named by `BottomSheetTitle`; focus is trapped inside.",
+    "The handle is a button: pressing it cycles the snap heights, and its label says what it does.",
+    "Esc, a backdrop press or a drag down closes it unless `dismissible` is false.",
+  ],
+  usage: {
+    imports: `import { BottomSheet, BottomSheetBody, BottomSheetContent, BottomSheetHeader, BottomSheetTitle, BottomSheetTrigger } from "@/components/ui/bottom-sheet"`,
+    code: `<BottomSheet snapPoints={[0.5, 0.92]}>
+  <BottomSheetTrigger as={Button} variant="secondary">Open</BottomSheetTrigger>
+  <BottomSheetContent>
+    <BottomSheetHeader>
+      <BottomSheetTitle>Trip day</BottomSheetTitle>
+    </BottomSheetHeader>
+    <BottomSheetBody>…</BottomSheetBody>
+  </BottomSheetContent>
+</BottomSheet>`,
+  },
+  composition: `BottomSheet
+├── BottomSheetTrigger
+└── BottomSheetContent
+    ├── BottomSheetHandle
+    ├── BottomSheetHeader
+    │   ├── BottomSheetTitle
+    │   └── BottomSheetDescription
+    ├── BottomSheetBody
+    └── BottomSheetFooter
+        └── BottomSheetClose`,
+  examples: [
+    {
+      id: "single-snap",
+      title: "Single Snap",
+    },
+    {
+      id: "controlled-snap",
+      title: "Controlled Snap",
+    },
+    {
+      id: "non-dismissible",
+      title: "Non-dismissible",
+    },
+    {
+      id: "without-handle",
+      title: "Without Handle",
+    },
+  ],
+  notes: [
+    {
+      title: "Motion",
+      body: "The sheet rises from the bottom edge and settles at a snap height on the system curve. It follows the finger, rubber-bands past its tallest height, and a flick carries it to the next height or away. The handle steps up a height per tap or Enter, and from the tallest back to the first.",
+    },
+  ],
+  api: [
+    {
+      name: "BottomSheet",
+      description: "Root.",
+      extends: "Drawer.Root",
+      extendsHref: "https://github.com/sinhong2011/solid-drawer",
+      props: [
+        {
+          name: "open",
+          type: "boolean",
+          description: "Controlled open state.",
+        },
+        {
+          name: "defaultOpen",
+          type: "boolean",
+          default: "false",
+          description: "Initial state when uncontrolled.",
+        },
+        {
+          name: "onOpenChange",
+          type: "(open: boolean) => void",
+          description: "Called when it opens or closes.",
+        },
+        {
+          name: "snapPoints",
+          type: "number[]",
+          default: "[0.5, 0.92]",
+          description: "Visible heights as fractions of the viewport, smallest first.",
+        },
+        {
+          name: "defaultSnap",
+          type: "number",
+          default: "0",
+        },
+        {
+          name: "snap",
+          type: "number",
+          description: "Controlled snap index.",
+        },
+        {
+          name: "onSnapChange",
+          type: "(index: number) => void",
+        },
+        {
+          name: "dismissible",
+          type: "boolean",
+          default: "true",
+        },
+        {
+          name: "fadeFromIndex",
+          type: "number",
+          default: "0",
+          description: "Snap index from which the backdrop is fully dark; below it the backdrop fades with the sheet.",
+        },
+        {
+          name: "scaleBackground",
+          type: "boolean",
+          default: "false",
+          description: "Draw the element marked `data-drawer-wrapper` back behind the sheet, as phones do.",
+        },
+      ],
+    },
+    {
+      name: "BottomSheetTrigger",
+      extends: "Drawer.Trigger",
+      extendsHref: "https://github.com/sinhong2011/solid-drawer",
+      props: [],
+    },
+    {
+      name: "BottomSheetContent",
+      description: "Portal, backdrop and sheet up to 36rem wide.",
+      extends: "Drawer.Content",
+      extendsHref: "https://github.com/sinhong2011/solid-drawer",
+      props: [
+        {
+          name: "showHandle",
+          type: "boolean",
+          default: "true",
+        },
+      ],
+    },
+    {
+      name: "BottomSheetHandle",
+      description: "Grip button: drag to resize or dismiss, press to cycle snap points.",
+      extends: "button",
+      props: [],
+    },
+    {
+      name: "BottomSheetHeader",
+      extends: "div",
+      props: [],
+    },
+    {
+      name: "BottomSheetBody",
+      extends: "div",
+      props: [],
+    },
+    {
+      name: "BottomSheetFooter",
+      extends: "div",
+      props: [],
+    },
+    {
+      name: "BottomSheetTitle",
+      extends: "Drawer.Title",
+      extendsHref: "https://github.com/sinhong2011/solid-drawer",
+      props: [],
+    },
+    {
+      name: "BottomSheetDescription",
+      extends: "Drawer.Description",
+      extendsHref: "https://github.com/sinhong2011/solid-drawer",
+      props: [],
+    },
+    {
+      name: "BottomSheetClose",
+      extends: "Drawer.Close",
+      extendsHref: "https://github.com/sinhong2011/solid-drawer",
+      props: [],
+    },
+  ],
+} satisfies ComponentDoc;

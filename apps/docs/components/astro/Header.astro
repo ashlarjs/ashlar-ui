@@ -1,0 +1,78 @@
+---
+import { ThemeSwitch } from "@/components/site/theme-controls";
+import AccentMenu from "@/components/site/accent-menu";
+import MobileNav from "@/components/site/mobile-nav";
+import Search from "@/components/site/search";
+import { AshlarMark } from "@/components/site/logo";
+import { GithubIcon } from "@ashlar-ui/ui/icons";
+import { COMPONENTS_HREF, REPO_URL } from "@/lib/pages";
+import { navGroups } from "@/lib/nav";
+import { searchIndex } from "@/lib/search";
+import { getItem } from "@/lib/docs";
+import { stripBase, withBase } from "@/lib/url";
+import LanguageMenu from "@/components/site/language-menu";
+import { alternates, getLocale, localize, ui, unlocalize } from "@/lib/i18n";
+
+const locale = getLocale(Astro.url);
+const t = ui(locale);
+const path = unlocalize(Astro.url.pathname);
+void stripBase;
+const name = path.match(/^\/docs\/([^/]+)\/$/)?.[1];
+const section =
+  path === COMPONENTS_HREF || (name && getItem(name)) ? "components" : path.startsWith("/docs/") ? "docs" : path.startsWith("/blog/") ? "blog" : "home";
+const links = [
+  { id: "docs", href: "/docs/", title: t.docs },
+  { id: "components", href: COMPONENTS_HREF, title: t.components },
+  { id: "blog", href: "/blog/", title: t.blog },
+];
+const groups = navGroups(locale).map((g) => ({ ...g, links: g.links.map((l) => ({ ...l, href: localize(l.href, locale) })) }));
+const entries = searchIndex().map((e) => ({
+  ...e,
+  href: localize(unlocalize(e.href), locale),
+  group: e.group === "Getting started" ? t.gettingStarted : e.group === "Sections" ? t.searchSections : (t.cat[e.group] ?? e.group),
+}));
+const langs = alternates(Astro.url).map((l) => ({ code: l.code, lang: l.lang, label: l.label, href: l.href }));
+const headerLink =
+  "flex h-7 items-center rounded-md px-2.5 text-ui font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-foreground";
+---
+
+<header data-site-header class="sticky top-0 z-40 flex h-12 shrink-0 items-center gap-2 border-b border-transparent bg-shell/70 px-3 backdrop-blur-xl backdrop-saturate-150 transition-[border-color,background-color] duration-200 data-scrolled:border-shell-border data-scrolled:bg-shell/85 lg:px-4">
+  <MobileNav client:idle groups={groups} pathname={Astro.url.pathname} locale={locale} />
+  <a
+    href={localize("/", locale)}
+    class="-ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-ui-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+  >
+    <AshlarMark size={20} class="text-foreground" />
+    AshlarUI
+  </a>
+  <nav aria-label={t.docs} class="ms-4 flex items-center gap-0.5 max-md:hidden">
+    {links.map((l) => (
+      <a href={localize(l.href, locale)} aria-current={section === l.id ? "page" : undefined} class={headerLink}>
+        {l.title}
+      </a>
+    ))}
+  </nav>
+  <div class="ms-auto flex items-center gap-1">
+    <Search client:idle entries={entries} locale={locale} />
+    <a
+      href={REPO_URL}
+      aria-label={t.github}
+      class="ms-1 grid size-7 place-items-center rounded-md text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <GithubIcon class="size-4" />
+    </a>
+    <LanguageMenu client:idle value={locale} locales={langs} />
+    <AccentMenu client:idle locale={locale} />
+    <ThemeSwitch client:idle class="ms-1" locale={locale} />
+  </div>
+</header>
+
+<script>
+  /* The header gains its hairline once the page scrolls under it. */
+  const header = document.querySelector<HTMLElement>("[data-site-header]");
+  if (header) {
+    const update = () => header.toggleAttribute("data-scrolled", scrollY > 4);
+    update();
+    addEventListener("scroll", update, { passive: true });
+  }
+</script>

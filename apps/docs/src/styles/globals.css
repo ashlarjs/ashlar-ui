@@ -1,0 +1,319 @@
+@import "@ashlar-ui/tokens/styles/globals.css";
+@import "@ashlar-ui/tokens/styles/loading.css";
+@import "@ashlar-ui/tokens/styles/fonts.css";
+
+@source "../../../../packages/ui/src";
+@source "../../components";
+@source "../../registry";
+/* The private Pro checkout, when it sits beside this repo (CI and local); ignored when missing. */
+@source "../../../../../ashlar-ui-pro/src";
+@source "../../../../../ashlar-ui-pro/examples";
+
+/* Highlighted code: Shiki emits both themes as CSS variables; pick one per mode. */
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+  background-color: transparent !important;
+}
+.dark .shiki,
+.dark .shiki span {
+  color: var(--shiki-dark);
+}
+.shiki {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+}
+
+/* Markdown fences in MDX render through Astro's Shiki as .astro-code: same treatment as .shiki. */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light);
+  background-color: transparent !important;
+}
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark);
+}
+.typeset pre.astro-code {
+  border-radius: var(--radius-xl);
+  background: var(--card) !important;
+  box-shadow: var(--shadow-raised);
+  padding: 0.875rem 1rem;
+  font-size: 0.75rem;
+  line-height: 1.25rem;
+  overflow-x: auto;
+}
+
+/* Line numbers on highlighted code. */
+.line-numbers code {
+  counter-reset: line;
+}
+.line-numbers .line::before {
+  counter-increment: line;
+  content: counter(line);
+  display: inline-block;
+  width: 1.5rem;
+  margin-inline-end: 1rem;
+  text-align: end;
+  color: var(--fg-tertiary);
+  user-select: none;
+}
+
+/* Hover "#" link after h2/h3 (added by lib/rehype-heading-anchors.mjs and Step.astro). */
+.heading-anchor {
+  margin-inline-start: 0.375rem;
+  color: var(--fg-tertiary);
+  font-weight: 400;
+  text-decoration: none !important;
+  opacity: 0;
+  transition: opacity 150ms;
+}
+:is(h2, h3):hover > .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* Numbered steps with a rail between them. */
+.steps {
+  counter-reset: step;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.steps > .step {
+  counter-increment: step;
+}
+.steps > .step::before {
+  content: counter(step);
+  position: absolute;
+  inset-inline-start: 0;
+  top: 0.125rem;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 9999px;
+  background: var(--fill-active);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.steps > .step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  top: 2.125rem;
+  bottom: -2rem;
+  width: 1px;
+  background: var(--border);
+}
+
+/* Components placed in prose (callouts, steps, code) get the wider block rhythm. */
+.typeset > [data-slot]:not(:first-child),
+.typeset > astro-island:not(:first-child) {
+  margin-top: var(--typeset-flow-block, 1.875em);
+}
+.typeset > [data-slot]:not(:last-child),
+.typeset > astro-island:not(:last-child) {
+  margin-bottom: var(--typeset-flow-block, 1.875em);
+}
+
+/* ── Landing page motion ─────────────────────────────────────────────────────────────── */
+
+/* Hero pieces rise out of a soft blur in order (`--i` sets the step). */
+.landing-in {
+  animation: landing-in 0.9s var(--ease-ash) both;
+  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
+}
+@keyframes landing-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(8px);
+  }
+}
+/* The app window also tips up from a slight tilt. */
+.landing-hero {
+  perspective: 1600px;
+}
+.landing-hero > :not(.landing-halo) {
+  animation: landing-tilt 1.2s var(--ease-ash) both;
+  animation-delay: 520ms;
+  transform-origin: 50% 0;
+}
+@keyframes landing-tilt {
+  from {
+    transform: rotateX(14deg) scale(0.96);
+  }
+}
+
+/* The hero grid (GridBackground) also fades out into the page below. */
+.landing-grid-box {
+  mask-image: linear-gradient(to bottom, black 50%, transparent 95%);
+}
+/* Light rays behind the headline: they fade in once drawing and thin out towards the edges and the window. */
+.landing-rays {
+  mask-image: radial-gradient(ellipse 60% 80% at 50% 0%, black 35%, transparent 80%);
+  animation: landing-fade 2s var(--ease-ash) 0.4s both;
+}
+@keyframes landing-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* The headline's ink fades from foreground into muted at its foot. */
+.landing-ink {
+  background: linear-gradient(to bottom, var(--foreground) 45%, color-mix(in oklab, var(--foreground) 62%, transparent));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+/* A soft wash of the accent under the app window (neutral is a quiet grey). */
+.landing-halo {
+  position: absolute;
+  inset: -6rem -10% auto;
+  height: 70%;
+  z-index: -1;
+  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in oklab, var(--primary) 30%, transparent), transparent 70%);
+  filter: blur(32px);
+  pointer-events: none;
+}
+
+/* Sections ease in as they scroll into view, where the browser supports scroll timelines. */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: landing-in linear both;
+    animation-timeline: view();
+    animation-range: entry calc(var(--i, 0) * 4%) entry calc(60% + var(--i, 0) * 4%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-in,
+  .landing-rays,
+  .landing-hero > *,
+  .reveal {
+    animation: none;
+  }
+}
+
+/* Theme and accent changes crossfade (see lib/theme.ts). */
+html[data-vt="theme"]::view-transition-old(*),
+html[data-vt="theme"]::view-transition-new(*) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-ash);
+}
+
+/* ── Page changes ────────────────────────────────────────────────────────────────────── */
+/* Moving between pages is a same-document-feeling crossfade: the header and sidebar hold still,
+   the current-page highlight slides to its new link, and the content rises in. */
+@view-transition {
+  navigation: auto;
+}
+[data-site-header] {
+  view-transition-name: site-header;
+}
+[data-docs-sidebar] {
+  view-transition-name: docs-sidebar;
+}
+[data-docs-sidebar] [aria-current="page"] {
+  view-transition-name: docs-current;
+}
+[data-docs-main] {
+  view-transition-name: docs-main;
+}
+::view-transition-group(docs-current) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--ease-ash);
+}
+::view-transition-old(docs-main) {
+  animation: 140ms ease-in both page-out;
+}
+::view-transition-new(docs-main) {
+  animation: 320ms var(--ease-ash) 60ms both page-in;
+}
+/* (A theme change crossfades everything, these included; see the rule further up.) */
+html:not([data-vt="theme"])::view-transition-old(site-header),
+html:not([data-vt="theme"])::view-transition-new(site-header),
+html:not([data-vt="theme"])::view-transition-old(docs-sidebar),
+html:not([data-vt="theme"])::view-transition-new(docs-sidebar) {
+  animation: none;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+
+/* ── Hero wall ───────────────────────────────────────────────────────────────────────── */
+/* Live demos either side of the app window, wider than the screen and centred, so the outer
+   columns run off both edges. Each column drifts at its own pace as the page scrolls. */
+.landing-wall {
+  overflow-x: clip;
+}
+.landing-wall-track {
+  margin-inline: auto;
+}
+@media (min-width: 96rem) {
+  .landing-wall-track {
+    translate: -25vw 0;
+  }
+}
+/* Quiet tiles, each naming its part in the corner. The shadow token carries the edge. */
+.landing-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 11rem;
+  padding: 2.25rem 1.25rem 1.25rem;
+  border-radius: 1rem;
+  background: var(--card);
+  box-shadow: var(--shadow-raised);
+}
+.landing-card-name {
+  position: absolute;
+  top: 0.75rem;
+  inset-inline-start: 0.875rem;
+  font-size: var(--text-ui-xs, 11px);
+  color: var(--muted-foreground);
+}
+.landing-card > astro-island {
+  display: contents;
+}
+.landing-col {
+  opacity: 0.85;
+}
+@supports (animation-timeline: scroll()) {
+  .landing-col {
+    animation: landing-drift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 120vh;
+  }
+}
+@keyframes landing-drift {
+  from {
+    transform: translateY(calc(var(--drift) * -0.4));
+  }
+  to {
+    transform: translateY(var(--drift));
+  }
+}
+.landing-word {
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-col {
+    animation: none;
+  }
+}

@@ -1,0 +1,36 @@
+---
+import { docNav } from "@/lib/docs";
+import { getLocale, localize, ui, unlocalize } from "@/lib/i18n";
+
+type Props = { compact?: boolean };
+const locale = getLocale(Astro.url);
+const t = ui(locale);
+const withBase = (href: string) => localize(href, locale);
+const { prev, next } = docNav(unlocalize(Astro.url.pathname));
+const card =
+  "group flex min-w-0 flex-1 flex-col gap-0.5 rounded-xl px-4 py-3 shadow-raised outline-none hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring";
+---
+
+{Astro.props.compact ? (
+  <nav aria-label={t.pagination} class="flex items-center justify-between text-ui-sm text-muted-foreground">
+    {prev ? <a href={withBase(prev.href)} class="flex items-center gap-1.5 hover:text-foreground">← {prev.title}</a> : <span />}
+    {next ? <a href={withBase(next.href)} class="flex items-center gap-1.5 hover:text-foreground">{next.title} →</a> : <span />}
+  </nav>
+) : (prev || next) && (
+  <nav aria-label={t.pagination} class="flex flex-col gap-3 border-t border-border pt-6 sm:flex-row">
+    {prev ? (
+      <a href={withBase(prev.href)} class={card}>
+        <span class="text-ui-sm text-muted-foreground">← {t.previous}</span>
+        <span class="truncate text-ui-lg font-medium">{prev.title}</span>
+        <span class="text-ui-sm text-muted-foreground">{t.cat[prev.section] ?? (prev.section === "Getting started" ? t.gettingStarted : prev.section)}</span>
+      </a>
+    ) : <span class="hidden flex-1 sm:block" />}
+    {next ? (
+      <a href={withBase(next.href)} class:list={[card, "items-end text-end"]}>
+        <span class="text-ui-sm text-muted-foreground">{t.next} →</span>
+        <span class="truncate text-ui-lg font-medium">{next.title}</span>
+        <span class="text-ui-sm text-muted-foreground">{t.cat[next.section] ?? (next.section === "Getting started" ? t.gettingStarted : next.section)}</span>
+      </a>
+    ) : <span class="hidden flex-1 sm:block" />}
+  </nav>
+)}

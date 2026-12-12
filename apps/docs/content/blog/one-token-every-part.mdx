@@ -1,0 +1,32 @@
+---
+title: "One token, every part: theming AshlarUI"
+description: "How AshlarUI's design tokens drive colour roles, accents, radii and elevation, so changing one CSS variable themes every component in light and dark mode."
+date: "2026-12-10"
+tags: ["theming", "tokens", "css"]
+author: "AshlarUI team"
+category: "Theming"
+---
+
+Every AshlarUI component reads the same set of CSS variables. Nothing hard-codes a colour, a radius or a shadow. That one rule is what makes theming cheap: change a token and every part that uses it follows, in both modes.
+
+## Tailwind's palette is gone on purpose
+
+The theme removes Tailwind's default colour palette. A stray `bg-zinc-100` produces no CSS at all, so it can't sneak an off-brand grey into a screen. Components use roles instead: `bg-primary`, `text-muted-foreground`, `bg-success-subtle`, and so on.
+
+## Accents in one attribute
+
+The default accent is neutral: near-black in light mode, near-white in dark mode. To switch, set one attribute on the root element:
+
+```html
+<html data-accent="blue">  <!-- neutral | blue | green | orange | rose | violet -->
+```
+
+Selected states stay neutral under every accent. An accent marks the one primary action on a screen; it doesn't flood every active tab and checked row.
+
+## Radii that nest
+
+Every radius is a multiple of `--radius`, capped at `--radius-max`. Containers and the things inside them share the same base, so nested corners stay concentric whether you choose sharp or soft corners. Controls have their own scale, so you can round buttons without rounding the cards they sit in.
+
+## Try it
+
+The third figure on the [home page](/) swaps a colour role and a radius live: the badge and both buttons change together because they read the same variables. For the full list of tokens, see the [theming guide](/docs/theming/).

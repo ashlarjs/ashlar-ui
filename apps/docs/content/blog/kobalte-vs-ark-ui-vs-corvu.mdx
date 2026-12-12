@@ -1,0 +1,52 @@
+---
+title: "Kobalte vs Ark UI vs corvu: headless primitives for SolidJS"
+description: "Compare Kobalte, Ark UI and corvu, the main headless UI primitive libraries for SolidJS, on Solid 2 support, component coverage, accessibility and when to use each."
+date: "2026-12-10"
+tags: ["comparison", "headless", "accessibility"]
+author: "AshlarUI team"
+category: "Comparisons"
+faq:
+  - q: "What is a headless UI library?"
+    a: "A library that provides behaviour and accessibility (state, focus, keyboard handling, ARIA) without any styles. You write all the markup classes and CSS yourself."
+  - q: "Which headless library supports Solid 2?"
+    a: "Kobalte 2.x declares solid-js ^2.0.0. Ark UI's Solid package declares solid-js >=1.6, so check its release notes for Solid 2. corvu's latest release targets Solid 1.8."
+  - q: "Which headless library does AshlarUI use?"
+    a: "Kobalte. AshlarUI uses it for menus, dialogs, comboboxes, selects and other parts where focus and keyboard behaviour are subtle."
+---
+
+If you are building your own design system in SolidJS, you will probably start from headless primitives: components that handle state, focus and accessibility, and leave every style to you. Three libraries cover most of that ground. Here is how they differ, as of December 2026.
+
+**Disclosure:** we build AshlarUI, a styled library on top of Kobalte. We don't make any of the three libraries below.
+
+## At a glance
+
+| | Kobalte | Ark UI | corvu |
+| --- | --- | --- | --- |
+| Built for | Solid only | React, Solid, Vue, Svelte | Solid only |
+| Engine | Solid primitives | Zag state machines | Solid primitives |
+| Solid 2 | Yes, from 2.0 | Check (peer `>=1.6`) | No (1.8) |
+| Coverage | Broad | Broadest | Focused |
+| GitHub stars (approx.) | 1,900 | 5,500 (all frameworks) | 730 |
+| License | MIT | MIT | MIT |
+
+## Kobalte
+
+Kobalte was designed for Solid from the start, and its API feels like idiomatic Solid. It covers the hard parts of a component set: menus, dialogs, popovers, selects, comboboxes, tabs, sliders and more, with WAI-ARIA patterns and keyboard support. Version 2 moved to Solid 2.
+
+**Use it when** you want Solid-native primitives that already run on Solid 2. It is the foundation under AshlarUI, so if you like how AshlarUI's menus and dialogs behave, that is largely Kobalte's work.
+
+## Ark UI
+
+Ark UI comes from the Chakra UI team. Its components are driven by Zag state machines, which is what lets one design system run on React, Solid, Vue and Svelte with the same API. It has the widest set of the three, including parts such as colour pickers, date pickers and tree views.
+
+**Use it when** your team ships to more than one framework, or you need a component the others lack. Check its release notes for Solid 2 support before upgrading.
+
+## corvu
+
+corvu is a smaller, focused set of Solid primitives, known for its drawer, dialog and resizable panels. Its latest release targets Solid 1.8.
+
+**Use it when** you need one of its specific parts in a Solid 1 project, especially drawers and resizable layouts.
+
+## Do you need headless at all?
+
+Headless primitives are the right choice when your product has its own visual language and a team to maintain it. If you mainly need to ship screens, a styled library built on these primitives saves that work. AshlarUI gives you Kobalte's behaviour with a finished, token-driven theme, and the code still lands in your project for you to change. See the [component index](/docs/components/) or our [comparison of SolidJS component libraries](/blog/best-solidjs-component-libraries/).

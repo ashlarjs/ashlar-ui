@@ -1,0 +1,15 @@
+---
+import { slug } from "@/lib/slug";
+
+type Props = { title: string };
+const { title } = Astro.props;
+const id = slug(title);
+---
+
+<li class="step relative flex flex-col gap-3 ps-10">
+  <h3 id={id} class="group/heading flex scroll-mt-20 items-center gap-2 text-lg font-semibold tracking-tight">
+    {title}
+    <a href={`#${id}`} class="heading-anchor" aria-label="Link to this section">#</a>
+  </h3>
+  <div class="typeset flex flex-col gap-4 [&>*]:my-0"><slot /></div>
+</li>

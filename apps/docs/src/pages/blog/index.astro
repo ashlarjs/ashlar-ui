@@ -1,0 +1,79 @@
+---
+/* The blog index: the newest post as a lead, then the rest in a list. English only. */
+import Base from "@/src/layouts/Base.astro";
+import Header from "@/components/astro/Header.astro";
+import { BLOG_DESCRIPTION, BLOG_TITLE, formatDate, posts } from "@/lib/blog";
+import { SITE } from "@/lib/site";
+import { withBase } from "@/lib/url";
+
+const [lead, ...rest] = posts;
+const jsonLd = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    name: BLOG_TITLE,
+    description: BLOG_DESCRIPTION,
+    url: `${SITE}/blog/`,
+    publisher: { "@type": "Organization", name: "AshlarUI", url: `${SITE}/` },
+    blogPost: posts.map((p) => ({
+      "@type": "BlogPosting",
+      headline: p.frontmatter.title,
+      description: p.frontmatter.description,
+      datePublished: p.frontmatter.date,
+      url: `${SITE}${p.href}`,
+    })),
+  },
+];
+---
+
+<Base title="Blog" description={BLOG_DESCRIPTION} jsonLd={jsonLd}>
+  <div class="min-h-svh bg-background">
+    <Header />
+    <main class="mx-auto flex w-full max-w-5xl flex-col gap-12 px-5 pt-14 pb-24 sm:px-8 lg:pt-20">
+      <header class="flex flex-col gap-4 border-b border-border pb-10">
+        <p class="font-mono text-ui-xs tracking-wide text-muted-foreground uppercase">AshlarUI</p>
+        <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Blog</h1>
+        <p class="max-w-2xl text-ui-lg text-muted-foreground">{BLOG_DESCRIPTION}</p>
+        <a href={withBase("/blog/rss.xml")} class="w-fit text-ui-sm font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">RSS feed</a>
+      </header>
+
+      {lead && (
+        <a href={withBase(lead.href)} class="group grid gap-6 rounded-2xl border border-border bg-card p-6 transition-colors hover:bg-fill-hover sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:items-end">
+          <div class="flex flex-col gap-3">
+            <span class="w-fit rounded-full bg-secondary px-2 py-0.5 text-ui-xs font-medium text-muted-foreground">{lead.frontmatter.category ?? "Latest"}</span>
+            <h2 class="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">{lead.frontmatter.title}</h2>
+            <p class="text-ui-lg text-muted-foreground">{lead.frontmatter.description}</p>
+          </div>
+          <div class="flex flex-col gap-2 text-ui-sm text-muted-foreground lg:items-end lg:text-end">
+            <time datetime={lead.frontmatter.date}>{formatDate(lead.frontmatter.date)}</time>
+            <span>{lead.minutes} min read</span>
+            <span class="font-medium text-foreground group-hover:underline underline-offset-4">Read post →</span>
+          </div>
+        </a>
+      )}
+
+      {rest.length > 0 && (
+        <ol class="flex flex-col">
+          {rest.map((p) => (
+            <li class="border-b border-border last:border-b-0">
+              <a href={withBase(p.href)} class="group grid gap-2 py-6 sm:grid-cols-[10rem_1fr] sm:gap-8">
+                <div class="flex flex-col gap-1 text-ui-sm text-muted-foreground sm:pt-1">
+                  <time datetime={p.frontmatter.date} class="tabular-nums">{formatDate(p.frontmatter.date)}</time>
+                  {p.frontmatter.category && <span class="text-ui-xs font-medium text-foreground/80">{p.frontmatter.category}</span>}
+                </div>
+                <div class="flex flex-col gap-2">
+                  <h2 class="text-xl font-semibold tracking-tight group-hover:underline underline-offset-4">{p.frontmatter.title}</h2>
+                  <p class="text-ui text-muted-foreground">{p.frontmatter.description}</p>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    {(p.frontmatter.tags ?? []).map((tag) => <span class="rounded-full bg-secondary px-2 py-0.5 text-ui-xs text-muted-foreground">{tag}</span>)}
+                    <span class="text-ui-xs text-muted-foreground">· {p.minutes} min read</span>
+                  </div>
+                </div>
+              </a>
+            </li>
+          ))}
+        </ol>
+      )}
+    </main>
+  </div>
+</Base>

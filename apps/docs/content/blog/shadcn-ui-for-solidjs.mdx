@@ -1,0 +1,59 @@
+---
+title: "shadcn/ui for SolidJS: AshlarUI vs Solid UI vs shadcn-solid"
+description: "Three ways to get shadcn/ui-style, copy-in components in SolidJS: AshlarUI, Solid UI and shadcn-solid compared on Solid 2 support, density, coverage and install."
+date: "2026-12-10"
+tags: ["comparison", "shadcn", "solidjs"]
+author: "AshlarUI team"
+category: "Comparisons"
+faq:
+  - q: "Is there an official shadcn/ui for SolidJS?"
+    a: "No. shadcn/ui is React-only. AshlarUI, Solid UI and shadcn-solid bring its copy-in approach to Solid, and AshlarUI works with the shadcn CLI itself through a shadcn-compatible registry."
+  - q: "Which shadcn-style Solid library supports Solid 2?"
+    a: "AshlarUI and Solid UI target Solid 2 as of December 2026. shadcn-solid targets Solid 1.9."
+  - q: "Can I mix components from these libraries?"
+    a: "Yes, because the code lands in your project. Expect to align tokens and class names, since each library names its theme variables differently."
+---
+
+shadcn/ui changed how many teams use components: instead of importing a package, you copy each component's source into your project and own it. SolidJS has three libraries that work this way. They look alike from a distance, but they make different choices.
+
+**Disclosure:** AshlarUI is ours. Facts about the others come from their own repositories and docs, checked in December 2026.
+
+## At a glance
+
+| | AshlarUI | Solid UI | shadcn-solid |
+| --- | --- | --- | --- |
+| Solid version | 2.0 | 2.0 (Solid 1 via `solidui-cli@0.7.2`) | 1.9 |
+| Primitives | Kobalte | UI SDK | Kobalte |
+| Styling | Tailwind CSS 4, tokens only | Tailwind CSS 4 | Tailwind CSS 4 |
+| Density | Desktop: 32px controls, 13px type | shadcn/ui defaults | shadcn/ui defaults |
+| Install | shadcn CLI from a registry URL | CLI (see its install docs) | Copy-in (see its docs) |
+| Extras | Charts, data tables, agent UI | shadcn/ui's set | shadcn/ui's set |
+| License | MIT | MIT | MIT |
+
+## AshlarUI
+
+AshlarUI keeps shadcn's open-code idea but not its look. It is tuned for screens people use all day: compact controls, a 13px type scale, flat fills and neutral selected states. Tailwind's default palette is removed, so every colour comes from a token, and one `data-accent` attribute changes the accent everywhere.
+
+It is a shadcn-compatible registry, so you install with the shadcn CLI you may already know:
+
+```bash
+pnpm dlx shadcn@latest add https://ashlarui.com/r/data-table.json
+```
+
+Choose it for dashboards, admin tools, data apps and agent interfaces on Solid 2.
+
+## Solid UI
+
+Solid UI is the closest match to shadcn/ui itself: same component names, same visual defaults, rebuilt for Solid 2 and Tailwind CSS 4 on UI SDK. If your designers already work from shadcn/ui and you want the same result in Solid, it is the most direct route. Teams still on Solid 1 can stay on its `0.7.2` CLI.
+
+## shadcn-solid
+
+shadcn-solid is a long-running community port that follows shadcn/ui closely and builds on Kobalte. Its docs app targets Solid 1.9 today, so it suits projects that have not moved to Solid 2 yet.
+
+## Which one should you pick?
+
+- **Building a dense data or agent app on Solid 2:** AshlarUI.
+- **You want shadcn/ui's exact look on Solid 2:** Solid UI.
+- **You're staying on Solid 1.9 for now:** shadcn-solid, or Solid UI's 0.7.2 CLI.
+
+All three give you code you own, so the choice is less permanent than picking a package. Start with the one closest to the screens you are building. For AshlarUI, read the [installation guide](/docs/installation/).

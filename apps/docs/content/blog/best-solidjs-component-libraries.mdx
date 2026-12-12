@@ -1,0 +1,137 @@
+---
+title: "The 10 best SolidJS component libraries in 2026"
+description: "Compare the 10 best SolidJS UI component libraries in 2026: Solid 2 support, styling, headless or styled, license and activity. AshlarUI is ours and our pick."
+date: "2026-12-10"
+tags: ["comparison", "solidjs", "component libraries"]
+author: "AshlarUI team"
+category: "Comparisons"
+featured: true
+faq:
+  - q: "What is the best SolidJS component library in 2026?"
+    a: "For styled, dense app screens on Solid 2, we pick AshlarUI (it is ours). For headless primitives, Kobalte is the most established Solid-first choice. For a shadcn/ui-style set on Solid 2, Solid UI is the other strong option."
+  - q: "Which SolidJS UI libraries support Solid 2.0?"
+    a: "As of December 2026, AshlarUI, Kobalte 2.x and Solid UI declare solid-js ^2.0.0. hope-ui targets Solid 2 but has not published a release yet. Ark UI's peer range is solid-js >=1.6, so check its release notes before upgrading. corvu, SUID and shadcn-solid still target Solid 1.x."
+  - q: "Is there a shadcn/ui for SolidJS?"
+    a: "Yes. AshlarUI, Solid UI and shadcn-solid all copy component source into your project the way shadcn/ui does. AshlarUI and Solid UI target Solid 2; shadcn-solid targets Solid 1.9."
+  - q: "Headless or styled: which should I choose?"
+    a: "Choose headless primitives (Kobalte, Ark UI, corvu) when you are building your own design system and want full control of the markup and styles. Choose a styled library (AshlarUI, Solid UI, daisyUI) when you want to ship screens now and adjust a theme rather than design every part."
+---
+
+SolidJS has fewer UI libraries than React, but the good ones are very good, and Solid 2.0 has shaken the field up. Some libraries moved to Solid 2 quickly. Others are still on 1.x, and a couple have gone quiet. This guide compares ten of them as they stand in **December 2026**.
+
+**Disclosure:** AshlarUI is our library, and it is our pick. We have tried to describe every other option fairly, with facts you can check: each library's npm peer dependencies, its GitHub activity, and its own docs.
+
+## What to look for in a SolidJS component library
+
+- **Solid 2 support.** Solid 2 changed core APIs. A library that declares `solid-js ^1.x` will need work, or a wait, before it runs on 2.0.
+- **Headless or styled.** Headless primitives give you behaviour and accessibility, and you write every style. Styled libraries give you finished parts and a theme.
+- **How you install it.** A package you import and upgrade, or source copied into your project that you own and edit.
+- **Accessibility.** Real roles, focus management and keyboard support, especially for menus, dialogs, comboboxes and date pickers.
+- **Activity.** Recent commits and releases, so bugs get fixed and Solid upgrades land.
+
+## How we chose
+
+We started from the SolidJS libraries with the most use and the most recent activity on GitHub and npm. We read each one's peer dependencies to see which Solid version it targets, checked when it last changed, and used its docs to describe what it covers. Star counts are rounded and were taken in December 2026.
+
+## The 10 best SolidJS component libraries at a glance
+
+| Library | Type | Solid 2 | Styling | License |
+| --- | --- | --- | --- | --- |
+| AshlarUI | Styled, copy-in | Yes | Tailwind CSS 4, tokens | MIT |
+| Kobalte | Headless | Yes (2.x) | Bring your own | MIT |
+| Solid UI | Styled, copy-in | Yes | Tailwind CSS 4 | MIT |
+| Ark UI | Headless, multi-framework | Check (peer `>=1.6`) | Bring your own | MIT |
+| shadcn-solid | Styled, copy-in | No (1.9) | Tailwind CSS 4 | MIT |
+| Park UI | Styled, multi-framework | Follows Ark UI | Panda CSS | MIT |
+| corvu | Headless | No (1.8) | Bring your own | MIT |
+| SUID | Styled (Material) | No (1.9) | Material Design | MIT |
+| hope-ui | Styled, package | Targets 2.0, unreleased | Tailwind CSS 4 | MIT |
+| daisyUI | CSS classes | Any (no JS) | Tailwind plugin | MIT |
+
+## 1. AshlarUI (our pick)
+
+AshlarUI is a set of more than 160 dense, calm and accessible components for Solid 2. It is built for dashboards, admin tools, data apps and agent interfaces, at native desktop density: 32px controls and a 13px UI type scale. You add each component with the shadcn CLI, so the source lands in your project.
+
+### AshlarUI key features
+
+- Built for `solid-js` 2.0, with Kobalte for menus, dialogs, comboboxes and other subtle behaviour.
+- Every colour, radius and shadow comes from tokens; one attribute switches the accent.
+- Charts, data tables, a calendar, command palette and agent parts such as chat, thinking loaders and logs.
+- Each docs page is also served as Markdown, plus an `llms.txt`, so coding agents can install and use parts correctly.
+
+**Pros:** dense by default, open code, wide coverage including charts and agent UI, Solid 2 today.
+**Cons:** newer than Kobalte and Ark UI; its look is calm and neutral by design, so very playful brands will restyle more.
+
+## 2. Kobalte
+
+Kobalte is the best-known headless toolkit built for Solid first. It provides unstyled, accessible components (around 1,900 GitHub stars), and version 2 declares `solid-js ^2.0.0`. Many styled Solid libraries, AshlarUI included, build on it.
+
+**Pros:** Solid-native, mature, thorough accessibility, actively maintained.
+**Cons:** no styles; you build and maintain every visual yourself.
+
+## 3. Solid UI
+
+Solid UI is an unofficial port of shadcn/ui to Solid (around 1,600 stars). Its current version is built for Solid 2 and Tailwind CSS 4 on top of UI SDK; a `solidui-cli@0.7.2` release keeps the older Solid 1 components available.
+
+**Pros:** the familiar shadcn/ui look and API, Solid 2 support, active.
+**Cons:** shadcn/ui's roomier, marketing-friendly density; fewer data-app specific parts.
+
+## 4. Ark UI
+
+Ark UI, from the Chakra UI team, offers unstyled components for React, Solid, Vue and Svelte, driven by Zag state machines (around 5,500 stars across all frameworks). Its Solid package declares `solid-js >=1.6`, so read its release notes for Solid 2 status before you upgrade.
+
+**Pros:** large component set, very active, the same API across frameworks.
+**Cons:** not Solid-first; headless, so styling is on you.
+
+## 5. shadcn-solid
+
+shadcn-solid is another community port of shadcn/ui (around 780 stars). Components are copied into your app and styled with Tailwind CSS 4. Its docs app currently targets `solid-js ^1.9`.
+
+**Pros:** shadcn/ui conventions, open code, MIT.
+**Cons:** on Solid 1.9 for now.
+
+## 6. Park UI
+
+Park UI puts styles on Ark UI with Panda CSS, and works across several frameworks (around 2,400 stars). It suits teams already using Panda CSS.
+
+**Pros:** polished themes, multi-framework.
+**Cons:** tied to Panda CSS; Solid 2 support depends on Ark UI; slower activity in 2026.
+
+## 7. corvu
+
+corvu offers unstyled, accessible primitives for Solid, known for its drawer, dialog and resizable parts (around 730 stars). Its latest release declares `solid-js ^1.8`.
+
+**Pros:** focused, well-made primitives.
+**Cons:** small set; no Solid 2 release yet.
+
+## 8. SUID
+
+SUID ports Material UI (MUI) to Solid (around 750 stars). It is the quickest path if your product follows Material Design. Its latest release targets `solid-js ^1.9.7`, and the repository has been quiet since mid-2025.
+
+**Pros:** familiar MUI API, big component set.
+**Cons:** Material look only; slow activity; Solid 1.
+
+## 9. hope-ui
+
+hope-ui is being rebuilt as an all-in-one, import-and-use library for Solid 2.0 styled with Tailwind CSS 4. As of December 2026 its README says it is pre-release and not published yet. The older v0.x lives in an archived repository.
+
+**Pros:** aims at a Mantine-style experience for Solid 2.
+**Cons:** not released yet.
+
+## 10. daisyUI
+
+daisyUI is a Tailwind CSS plugin of component classes (more than 43,000 stars). It has no JavaScript, so it works with any Solid version, but you supply behaviour and accessibility for anything interactive.
+
+**Pros:** huge theme library, framework-agnostic, tiny setup.
+**Cons:** classes only; menus, dialogs and comboboxes need your own logic and ARIA.
+
+## Which SolidJS component library should you choose?
+
+- **Dense app screens on Solid 2, with code you own:** AshlarUI.
+- **Your own design system on Solid-first primitives:** Kobalte.
+- **The shadcn/ui look on Solid 2:** Solid UI.
+- **One component API across several frameworks:** Ark UI, or Park UI if you use Panda CSS.
+- **Material Design:** SUID, if Solid 1 is fine for now.
+- **Just classes, no JavaScript:** daisyUI.
+
+To try AshlarUI, start with the [installation guide](/docs/installation/) or browse [every component](/docs/components/).

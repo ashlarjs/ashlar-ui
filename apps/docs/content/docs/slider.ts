@@ -1,0 +1,48 @@
+import type { ComponentDoc } from "@/lib/doc-types";
+
+export default {
+  whenToUse: [
+    "Setting a value where the rough position matters more than the exact number: volume, opacity, zoom.",
+    "A price or date window with two thumbs (pass an array).",
+    "A few stepped levels shown as dots (`ticks`, `variant=\"contained\"`).",
+  ],
+  whenNotToUse: [
+    "Exact numbers people type: use NumberInput.",
+    "A compact range inside a filter row: use RangeSliderInline.",
+  ],
+  accessibility: [
+    "Each thumb is a `slider` backed by a hidden range input; arrows step, Page Up/Down step by ten, Home/End jump to the ends.",
+    "Name it with `aria-label` or `aria-labelledby`; give range thumbs their own names with `getThumbLabel`.",
+    "`formatValue` also sets `aria-valuetext`, so units are read out.",
+  ],
+  usage: {
+    imports: `import { Slider } from "@/components/ui/slider"`,
+    code: `<Slider defaultValue={40} aria-label="Volume" />`,
+  },
+  examples: [
+    { id: "range", title: "Range" },
+    { id: "ticks", title: "Ticks", description: "Stepped values with dots and a value bubble." },
+    { id: "sizes", title: "Sizes" },
+  ],
+  api: [
+    {
+      name: "Slider",
+      extends: "Slider.Root",
+      extendsHref: "https://kobalte.dev/docs/core/components/slider",
+      props: [
+        { name: "value / defaultValue", type: "number | number[]", description: "A number for one thumb, an array for a range. `onChange` returns the same shape." },
+        { name: "onChange", type: "(value) => void" },
+        { name: "onChangeEnd", type: "(value) => void", description: "Called once a drag or key press ends." },
+        { name: "min / max / step", type: "number", default: "0 / 100 / 1" },
+        { name: "minStepsBetweenThumbs", type: "number" },
+        { name: "ticks", type: "boolean | number", description: "Dots along the track: `true` = one per step." },
+        { name: "showValue", type: `boolean | "always"`, description: "A value bubble over the thumb on hover, focus and drag, or always." },
+        { name: "formatValue", type: "(value: number) => string" },
+        { name: "getThumbLabel", type: "(index: number) => string" },
+        { name: "variant", type: `"default" | "contained"`, default: `"default"` },
+        { name: "size", type: `"sm" | "default" | "lg"`, default: `"default"` },
+        { name: "orientation", type: `"horizontal" | "vertical"`, default: `"horizontal"` },
+      ],
+    },
+  ],
+} satisfies ComponentDoc;

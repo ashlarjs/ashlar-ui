@@ -1,0 +1,17 @@
+---
+import { getLocale, localize, ui } from "@/lib/i18n";
+const locale = getLocale(Astro.url);
+
+type Props = { items: { title: string; href?: string }[] };
+---
+
+<nav aria-label={ui(locale).breadcrumb} class="text-ui-sm">
+  <ol class="flex flex-wrap items-center gap-1.5 text-muted-foreground">
+    {Astro.props.items.map((it, i) => (
+      <li class="flex items-center gap-1.5">
+        {i > 0 && <svg viewBox="0 0 24 24" class="size-3 text-fg-tertiary" fill="currentColor" aria-hidden="true"><path d="M9 6.5v11l7-5.5z" /></svg>}
+        {it.href ? <a href={localize(it.href, locale)} class="hover:text-foreground">{it.title}</a> : <span aria-current="page" class="text-foreground">{it.title}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>

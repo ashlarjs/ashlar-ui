@@ -1,0 +1,12 @@
+---
+/* Every guide and component page in each prefixed language. The content stays English for now. */
+import DocPage from "../../docs/[...slug].astro";
+import { PREFIXED } from "@/lib/i18n";
+import { docPaths } from "@/lib/doc-paths";
+
+export function getStaticPaths() {
+  return PREFIXED.flatMap((lang) => docPaths().map((p) => ({ params: { lang, slug: p.params.slug } })));
+}
+---
+
+<DocPage />

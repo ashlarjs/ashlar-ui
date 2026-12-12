@@ -1,0 +1,58 @@
+---
+import Docs from "@/src/layouts/Docs.astro";
+import PageHeader from "@/components/astro/PageHeader.astro";
+import { Demo } from "@/components/docs/demo";
+import { hasDemo } from "@/components/docs/demos";
+import { getGroups, getItems } from "@/lib/docs";
+import { fmt, getLocale, localize, ui } from "@/lib/i18n";
+
+const groups = getGroups();
+const locale = getLocale(Astro.url);
+const t = ui(locale);
+---
+
+<Docs title={t.components}>
+  <div class="mx-auto flex w-full max-w-6xl flex-col gap-12 px-5 py-8 sm:px-8 lg:px-10 lg:py-12">
+  <PageHeader title={t.components} lede={fmt(t.componentsLede, getItems().length)}>
+    <nav aria-label={t.categories} class="flex flex-wrap gap-1">
+      {groups.map((g) => (
+        <a href={`#${g.category.toLowerCase()}`} class="flex h-7 items-center gap-1.5 rounded-control-md bg-secondary px-2.5 text-ui-sm hover:bg-foreground/6">
+          {t.cat[g.category] ?? g.category}<span class="text-muted-foreground">{g.items.length}</span>
+        </a>
+      ))}
+    </nav>
+  </PageHeader>
+  {groups.map((g) => (
+    <section id={g.category.toLowerCase()} class="flex scroll-mt-16 flex-col gap-4">
+      <h2 class="text-xl font-semibold tracking-tight">{t.cat[g.category] ?? g.category}</h2>
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {g.items.map((item) => (
+          <article class="flex flex-col overflow-hidden rounded-xl bg-card shadow-raised">
+            {item.meta?.category === "Templates" && hasDemo(item.name) ? (
+              <div class="pointer-events-none relative h-52 overflow-hidden" inert aria-hidden="true">
+                <div class="absolute start-0 top-0 h-[333.4%] w-[333.4%] origin-top-left scale-[0.3] p-6 rtl:origin-top-right">
+                  <Demo client:visible id={item.name} pro={item.meta?.pro} />
+                </div>
+              </div>
+            ) : (
+              <div class="flex min-h-44 flex-1 items-center justify-center p-6">
+                <Demo client:visible id={item.name} pro={item.meta?.pro} />
+              </div>
+            )}
+            <a
+              href={localize(`/docs/${item.name}/`, locale)}
+              class="flex flex-col gap-0.5 border-t border-border px-4 py-3 outline-none hover:bg-fill-hover focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+            >
+              <span class="flex items-center gap-2 text-ui font-medium">
+                {item.title}
+                {item.meta?.pro && <span class="rounded-full px-1.5 text-[10px] leading-4 font-medium shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
+              </span>
+              <span lang="en" class="text-ui-sm text-muted-foreground">{item.description}</span>
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+  </div>
+</Docs>

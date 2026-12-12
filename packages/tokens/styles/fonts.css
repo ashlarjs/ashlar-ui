@@ -1,0 +1,15 @@
+/*
+ * Self-hosted fonts for the theme's --font-sans, --font-mono and --font-serif stacks.
+ * Each face is split by unicode-range, so a page only downloads the glyph sets it uses
+ * (CJK glyphs load in small chunks, only for the characters on the page).
+ * Import once in the root layout. Without it the theme falls back to system fonts.
+ */
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource/maple-mono/400.css";
+@import "@fontsource/maple-mono/400-italic.css";
+@import "@fontsource/maple-mono/500.css";
+@import "@fontsource/maple-mono/600.css";
+@import "@fontsource-variable/newsreader/wght.css";
+@import "@fontsource-variable/newsreader/wght-italic.css";
+@import "@fontsource-variable/noto-serif-sc/wght.css";
+@import "@fontsource-variable/source-serif-4/opsz.css";
