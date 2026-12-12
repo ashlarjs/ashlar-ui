@@ -99,7 +99,8 @@ Rules:
 
 - Springs settle without bounce for panels and thumbs (`SPRING_THUMB`, `SPRING_PANEL`).
 - Exits are faster than enters.
-- Buttons don't scale on press.
+- A press dips the control: buttons `active:scale-97`, icon buttons `active:scale-94`, checkboxes and radios `active:scale-92`; never when disabled or under reduced motion.
+- Every component has motion fitted to what it does, listed per component in `skills/ashlar-design/references/motion.md` (Motion map).
 - Under `prefers-reduced-motion`, cross-fade instead of moving: add `motion-reduce:transition-none` / `motion-reduce:animate-none`, or check `reducedMotion()` before `animate()`. The `rise` and `pop` utilities already fall back to a fade.
 
 ## Accessibility checklist

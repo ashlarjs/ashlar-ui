@@ -5,11 +5,11 @@ import { useControlSize } from "@ashlar-ui/core/control-size";
 import { cn } from "../lib/utils";
 
 // Native desktop density: 32px default, 13px label, flat fills, and hover changes only the fill.
-// No press scale, because native controls do not shrink. An icon marked data-icon="inline-start" or
+// A press dips the button to 0.97 (icon buttons 0.94), so the hand feels the click. An icon marked data-icon="inline-start" or
 // "inline-end" takes 2px off that side's padding so the label and glyph look centred.
 
 export const buttonVariants = cva(
-  "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control text-ui font-medium whitespace-nowrap transition-[box-shadow,background-color,color,opacity] duration-150 ease-out outline-none select-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 aria-invalid:ring-2 aria-invalid:ring-destructive/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='opacity-'])]:opacity-80",
+  "group/button relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-control text-ui font-medium whitespace-nowrap transition-[box-shadow,background-color,color,opacity,scale] duration-150 ease-out active:scale-97 motion-reduce:active:scale-100 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 aria-invalid:ring-2 aria-invalid:ring-destructive/30 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='opacity-'])]:opacity-80",
   {
     variants: {
       variant: {
@@ -29,10 +29,10 @@ export const buttonVariants = cva(
         sm: "h-7 gap-1.5 rounded-control-md px-2.5 has-data-[icon=inline-end]:pe-2 has-data-[icon=inline-start]:ps-2 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-9 gap-2 px-3.5 text-ui-lg has-data-[icon=inline-end]:pe-3 has-data-[icon=inline-start]:ps-3",
         xl: "h-11 gap-2 px-5 text-ui-lg has-data-[icon=inline-end]:pe-4.5 has-data-[icon=inline-start]:ps-4.5",
-        icon: "size-8",
-        "icon-xs": "size-6 rounded-control-sm [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-sm": "size-7 rounded-control-md",
-        "icon-lg": "size-9",
+        icon: "size-8 active:scale-94",
+        "icon-xs": "size-6 rounded-control-sm active:scale-94 [&_svg:not([class*='size-'])]:size-3.5",
+        "icon-sm": "size-7 rounded-control-md active:scale-94",
+        "icon-lg": "size-9 active:scale-94",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

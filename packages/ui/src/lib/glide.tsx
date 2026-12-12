@@ -1,0 +1,256 @@
+import { animate } from "motion";
+import { onSettled } from "solid-js";
+import { cn } from "./utils";
+import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion, SPRING_THUMB } from "./motion";
+
+/*
+ * Input-aware motion. The same change moves differently depending on what caused it:
+ * - pointer: things glide, because the eye follows the hand;
+ * - keyboard: things jump, because a spring only trails behind fast arrowing, and a popup opened
+ *   from the keyboard appears at once;
+ * - reduced motion: positions jump and only opacity fades.
+ */
+
+type Input = "pointer" | "keyboard";
+let lastInput: Input = "pointer";
+let listening = false;
+
+function listen() {
+  if (listening || typeof document === "undefined") return;
+  listening = true;
+  const opts = { capture: true, passive: true } as const;
+  document.addEventListener("keydown", () => (lastInput = "keyboard"), opts);
+  document.addEventListener("pointerdown", () => (lastInput = "pointer"), opts);
+  document.addEventListener(
+    "pointermove",
+    (e) => {
+      if (e.pointerType !== "touch") lastInput = "pointer";
+    },
+    opts,
+  );
+}
+
+/** True when the last thing the person did was press a key. */
+export function fromKeyboard(): boolean {
+  listen();
+  return lastInput === "keyboard";
+}
+listen();
+
+export type Box = { x: number; y: number; width: number; height: number };
+
+/**
+ * An element's box inside a positioned container, from layout offsets: unlike
+ * `getBoundingClientRect`, it ignores transforms, so a popup still scaling in measures true.
+ * Scroll offsets of scrollers between the two are taken off; the container's own scroll is not,
+ * as a surface inside it scrolls with the rows.
+ */
+export function boxIn(el: HTMLElement, container: HTMLElement): Box {
+  let x = 0;
+  let y = 0;
+  let node: HTMLElement | null = el;
+  while (node && node !== container) {
+    x += node.offsetLeft;
+    y += node.offsetTop;
+    const parent = node.offsetParent as HTMLElement | null;
+    // offsetParent skips to the container when nothing between is positioned.
+    if (parent && parent !== container && !container.contains(parent)) break;
+    node = parent;
+  }
+  for (let p = el.parentElement; p && p !== container; p = p.parentElement) {
+    x -= p.scrollLeft;
+    y -= p.scrollTop;
+  }
+  return { x, y, width: el.offsetWidth, height: el.offsetHeight };
+}
+
+const running = new WeakMap<HTMLElement, { stop(): void }>();
+
+function snap(el: HTMLElement, to: Box) {
+  running.get(el)?.stop();
+  running.set(el, animate(el, { x: to.x, y: to.y, width: `${to.width}px`, height: `${to.height}px` }, { duration: 0 }));
+}
+
+/**
+ * Moves one shared surface (a highlight, indicator or thumb) to a box.
+ * - `appear`: it was hidden, so it snaps into place and fades in.
+ * - `jump`: it snaps (keyboard moves, layout shifts).
+ * - `glide`: it springs there on `SPRING_THUMB`, retargeting from wherever it is.
+ * Under reduced motion every move is a jump.
+ */
+export function moveSurface(el: HTMLElement, to: Box, how: "appear" | "jump" | "glide") {
+  if (how === "appear") {
+    snap(el, to);
+    void animate(el, { opacity: 1 }, reducedMotion() ? FADE_REDUCED : { duration: DURATION.instant, ease: EASE_OUT });
+    return;
+  }
+  el.style.opacity = "1";
+  if (how === "jump" || reducedMotion()) {
+    snap(el, to);
+    return;
+  }
+  running.get(el)?.stop();
+  // Snaps go through animate() too, so motion's own x/y never goes stale.
+  running.set(el, animate(el, { x: to.x, y: to.y, width: `${to.width}px`, height: `${to.height}px` }, SPRING_THUMB));
+}
+
+/** Fades a shared surface out where it stands. */
+export function hideSurface(el: HTMLElement) {
+  void animate(el, { opacity: 0 }, reducedMotion() ? FADE_REDUCED : { duration: DURATION.instant, ease: EASE_OUT });
+}
+
+/**
+ * One highlight for a whole list (menu, listbox, command list): it follows the item carrying
+ * `data-highlighted`, gliding under the pointer and jumping with the arrow keys. `list` may be the
+ * scroller or a positioned parent of it; it must isolate a stacking context (`relative isolate`),
+ * and the surface sits at `-z-10`.
+ * Returns a cleanup.
+ *
+ * `tone` reads an item and returns a value for the surface's `data-tone` (e.g. destructive).
+ */
+export function trackHighlight(list: HTMLElement, surface: HTMLElement, tone?: (item: HTMLElement) => string | undefined) {
+  let shown = false;
+  let hideTimer: number | undefined;
+
+  const ownItem = (el: Element) => el.closest('[role="menu"],[role="listbox"]') === list || !list.matches('[role="menu"],[role="listbox"]');
+
+  const sync = (force?: "jump") => {
+    const item = [...list.querySelectorAll<HTMLElement>("[data-highlighted]")].find(ownItem);
+    if (!item) {
+      // A short grace period, so crossing a separator or gap doesn't blink the surface.
+      if (shown && hideTimer === undefined) {
+        hideTimer = window.setTimeout(() => {
+          hideTimer = undefined;
+          shown = false;
+          hideSurface(surface);
+        }, 60);
+      }
+      return;
+    }
+    window.clearTimeout(hideTimer);
+    hideTimer = undefined;
+    const t = tone?.(item);
+    if (t) surface.dataset.tone = t;
+    else delete surface.dataset.tone;
+    moveSurface(surface, boxIn(item, list), !shown ? "appear" : force ?? (fromKeyboard() ? "jump" : "glide"));
+    shown = true;
+  };
+
+  const mo = new MutationObserver(() => sync());
+  mo.observe(list, { subtree: true, attributes: true, attributeFilter: ["data-highlighted"] });
+  // When the rows scroll inside an inner listbox, the surface follows at once.
+  const onScroll = () => shown && sync("jump");
+  list.addEventListener("scroll", onScroll, { capture: true, passive: true });
+  sync();
+  return () => {
+    mo.disconnect();
+    list.removeEventListener("scroll", onScroll, { capture: true });
+    window.clearTimeout(hideTimer);
+  };
+}
+
+/**
+ * One surface for a whole group that travels to the selected part (a radio's dot, a toggle's
+ * fill, the current page): `target` finds the element whose box the surface takes, and `attrs`
+ * are the attributes whose changes mean the selection moved. A selection change always glides,
+ * from the keyboard too, because it is a single move rather than a sweep. Returns a cleanup.
+ */
+export function trackSelected(root: HTMLElement, surface: HTMLElement, target: () => HTMLElement | null | undefined, attrs: string[]) {
+  let shown = false;
+  const sync = (how?: "jump") => {
+    const el = target();
+    if (!el) {
+      if (shown) hideSurface(surface);
+      shown = false;
+      return;
+    }
+    moveSurface(surface, boxIn(el, root), !shown ? "appear" : how ?? "glide");
+    shown = true;
+  };
+  const mo = new MutationObserver(() => sync());
+  mo.observe(root, { subtree: true, attributes: true, attributeFilter: attrs });
+  // Layout shifts (fonts, wrapping, resizes) snap; only selection changes travel.
+  const ro = new ResizeObserver(() => shown && sync("jump"));
+  ro.observe(root);
+  sync();
+  return () => {
+    mo.disconnect();
+    ro.disconnect();
+  };
+}
+
+/**
+ * Popper popups (menus, popovers, listboxes, tooltips) grow out of their trigger: they scale up from
+ * the trigger-side origin and travel a few pixels away from it. Kobalte only exposes the resolved
+ * side as a transform origin on the positioner, so this mirrors it onto the content as `data-side`
+ * (bottom, top, left or right), which `popupMotion` reads. It also marks a popup opened from the
+ * keyboard `data-instant`, which skips the entrance. Returns a cleanup.
+ */
+export function trackPopupSide(content: HTMLElement) {
+  // Decided on each open: content held through an exit can be opened again.
+  const opened = () => {
+    if (!content.hasAttribute("data-expanded")) return;
+    if (fromKeyboard()) content.dataset.instant = "";
+    else delete content.dataset.instant;
+  };
+  opened();
+  const open = new MutationObserver(opened);
+  open.observe(content, { attributes: true, attributeFilter: ["data-expanded"] });
+  const positioner = content.closest<HTMLElement>("[data-popper-positioner]");
+  if (!positioner) return () => open.disconnect();
+  const read = () => {
+    const origin = positioner.style.getPropertyValue("--kb-popper-content-transform-origin").trim();
+    const first = origin.split(" ")[0];
+    // The origin names the edge nearest the trigger, so the popup sits on the opposite side.
+    const side = first === "top" ? "bottom" : first === "bottom" ? "top" : first === "left" ? "right" : first === "right" ? "left" : "";
+    if (side && content.dataset.side !== side) content.dataset.side = side;
+  };
+  read();
+  const mo = new MutationObserver(read);
+  mo.observe(positioner, { attributes: true, attributeFilter: ["style"] });
+  // Escape closes at once, as the keyboard opened or reached it.
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape") content.dataset.instant = "";
+  };
+  content.addEventListener("keydown", onKey);
+  return () => {
+    mo.disconnect();
+    open.disconnect();
+    content.removeEventListener("keydown", onKey);
+  };
+}
+
+/**
+ * Drop-in motion for a popper popup: place it first inside the content. It mirrors the resolved
+ * side for `popupMotion` (`trackPopupSide`) and, with `highlight`, renders the one gliding
+ * highlight for a menu or listbox (`trackHighlight`). The content needs `relative isolate`.
+ */
+export function PopupGlide(props: { highlight?: boolean; class?: string }) {
+  let el!: HTMLSpanElement;
+  onSettled(() => {
+    const panel = el.parentElement;
+    if (!panel) return;
+    // Rows read this to hand their own highlight fill to the gliding surface.
+    if (props.highlight) panel.dataset.glide = "";
+    const side = trackPopupSide(panel);
+    const highlight = props.highlight
+      ? trackHighlight(panel, el, (item) => (item.dataset.variant === "destructive" ? "destructive" : undefined))
+      : undefined;
+    return () => {
+      side();
+      highlight?.();
+    };
+  });
+  return (
+    <span
+      ref={el}
+      aria-hidden="true"
+      data-slot="popup-highlight"
+      class={
+        props.highlight
+          ? cn("pointer-events-none absolute top-0 left-0 -z-10 rounded-inner bg-secondary opacity-0 data-[tone=destructive]:bg-destructive/8", props.class)
+          : "hidden"
+      }
+    />
+  );
+}

@@ -5,6 +5,8 @@
  */
 export const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 export const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
+/** Panels that travel a long way (drawer, sheet): fast start, a long soft landing. */
+export const EASE_DRAWER = [0.32, 0.72, 0, 1] as const;
 /** Only for a pop: a small overshoot, never on movement across the screen. */
 export const EASE_SPRING = [0.34, 1.56, 0.64, 1] as const;
 
@@ -48,12 +50,24 @@ export function reducedMotion(): boolean {
  * Exits only play because overlay roots hold their content with `createOverlayState`.
  */
 const reducedScale =
-  "data-closed:pointer-events-none motion-reduce:data-expanded:[--tw-enter-scale:1] motion-reduce:data-expanded:[--tw-enter-translate-y:0] motion-reduce:data-closed:[--tw-exit-scale:1] motion-reduce:data-closed:[--tw-exit-translate-y:0]";
+  "data-closed:pointer-events-none motion-reduce:data-expanded:[--tw-enter-scale:1] motion-reduce:data-expanded:[--tw-enter-translate-y:0] motion-reduce:data-expanded:[--tw-enter-translate-x:0] motion-reduce:data-closed:[--tw-exit-scale:1] motion-reduce:data-closed:[--tw-exit-translate-y:0] motion-reduce:data-closed:[--tw-exit-translate-x:0]";
+
+/*
+ * Travel toward the trigger. `trackPopupSide` (lib/glide.ts) writes the resolved side as `data-side`;
+ * the popup starts 6px back toward its trigger and leaves 3px the same way. `data-instant` (opened or
+ * closed from the keyboard) skips the animation.
+ */
+const travel = [
+  "data-expanded:data-[side=bottom]:slide-in-from-top-1.5 data-expanded:data-[side=top]:slide-in-from-bottom-1.5 data-expanded:data-[side=left]:slide-in-from-right-1.5 data-expanded:data-[side=right]:slide-in-from-left-1.5",
+  "data-closed:data-[side=bottom]:slide-out-to-top-0.75 data-closed:data-[side=top]:slide-out-to-bottom-0.75 data-closed:data-[side=left]:slide-out-to-right-0.75 data-closed:data-[side=right]:slide-out-to-left-0.75",
+  "data-instant:animate-none",
+].join(" ");
 
 /** Menus, popovers, select and combobox lists, hover cards, pickers. */
 export const popupMotion = [
-  "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-96 data-expanded:duration-standard data-expanded:ease-ash",
-  "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-96 data-closed:duration-quick data-closed:ease-exit",
+  "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-94 data-expanded:duration-standard data-expanded:ease-ash",
+  "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-97 data-closed:duration-instant data-closed:ease-exit",
+  travel,
   reducedScale,
 ].join(" ");
 

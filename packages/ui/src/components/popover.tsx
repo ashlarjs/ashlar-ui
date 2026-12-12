@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { XIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
+import { PopupGlide } from "../lib/glide";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
@@ -96,6 +97,7 @@ export function PopoverContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivEle
         )}
         {...rest}
       >
+        <PopupGlide />
         {props.children}
       </KPopover.Content>
     </KPopover.Portal>

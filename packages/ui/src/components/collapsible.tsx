@@ -92,7 +92,7 @@ export function CollapsiblePanel(props: CollapsiblePanelProps) {
       <div
         data-slot="collapsible-content"
         data-typeset={props.typeset === true ? "" : props.typeset || undefined}
-        class="group-data-expanded/collapsible-panel:animate-in group-data-expanded/collapsible-panel:fade-in-0 group-data-expanded/collapsible-panel:slide-in-from-top-1 group-data-closed/collapsible-panel:animate-out group-data-closed/collapsible-panel:fade-out-0 group-data-closed/collapsible-panel:slide-out-to-top-1 group-data-closed/collapsible-panel:fill-mode-forwards duration-standard motion-reduce:animate-none"
+        class="group-data-expanded/collapsible-panel:animate-reveal group-data-closed/collapsible-panel:animate-out group-data-closed/collapsible-panel:fade-out-0 group-data-closed/collapsible-panel:slide-out-to-top-1 group-data-closed/collapsible-panel:fill-mode-forwards duration-standard motion-reduce:animate-none"
       >
         {props.children}
       </div>

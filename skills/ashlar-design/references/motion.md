@@ -27,7 +27,7 @@ Values live in `packages/tokens/styles/motion.css` (CSS) and `packages/ui/src/li
 
 - Hover, open, checked and pressed are transitions, which retarget when the state flips mid-way.
 - Keyframes only for loops (spinners, sheen) and one-time sequences (an entrance).
-- **Rows highlight instantly.** List rows, menu items, sidebar links and table rows a pointer sweeps across change background with no transition.
+- **Dense rows highlight instantly.** Table rows, sidebar links and long lists a pointer sweeps across change background with no transition. Short lists inside a popup (menu, select, combobox, command) share one gliding highlight instead (`trackHighlight`).
 - High-frequency actions (keystrokes, tab switches, toggles) get 160ms or less.
 
 ## Patterns
@@ -42,7 +42,7 @@ One shared surface follows the pointer between items. It fades in from nothing o
 
 ### Press
 
-Standard controls answer a press with a fill change, not a scale. A press scale (0.96–0.97, never below 0.95) only where the motion is the point: hold-to-confirm, a card stack, a draggable. Disabled never scales.
+Everything pressable dips on press, so the hand feels the click: buttons 0.97, icon buttons 0.94, checkboxes, radios and small round controls 0.92, cards and large surfaces 0.98–0.995. The dip is quick (`duration-150`, ease-out) and springs back on release. Disabled and read-only never dip; under reduced motion nothing scales.
 
 ### Popups and dialogs
 
@@ -90,3 +90,62 @@ Series draw in once on first view (a clip reveal), then update by morphing to ne
 ## Reduced motion
 
 Every movement, scale and blur is gated: `motion-reduce:` classes, or `reducedMotion()` before `animate()`. Under reduce, cross-fade (`FADE_REDUCED`) instead of cutting, loops slow or stop, and entrances start finished. The state change itself is never removed.
+
+## Motion map
+
+Each component has its own motion. Every row is the best version found across the reference libraries, rebuilt with our tokens. A new component gets a row before it ships. Status: ✓ shipped, ◻ to do.
+
+Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) and `trackPopupSide`, `trackHighlight`, `moveSurface`, `fromKeyboard` (`lib/glide.ts`).
+
+### Controls
+
+| Component | Motion | Values | Status |
+| --- | --- | --- | --- |
+| Button | Dips on press; a stateful button swaps its label and icon with a blur cross-fade. | Press 0.97 (icon 0.94), 150ms ease-out; swap ~300ms `ease-ash`, blur 4px | ✓ press · ◻ swap check |
+| Checkbox | The box dips; the check draws its stroke in and undraws on uncheck. | Press 0.92; stroke 300ms `ease-ash`, 75ms delay | ✓ |
+| Radio | One dot travels from the old choice to the new one (`trackSelected`). | Press 0.92; `SPRING_THUMB`; reduced: jump | ✓ |
+| Switch | The thumb stretches toward its destination while pressed, follows a drag and springs across; a refused change shakes once. | Stretch 4px; 300ms overshoot curve; shake ±3px over 320ms | ✓ |
+| Slider | The thumb grows on hover and more while dragged; the value label pops above it. | Hover 1.05, drag 1.1, 120ms | ✓ |
+| Segmented control, Tabs, Toggle group | One raised thumb or underline springs between options; tab icons open on the selected tab only. | `SPRING_THUMB`; keyboard moves glide (selection, not a sweep) | ✓ thumb · ◻ toggle group |
+| Rating | Stars fill up to the pointer; a picked star pops. | `animate-pop` | ◻ |
+| Input, Textarea, Field | Error text drops in from above with blur; an invalid submit shakes the field. | y −4px, blur 4px, 200ms; shake once | ◻ |
+| Input OTP | The caret blinks in the active slot; each typed digit rises into its slot. | `animate-rise` | ◻ |
+| Number input | The value rolls up or down with the step direction. | Digit wheel | ◻ |
+
+### Popups and overlays
+
+| Component | Motion | Values | Status |
+| --- | --- | --- | --- |
+| Menu, Context menu | Grows out of the trigger (or pointer) with a 6px travel; one highlight glides under the pointer and jumps with the arrow keys; checks pop in and out; keyboard opens and Escape are instant. | Open 0.94→1, 220ms `ease-ash`; exit 0.97, 120ms; highlight `SPRING_THUMB`; check 0.6→1 160ms | ✓ |
+| Select | Opens like a menu with a gliding highlight; selected rows show only a check; the trigger's label rolls up to the new value. | `animate-roll-in`: y 70%→0, blur 2px, 180ms | ✓ |
+| Combobox, Multi select | Opens like a menu with a gliding highlight; selected rows show only a check. | As menu | ✓ |
+| Command | One gliding highlight; results resize the panel smoothly. | Height `SPRING_PANEL` | ◻ |
+| Popover, Hover card | Grows out of the trigger with travel (`PopupGlide`). | As menu | ✓ |
+| Tooltip | Small scale and fade; moving between neighbouring triggers glides instead of reopening. | `tooltipMotion` | ◻ glide |
+| Dialog, Alert dialog | Rises and scales in over a fading backdrop; leaves quicker. | `dialogMotion` | ✓ |
+| Drawer, Sheet | Slides from its edge on the drawer curve and follows a drag; a fling or a long pull dismisses it. | `ease-drawer` `cubic-bezier(0.32,0.72,0,1)`, 460ms | ✓ |
+| Toast | Grows from a small dot into the card with blur; stacked toasts fold; swipe flings it away. | Spring 0.45s, bounce 0.08; blur 6px; swipe 72px or 520px/s | ◻ |
+
+### Disclosure and navigation
+
+| Component | Motion | Values | Status |
+| --- | --- | --- | --- |
+| Accordion | Height eases open while the content drops 4px into place and sharpens from a blur; the chevron turns. | `animate-reveal`: 320ms `ease-ash`, y −4px, blur 4px | ✓ |
+| Collapsible | As accordion; it closes a step faster than it opens. | `animate-reveal`; close 220ms | ✓ |
+| Navigation menu | The panel morphs its size between items; the indicator follows the hovered item. | `SPRING_PANEL` | ◻ |
+| Sidebar nav | The active pill glides between links; groups collapse with height. | `SPRING_THUMB` | ◻ |
+| Pagination | The current-page pill glides. | `SPRING_THUMB` | ◻ |
+| Stepper, Progress tracker | The completed line fills toward the next step; the step mark pops. | 320ms `ease-ash`; `animate-pop` | ◻ |
+| Tree view | Branches fold with height; the chevron turns. | 220ms `ease-ash` | ◻ |
+
+### Feedback and data
+
+| Component | Motion | Values | Status |
+| --- | --- | --- | --- |
+| Progress, Usage meter | The bar springs to its new value. | `SPRING_PANEL` | ◻ |
+| Skeleton | One sheen sweeps all blocks, then cross-fades into the content. | `animate-sheen` | ✓ |
+| Spinner, Loader | Linear loops; slow down under reduced motion. | — | ✓ |
+| Badge, Tag | A changed count rolls; a removed tag shrinks out. | `itemExitMotion` | ◻ |
+| Table | Rows highlight instantly; sorted rows slide to their new place (off while virtualised). | `duration-calm` | ◻ |
+| Number ticker, Animated number | Digits roll from the current value. | Digit wheel | ✓ |
+

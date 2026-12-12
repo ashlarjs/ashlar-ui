@@ -1,8 +1,9 @@
 import { RadioGroup as KRadioGroup } from "@kobalte/core/radio-group";
 import type { JSX } from "@solidjs/web";
-import { Show, createContext, omit, useContext } from "solid-js";
+import { Show, createContext, omit, onSettled, useContext } from "solid-js";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
+import { trackSelected } from "../lib/glide";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { useField } from "./field";
 
@@ -40,7 +41,19 @@ export type RadioGroupProps = KobalteAttrs<Omit<JSX.HTMLAttributes<HTMLDivElemen
 /** Groups radios with roving focus: arrow keys move and select. */
 export function RadioGroup(props: RadioGroupProps) {
   const field = useField();
-  const rest = omit(props, "class", "size", "invalid");
+  const rest = omit(props, "class", "size", "invalid", "children");
+  let dot!: HTMLSpanElement;
+  // One dot for the whole group travels to the new choice; each radio's own dot only shows before this runs.
+  onSettled(() => {
+    const group = dot.parentElement;
+    if (!group) return;
+    group.dataset.glide = "";
+    const stop = trackSelected(group, dot, () => group.querySelector<HTMLElement>('[data-slot="radio"][data-checked] [data-slot="radio-dot"]'), ["data-checked"]);
+    return () => {
+      stop();
+      delete group.dataset.glide;
+    };
+  });
   return (
     <RadioSizeContext value={props.size ?? null}>
       <KRadioGroup
@@ -48,9 +61,12 @@ export function RadioGroup(props: RadioGroupProps) {
         data-size={props.size}
         aria-labelledby={field?.labelId}
         validationState={props.invalid || field?.invalid() ? "invalid" : undefined}
-        class={cn("flex flex-col gap-3 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap", props.class)}
+        class={cn("relative flex flex-col gap-3 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap", props.class)}
         {...(rest as any)}
-      />
+      >
+        {props.children}
+        <span ref={dot} aria-hidden="true" data-slot="radio-travel" class="pointer-events-none absolute top-0 left-0 rounded-full bg-primary opacity-0" />
+      </KRadioGroup>
     </RadioSizeContext>
   );
 }
@@ -83,7 +99,7 @@ export function Radio(props: RadioProps) {
         class={cn(
           radioVariants({ size: size() }),
           "group/radio relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-background shadow-[inset_0_0_0_1px_var(--border-control)] outline-none after:absolute after:-inset-1 dark:bg-input/32",
-          "transition-[background-color,box-shadow] duration-instant data-checked:shadow-[inset_0_0_0_1px_var(--primary)]",
+          "transition-[background-color,box-shadow,scale] duration-instant active:scale-92 data-disabled:active:scale-100 motion-reduce:active:scale-100 data-checked:shadow-[inset_0_0_0_1px_var(--primary)]",
           "peer-focus-visible:ring-2 peer-focus-visible:ring-ring data-invalid:shadow-[inset_0_0_0_1px_var(--destructive)] data-disabled:cursor-not-allowed data-disabled:opacity-64",
           props.class,
         )}
@@ -91,7 +107,7 @@ export function Radio(props: RadioProps) {
         <KRadioGroup.ItemIndicator forceMount class="flex items-center justify-center">
           <span
             data-slot="radio-dot"
-            class="block scale-0 rounded-full bg-primary transition-transform duration-standard ease-spring group-data-checked/radio:scale-100 motion-reduce:transition-none"
+            class="block scale-0 rounded-full bg-primary transition-transform duration-standard ease-spring group-data-checked/radio:scale-100 in-data-glide:invisible motion-reduce:transition-none"
           />
         </KRadioGroup.ItemIndicator>
       </KRadioGroup.ItemControl>

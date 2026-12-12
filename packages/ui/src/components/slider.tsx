@@ -146,7 +146,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
                   "group/thumb block rounded-full bg-card shadow-raised outline-none",
                   vertical() ? "left-1/2 -translate-x-1/2" : "top-1/2 -translate-y-1/2",
                   dims().thumb,
-                  "transition-[box-shadow] duration-instant has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none",
+                  "transition-[box-shadow,scale] duration-instant ease-ash hover:scale-105 active:scale-110 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none motion-reduce:scale-100",
                 )}
               >
                 <KSlider.Input />
