@@ -178,6 +178,12 @@ export default {
           description: "Called when a header cycles the sort.",
         },
         {
+          name: "manualSorting",
+          type: "boolean",
+          default: "false",
+          description: "Keep rows in the order given. Headers still cycle and report the sort, so you sort on the server or in your own grouping.",
+        },
+        {
           name: "resizable",
           type: "boolean",
           default: "false",
