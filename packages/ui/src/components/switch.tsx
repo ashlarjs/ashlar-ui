@@ -198,6 +198,10 @@ export function Switch(props: SwitchProps) {
       <KSwitch.Control
         ref={(el: HTMLDivElement) => (control = el)}
         data-slot="switch"
+        // Kobalte toggles on click. A wrapping label would also activate the input.
+        onClick={(event) => {
+          if (event.currentTarget.closest("label")) event.preventDefault();
+        }}
         data-size={size()}
         data-pending={pending() ? "" : undefined}
         class={cn(switchVariants({ size: size() }), props.class)}

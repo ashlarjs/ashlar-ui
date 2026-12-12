@@ -66,6 +66,10 @@ export function Checkbox(props: CheckboxProps) {
       />
       <KCheckbox.Control
         data-slot="checkbox"
+        // Kobalte toggles on click. A wrapping label would also activate the input.
+        onClick={(event) => {
+          if (event.currentTarget.closest("label")) event.preventDefault();
+        }}
         data-size={size()}
         class={cn(
           checkboxVariants({ size: size() }),
