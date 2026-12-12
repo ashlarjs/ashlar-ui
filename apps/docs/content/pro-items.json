@@ -11,21 +11,31 @@
   },
   {
     "name": "query-builder",
-    "type": "registry:ui",
+    "type": "registry:block",
     "title": "Query Builder",
     "description": "Builds filters from rules and nested all or any groups.",
     "meta": {
-      "category": "Data",
+      "category": "Blocks",
       "pro": true
     }
   },
   {
     "name": "pnl-calendar",
-    "type": "registry:ui",
+    "type": "registry:block",
     "title": "P&L Calendar",
     "description": "Daily trading results as a month heatmap with week totals, and a year of mini heatmaps.",
     "meta": {
-      "category": "Data",
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "mega-menu",
+    "type": "registry:block",
+    "title": "Mega Menu",
+    "description": "A header panel for a catalogue: categories with counts, live preview cards and a footer link.",
+    "meta": {
+      "category": "Blocks",
       "pro": true
     }
   }
