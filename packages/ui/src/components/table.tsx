@@ -1298,7 +1298,9 @@ export function Table<T>(props: TableProps<T>) {
                   </div>
                 }
               >
-                <For each={visibleRows()} keyed={(v) => v.entry.id}>
+                {/* Unkeyed: each element is a slot reused for whichever row scrolls into it, so scrolling
+                    updates text instead of building and tearing down rows (and their checkboxes). */}
+                <For each={visibleRows()} keyed={false}>
                   {(item) => {
                     const entry = () => item().entry;
                     const ctx = () => rowContext(entry(), item().index);
@@ -1317,7 +1319,9 @@ export function Table<T>(props: TableProps<T>) {
                           hasPinned() && "flex",
                           (item().index < rows().length - 1 || footer()) && "border-b border-border",
                           "data-selected:bg-(--table-selected) data-selected:hover:bg-(--table-selected-hover)",
-                          animate() && "transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                          // Row elements are reused for whichever rows are in view, so their position only
+                          // animates while a row is dragged; otherwise scrolling would slide them around.
+                          animate() && (rowDrag() ? "transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" : "transition-[background-color] duration-150"),
                           props.onRowClick && "cursor-pointer",
                           "data-row-dragging:z-20 data-row-dragging:shadow-surface data-row-dragging:transition-none",
                           props.rowClass?.(ctx()),
