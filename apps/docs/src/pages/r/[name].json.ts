@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import registry from "../../../../../packages/registry/registry.json";
-import { readSource } from "@/lib/source";
+import { readSource, workspaceImports } from "@/lib/source";
 
 /**
  * Serves each registry item as shadcn registry-item JSON with file contents inlined, so
@@ -17,10 +17,7 @@ const REWRITES: [RegExp, string][] = [
   // Site-only guard: strict-tokens.css drops Tailwind's default palette, which an app still needs.
   [/^@import "\.\/strict-tokens\.css";\n/m, ""],
   [/^\/\* The desktop example has its own install; never scan it for classes\. \*\/\n@source not "\.\.\/apps";\n\n?/m, ""],
-  [/(["'])@ashlar-ui\/core\/control-size\1/g, '"@/lib/control-size"'],
-  [/(["'])\.\.\/icons\1/g, '"@/components/ui/icons"'],
-  [/(["'])@ashlar-ui\/ui\/icons\1/g, '"@/components/ui/icons"'],
-  [/(["'])@ashlar-ui\/ui\/components\/([\w-]+)\1/g, '"@/components/ui/$2"'],
+  ...workspaceImports,
 ];
 
 const rewrite = (src: string) => REWRITES.reduce((s, [re, to]) => s.replace(re, to), src);

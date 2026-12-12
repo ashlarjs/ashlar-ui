@@ -49,9 +49,9 @@ export function loadDemo(key: string): Promise<Component | undefined> {
 }
 
 /** The demo keys named by this page's islands: Demo's `id` and the studio entries' `key`. */
-function pageDemoKeys(): string[] {
+function pageDemoKeys(doc: Document = document): string[] {
   const keys = new Set<string>();
-  for (const island of document.querySelectorAll("astro-island[props]")) {
+  for (const island of doc.querySelectorAll("astro-island[props]")) {
     for (const m of (island.getAttribute("props") ?? "").matchAll(/"(?:id|key)":\[0,"([^"]+)"\]/g)) {
       if (hasDemo(m[1]!)) keys.add(m[1]!);
     }
@@ -60,5 +60,18 @@ function pageDemoKeys(): string[] {
 }
 
 export const preloadPageDemos = () => Promise.all(pageDemoKeys().map(loadDemo));
+
+/* Astro's ClientRouter swaps pages in place, so this module doesn't run again: load the next
+ * page's demos before its islands hydrate, by extending the router's loader. */
+if (!import.meta.env.SSR) {
+  document.addEventListener("astro:before-preparation", (e) => {
+    const event = e as Event & { loader: () => Promise<void>; newDocument?: Document };
+    const load = event.loader;
+    event.loader = async () => {
+      await load();
+      if (event.newDocument) await Promise.all(pageDemoKeys(event.newDocument).map(loadDemo));
+    };
+  });
+}
 
 if (import.meta.env.SSR) await Promise.all(Object.keys(loaders).map(loadDemo));

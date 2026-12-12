@@ -15,7 +15,7 @@ function toItems(items: TocItem[]): OutlineItem[] {
 export default function Toc(props: { items: TocItem[]; locale?: Locale }) {
   return (
     <Show when={props.items.length > 1}>
-      <Outline items={toItems(props.items)} title={ui(props.locale ?? "en").onThisPage} class="text-ui-sm" />
+      <Outline items={toItems(props.items)} title={ui(props.locale ?? "en").onThisPage} class="text-ui" />
     </Show>
   );
 }

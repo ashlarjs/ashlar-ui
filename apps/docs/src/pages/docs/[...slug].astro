@@ -10,12 +10,14 @@ import { Demo } from "@/components/docs/demo";
 import Toc, { TocPopover } from "@/components/site/toc";
 import PmCommand from "@/components/site/pm-command";
 import ComponentStudio, { type StudioEntry } from "@/components/docs/component-studio";
-import { getItem, getItems } from "@/lib/docs";
+import { docNav, getItem, getItems } from "@/lib/docs";
+import CopyPage from "@/components/site/copy-page";
+import { ArrowLeftIcon, ArrowRightIcon } from "@ashlar-ui/ui/icons";
 import type { ComponentDoc } from "@/lib/doc-types";
 import { guides, outline } from "@/lib/guides";
 import { inline } from "@/lib/inline";
 import { SITE } from "@/lib/site";
-import { demoPath, readSource } from "@/lib/source";
+import { demoPath, exampleSource, readSource } from "@/lib/source";
 import { withBase } from "@/lib/url";
 import { getLocale, localize, ui } from "@/lib/i18n";
 import { docPaths } from "@/lib/doc-paths";
@@ -34,7 +36,7 @@ const item = guide ? undefined : getItem(slug);
 const doc = item ? docFor(item.name) : undefined;
 /* A Pro item's source stays in the private repo: no code, install command or example source here. */
 const pro = !!item?.meta?.pro;
-const src = (path: string) => (pro ? "" : readSource(path).trim());
+const src = (path: string) => (pro ? "" : exampleSource(path));
 
 const entries: StudioEntry[] = item
   ? [
@@ -47,14 +49,20 @@ const entries: StudioEntry[] = item
       })),
     ]
   : [];
-const files = item ? item.files.map((f) => ({ path: f.path.split("/").pop()!, source: readSource(f.path) })) : [];
+const files = item && !pro ? item.files.map((f) => ({ path: f.path.split("/").pop()!, source: readSource(f.path) })) : [];
 const install = item && !pro ? `pnpm dlx shadcn@latest add ${SITE}/r/${item.name}.json` : "";
 const Content = guide?.default;
 const category = item?.meta?.category ?? "Display";
 const RTL_CATEGORIES = new Set(["Forms", "Navigation", "Overlays", "Data"]);
 const showRtl = !!doc && (doc.rtl ?? RTL_CATEGORIES.has(category));
+const nav = docNav(`/docs/${item?.name}/`);
+const arrow =
+  "grid size-8 place-items-center rounded-full text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
 const toc = doc
   ? [
+      { depth: 2, slug: "preview", text: t.preview },
+      ...(pro ? [] : [{ depth: 2, slug: "install", text: t.install }]),
+      { depth: 2, slug: "usage", text: t.usage },
       ...(doc.whenToUse || doc.whenNotToUse ? [{ depth: 2, slug: "when-to-use", text: t.whenToUse }] : []),
       ...(doc.examples.length ? [{ depth: 2, slug: "examples", text: t.examples }, ...doc.examples.map((e) => ({ depth: 3, slug: `example-${e.id}`, text: e.title }))] : []),
       ...(showRtl ? [{ depth: 2, slug: "rtl", text: t.rtl }] : []),
@@ -78,22 +86,28 @@ const toc = doc
 
 {item && (
   <Docs title={item.title} description={item.description}>
-    <div class="flex flex-col gap-3 p-3 lg:h-[calc(100svh-6rem)] lg:min-h-[34rem]">
-      <div class="min-h-0 flex-1">
-        <ComponentStudio
-          client:load
-          name={item.name}
-          title={item.title}
-          summary={item.description}
-          install={install}
-          backHref={localize(`/docs/components/#${(item.meta?.category ?? "display").toLowerCase()}`, locale)}
-          markdownUrl={withBase(`/docs/${item.name}.md`)}
-          pageUrl={`${SITE}/docs/${item.name}/`}
-          entries={entries}
-          pro={pro}
-          locale={locale}
-        >
-          <div slot="usage" class="flex flex-col">
+    <div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-5 pt-8 pb-12 sm:px-8 lg:px-10 lg:pt-10 xl:grid-cols-[minmax(0,1fr)_11rem]">
+      <article class="flex min-w-0 w-full flex-col gap-12">
+        <header class="flex flex-col gap-3">
+          <Breadcrumbs items={[{ title: t.components, href: "/docs/components/" }, { title: t.cat[category] ?? category, href: `/docs/components/#${category.toLowerCase()}` }, { title: item.title }]} />
+          <div class="flex items-start justify-between gap-4">
+            <h1 class="flex items-center gap-3 text-3xl font-semibold tracking-tight sm:text-[2.625rem] sm:leading-tight sm:tracking-[-0.045em]">
+              {item.title}
+              {item.meta?.pro && <span class="rounded-full px-2 py-0.5 text-ui-sm font-medium tracking-normal shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
+            </h1>
+            <div class="flex shrink-0 items-center gap-1 pt-1.5 max-sm:hidden">
+              <CopyPage client:idle markdownUrl={withBase(`/docs/${item.name}.md`)} pageUrl={`${SITE}/docs/${item.name}/`} locale={locale} />
+              {nav.prev ? <a href={localize(nav.prev.href, locale)} aria-label={`${t.previous}: ${nav.prev.title}`} title={nav.prev.title} class={arrow}><ArrowLeftIcon class="size-4 rtl:-scale-x-100" /></a> : <span aria-hidden="true" class={`${arrow} opacity-40`}><ArrowLeftIcon class="size-4 rtl:-scale-x-100" /></span>}
+              {nav.next ? <a href={localize(nav.next.href, locale)} aria-label={`${t.next}: ${nav.next.title}`} title={nav.next.title} class={arrow}><ArrowRightIcon class="size-4 rtl:-scale-x-100" /></a> : <span aria-hidden="true" class={`${arrow} opacity-40`}><ArrowRightIcon class="size-4 rtl:-scale-x-100" /></span>}
+            </div>
+          </div>
+          <p lang="en" class="max-w-2xl text-base leading-relaxed text-muted-foreground">{item.description}</p>
+          {locale !== "en" && <p class="w-fit rounded-control-md bg-secondary px-2.5 py-1 text-ui-sm text-muted-foreground">{t.untranslated}</p>}
+        </header>
+
+        <div class="-mt-5 flex flex-col gap-6">
+          <ComponentStudio client:load name={item.name} spacious={["Templates","Blocks","Charts","Data","Effects"].includes(category)} entries={entries} pro={pro} locale={locale} />
+          <div class="flex flex-col">
             {!pro && <UsageSection id="install" title={t.install} open>
               <PmCommand client:visible command={install} />
               {item.dependencies?.length ? (
@@ -123,21 +137,7 @@ const toc = doc
               </UsageSection>
             )}
           </div>
-        </ComponentStudio>
-      </div>
-    </div>
-
-    <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 pt-10 pb-12 sm:px-8 lg:px-10 xl:grid-cols-[minmax(0,1fr)_13rem]">
-      <article class="flex min-w-0 max-w-3xl flex-col gap-12">
-        <header class="flex flex-col gap-3">
-          <Breadcrumbs items={[{ title: t.components, href: "/docs/components/" }, { title: t.cat[category] ?? category, href: `/docs/components/#${category.toLowerCase()}` }, { title: item.title }]} />
-          <h2 class="flex items-center gap-3 text-3xl font-semibold tracking-tight">
-            {item.title}
-            {item.meta?.pro && <span class="rounded-full px-2 py-0.5 text-ui-sm font-medium tracking-normal shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
-          </h2>
-          <p lang="en" class="max-w-xl text-ui-lg text-muted-foreground">{item.description}</p>
-          {locale !== "en" && <p class="w-fit rounded-control-md bg-secondary px-2.5 py-1 text-ui-sm text-muted-foreground">{t.untranslated}</p>}
-        </header>
+        </div>
         <div class="-mt-6 xl:hidden"><TocPopover client:idle items={toc} locale={locale} /></div>
 
         {(doc?.whenToUse || doc?.whenNotToUse) && (
@@ -164,10 +164,13 @@ const toc = doc
               <div id={`example-${ex.id}`} class="flex scroll-mt-20 flex-col gap-3">
                 <h3 class="text-lg font-medium">{ex.title}</h3>
                 {ex.description && <p class="text-ui text-muted-foreground" set:html={inline(ex.description)} />}
-                <div class="flex min-h-40 items-center justify-center rounded-xl bg-card p-8 shadow-raised">
+                <div class="flex min-h-40 items-center justify-center overflow-auto rounded-xl border border-border p-5 sm:p-8">
                   <Demo client:visible id={`${item.name}/${ex.id}`} pro={pro} />
                 </div>
-                {!pro && <Code title="example.tsx" code={readSource(demoPath(item.name, ex.id))} />}
+                {!pro && <details class="text-ui">
+                  <summary class="mb-2 w-fit cursor-pointer text-ui font-medium text-muted-foreground hover:text-foreground">{t.code}</summary>
+                  <Code title="example.tsx" code={src(demoPath(item.name, ex.id))} />
+                </details>}
               </div>
             ))}
           </section>
@@ -177,7 +180,7 @@ const toc = doc
           <section id="rtl" class="flex scroll-mt-20 flex-col gap-3">
             <h2 class="text-xl font-semibold tracking-tight">{t.rtl}</h2>
             <p class="text-ui text-muted-foreground" set:html={inline(t.rtlNote)} />
-            <div dir="rtl" class="flex min-h-40 items-center justify-center rounded-xl bg-card p-8 shadow-raised">
+            <div dir="rtl" class="flex min-h-40 items-center justify-center overflow-auto rounded-xl border border-border p-5 sm:p-8">
               <Demo client:visible id={item.name} pro={pro} />
             </div>
           </section>
@@ -271,7 +274,7 @@ const toc = doc
         <Pager />
       </article>
       <aside class="hidden xl:block">
-        <div class="sticky top-20"><Toc client:idle items={toc} locale={locale} /></div>
+        <div class="sticky top-24"><Toc client:idle items={toc} locale={locale} /></div>
       </aside>
     </div>
   </Docs>

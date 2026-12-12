@@ -118,85 +118,6 @@
   margin-bottom: var(--typeset-flow-block, 1.875em);
 }
 
-/* ── Landing page motion ─────────────────────────────────────────────────────────────── */
-
-/* Hero pieces rise out of a soft blur in order (`--i` sets the step). */
-.landing-in {
-  animation: landing-in 0.9s var(--ease-ash) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
-}
-@keyframes landing-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-    filter: blur(8px);
-  }
-}
-/* The app window also tips up from a slight tilt. */
-.landing-hero {
-  perspective: 1600px;
-}
-.landing-hero > :not(.landing-halo) {
-  animation: landing-tilt 1.2s var(--ease-ash) both;
-  animation-delay: 520ms;
-  transform-origin: 50% 0;
-}
-@keyframes landing-tilt {
-  from {
-    transform: rotateX(14deg) scale(0.96);
-  }
-}
-
-/* The hero grid (GridBackground) also fades out into the page below. */
-.landing-grid-box {
-  mask-image: linear-gradient(to bottom, black 50%, transparent 95%);
-}
-/* Light rays behind the headline: they fade in once drawing and thin out towards the edges and the window. */
-.landing-rays {
-  mask-image: radial-gradient(ellipse 60% 80% at 50% 0%, black 35%, transparent 80%);
-  animation: landing-fade 2s var(--ease-ash) 0.4s both;
-}
-@keyframes landing-fade {
-  from {
-    opacity: 0;
-  }
-}
-/* The headline's ink fades from foreground into muted at its foot. */
-.landing-ink {
-  background: linear-gradient(to bottom, var(--foreground) 45%, color-mix(in oklab, var(--foreground) 62%, transparent));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-/* A soft wash of the accent under the app window (neutral is a quiet grey). */
-.landing-halo {
-  position: absolute;
-  inset: -6rem -10% auto;
-  height: 70%;
-  z-index: -1;
-  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in oklab, var(--primary) 30%, transparent), transparent 70%);
-  filter: blur(32px);
-  pointer-events: none;
-}
-
-/* Sections ease in as they scroll into view, where the browser supports scroll timelines. */
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: landing-in linear both;
-    animation-timeline: view();
-    animation-range: entry calc(var(--i, 0) * 4%) entry calc(60% + var(--i, 0) * 4%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-in,
-  .landing-rays,
-  .landing-hero > *,
-  .reveal {
-    animation: none;
-  }
-}
-
 /* Theme and accent changes crossfade (see lib/theme.ts). */
 html[data-vt="theme"]::view-transition-old(*),
 html[data-vt="theme"]::view-transition-new(*) {
@@ -205,115 +126,100 @@ html[data-vt="theme"]::view-transition-new(*) {
 }
 
 /* ── Page changes ────────────────────────────────────────────────────────────────────── */
-/* Moving between pages is a same-document-feeling crossfade: the header and sidebar hold still,
-   the current-page highlight slides to its new link, and the content rises in. */
-@view-transition {
-  navigation: auto;
-}
+/* Keep the shell still and replace the old text immediately. A brief fade on the
+   incoming page avoids overlapping headings and keeps rapid clicks responsive. */
 [data-site-header] {
   view-transition-name: site-header;
 }
 [data-docs-sidebar] {
   view-transition-name: docs-sidebar;
 }
-[data-docs-sidebar] [aria-current="page"] {
-  view-transition-name: docs-current;
-}
 [data-docs-main] {
   view-transition-name: docs-main;
 }
-::view-transition-group(docs-current) {
-  animation-duration: 280ms;
-  animation-timing-function: var(--ease-ash);
-}
-::view-transition-old(docs-main) {
-  animation: 140ms ease-in both page-out;
-}
-::view-transition-new(docs-main) {
-  animation: 320ms var(--ease-ash) 60ms both page-in;
-}
-/* (A theme change crossfades everything, these included; see the rule further up.) */
-html:not([data-vt="theme"])::view-transition-old(site-header),
-html:not([data-vt="theme"])::view-transition-new(site-header),
-html:not([data-vt="theme"])::view-transition-old(docs-sidebar),
-html:not([data-vt="theme"])::view-transition-new(docs-sidebar) {
+html:not([data-vt="theme"]):has([data-docs-main])::view-transition-group(*),
+html:not([data-vt="theme"]):has([data-docs-main])::view-transition-new(*) {
   animation: none;
 }
-@keyframes page-out {
-  to {
-    opacity: 0;
+html:not([data-vt="theme"]):has([data-docs-main])::view-transition-old(*) {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-vt="theme"]):has([data-docs-main])::view-transition-new(docs-main) {
+    animation: 120ms ease-out both page-in;
   }
 }
 @keyframes page-in {
   from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
+    opacity: 0.75;
   }
 }
 
-/* ── Hero wall ───────────────────────────────────────────────────────────────────────── */
-/* Live demos either side of the app window, wider than the screen and centred, so the outer
-   columns run off both edges. Each column drifts at its own pace as the page scrolls. */
-.landing-wall {
-  overflow-x: clip;
+/* Fade the dot grid behind the demo so small controls stay legible. */
+.studio-stage {
+  background-color: color-mix(in oklab, var(--secondary) 45%, var(--background));
+  background-image:
+    radial-gradient(ellipse at center, var(--background) 0%, transparent 72%),
+    radial-gradient(ellipse at 50% 105%, var(--info-subtle), transparent 65%),
+    radial-gradient(var(--border) 0.75px, transparent 0.9px);
+  background-size: auto, auto, 18px 18px;
+  background-position: center;
 }
-.landing-wall-track {
-  margin-inline: auto;
-}
-@media (min-width: 96rem) {
-  .landing-wall-track {
-    translate: -25vw 0;
-  }
-}
-/* Quiet tiles, each naming its part in the corner. The shadow token carries the edge. */
-.landing-card {
+
+/* Header colour samples pivot on the same pin as the selected strip. */
+.accent-fan {
   position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 11rem;
-  padding: 2.25rem 1.25rem 1.25rem;
-  border-radius: 1rem;
-  background: var(--card);
-  box-shadow: var(--shadow-raised);
+  width: 22px;
+  height: 22px;
 }
-.landing-card-name {
+.accent-fan > span {
   position: absolute;
-  top: 0.75rem;
-  inset-inline-start: 0.875rem;
-  font-size: var(--text-ui-xs, 11px);
-  color: var(--muted-foreground);
+  bottom: 2px;
+  left: 6px;
+  width: 10px;
+  height: 18px;
+  border-radius: 3px;
+  background: var(--primary);
+  box-shadow: 0 0 0 1px var(--background);
+  transform-origin: 50% 14px;
+  transition: transform 280ms var(--ease-ash), background-color 180ms;
 }
-.landing-card > astro-island {
-  display: contents;
+.accent-fan > span:first-child { transform: rotate(-37deg); }
+.accent-fan > span:nth-child(2) { transform: rotate(37deg); }
+.accent-fan > span::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 7px;
+  border-radius: inherit;
+  background: linear-gradient(to bottom, transparent 33%, var(--primary-foreground) 33% 65%, transparent 65%);
+  opacity: .28;
 }
-.landing-col {
-  opacity: 0.85;
+.accent-fan > span:last-child::after {
+  content: "";
+  position: absolute;
+  bottom: 2.5px;
+  left: 3.5px;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--primary-foreground);
 }
-@supports (animation-timeline: scroll()) {
-  .landing-col {
-    animation: landing-drift linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 120vh;
-  }
+.accent-scene {
+  transition: background-color 250ms var(--ease-ash), color 250ms var(--ease-ash);
 }
-@keyframes landing-drift {
-  from {
-    transform: translateY(calc(var(--drift) * -0.4));
-  }
-  to {
-    transform: translateY(var(--drift));
-  }
+.accent-scene g {
+  transition: transform 480ms var(--ease-ash);
 }
-.landing-word {
-  white-space: nowrap;
+.accent-sample > span {
+  background: linear-gradient(153deg, color-mix(in oklab, var(--primary), var(--background) 36%) 23%, var(--primary) 24% 76%, var(--primary-active) 77%);
+  transition: transform 200ms var(--ease-ash);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accent-trigger:is(:hover, :focus-visible, [aria-expanded=true]) .accent-fan > span:first-child { transform: rotate(-55deg); }
+  .accent-trigger:is(:hover, :focus-visible, [aria-expanded=true]) .accent-fan > span:nth-child(2) { transform: rotate(55deg); }
+  .accent-sample:hover:not(:focus-visible) > span { transform: translateY(-3px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .landing-col {
-    animation: none;
-  }
+  .accent-scene g { transition: none; }
 }
