@@ -2,6 +2,7 @@ import { DropdownMenu as KMenu } from "@kobalte/core/dropdown-menu";
 import type { JSX } from "@solidjs/web";
 import { For, Show, createContext, omit, useContext } from "solid-js";
 import { CheckIcon, ChevronRightIcon } from "../icons";
+import { PopupGlide } from "../lib/glide";
 import { createOverlayState } from "../lib/presence";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
@@ -52,16 +53,24 @@ export const MenuTrigger = KMenu.Trigger;
 
 /** Shared by Menu and ContextMenu popups. */
 export const menuPopupClass =
-  "z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1.5 bg-popover text-popover-foreground shadow-surface outline-none " + popupMotion;
+  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1.5 bg-popover text-popover-foreground shadow-surface outline-none " + popupMotion;
 
 const itemClass =
-  "relative flex min-h-8 cursor-default items-center gap-2.5 rounded-inner px-2.5 py-1 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 data-highlighted:bg-secondary [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-highlighted:[&_svg]:text-foreground";
+  "relative flex min-h-8 cursor-default items-center gap-2.5 rounded-inner px-2.5 py-1 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-highlighted:[&_svg]:text-foreground";
+
+/** The motion every menu panel shares: it grows out of its trigger and one highlight glides between rows. */
+export function MenuGlide() {
+  return <PopupGlide highlight />;
+}
 
 export function MenuContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <KMenu.Portal>
-      <KMenu.Content data-slot="menu-content" class={cn(menuPopupClass, props.class)} {...rest} />
+      <KMenu.Content data-slot="menu-content" class={cn(menuPopupClass, props.class)} {...rest}>
+        <MenuGlide />
+        {props.children}
+      </KMenu.Content>
     </KMenu.Portal>
   );
 }
@@ -92,7 +101,7 @@ export function MenuItem(props: MenuItemProps) {
       class={cn(
         itemClass,
         props.inset && "ps-9",
-        "data-[variant=destructive]:text-destructive-text data-[variant=destructive]:data-highlighted:bg-destructive/8 data-[variant=destructive]:[&_svg]:text-destructive-text/80",
+        "data-[variant=destructive]:text-destructive-text data-[variant=destructive]:[&_svg]:text-destructive-text/80",
         props.class,
       )}
       {...rest}
@@ -124,10 +133,14 @@ export function MenuCheckboxItem(props: MenuCheckboxItemProps) {
 }
 
 /* Checkbox and radio items show their state at the end of the row, where it doesn't push every
-   label in the menu sideways; both use a check, as a menu choice reads the same either way. */
+   label in the menu sideways; both use a check, as a menu choice reads the same either way. The
+   check stays mounted and pops in and out from 0.6 scale, so a radio pick moves visibly. */
 function MenuCheck() {
   return (
-    <KMenu.ItemIndicator class="ms-auto flex size-4 shrink-0 items-center justify-center ps-0 data-expanded:animate-in data-expanded:zoom-in-50 data-expanded:fade-in-0 data-expanded:duration-quick">
+    <KMenu.ItemIndicator
+      forceMount
+      class="ms-auto flex size-4 shrink-0 scale-60 items-center justify-center ps-0 opacity-0 transition-[opacity,scale] duration-quick ease-ash data-checked:scale-100 data-checked:opacity-100 motion-reduce:scale-100"
+    >
       <CheckIcon class="text-foreground!" />
     </KMenu.ItemIndicator>
   );
@@ -210,10 +223,13 @@ export function MenuSubTrigger(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivEle
 }
 
 export function MenuSubContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <KMenu.Portal>
-      <KMenu.SubContent data-slot="menu-sub-content" class={cn(menuPopupClass, props.class)} {...rest} />
+      <KMenu.SubContent data-slot="menu-sub-content" class={cn(menuPopupClass, props.class)} {...rest}>
+        <MenuGlide />
+        {props.children}
+      </KMenu.SubContent>
     </KMenu.Portal>
   );
 }

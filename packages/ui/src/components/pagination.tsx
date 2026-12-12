@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { createMemo, createSignal, createUniqueId, For, Show, omit, onSettled } from "solid-js";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon } from "../icons";
+import { trackSelected } from "../lib/glide";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { useLocale } from "./locale-provider";
@@ -130,7 +131,7 @@ export function Pagination(props: PaginationProps) {
           </span>
         }
       >
-        <ul ref={list} class="flex min-w-0 items-center justify-center gap-0.5">
+        <ul ref={list} class="relative isolate flex min-w-0 items-center justify-center gap-0.5">
           <For each={range()}>
             {(p) =>
               p === "ellipsis" ? (
@@ -149,7 +150,7 @@ export function Pagination(props: PaginationProps) {
                     onClick={() => go(p, true)}
                     style={{ "min-width": `calc(${digits()}ch + 1rem)` }}
                     // The current page reads as selected: the neutral row-active fill.
-                    class={cn("w-auto tabular-nums aria-[current=page]:bg-fill-active aria-[current=page]:text-foreground", dims().num)}
+                    class={cn("w-auto tabular-nums aria-[current=page]:bg-fill-active aria-[current=page]:text-foreground in-data-glide:aria-[current=page]:bg-transparent!", dims().num)}
                   >
                     {p}
                   </Button>
@@ -157,6 +158,7 @@ export function Pagination(props: PaginationProps) {
               )
             }
           </For>
+          <PageMarker />
         </ul>
       </Show>
       {arrow(1)}
@@ -233,4 +235,20 @@ export function PaginationPageSize(props: PaginationPageSizeProps) {
       </span>
     </div>
   );
+}
+
+/** The current-page fill: one surface that springs to the new page instead of jumping. */
+function PageMarker() {
+  let el!: HTMLLIElement;
+  onSettled(() => {
+    const list = el.parentElement;
+    if (!list) return;
+    list.dataset.glide = "";
+    const stop = trackSelected(list, el, () => list.querySelector<HTMLElement>('[aria-current="page"]'), ["aria-current"]);
+    return () => {
+      stop();
+      delete list.dataset.glide;
+    };
+  });
+  return <li ref={el} aria-hidden="true" data-slot="pagination-marker" class="pointer-events-none absolute top-0 left-0 -z-10 rounded-control bg-fill-active opacity-0" />;
 }

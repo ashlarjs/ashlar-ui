@@ -1,10 +1,11 @@
 import { Select as KSelect, type SelectRootProps } from "@kobalte/core/select";
 import type { JSX } from "@solidjs/web";
-import { createContext, omit, useContext } from "solid-js";
+import { Show, createContext, createMemo, omit, onSettled, useContext } from "solid-js";
 import { cva } from "class-variance-authority";
 import { ControlSizeContext, useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { CheckIcon, ChevronsUpDownIcon } from "../icons";
 import { createOverlayState, type OverlayStateProps } from "../lib/presence";
+import { PopupGlide } from "../lib/glide";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { useField, useFieldControl } from "./field";
@@ -36,7 +37,7 @@ export const selectTriggerVariants = cva(
 );
 
 export const selectItemVariants = cva(
-  "relative flex cursor-default items-center gap-2 rounded-inner py-px outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 data-selected:bg-secondary data-highlighted:bg-accent [&_svg]:shrink-0",
+  "relative flex cursor-default items-center gap-2 rounded-inner py-px outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 data-highlighted:bg-accent in-data-glide:data-highlighted:bg-transparent! [&_svg]:shrink-0",
   {
     variants: {
       size: {
@@ -53,7 +54,7 @@ export const selectItemVariants = cva(
 /** The popup's surface, shared by Select, Combobox and MultiSelect. */
 export const listboxContentClass = (size: ControlSize) =>
   cn(
-    "relative z-50 max-h-(--kb-popper-content-available-height) min-w-(--kb-popper-anchor-width) overflow-hidden frame-inset-1 bg-popover text-popover-foreground shadow-surface outline-none",
+    "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-(--kb-popper-anchor-width) overflow-hidden frame-inset-1 bg-popover text-popover-foreground shadow-surface outline-none",
     popupMotion,
     size === "xs" ? "frame-control-sm" : size === "sm" ? "frame-control-md" : "frame-lg",
   );
@@ -165,13 +166,26 @@ export type SelectValueProps<Option> = Omit<KobalteAttrs<JSX.HTMLAttributes<HTML
 export function SelectValue<Option = unknown>(props: SelectValueProps<Option>) {
   const text = useContext(SelectTextContext);
   const rest = omit(props, "class", "children");
+  // The first label just shows; later picks roll the new label into place.
+  let ready = false;
+  onSettled(() => {
+    ready = true;
+  });
   return (
     <KSelect.Value<Option>
       data-slot="select-value"
       class={cn("flex-1 truncate text-start data-placeholder-shown:text-muted-foreground", props.class)}
       {...rest}
     >
-      {(state) => (props.children ? props.children(state) : text(state.selectedOption()))}
+      {(state) => {
+        if (props.children) return props.children(state);
+        const label = createMemo(() => text(state.selectedOption()));
+        return (
+          <Show when={label()} keyed>
+            {(value) => <span class={cn("block truncate", ready && "animate-roll-in")}>{value}</span>}
+          </Show>
+        );
+      }}
     </KSelect.Value>
   );
 }
@@ -188,6 +202,7 @@ export function SelectContent(props: SelectContentProps) {
         class={cn(listboxContentClass(size()), "origin-(--kb-select-content-transform-origin)", props.class)}
         {...rest}
       >
+        <PopupGlide highlight class="bg-accent" />
         <KSelect.Listbox class="scroll-fade-y max-h-[min(20rem,var(--kb-popper-content-available-height))] overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" />
       </KSelect.Content>
     </KSelect.Portal>

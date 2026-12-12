@@ -64,6 +64,10 @@
     {
      "path": "packages/ui/src/lib/motion.ts",
      "type": "registry:lib"
+    },
+    {
+     "path": "packages/ui/src/lib/glide.tsx",
+     "type": "registry:lib"
     }
    ],
    "registryDependencies": []

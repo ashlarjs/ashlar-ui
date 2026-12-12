@@ -2,6 +2,7 @@ import { Popover as KPopover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
 import { createContext, createSignal, omit, onCleanup, useContext } from "solid-js";
 import { createExitHold } from "../lib/presence";
+import { PopupGlide } from "../lib/glide";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
@@ -116,6 +117,7 @@ export function HoverCardContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivE
         )}
         {...rest}
       >
+        <PopupGlide />
         {props.children}
       </KPopover.Content>
     </KPopover.Portal>

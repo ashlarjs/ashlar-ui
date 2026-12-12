@@ -121,7 +121,7 @@ export type AccordionPanelProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement
   typeset?: boolean | "docs" | "reading" | "chat";
 };
 
-/** Panel with a height reveal on ease-ash; it closes a step faster than it opens. */
+/** Panel with a height reveal on ease-ash while its content drops in and sharpens from a blur; it closes a step faster than it opens. */
 export function AccordionPanel(props: AccordionPanelProps) {
   const rest = omit(props, "class", "children", "typeset");
   return (
@@ -138,7 +138,7 @@ export function AccordionPanel(props: AccordionPanelProps) {
         data-typeset={props.typeset === true ? "" : props.typeset || undefined}
         class={cn(
           !props.typeset && "text-ui-sm leading-5 text-muted-foreground",
-          "px-3 pb-3 duration-slow group-data-expanded/accordion-panel:animate-in group-data-expanded/accordion-panel:fade-in-0 group-data-expanded/accordion-panel:slide-in-from-top-1.5 group-data-closed/accordion-panel:animate-out group-data-closed/accordion-panel:fade-out-0 group-data-closed/accordion-panel:slide-out-to-top-1.5 group-data-closed/accordion-panel:fill-mode-forwards motion-reduce:animate-none",
+          "px-3 pb-3 group-data-expanded/accordion-panel:animate-reveal group-data-closed/accordion-panel:duration-standard group-data-closed/accordion-panel:animate-out group-data-closed/accordion-panel:fade-out-0 group-data-closed/accordion-panel:slide-out-to-top-1.5 group-data-closed/accordion-panel:fill-mode-forwards motion-reduce:animate-none",
           "group-has-data-[slot=accordion-icon]/accordion-item:ps-9.5",
           props.class,
         )}

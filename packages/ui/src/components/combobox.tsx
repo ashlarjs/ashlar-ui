@@ -4,6 +4,7 @@ import { Show, omit, useContext } from "solid-js";
 import { ControlSizeContext, useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { CheckIcon, ChevronsUpDownIcon, SearchIcon, XIcon } from "../icons";
 import { createOverlayState, type OverlayStateProps } from "../lib/presence";
+import { PopupGlide } from "../lib/glide";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { useField, useFieldControl } from "./field";
 import { listboxContentClass, selectItemVariants } from "./select";
@@ -151,6 +152,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
         class={cn(listboxContentClass(size()), "origin-(--kb-combobox-content-transform-origin)", props.class)}
         {...rest}
       >
+        <PopupGlide highlight class="bg-accent" />
         <KCombobox.Listbox class="peer scroll-fade-y max-h-[min(20rem,var(--kb-popper-content-available-height))] overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] empty:p-0 [&::-webkit-scrollbar]:hidden" />
         <p data-slot="combobox-empty" class="hidden px-3 py-6 text-center text-ui text-muted-foreground peer-empty:block">
           {props.emptyText ?? "No results"}

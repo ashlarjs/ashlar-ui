@@ -8,7 +8,7 @@ import { reducedMotion } from "./motion";
  */
 export const drawerMotion = () => ({
   transitionDuration: reducedMotion() ? 1 : 460,
-  transitionEasing: "var(--ease-ash)",
+  transitionEasing: "var(--ease-drawer)",
 });
 
 /** Scrim under a drawer; its opacity follows the drag, so it needs no animation of its own. */

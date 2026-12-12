@@ -425,6 +425,7 @@ export function OutlinePopover(props: OutlinePopoverProps) {
   const title = () => (props.title === undefined ? locale.labels.onThisPage : props.title);
   const variant = () => props.variant ?? "section";
   const ids = createMemo(() => props.items.map((i) => i.id));
+  let trigger: HTMLButtonElement | undefined;
   // Always tracks the scroll position: the trigger shows it as a ring.
   const state = createHeadingState(ids, () => props.activeLine ?? DEFAULT_LINE, () => true);
   const [open, setOpen] = createSignal(false);
@@ -437,7 +438,7 @@ export function OutlinePopover(props: OutlinePopoverProps) {
   return (
     <nav data-slot="outline-popover" aria-label={props["aria-label"] ?? title() ?? locale.labels.onThisPage} class={props.class} {...rest}>
       <KPopover open={open()} onOpenChange={setOpen} placement="bottom-start" gutter={6} sameWidth>
-        <KPopover.Trigger class={cn(buttonVariants({ variant: "secondary" }), "group/trigger w-full")}>
+        <KPopover.Trigger ref={trigger} class={cn(buttonVariants({ variant: "secondary" }), "group/trigger w-full")}>
           <span class="flex min-w-0 flex-1 items-center gap-2 text-start">
             <ProgressRing value={state.position()} />
             <span class="shrink-0 text-foreground">{title() ?? locale.labels.onThisPage}</span>
@@ -460,6 +461,7 @@ export function OutlinePopover(props: OutlinePopoverProps) {
         <KPopover.Portal>
           <KPopover.Content
             data-slot="outline-popover-content"
+            onEscapeKeyDown={() => requestAnimationFrame(() => trigger?.focus({ preventScroll: true }))}
             class="z-50 flex origin-(--kb-popover-content-transform-origin) flex-col gap-2 frame-lg frame-p-2 bg-popover text-popover-foreground shadow-surface outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-quick data-closed:ease-exit motion-reduce:zoom-in-100 motion-reduce:zoom-out-100"
           >
             <div ref={setBox} class="max-h-[min(24rem,60svh)] overflow-y-auto overscroll-contain ps-1 pe-3 text-ui scrollbar-thin scroll-fade-y">
