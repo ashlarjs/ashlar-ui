@@ -141,9 +141,14 @@ export function trackHighlight(list: HTMLElement, surface: HTMLElement, tone?: (
   // When the rows scroll inside an inner listbox, the surface follows at once.
   const onScroll = () => shown && sync("jump");
   list.addEventListener("scroll", onScroll, { capture: true, passive: true });
+  // A popup takes its final width (e.g. the trigger's) after it first lays out; snap to the new size.
+  const ro = new ResizeObserver(() => shown && sync("jump"));
+  ro.observe(list);
+  for (const child of list.children) ro.observe(child);
   sync();
   return () => {
     mo.disconnect();
+    ro.disconnect();
     list.removeEventListener("scroll", onScroll, { capture: true });
     window.clearTimeout(hideTimer);
   };
