@@ -4,12 +4,12 @@ import Docs from "@/src/layouts/Docs.astro";
 import Guide from "@/src/layouts/Guide.astro";
 import Code from "@/components/astro/Code.astro";
 import Pager from "@/components/astro/Pager.astro";
-import UsageSection from "@/components/astro/UsageSection.astro";
 import Breadcrumbs from "@/components/astro/Breadcrumbs.astro";
 import { Demo } from "@/components/docs/demo";
 import Toc, { TocPopover } from "@/components/site/toc";
 import PmCommand from "@/components/site/pm-command";
-import ComponentStudio, { type StudioEntry } from "@/components/docs/component-studio";
+import DemoPanel from "@/components/docs/demo-panel";
+import CopyPage from "@/components/site/copy-page";
 import { getItem, getItems } from "@/lib/docs";
 import type { ComponentDoc } from "@/lib/doc-types";
 import { guides, outline } from "@/lib/guides";
@@ -17,7 +17,7 @@ import { inline } from "@/lib/inline";
 import { SITE } from "@/lib/site";
 import { demoPath, readSource } from "@/lib/source";
 import { withBase } from "@/lib/url";
-import { getLocale, localize, ui } from "@/lib/i18n";
+import { getLocale, ui } from "@/lib/i18n";
 import { docPaths } from "@/lib/doc-paths";
 import { docFor } from "@/lib/doc-content";
 
@@ -36,26 +36,19 @@ const doc = item ? docFor(item.name) : undefined;
 const pro = !!item?.meta?.pro;
 const src = (path: string) => (pro ? "" : readSource(path).trim());
 
-const entries: StudioEntry[] = item
-  ? [
-      { key: item.name, title: t.defaultExample, source: src(demoPath(item.name)) },
-      ...(doc?.examples ?? []).map((ex) => ({
-        key: `${item.name}/${ex.id}`,
-        title: ex.title,
-        description: ex.description,
-        source: src(demoPath(item.name, ex.id)),
-      })),
-    ]
-  : [];
 const files = item ? item.files.map((f) => ({ path: f.path.split("/").pop()!, source: readSource(f.path) })) : [];
 const install = item && !pro ? `pnpm dlx shadcn@latest add ${SITE}/r/${item.name}.json` : "";
 const Content = guide?.default;
 const category = item?.meta?.category ?? "Display";
 const RTL_CATEGORIES = new Set(["Forms", "Navigation", "Overlays", "Data"]);
+/* Blocks and templates are whole screens: give them the full width. */
+const wide = category === "Blocks" || category === "Templates";
 const showRtl = !!doc && (doc.rtl ?? RTL_CATEGORIES.has(category));
 const toc = doc
   ? [
       ...(doc.whenToUse || doc.whenNotToUse ? [{ depth: 2, slug: "when-to-use", text: t.whenToUse }] : []),
+      { depth: 2, slug: "install", text: t.install },
+      { depth: 2, slug: "usage", text: t.usage },
       ...(doc.examples.length ? [{ depth: 2, slug: "examples", text: t.examples }, ...doc.examples.map((e) => ({ depth: 3, slug: `example-${e.id}`, text: e.title }))] : []),
       ...(showRtl ? [{ depth: 2, slug: "rtl", text: t.rtl }] : []),
       { depth: 2, slug: "api", text: t.api },
@@ -78,65 +71,22 @@ const toc = doc
 
 {item && (
   <Docs title={item.title} description={item.description}>
-    <div class="flex flex-col gap-3 p-3 lg:h-[calc(100svh-6rem)] lg:min-h-[34rem]">
-      <div class="min-h-0 flex-1">
-        <ComponentStudio
-          client:load
-          name={item.name}
-          title={item.title}
-          summary={item.description}
-          install={install}
-          backHref={localize(`/docs/components/#${(item.meta?.category ?? "display").toLowerCase()}`, locale)}
-          markdownUrl={withBase(`/docs/${item.name}.md`)}
-          pageUrl={`${SITE}/docs/${item.name}/`}
-          entries={entries}
-          pro={pro}
-          locale={locale}
-        >
-          <div slot="usage" class="flex flex-col">
-            {!pro && <UsageSection id="install" title={t.install} open>
-              <PmCommand client:visible command={install} />
-              {item.dependencies?.length ? (
-                <p class="text-ui-sm text-muted-foreground">{t.alsoInstalls} {item.dependencies.map((d, i) => <>{i > 0 && ", "}<code class="font-mono">{d}</code></>)}.</p>
-              ) : null}
-            </UsageSection>}
-            {doc && (
-              <UsageSection id="usage" title={t.usage} open>
-                <Code code={doc.usage.imports} />
-                <Code code={doc.usage.code} />
-              </UsageSection>
-            )}
-            <UsageSection id="code" title={t.code} open={pro}>
-              {/* Buyer sign-in fills [data-pro-code] with the item's code for a buyer with an active licence;
-                  this build never contains Pro source. */}
-              {pro && (
-                <div data-pro-code={item.name} class="flex flex-col gap-2">
-                  <p class="text-ui text-muted-foreground"><span class="font-medium text-foreground">{t.getPro}.</span> {t.proCode}</p>
-                  <p data-pro-status class="text-ui-sm text-muted-foreground"><a href={withBase("/account")} class="font-medium text-foreground underline underline-offset-4">{t.proSignIn}</a></p>
-                </div>
-              )}
-              {files.map((f) => <Code title={f.path} code={f.source} lang={f.path.endsWith(".css") ? "css" : f.path.endsWith(".ts") ? "ts" : "tsx"} lineNumbers />)}
-            </UsageSection>
-            {doc?.composition && (
-              <UsageSection id="composition" title={t.composition}>
-                <Code code={doc.composition} lang="text" />
-              </UsageSection>
-            )}
-          </div>
-        </ComponentStudio>
-      </div>
-    </div>
-
-    <div class="mx-auto grid w-full max-w-6xl grid-cols-1 gap-12 px-5 pt-10 pb-12 sm:px-8 lg:px-10 xl:grid-cols-[minmax(0,1fr)_13rem]">
-      <article class="flex min-w-0 max-w-3xl flex-col gap-12">
+    <div class:list={["mx-auto grid w-full grid-cols-1 gap-12 px-5 pt-8 pb-12 sm:px-8 lg:px-10 xl:grid-cols-[minmax(0,1fr)_13rem]", wide ? "max-w-7xl" : "max-w-6xl"]}>
+      <article class:list={["flex min-w-0 flex-col gap-12", !wide && "max-w-3xl"]}>
         <header class="flex flex-col gap-3">
           <Breadcrumbs items={[{ title: t.components, href: "/docs/components/" }, { title: t.cat[category] ?? category, href: `/docs/components/#${category.toLowerCase()}` }, { title: item.title }]} />
-          <h2 class="flex items-center gap-3 text-3xl font-semibold tracking-tight">
-            {item.title}
-            {item.meta?.pro && <span class="rounded-full px-2 py-0.5 text-ui-sm font-medium tracking-normal shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
-          </h2>
+          <div class="flex items-start justify-between gap-4">
+            <h1 class="flex items-center gap-3 text-3xl font-semibold tracking-tight">
+              {item.title}
+              {pro && <span class="rounded-full px-2 py-0.5 text-ui-sm font-medium tracking-normal shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
+            </h1>
+            <div class="shrink-0 pt-1"><CopyPage client:idle markdownUrl={withBase(`/docs/${item.name}.md`)} pageUrl={`${SITE}/docs/${item.name}/`} locale={locale} /></div>
+          </div>
           <p lang="en" class="max-w-xl text-ui-lg text-muted-foreground">{item.description}</p>
           {locale !== "en" && <p class="w-fit rounded-control-md bg-secondary px-2.5 py-1 text-ui-sm text-muted-foreground">{t.untranslated}</p>}
+          <DemoPanel client:load id={item.name} pro={pro} viewports tall={wide} locale={locale} class="mt-5">
+            {!pro && <Code slot="code" title="example.tsx" code={src(demoPath(item.name))} />}
+          </DemoPanel>
         </header>
         <div class="-mt-6 xl:hidden"><TocPopover client:idle items={toc} locale={locale} /></div>
 
@@ -157,6 +107,43 @@ const toc = doc
           </section>
         )}
 
+        <section id="install" class="flex scroll-mt-20 flex-col gap-4">
+          <h2 class="text-xl font-semibold tracking-tight">{t.install}</h2>
+          {/* Buyer sign-in fills [data-pro-code] with the item's code for a buyer with an active licence;
+              this build never contains Pro source. */}
+          {pro ? (
+            <div data-pro-code={item.name} class="flex flex-col gap-2">
+              <p class="text-ui text-muted-foreground"><span class="font-medium text-foreground">{t.getPro}.</span> {t.proCode}</p>
+              <p data-pro-status class="text-ui-sm text-muted-foreground"><a href={withBase("/account")} class="font-medium text-foreground underline underline-offset-4">{t.proSignIn}</a></p>
+            </div>
+          ) : (
+            <>
+              <PmCommand client:visible command={install} />
+              {item.dependencies?.length ? (
+                <p class="text-ui-sm text-muted-foreground">{t.alsoInstalls} {item.dependencies.map((d, i) => <>{i > 0 && ", "}<code class="font-mono">{d}</code></>)}.</p>
+              ) : null}
+              <details class="group/src">
+                <summary class="flex w-fit cursor-pointer list-none items-center gap-1.5 rounded-md text-ui-sm font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="size-3.5 transition-transform duration-150 group-open/src:rotate-90" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
+                  {t.sourceFiles}
+                </summary>
+                <div class="mt-3 flex flex-col gap-3">
+                  {files.map((f) => <Code title={f.path} code={f.source} lang={f.path.endsWith(".css") ? "css" : f.path.endsWith(".ts") ? "ts" : "tsx"} lineNumbers />)}
+                </div>
+              </details>
+            </>
+          )}
+        </section>
+
+        {doc && (
+          <section id="usage" class="flex scroll-mt-20 flex-col gap-4">
+            <h2 class="text-xl font-semibold tracking-tight">{t.usage}</h2>
+            <Code code={doc.usage.imports} />
+            <Code code={doc.usage.code} />
+            {doc.composition && <Code code={doc.composition} lang="text" />}
+          </section>
+        )}
+
         {doc && doc.examples.length > 0 && (
           <section id="examples" class="flex scroll-mt-20 flex-col gap-8">
             <h2 class="text-xl font-semibold tracking-tight">{t.examples}</h2>
@@ -164,10 +151,9 @@ const toc = doc
               <div id={`example-${ex.id}`} class="flex scroll-mt-20 flex-col gap-3">
                 <h3 class="text-lg font-medium">{ex.title}</h3>
                 {ex.description && <p class="text-ui text-muted-foreground" set:html={inline(ex.description)} />}
-                <div class="flex min-h-40 items-center justify-center rounded-xl bg-card p-8 shadow-raised">
-                  <Demo client:visible id={`${item.name}/${ex.id}`} pro={pro} />
-                </div>
-                {!pro && <Code title="example.tsx" code={readSource(demoPath(item.name, ex.id))} />}
+                <DemoPanel client:visible id={`${item.name}/${ex.id}`} pro={pro} tall={wide} locale={locale}>
+                  {!pro && <Code slot="code" title="example.tsx" code={readSource(demoPath(item.name, ex.id))} />}
+                </DemoPanel>
               </div>
             ))}
           </section>
@@ -193,7 +179,8 @@ const toc = doc
                   {part.extends && <span class="text-ui-sm text-muted-foreground">{t.extends} <code class="font-mono">{part.extends}</code></span>}
                 </div>
                 {part.description && <p class="text-ui text-muted-foreground" set:html={inline(part.description)} />}
-                <div class="overflow-x-auto rounded-xl bg-card shadow-raised">
+                {part.props.length === 0 && !part.dataAttributes && <p class="-mt-2 text-ui-sm text-muted-foreground">{t.noOwnProps}</p>}
+                {part.props.length > 0 && <div class="overflow-x-auto rounded-xl bg-card shadow-raised">
                   <table class="w-full text-ui">
                     <thead>
                       <tr class="border-b border-border text-ui-sm text-muted-foreground">
@@ -214,7 +201,7 @@ const toc = doc
                       ))}
                     </tbody>
                   </table>
-                </div>
+                </div>}
                 {part.dataAttributes && (
                   <ul class="flex flex-col gap-1 text-ui-sm text-muted-foreground">
                     {part.dataAttributes.map((a) => <li><code class="font-mono text-foreground">{a.name}</code> <span set:html={inline(a.description)} /></li>)}
