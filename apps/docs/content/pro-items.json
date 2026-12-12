@@ -20,6 +20,16 @@
     }
   },
   {
+    "name": "data-grid",
+    "type": "registry:block",
+    "title": "Data Grid",
+    "description": "A dense grid with grouping and totals, Query Builder filters, column views, a detail panel, CSV export and saved views.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
     "name": "pnl-calendar",
     "type": "registry:block",
     "title": "P&L Calendar",
