@@ -38,7 +38,7 @@ export type InputOTPProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange">
 export function InputOTP(props: InputOTPProps) {
   const field = useField();
   const size = useControlSize(() => props.size);
-  const rest = omit(props, "class", "size", "children", "pattern", "invalid", "autofocus", "maxLength", "value", "defaultValue", "onChange", "onComplete", "name", "disabled", "required");
+  const rest = omit(props, "class", "size", "children", "pattern", "invalid", "autofocus", "maxLength", "value", "defaultValue", "onChange", "onComplete", "name", "disabled", "required", "aria-label", "aria-labelledby", "aria-describedby");
   const invalid = () => props.invalid || field?.invalid();
   return (
     <ControlSizeContext value={size()}>
@@ -60,7 +60,9 @@ export function InputOTP(props: InputOTPProps) {
         {props.children}
         <OTPField.Input
           id={field?.controlId}
-          aria-labelledby={field?.labelId}
+          aria-label={props["aria-label"]}
+          aria-labelledby={props["aria-labelledby"] ?? field?.labelId}
+          aria-describedby={props["aria-describedby"]}
           autofocus={props.autofocus}
           pattern={props.pattern ?? "^\\d+$"}
           class="disabled:cursor-not-allowed"
