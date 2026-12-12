@@ -89,6 +89,8 @@ export function FloatingOutline(props: FloatingOutlineProps) {
   const activeIndex = createMemo(() => Math.max(0, ids().indexOf(state.active() ?? "")));
 
   const [internalOpen, setInternalOpen] = createSignal(props.defaultOpen ?? false);
+  // Opened or closed from the keyboard: the panel appears and leaves at once instead of animating.
+  const [instant, setInstant] = createSignal(false);
   const open = () => props.open ?? internalOpen();
   const setOpen = (next: boolean) => {
     if (next === open()) return;
@@ -106,6 +108,7 @@ export function FloatingOutline(props: FloatingOutlineProps) {
 
   const schedule = (next: boolean) => {
     clearTimeout(timer);
+    setInstant(false);
     timer = setTimeout(() => setOpen(next), next ? (props.openDelay ?? 120) : (props.closeDelay ?? 260));
   };
   const links = () => [...(list()?.querySelectorAll<HTMLAnchorElement>("a[data-outline-id]") ?? [])];
@@ -133,6 +136,7 @@ export function FloatingOutline(props: FloatingOutlineProps) {
     el.scrollIntoView({ behavior: reducedMotion() ? "auto" : "smooth", block: "start" });
     if (!props.root) history.replaceState(null, "", `#${el.id}`);
     if (press() || e.detail === 0) {
+      setInstant(e.detail === 0);
       setOpen(false);
       trigger?.focus({ preventScroll: true });
     }
@@ -143,6 +147,7 @@ export function FloatingOutline(props: FloatingOutlineProps) {
     const at = all.indexOf(document.activeElement as HTMLAnchorElement);
     if (e.key === "Escape") {
       e.preventDefault();
+      setInstant(true);
       setOpen(false);
       trigger?.focus({ preventScroll: true });
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -155,8 +160,9 @@ export function FloatingOutline(props: FloatingOutlineProps) {
     }
   };
 
-  const openAndFocus = () => {
+  const openAndFocus = (fromKeyboard: boolean) => {
     clearTimeout(timer);
+    setInstant(fromKeyboard);
     setOpen(true);
     requestAnimationFrame(() => focusLink(activeIndex()));
   };
@@ -189,12 +195,13 @@ export function FloatingOutline(props: FloatingOutlineProps) {
         aria-label={title()}
         aria-expanded={open() ? "true" : "false"}
         aria-controls={panelId}
-        onClick={() => (press() && open() ? setOpen(false) : openAndFocus())}
+        onClick={(e) => (press() && open() ? setOpen(false) : openAndFocus(e.detail === 0))}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown" || e.key === "ArrowUp") {
             e.preventDefault();
-            openAndFocus();
+            openAndFocus(true);
           } else if (e.key === "Escape" && open()) {
+            setInstant(true);
             setOpen(false);
           }
         }}
@@ -234,6 +241,7 @@ export function FloatingOutline(props: FloatingOutlineProps) {
           "before:absolute before:inset-y-0 before:w-3 before:content-['']",
           side() === "end" ? "end-full me-2 origin-right before:-end-3 rtl:origin-left" : "start-full ms-2 origin-left before:-start-3 rtl:origin-right",
           "transition-[opacity,scale,translate,visibility] motion-reduce:transition-opacity",
+          instant() && "transition-none",
           open()
             ? "visible scale-100 translate-x-0 opacity-100 duration-standard ease-ash"
             : cn(

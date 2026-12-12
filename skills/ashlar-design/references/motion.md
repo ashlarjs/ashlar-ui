@@ -133,6 +133,7 @@ Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) a
 | Accordion | Height eases open while the content drops 4px into place and sharpens from a blur; the chevron turns. | `animate-reveal`: 320ms `ease-ash`, y −4px, blur 4px | ✓ |
 | Collapsible | As accordion; it closes a step faster than it opens. | `animate-reveal`; close 220ms | ✓ |
 | Navigation menu | The panel morphs its size between items; the indicator follows the hovered item. | `SPRING_PANEL` | ◻ |
+| Floating outline | The current section's line lengthens and the others fade with distance; the panel grows out of the rail's side with a short travel and leaves quicker; opened or closed from the keyboard, it appears and goes at once. | Lines 220ms `ease-ash`; panel 0.98→1, 6px, 220ms `ease-ash`; exit 160ms `ease-exit`; reduced: fade only | ✓ |
 | Sidebar nav | The active pill glides between links; groups collapse with height. | `SPRING_THUMB` | ◻ |
 | Pagination | The current-page fill springs to the new page. | `SPRING_THUMB` | ✓ |
 | Stepper, Progress tracker | The completed line fills toward the next step; the step mark pops. | 320ms `ease-ash`; `animate-pop` | ◻ |
