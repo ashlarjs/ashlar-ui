@@ -168,7 +168,8 @@ export function trackSelected(root: HTMLElement, surface: HTMLElement, target: (
     shown = true;
   };
   const mo = new MutationObserver(() => sync());
-  mo.observe(root, { subtree: true, attributes: true, attributeFilter: attrs });
+  // childList too: a list that re-renders its items brings the selected one in already marked.
+  mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: attrs });
   // Layout shifts (fonts, wrapping, resizes) snap; only selection changes travel.
   const ro = new ResizeObserver(() => shown && sync("jump"));
   ro.observe(root);

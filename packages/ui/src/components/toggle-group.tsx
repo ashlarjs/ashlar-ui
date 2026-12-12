@@ -1,18 +1,20 @@
 import { ToggleButton as KToggle } from "@kobalte/core/toggle-button";
 import { ToggleGroup as KToggleGroup } from "@kobalte/core/toggle-group";
 import type { JSX } from "@solidjs/web";
-import { createContext, omit, useContext } from "solid-js";
+import { Show, createContext, omit, onSettled, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
+import { trackSelected } from "../lib/glide";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
 /*
- * Toggles: a pressed state is a fill, never a press scale. Sizes follow the button density.
+ * Toggles: a pressed state is a fill, and a press dips the toggle like a button. Sizes follow the button density.
+ * In a single-choice group the fill is one surface that travels to the pressed item.
  * `tray` sets the items on a light track and raises the pressed ones, for a toolbar of marks.
  * For a one-of-many value with a sliding thumb, use SegmentedControl instead.
  * `tile` stacks a large icon over its label; put the glyph in ToggleGroupItemIcon.
  */
 export const toggleVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control text-ui font-medium whitespace-nowrap text-muted-foreground transition-[background-color,color,box-shadow] duration-instant ease-out outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control text-ui font-medium whitespace-nowrap text-muted-foreground transition-[background-color,color,box-shadow,scale] duration-instant ease-out active:scale-97 motion-reduce:active:scale-100 outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -89,15 +91,40 @@ export function ToggleGroup(props: ToggleGroupProps) {
       data-variant={variant()}
       data-size={props.size ?? "default"}
       class={cn(
-        "inline-flex w-fit items-center gap-0.5 data-[orientation=vertical]:flex-col",
+        "relative isolate inline-flex w-fit items-center gap-0.5 data-[orientation=vertical]:flex-col",
         variant() === "tray" && "rounded-lg bg-muted p-0.5",
         props.class,
       )}
       {...(rest as any)}
     >
       <ToggleGroupContext value={{ variant: props.variant, size: props.size }}>{props.children}</ToggleGroupContext>
+      <Show when={!props.multiple && variant() !== "tile"}>
+        <ToggleGroupFill variant={variant()} />
+      </Show>
     </KToggleGroup>
   );
+}
+
+const FILL: Record<string, string> = {
+  default: "bg-foreground/8",
+  outline: "bg-secondary",
+  tray: "bg-card shadow-raised",
+};
+
+/** The pressed fill of a single-choice group: one surface that springs to the pressed item. */
+function ToggleGroupFill(props: { variant: string }) {
+  let el!: HTMLSpanElement;
+  onSettled(() => {
+    const group = el.parentElement;
+    if (!group) return;
+    group.dataset.glide = "";
+    const stop = trackSelected(group, el, () => group.querySelector<HTMLElement>('[data-slot="toggle-group-item"][data-pressed]'), ["data-pressed"]);
+    return () => {
+      stop();
+      delete group.dataset.glide;
+    };
+  });
+  return <span ref={el} aria-hidden="true" data-slot="toggle-group-fill" class={cn("pointer-events-none absolute top-0 left-0 -z-10 rounded-control opacity-0", FILL[props.variant])} />;
 }
 
 export type ToggleGroupItemProps = KobalteAttrs<JSX.ButtonHTMLAttributes<HTMLButtonElement>> & ToggleVariantProps & { value: string };
@@ -112,7 +139,13 @@ export function ToggleGroupItem(props: ToggleGroupItemProps) {
       data-slot="toggle-group-item"
       data-variant={variant()}
       data-size={size()}
-      class={cn(toggleVariants({ variant: variant(), size: size() }), props.class)}
+      class={cn(
+        toggleVariants({ variant: variant(), size: size() }),
+        // The group's travelling fill takes over the pressed look.
+        "in-data-glide:data-pressed:bg-transparent! in-data-glide:hover:data-pressed:bg-transparent!",
+        variant() === "tray" && "in-data-glide:data-pressed:shadow-none!",
+        props.class,
+      )}
       {...(rest as any)}
     />
   );

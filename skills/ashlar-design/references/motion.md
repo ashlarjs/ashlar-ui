@@ -106,7 +106,7 @@ Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) a
 | Radio | One dot travels from the old choice to the new one (`trackSelected`). | Press 0.92; `SPRING_THUMB`; reduced: jump | ✓ |
 | Switch | The thumb stretches toward its destination while pressed, follows a drag and springs across; a refused change shakes once. | Stretch 4px; 300ms overshoot curve; shake ±3px over 320ms | ✓ |
 | Slider | The thumb grows on hover and more while dragged; the value label pops above it. | Hover 1.05, drag 1.1, 120ms | ✓ |
-| Segmented control, Tabs, Toggle group | One raised thumb or underline springs between options; tab icons open on the selected tab only. | `SPRING_THUMB`; keyboard moves glide (selection, not a sweep) | ✓ thumb · ◻ toggle group |
+| Segmented control, Tabs, Toggle group | One raised thumb, fill or underline springs between options; toggles dip on press; a multiple-choice toggle group fills each item in place. | `SPRING_THUMB`; keyboard moves glide (selection, not a sweep); press 0.97 | ✓ |
 | Rating | Stars fill up to the pointer; a picked star pops. | `animate-pop` | ◻ |
 | Input, Textarea, Field | Error text drops in from above with blur; an invalid submit shakes the field. | y −4px, blur 4px, 200ms; shake once | ◻ |
 | Input OTP | The caret blinks in the active slot; each typed digit rises into its slot. | `animate-rise` | ◻ |
@@ -134,7 +134,7 @@ Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) a
 | Collapsible | As accordion; it closes a step faster than it opens. | `animate-reveal`; close 220ms | ✓ |
 | Navigation menu | The panel morphs its size between items; the indicator follows the hovered item. | `SPRING_PANEL` | ◻ |
 | Sidebar nav | The active pill glides between links; groups collapse with height. | `SPRING_THUMB` | ◻ |
-| Pagination | The current-page pill glides. | `SPRING_THUMB` | ◻ |
+| Pagination | The current-page fill springs to the new page. | `SPRING_THUMB` | ✓ |
 | Stepper, Progress tracker | The completed line fills toward the next step; the step mark pops. | 320ms `ease-ash`; `animate-pop` | ◻ |
 | Tree view | Branches fold with height; the chevron turns. | 220ms `ease-ash` | ◻ |
 
