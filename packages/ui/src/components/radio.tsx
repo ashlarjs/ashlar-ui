@@ -61,7 +61,7 @@ export function RadioGroup(props: RadioGroupProps) {
         data-size={props.size}
         aria-labelledby={field?.labelId}
         validationState={props.invalid || field?.invalid() ? "invalid" : undefined}
-        class={cn("relative flex flex-col gap-3 data-[orientation=horizontal]:flex-row data-[orientation=horizontal]:flex-wrap", props.class)}
+        class={cn("relative flex flex-col gap-3 aria-[orientation=horizontal]:flex-row aria-[orientation=horizontal]:flex-wrap", props.class)}
         {...(rest as any)}
       >
         {props.children}
