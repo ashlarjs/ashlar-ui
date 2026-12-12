@@ -3,6 +3,7 @@ import { Button } from "@ashlar-ui/ui/components/button";
 import { Dialog } from "@ashlar-ui/ui/components/dialog";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 import { ChevronRightIcon, MenuIcon, SearchIcon, XIcon } from "@ashlar-ui/ui/icons";
+import { ThemeSwitch } from "./theme-controls";
 import { AshlarMark } from "@/components/site/logo";
 import { ui, type Locale } from "@/lib/i18n";
 
@@ -68,6 +69,7 @@ export default function MobileNav(props: { groups: NavGroup[]; pathname: string;
                   <XIcon />
                 </Dialog.CloseButton>
               </div>
+              <div class="flex items-center justify-between px-1 sm:hidden"><ThemeSwitch locale={props.locale} /></div>
               <label class="flex h-8 items-center gap-2 rounded-lg bg-secondary px-2.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
                 <SearchIcon class="size-3.5 shrink-0" />
                 <input
@@ -114,6 +116,7 @@ export default function MobileNav(props: { groups: NavGroup[]; pathname: string;
                               return (
                                 <a
                                   href={l.href}
+                                  onClick={() => onOpenChange(false)}
                                   tabindex={isOpen(g.title) ? undefined : -1}
                                   aria-current={current() ? "page" : undefined}
                                   class={cn(

@@ -15,6 +15,18 @@ Static documentation site: Astro with `@astrojs/solid-js`. Pages are `.astro`; i
 | `registry/examples/` | `<name>-demo.tsx` (main demo) and `<name>/<id>.tsx` (named examples) |
 | `lib/` | Registry reading, navigation, highlighting (Shiki), theme keys, URL helpers |
 
+## Navigation tests
+
+Run from `apps/docs` with a fresh static build. Playwright starts Astro preview on loopback port 4389 and stops it after the tests.
+
+```sh
+pnpm build
+pnpm exec playwright install chromium
+pnpm exec playwright test
+```
+
+With Google Chrome already installed, skip the Chromium install and run `CHROME_CHANNEL=chrome pnpm exec playwright test`. Failure traces are saved under `node_modules/.cache/navigation-tests/`.
+
 ## Authoring a component page
 
 1. Add the registry item in `packages/registry/registry.json` with `meta.category`.

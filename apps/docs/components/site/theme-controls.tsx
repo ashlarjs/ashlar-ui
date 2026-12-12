@@ -2,18 +2,8 @@ import { createSignal, For, onSettled } from "solid-js";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 import { ACCENTS, applyAccent, applyTheme, storedAccent, storedTheme, onThemeChange, type Accent, type ThemeMode } from "@/lib/theme";
-import { MonitorIcon, MoonIcon, SunIcon } from "@ashlar-ui/ui/icons";
+import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "@ashlar-ui/ui/icons";
 import { ui, type Locale } from "@/lib/i18n";
-
-/** Swatch colour per accent preset; neutral shows the foreground ink. */
-const SWATCH: Record<Accent, string> = {
-  neutral: "bg-foreground",
-  blue: "bg-[oklch(54.61%_0.2152_262.88)]",
-  green: "bg-[oklch(54.5%_0.1191_162.48)]",
-  orange: "bg-[oklch(64.6%_0.1988_41.12)]",
-  rose: "bg-[oklch(58.6%_0.2352_17.59)]",
-  violet: "bg-[oklch(55.8%_0.288_302.32)]",
-};
 
 /** Header theme switch: light / dark / system. */
 export function ThemeSwitch(props: { class?: string; locale?: Locale }) {
@@ -44,15 +34,23 @@ export function ThemeSwitch(props: { class?: string; locale?: Locale }) {
 }
 
 /** Accent presets as a row of swatches (a radio group). */
-export function AccentPicker(props: { class?: string; size?: "sm" | "lg"; locale?: Locale }) {
+export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "palette"; locale?: Locale; onPreview?: (a?: Accent) => void }) {
   const t = ui(props.locale ?? "en");
+  let group!: HTMLDivElement;
   const [accent, setAccent] = createSignal<Accent>("neutral");
   onSettled(() => {
     const sync = () => setAccent(storedAccent());
     sync();
+    // The popover normally focuses the first button. Start on the saved selection instead.
+    if (props.size === "palette") {
+      const i = ACCENTS.indexOf(storedAccent());
+      group.querySelectorAll("button")[i]?.focus({ preventScroll: true });
+    }
     return onThemeChange(sync);
   });
   const pick = (a: Accent) => {
+    props.onPreview?.();
+    if (a === accent()) return;
     setAccent(a);
     applyAccent(a);
   };
@@ -60,6 +58,8 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg"; locale
     const i = ACCENTS.indexOf(accent());
     const n = ACCENTS.length;
     const to =
+      e.key === "Home" ? 0 :
+      e.key === "End" ? n - 1 :
       e.key === "ArrowRight" || e.key === "ArrowDown"
         ? (i + 1) % n
         : e.key === "ArrowLeft" || e.key === "ArrowUp"
@@ -71,7 +71,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg"; locale
     (e.currentTarget as HTMLElement).querySelectorAll("button")[to]?.focus();
   }
   return (
-    <div role="radiogroup" aria-label={t.accent} onKeyDown={onKeyDown} class={cn("flex items-center gap-1", props.class)}>
+    <div ref={group} role="radiogroup" aria-label={t.accent} onKeyDown={onKeyDown} class={cn("flex items-center gap-1", props.size === "palette" && "gap-2", props.class)}>
       <For each={ACCENTS}>
         {(a) => {
           const on = () => accent() === a;
@@ -81,16 +81,24 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg"; locale
               role="radio"
               aria-checked={on() ? "true" : "false"}
               aria-label={t.accents[a] ?? a}
-              title={t.accents[a] ?? a}
+              title={props.onPreview ? undefined : t.accents[a] ?? a}
+              onPointerMove={(e) => { if (e.pointerType === "mouse") props.onPreview?.(a); }}
+              onPointerLeave={() => props.onPreview?.()}
               tabindex={on() ? 0 : -1}
               onClick={() => pick(a)}
               class={cn(
                 "grid cursor-pointer place-items-center rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring",
-                props.size === "lg" ? "size-8" : "size-6",
-                on() ? "shadow-[inset_0_0_0_1.5px_var(--foreground)]" : "hover:bg-fill-hover",
+                props.size === "palette" ? "accent-sample h-11 min-w-0 flex-1 rounded-lg focus-visible:ring-offset-2 focus-visible:ring-offset-popover" :
+                  [props.size === "lg" ? "size-8" : "size-6", on() ? "shadow-[inset_0_0_0_1.5px_var(--foreground)]" : "hover:bg-fill-hover"],
               )}
             >
-              <span class={cn("rounded-full", props.size === "lg" ? "size-5" : "size-3.5", SWATCH[a])} />
+              {props.size === "palette" ? (
+                <span data-accent={a} class="relative grid size-full place-items-center overflow-hidden rounded-lg bg-primary text-primary-foreground">
+                  <CheckIcon weight="bold" class={cn("size-4 transition-opacity", !on() && "opacity-0")} />
+                </span>
+              ) : (
+                <span data-accent={a} class={cn("rounded-full bg-primary", props.size === "lg" ? "size-5" : "size-3.5")} />
+              )}
             </button>
           );
         }}
