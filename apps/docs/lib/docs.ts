@@ -11,6 +11,7 @@ export const CATEGORIES = [
   "Navigation",
   "Text",
   "Motion",
+  "Effects",
   "Data",
   "Charts",
   "Agents",
@@ -46,10 +47,15 @@ export function getItem(name: string): RegistryItem | undefined {
 }
 
 export function getGroups() {
-  return CATEGORIES.map((category) => ({
-    category,
-    items: getItems().filter((i) => (i.meta?.category ?? "Display") === category),
-  })).filter((g) => g.items.length > 0);
+  const all = getItems();
+  const categoryOf = (i: RegistryItem) => i.meta?.category ?? "Display";
+  // A category missing from CATEGORIES still gets a group, after the listed ones,
+  // so a new category never hides its items from the sidebar.
+  const known = new Set<string>(CATEGORIES);
+  const extra = [...new Set(all.map(categoryOf).filter((c) => !known.has(c)))];
+  return [...CATEGORIES, ...extra]
+    .map((category) => ({ category, items: all.filter((i) => categoryOf(i) === category) }))
+    .filter((g) => g.items.length > 0);
 }
 
 export type NavLink = { href: string; title: string; section: string };
