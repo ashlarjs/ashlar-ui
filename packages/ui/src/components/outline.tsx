@@ -40,7 +40,7 @@ const SETTLE_MS = 150;
 /** `progress` chases the scroll position, so it gets a softer spring than the section steps. */
 const SPRING_PROGRESS = { type: "spring", stiffness: 160, damping: 30, mass: 0.5 } as const;
 
-type HeadingState = {
+export type HeadingState = {
   active: Accessor<string | undefined>;
   /** The last heading still on screen (the `range` variant). */
   lastVisible: Accessor<string | undefined>;
@@ -50,7 +50,16 @@ type HeadingState = {
   select: (id: string) => void;
 };
 
-function createHeadingState(ids: Accessor<readonly string[]>, line: Accessor<number>, trackPosition: Accessor<boolean>): HeadingState {
+/**
+ * Tracks the section being read in the window, or in `root` when given (a scroll container). Shared
+ * with FloatingOutline.
+ */
+export function createHeadingState(
+  ids: Accessor<readonly string[]>,
+  line: Accessor<number>,
+  trackPosition: Accessor<boolean>,
+  root: Accessor<HTMLElement | undefined> = () => undefined,
+): HeadingState {
   const [active, setActive] = createSignal<string | undefined>(ids()[0]);
   const [lastVisible, setLastVisible] = createSignal<string | undefined>(ids()[0]);
   const [position, setPosition] = createSignal(0);
@@ -69,8 +78,8 @@ function createHeadingState(ids: Accessor<readonly string[]>, line: Accessor<num
   onCleanup(() => clearTimeout(settle));
 
   createEffect(
-    () => ({ key: ids().join("\u0000"), line: line(), track: trackPosition() }),
-    ({ key, line: at0, track }) => {
+    () => ({ key: ids().join("\u0000"), line: line(), track: trackPosition(), box: root() }),
+    ({ key, line: at0, track, box }) => {
       const els = key
         .split("\u0000")
         .map((id) => (id ? document.getElementById(id) : null))
@@ -78,23 +87,25 @@ function createHeadingState(ids: Accessor<readonly string[]>, line: Accessor<num
       let frame = 0;
       const update = () => {
         frame = 0;
-        const root = document.documentElement;
+        const doc = box ?? document.documentElement;
         // clientHeight stays put while a phone's toolbar slides; the clamp ignores overscroll.
-        const view = root.clientHeight;
-        const maxScroll = Math.max(0, root.scrollHeight - view);
+        const view = doc.clientHeight;
+        const maxScroll = Math.max(0, doc.scrollHeight - view);
+        const scrolled = box ? box.scrollTop : window.scrollY;
+        const offset = box ? box.getBoundingClientRect().top : 0;
         // The page position doesn't depend on the headings, so it updates even before they exist.
         if (track) {
-          const fraction = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+          const fraction = maxScroll > 0 ? Math.min(1, Math.max(0, scrolled / maxScroll)) : 0;
           setPosition(Math.round(fraction * 1000) / 1000);
         }
         if (!els.length) return;
-        const remaining = maxScroll - Math.min(Math.max(window.scrollY, 0), maxScroll);
+        const remaining = maxScroll - Math.min(Math.max(scrolled, 0), maxScroll);
         // Over the last screen of scroll the line slides down to the bottom edge, so the short
         // sections at the end take their turn in order instead of the last one jumping in.
         const range = Math.min(view, maxScroll);
         const progress = range > 0 && remaining < range ? 1 - remaining / range : 0;
         const at = at0 + Math.max(0, view - at0) * progress;
-        const tops = els.map((el) => el.getBoundingClientRect().top);
+        const tops = els.map((el) => el.getBoundingClientRect().top - offset);
         const indexAt = (y: number) => tops.reduce((found, top, i) => (top < y ? i : found), 0);
         let next = indexAt(at);
         // Keep the current section until a heading is clearly past the line.
@@ -107,19 +118,21 @@ function createHeadingState(ids: Accessor<readonly string[]>, line: Accessor<num
       };
       afterSettle = () => {
         const id = active();
-        const top = id ? document.getElementById(id)?.getBoundingClientRect().top : undefined;
-        if (top === undefined || top < 0 || top > document.documentElement.clientHeight) update();
+        const el = id ? document.getElementById(id) : null;
+        const top = el ? el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0) : undefined;
+        if (top === undefined || top < 0 || top > (box ?? document.documentElement).clientHeight) update();
       };
       const onScroll = () => {
         if (locked) return unlockSoon();
         if (!frame) frame = requestAnimationFrame(update);
       };
       frame = requestAnimationFrame(update);
-      window.addEventListener("scroll", onScroll, { passive: true });
+      const target: HTMLElement | Window = box ?? window;
+      target.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", onScroll);
       return () => {
         cancelAnimationFrame(frame);
-        window.removeEventListener("scroll", onScroll);
+        target.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onScroll);
       };
     },
@@ -207,7 +220,8 @@ function buildTrack(
   return { ...base, active };
 }
 
-function OutlineList(props: {
+/** The list with its track. Shared with FloatingOutline. */
+export function OutlineList(props: {
   items: readonly OutlineItem[];
   mode: OutlineVariant;
   shape: OutlineTrack;
@@ -314,7 +328,7 @@ function OutlineList(props: {
 }
 
 /** Keeps the current entry inside the scroll box, moving it only as far as needed and without animation. */
-function keepInView(box: Accessor<HTMLElement | undefined>, list: Accessor<HTMLElement | undefined>, active: Accessor<string | undefined>) {
+export function keepInView(box: Accessor<HTMLElement | undefined>, list: Accessor<HTMLElement | undefined>, active: Accessor<string | undefined>) {
   createEffect(active, (id) => {
     const vp = box();
     const link = list()?.querySelector<HTMLElement>(`[data-outline-id="${CSS.escape(id ?? "")}"]`);

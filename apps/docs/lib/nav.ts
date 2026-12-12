@@ -5,7 +5,7 @@ import { ui, type Locale } from "./i18n";
 export type NavLink = { href: string; title: string; isNew?: boolean; isPro?: boolean };
 
 /** Recently added components, marked "New" in the sidebar. Trim as they settle in. */
-const NEW = new Set(["text-type", "text-rotate", "questionnaire", "preview-link", "pinned-list", "auto-height", "kanban", "event-calendar", "gantt", "highlight", "close-button", "search-field", "tag-group", "file-upload", "agent-log", "glow-border", "chat-message", "chat-composer", "chat-history", "thinking-loader"]);
+const NEW = new Set(["floating-outline", "text-type", "text-rotate", "questionnaire", "preview-link", "pinned-list", "auto-height", "kanban", "event-calendar", "gantt", "highlight", "close-button", "search-field", "tag-group", "file-upload", "agent-log", "glow-border", "chat-message", "chat-composer", "chat-history", "thinking-loader"]);
 export type NavCategory = { title: string; links: NavLink[] };
 
 /** Sidebar: "Getting started" guides, then "Components" with one collapsible group per category. */
