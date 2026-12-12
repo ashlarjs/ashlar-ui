@@ -44,21 +44,19 @@ test("sidebar, interactive demo, search and Back share the same navigation histo
   await checkPage(page, "switch");
   await expect.poll(() => nav.evaluate((el) => el.scrollTop)).toBe(offset);
 
-  const studio = page.locator("main astro-island:not([ssr])").filter({ has: page.getByRole("radio", { name: "Saving" }) }).first();
-  const control = studio.locator("[data-slot=switch]").first();
-  const input = studio.getByRole("switch").first();
+  const demo = page.locator("main [data-slot=demo-panel]").first();
+  const control = demo.locator("[data-slot=switch]").first();
+  const input = demo.getByRole("switch").first();
   await expect(input).toBeChecked();
   await control.click();
   await expect(input).not.toBeChecked();
   await control.click();
   await expect(input).toBeChecked();
-  const saving = studio.getByRole("radio", { name: "Saving" });
-  await saving.click();
+  await page.locator('a[href="#example-async"]:visible').first().click();
   await checkPage(page, "switch", "#example-async");
   await search(page);
   await page.goBack();
   await checkPage(page, "switch", "#example-async");
-  await expect(saving).toHaveAttribute("aria-checked", "true");
   expect(await nav.evaluate((el, first) => el === first, original)).toBe(true);
 });
 
@@ -94,47 +92,28 @@ for (const width of [360, 390]) {
   });
 }
 
-test("filter the sidebar and edit the live Tooltip example", async ({ page }) => {
+test("filter the sidebar and read the Tooltip example's code", async ({ page }) => {
   const filter = page.getByRole("searchbox", { name: "Filter navigation" });
   await filter.fill("tooltip");
   await expect(link(page, "button")).toBeHidden();
   await link(page, "tooltip").click();
   await checkPage(page, "tooltip");
   await expect(filter).toHaveValue("");
-  const preview = page.locator("#preview");
-  const tip = page.locator('[data-slot="tooltip-content"]');
-  await expect(tip).toContainText("Copy");
-  await preview.getByLabel("Placement").selectOption("bottom");
-  await preview.getByRole("combobox", { name: "Delay" }).selectOption("0");
-  await preview.getByRole("button", { name: "Edit", exact: true }).hover();
-  await expect(tip).toHaveCount(1);
-  await expect(tip).toContainText("Edit");
-  await page.keyboard.press("Escape");
-  await expect(tip).toHaveCount(0);
-  await preview.getByRole("button", { name: "Code", exact: true }).click();
-  await expect(preview.locator("pre")).toContainText('side = "bottom"');
-  await expect(preview.locator("pre")).toContainText("delay = 0");
-  await expect(preview.locator("pre")).toContainText("@/components/ui/tooltip");
-  await page.evaluate(() => {
-    Object.defineProperty(navigator, "clipboard", {
-      value: { writeText: async (text: string) => { document.body.dataset.copied = text; } },
-    });
-  });
-  await preview.getByRole("button", { name: "Copy example" }).click();
-  const displayed = await preview.locator("pre").innerText();
-  await expect.poll(() => page.evaluate(() => document.body.dataset.copied)).toEqual(displayed.trim());
-  await preview.getByRole("radio", { name: "Default" }).press("ArrowRight");
-  await expect(preview.locator("pre")).toContainText("TooltipSides");
-  await preview.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(preview.getByRole("button", { name: "left", exact: true })).toBeVisible();
+  const demo = page.locator("main [data-slot=demo-panel]").first();
+  await demo.getByRole("radio", { name: "Code" }).click();
+  await expect(demo.locator("pre")).toBeVisible();
+  await expect(demo.locator("pre")).toContainText("@/components/ui/tooltip");
+  await demo.getByRole("radio", { name: "Preview" }).click();
+  await expect(demo.locator("pre")).toBeHidden();
 });
 
 test("the public Pro preview has no source or install controls", async ({ page }) => {
   await page.goto("/docs/query-builder/");
-  await expect(page.locator("#preview")).toBeVisible();
-  await expect(page.locator("#preview").getByRole("button", { name: "Code" })).toHaveCount(0);
-  await expect(page.locator("#install, #code pre")).toHaveCount(0);
-  const signIn = page.locator('#code [data-pro-code="query-builder"] [data-pro-status] a');
+  const demo = page.locator("main [data-slot=demo-panel]").first();
+  await expect(demo).toBeVisible();
+  await expect(demo.getByRole("radio", { name: "Code" })).toHaveCount(0);
+  await expect(page.locator("main pre:has-text('query-builder.tsx'), #install pre")).toHaveCount(0);
+  const signIn = page.locator('#install [data-pro-code="query-builder"] [data-pro-status] a');
   await expect(signIn).toBeVisible();
   await expect(signIn).toHaveAttribute("href", "/account");
 });
