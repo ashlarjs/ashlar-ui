@@ -1,0 +1,27 @@
+---
+/*
+ * An empty docs page for the buyer account. The private sign-in Worker serves /account by
+ * fetching this page and filling [data-account-root]; the sign-in code itself stays
+ * private. Opened directly, or on a build without sign-in, it only says so.
+ *
+ * Utility classes the Worker's markup uses, listed so Tailwind generates them:
+ * flex flex-col gap-1 gap-2 gap-3 gap-6 items-center justify-between text-2xl sm:text-3xl
+ * font-semibold tracking-tight text-ui text-ui-sm font-medium text-foreground text-muted-foreground
+ * text-destructive h-px flex-1 bg-border w-fit rounded-control-md bg-secondary px-2.5 py-1
+ * grid grid-cols-[7rem_minmax(0,1fr)] border-t border-border pt-4 break-all underline
+ * underline-offset-4
+ */
+import Docs from "@/src/layouts/Docs.astro";
+import { getLocale, ui } from "@/lib/i18n";
+
+const t = ui(getLocale(Astro.url));
+---
+
+<Docs title={t.account} description="Your AshlarUI account." noindex>
+  <div class="mx-auto flex w-full max-w-md flex-col px-5 py-12 sm:px-8 lg:py-16">
+    <div data-account-root class="flex flex-col gap-2">
+      <h1 class="text-2xl font-semibold tracking-tight sm:text-3xl">{t.account}</h1>
+      <p class="text-ui text-muted-foreground">Sign-in isn't available on this site yet.</p>
+    </div>
+  </div>
+</Docs>

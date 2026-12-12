@@ -25,7 +25,12 @@ const links = [
   { id: "components", href: COMPONENTS_HREF, title: t.components },
   { id: "blog", href: "/blog/", title: t.blog },
 ];
+/* Builds that have buyer sign-in (UAT today) set PUBLIC_ACCOUNT=on; the page at /account is served
+ * by the private sign-in Worker, so other builds show no link. /account is never
+ * localized: only the Worker serves it. */
+const account = import.meta.env.PUBLIC_ACCOUNT === "on";
 const groups = navGroups(locale).map((g) => ({ ...g, links: g.links.map((l) => ({ ...l, href: localize(l.href, locale) })) }));
+if (account) groups.unshift({ title: t.account, links: [{ href: "/account", title: t.signIn }] });
 const entries = searchIndex().map((e) => ({
   ...e,
   href: localize(unlocalize(e.href), locale),
@@ -64,6 +69,11 @@ const headerLink =
     <LanguageMenu client:idle value={locale} locales={langs} />
     <AccentMenu client:idle locale={locale} />
     <ThemeSwitch client:idle class="ms-1" locale={locale} />
+    {account && (
+      <a href="/account" data-account-link data-signed-in={t.account} aria-current={path === "/shell/account/" ? "page" : undefined} class={`${headerLink} ms-1 max-md:hidden`}>
+        {t.signIn}
+      </a>
+    )}
   </div>
 </header>
 
@@ -74,5 +84,16 @@ const headerLink =
     const update = () => header.toggleAttribute("data-scrolled", scrollY > 4);
     update();
     addEventListener("scroll", update, { passive: true });
+  }
+
+  /* The account link reads "Account" once there is a session. */
+  const accountLink = document.querySelector<HTMLAnchorElement>("[data-account-link]");
+  if (accountLink) {
+    fetch("/api/auth/get-session", { credentials: "same-origin" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((s) => {
+        if (s?.user && accountLink.dataset.signedIn) accountLink.textContent = accountLink.dataset.signedIn;
+      })
+      .catch(() => {});
   }
 </script>

@@ -16,8 +16,10 @@ type Props = {
   tags?: string[];
   /** Structured data, one JSON-LD script per object. */
   jsonLd?: Record<string, unknown>[];
+  /** Keep the page out of search engines. */
+  noindex?: boolean;
 };
-const { title, description = "Dense, calm, accessible components for SolidJS 2.", type = "website", published, modified, tags = [], jsonLd = [] } = Astro.props;
+const { title, description = "Dense, calm, accessible components for SolidJS 2.", type = "website", published, modified, tags = [], jsonLd = [], noindex = false } = Astro.props;
 const fullTitle = !title ? "AshlarUI" : title.includes("AshlarUI") ? title : `${title} · AshlarUI`;
 const base = import.meta.env.BASE_URL.replace(/\/+$/, "");
 const locale = getLocale(Astro.url);
@@ -34,6 +36,7 @@ const abs = (href: string) => new URL(href, origin).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href={`${base}/icon.svg`} type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title="AshlarUI Blog" href={abs(`${base}/blog/rss.xml`)} />

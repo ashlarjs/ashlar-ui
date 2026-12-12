@@ -107,7 +107,14 @@ const toc = doc
               </UsageSection>
             )}
             <UsageSection id="code" title={t.code} open={pro}>
-              {pro && <p class="text-ui text-muted-foreground"><span class="font-medium text-foreground">{t.getPro}.</span> {t.proCode}</p>}
+              {/* Buyer sign-in fills [data-pro-code] with the item's code for a buyer with an active licence;
+                  this build never contains Pro source. */}
+              {pro && (
+                <div data-pro-code={item.name} class="flex flex-col gap-2">
+                  <p class="text-ui text-muted-foreground"><span class="font-medium text-foreground">{t.getPro}.</span> {t.proCode}</p>
+                  <p data-pro-status class="text-ui-sm text-muted-foreground"><a href={withBase("/account")} class="font-medium text-foreground underline underline-offset-4">{t.proSignIn}</a></p>
+                </div>
+              )}
               {files.map((f) => <Code title={f.path} code={f.source} lang={f.path.endsWith(".css") ? "css" : f.path.endsWith(".ts") ? "ts" : "tsx"} lineNumbers />)}
             </UsageSection>
             {doc?.composition && (
