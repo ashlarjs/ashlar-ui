@@ -38,7 +38,7 @@ export function localize(path: string, locale: Locale): string {
   if (!path.startsWith("/") || path.startsWith("//")) return path;
   // Raw files (markdown copies, registry JSON, llms.txt) are the same in every language.
   if (/\.(md|json|txt|xml)$/.test(path.split(/[?#]/)[0]!)) return withBase(path);
-  // The blog is English only.
+  // Blog posts and the account shell are English only.
   if (ENGLISH_ONLY.test(path)) return withBase(path);
   return withBase(`${localeOf(locale).prefix}${path}`);
 }
@@ -47,10 +47,10 @@ export function htmlLang(locale: Locale): string {
   return localeOf(locale).lang;
 }
 
-/** The same page in every language, for the switcher and hreflang links. */
 /** Paths that exist in English only. */
-export const ENGLISH_ONLY = /^\/blog\//;
+export const ENGLISH_ONLY = /^\/(?:blog|shell)\//;
 
+/** The same page in every language, for the switcher and hreflang links. */
 export function alternates(url: URL) {
   const path = unlocalize(url.pathname);
   if (ENGLISH_ONLY.test(path)) return LOCALES.filter((l) => l.code === "en").map((l) => ({ code: l.code, lang: l.lang, label: l.label, href: localize(path, l.code) }));
