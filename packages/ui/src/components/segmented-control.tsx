@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, For, onSettled } from "solid-js";
+import { createEffect, createMemo, For, onSettled, untrack } from "solid-js";
 import { animate } from "motion";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
@@ -97,8 +97,9 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   const tone = () => options()[index()]?.tone ?? "neutral";
 
   /** Move the thumb under the active segment: spring after first paint, fade when motion is reduced. */
-  function place(animated: boolean) {
-    const b = buttons[index()];
+  /** Moves the thumb to segment `i`; the effect passes the index it tracked, layout callbacks read it now. */
+  function place(animated: boolean, i = untrack(index)) {
+    const b = buttons[i];
     if (!thumb) return;
     if (!b) {
       thumb.style.opacity = "0";
@@ -131,8 +132,8 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
     return () => ro.disconnect();
   });
 
-  createEffect(index, () => {
-    place(true);
+  createEffect(index, (i) => {
+    place(true, i);
   });
 
   function select(i: number) {
