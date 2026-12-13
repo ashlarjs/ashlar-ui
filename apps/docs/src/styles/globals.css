@@ -162,8 +162,7 @@ html[data-vt="theme"]::view-transition-new(*) {
 }
 
 /* ── Page changes ────────────────────────────────────────────────────────────────────── */
-/* Keep the shell still and replace the old text immediately. A brief fade on the
-   incoming page avoids overlapping headings and keeps rapid clicks responsive. */
+/* The docs intro handles its own text changes. Never dim the shared controls. */
 /* Leave the header in the root transition. A named snapshot isolates its blur from the page. */
 [data-docs-sidebar] {
   view-transition-name: docs-sidebar;
@@ -180,7 +179,7 @@ html:not([data-vt="theme"]):has([data-docs-main])::view-transition-old(*) {
   opacity: 0;
 }
 @media (prefers-reduced-motion: no-preference) {
-  html:not([data-vt="theme"]):has([data-docs-main])::view-transition-new(docs-main) {
+  html:not([data-vt="theme"]):has([data-docs-main]):not(:has([data-docs-intro]))::view-transition-new(docs-main) {
     animation: 120ms ease-out both page-in;
   }
 }
@@ -276,12 +275,21 @@ main :is(h1, h2):not(astro-island *) {
   [data-site-header]::after, [data-docs-toc]::after { display: none; }
 }
 
+/* Route motion owns crumb entry. Suppress the standalone mount animation. */
+[data-docs-intro] [data-slot="breadcrumb-item"] { transition: none; opacity: 1; translate: none; }
+
 /* The narrow outline shares the header surface. Keep anchors below both rows. */
-@media (width < 64rem) {
-  [data-has-toc] [data-site-header]::after { display: none; }
+@media (width < 48rem) {
+  [data-has-toc] [data-site-header] { height: 2.75rem; }
+  [data-has-toc]:has([data-docs-toc]:not([inert])) [data-site-header]::after { display: none; }
+  /* Keep the header opaque through the portalled list's exit animation. */
+  body:has([data-slot="outline-popover-content"][data-presentation="header"]) [data-has-toc] :is([data-site-header], [data-docs-toc]) {
+    background: var(--background);
+    &::before, &::after { display: none; }
+  }
   [data-docs-toc] [data-slot="outline-popover"] > button {
-    height: 2.5rem;
-    padding-inline: 0.5rem;
+    height: 2.25rem;
+    padding-inline: 1rem;
     border-radius: 0;
     background: transparent;
     scale: none;
@@ -293,13 +301,56 @@ main :is(h1, h2):not(astro-island *) {
   [data-docs-toc] [data-slot="outline-progress"] ~ span:last-child {
     @apply min-w-0 shrink truncate font-medium text-foreground/80;
   }
-  /* The popover is portalled. Extend its surface across the positioning gutter. */
-  body:has([data-docs-toc] button[aria-expanded="true"]) [data-slot="outline-popover-content"] {
+  [data-slot="outline-popover-content"][data-presentation] {
+    overflow: hidden;
+    padding: .5rem .375rem;
+    overscroll-behavior: contain;
+  }
+  [data-slot="outline-popover-content"][data-presentation="header"] {
     border-radius: 0;
     background: var(--background);
-    box-shadow: 0 0 0 0.5rem var(--background), 0 1px 0 0.5rem var(--border);
-    padding-inline: 0.75rem;
-    max-height: calc(100dvh - 7rem);
+    box-shadow: none;
+    position: relative;
+    overflow: visible;
+    &::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: 100% 0 auto;
+      height: 1rem;
+      background: linear-gradient(var(--background), transparent);
+    }
+    padding-top: 0;
+    & [data-slot="outline-viewport"] {
+      transition: none;
+      translate: 0 calc((var(--outline-reveal, 0) - 1) * .5rem);
+      opacity: min(1, var(--outline-reveal, 0) * 2);
+    }
+  }
+  [data-slot="outline-popover-content"][data-presentation] [data-slot="outline-viewport"] {
+    padding-inline: 0;
+    mask-image: none;
+  }
+  [data-slot="outline-popover-content"][data-presentation] [aria-hidden="true"] { display: none; }
+  [data-slot="outline-popover-content"][data-presentation] [data-outline-id] {
+    position: relative;
+    padding-block: .375rem;
+    padding-inline-start: .625rem;
+    font-size: .875rem;
+    line-height: 1.25rem;
+    &[data-depth="3"] { padding-inline-start: 1.5rem; }
+    &[data-depth="4"] { padding-inline-start: 2.375rem; }
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: .5rem;
+      background: linear-gradient(to right, currentColor, transparent);
+      opacity: 0;
+      transition: opacity 150ms var(--ease-ash);
+    }
+    &:hover::before, &:focus-visible::before { opacity: .055; }
+    &[aria-current]::before { opacity: .1; }
   }
   [data-has-toc] :is(.scroll-mt-20, .typeset :is(h2, h3, h4)[id]) {
     scroll-margin-top: 7rem;

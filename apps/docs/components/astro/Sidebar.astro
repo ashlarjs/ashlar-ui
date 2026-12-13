@@ -1,8 +1,11 @@
 ---
+import { Input } from "@ashlar-ui/ui/components/input";
+import IndexedNavigation, { hasSidebarIndex } from "@/components/site/indexed-navigation";
 import { SearchIcon } from "@ashlar-ui/ui/icons";
 import { CHANGELOG_HREF, COMPONENTS_HREF } from "@/lib/pages";
 import { sidebar } from "@/lib/nav";
-import { COMPONENT_COUNT } from "@/lib/docs";
+import { docFor } from "@/lib/doc-content";
+import { getItems, COMPONENT_COUNT } from "@/lib/docs";
 import { getLocale, localize, ui, unlocalize } from "@/lib/i18n";
 
 const locale = getLocale(Astro.url);
@@ -16,10 +19,23 @@ const label = "flex h-7 items-center gap-2 px-3 text-ui-xs font-medium tracking-
 const badge = "ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium tracking-normal normal-case";
 ---
 
-<aside data-docs-sidebar transition:persist={`docs-sidebar-${locale}`} class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col lg:flex">
-  <label class="mx-4 mt-5 flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 hover:bg-secondary focus-within:bg-fill-active focus-within:text-foreground text-ui text-muted-foreground">
+<aside data-docs-sidebar transition:persist={`docs-sidebar-${locale}`} class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-56 shrink-0 flex-col md:flex lg:w-66">
+  {hasSidebarIndex ? (
+    <IndexedNavigation client:load current={Astro.url.pathname} overview={withBase(COMPONENTS_HREF)}
+      count={COMPONENT_COUNT}
+      catalog={Object.fromEntries(getItems().map(item => [item.name, [
+        item.description ?? "", ...(docFor(item.name)?.examples ?? []).map(ex => [ex.id, ex.title]),
+      ]]))}
+      labels={{ navigation: t.docs, filter: t.filterPages, empty: t.noPages, jump: t.jumpSection, sections: t.searchSections, previous: t.previous, next: t.next, base: t.defaultExample, pro: t.proBadge, new: t.newBadge }}
+      groups={[
+        { id: "guides", title: t.gettingStarted, links: [...guides, { title: t.changelog, href: CHANGELOG_HREF }, { title: t.allComponents, href: COMPONENTS_HREF }] },
+        ...categories.map(c => ({ ...c, id: c.title, title: t.cat[c.title] ?? c.title })),
+      ].map(group => ({ ...group, links: group.links.map(l => ({ ...l, href: withBase(l.href) })) }))}
+    />
+  ) : (<>
+  <label class="mx-4 mt-1 flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 hover:bg-secondary focus-within:bg-fill-active focus-within:text-foreground text-ui text-muted-foreground">
     <SearchIcon class="size-4" />
-    <input type="search" data-nav-filter placeholder={t.filterPages} aria-label={t.filterPages} class="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
+    <Input type="search" data-nav-filter placeholder={t.filterPages} aria-label={t.filterPages} class="min-w-0 flex-1 h-full bg-transparent px-0 text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent" />
   </label>
   <p data-nav-empty hidden class="px-7 pt-5 text-ui text-muted-foreground" role="status">{t.noPages}</p>
   <nav aria-label={t.docs} data-sidebar-scroll class="mt-2 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto scroll-fade-y px-4 pt-2 pb-6 [scrollbar-width:none]">
@@ -46,6 +62,7 @@ const badge = "ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium tra
       </div>
     ))}
   </nav>
+  </>)}
 </aside>
 
 <script>
@@ -53,8 +70,8 @@ const badge = "ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium tra
    * After each swap, move the current-page mark to the new page's link and bring it into view
    * inside the sidebar only, never scrolling the page. */
   function markCurrent(scroll: "nearest" | "center") {
-    const nav = document.querySelector<HTMLElement>("[data-sidebar-scroll]");
-    if (!nav) return;
+    const nav = document.querySelector<HTMLElement>("[data-docs-sidebar] [data-sidebar-scroll]");
+    if (!nav || nav.closest('[data-slot="sidebar-index"]')) return;
     let current: HTMLAnchorElement | undefined;
     for (const a of nav.closest("aside")!.querySelectorAll<HTMLAnchorElement>("a[href]")) {
       const here = a.pathname === location.pathname;
@@ -96,10 +113,10 @@ const badge = "ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium tra
   // Moving the persisted sidebar into the new page can reset its scroll; carry it across the swap.
   let kept = 0;
   document.addEventListener("astro:before-swap", () => {
-    kept = document.querySelector<HTMLElement>("[data-sidebar-scroll]")?.scrollTop ?? 0;
+    kept = document.querySelector<HTMLElement>("[data-docs-sidebar] [data-sidebar-scroll]")?.scrollTop ?? 0;
   });
   document.addEventListener("astro:after-swap", () => {
-    const nav = document.querySelector<HTMLElement>("[data-sidebar-scroll]");
+    const nav = document.querySelector<HTMLElement>("[data-docs-sidebar] [data-sidebar-scroll]");
     if (nav) nav.scrollTop = kept;
     const input = document.querySelector<HTMLInputElement>("[data-nav-filter]");
     if (input?.value) {

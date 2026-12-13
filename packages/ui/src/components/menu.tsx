@@ -52,8 +52,9 @@ export function Menu(props: MenuProps) {
 export const MenuTrigger = KMenu.Trigger;
 
 /** Shared by Menu and ContextMenu popups. */
-export const menuPopupClass =
-  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1.5 bg-popover text-popover-foreground shadow-surface outline-none " + popupMotion;
+const menuSurface =
+  "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-52 origin-(--kb-menu-content-transform-origin) overflow-y-auto overscroll-contain frame-lg frame-p-1.5 bg-popover text-popover-foreground shadow-surface outline-none";
+export const menuPopupClass = menuSurface + " " + popupMotion;
 
 const itemClass =
   "relative flex min-h-8 cursor-default items-center gap-2.5 rounded-inner px-2.5 py-1 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-64 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground data-highlighted:[&_svg]:text-foreground";
@@ -67,7 +68,7 @@ export function MenuContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElemen
   const rest = omit(props, "class", "children");
   return (
     <KMenu.Portal>
-      <KMenu.Content data-slot="menu-content" class={cn(menuPopupClass, props.class)} {...rest}>
+      <KMenu.Content data-slot="menu-content" class={cn(menuSurface, "data-closed:pointer-events-none", props.class)} {...rest}>
         <MenuGlide />
         {props.children}
       </KMenu.Content>

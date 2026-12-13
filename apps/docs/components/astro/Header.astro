@@ -81,7 +81,7 @@ const iconLink =
     <span transition:persist="span-mark" aria-hidden="true" class="-mx-1 size-8 shrink-0" set:html={spanMark} />
     <span class="max-[320px]:sr-only">AshlarUI</span>
   </a>
-  <nav aria-label={t.docs} class="xl:ms-4 flex items-center gap-0.5 max-lg:hidden">
+  <nav aria-label={t.docs} class="xl:ms-4 flex items-center gap-0.5 max-md:hidden">
     {links.map((l) =>
       l.id === "components" && megaMenu ? (
         <ComponentsMenu

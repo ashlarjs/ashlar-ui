@@ -78,7 +78,7 @@ export default function AccentMenu(props: { locale?: Locale }) {
         </div>
         <div class="flex items-center gap-1.5">
           <AccentPicker locale={props.locale} size="palette" onPreview={setHover} onPick={() => setEditing(false)} />
-          <button ref={customButton} type="button" data-focus="inset" aria-label={t.palette.custom} aria-expanded={editing() ? "true" : "false"}
+          <Button variant="ghost" size="icon" ref={customButton} data-focus="inset" aria-label={t.palette.custom} aria-expanded={editing() ? "true" : "false"}
             class="custom-accent grid h-11 w-9 shrink-0 cursor-pointer place-items-center rounded-lg outline-none focus-visible:shadow-[inset_0_0_0_2px_var(--popover)] focus-visible:[&>span]:bg-foreground focus-visible:[&>span]:text-background"
             onClick={(e) => toggleEditor(e.currentTarget)}>
             <span class="grid size-5 place-items-center rounded-full bg-popover text-popover-foreground shadow-chip">
@@ -86,7 +86,7 @@ export default function AccentMenu(props: { locale?: Locale }) {
                 <CheckIcon class="size-3.5" />
               </Show>
             </span>
-          </button>
+          </Button>
         </div>
         <Show when={editing()}>
           <div class="flex flex-col gap-3 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-200">

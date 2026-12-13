@@ -1,3 +1,4 @@
+import { Button } from "@ashlar-ui/ui/components/button";
 import { createSignal, For, onSettled } from "solid-js";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { cn } from "@ashlar-ui/ui/lib/utils";
@@ -79,8 +80,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
         {(a) => {
           const on = () => accent() === a;
           return (
-            <button
-              type="button"
+            <Button variant="ghost" size="icon"
               role="radio"
               data-focus={props.size === "palette" ? "inset" : undefined}
               aria-checked={on() ? "true" : "false"}
@@ -91,7 +91,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
               tabindex={on() || (isCustom(accent()) && a === "neutral") ? 0 : -1}
               onClick={() => pick(a)}
               class={cn(
-                "grid cursor-pointer place-items-center rounded-full outline-none",
+                "grid place-items-center rounded-full p-0",
                 props.size === "palette" ? "accent-sample h-11 min-w-0 flex-1 rounded-lg focus-visible:[&>span]:shadow-[inset_0_0_0_2px_var(--popover)]" :
                   [props.size === "lg" ? "size-8" : "size-6", on() ? "shadow-[inset_0_0_0_1.5px_var(--foreground)]" : "hover:bg-fill-hover", "focus-visible:bg-fill-active"],
               )}
@@ -103,7 +103,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
               ) : (
                 <span data-accent={a} class={cn("rounded-full bg-primary", props.size === "lg" ? "size-5" : "size-3.5")} />
               )}
-            </button>
+            </Button>
           );
         }}
       </For>

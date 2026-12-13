@@ -78,5 +78,15 @@
       "category": "Blocks",
       "pro": true
     }
+  },
+  {
+    "name": "sidebar-index",
+    "type": "registry:ui",
+    "title": "Sidebar Index",
+    "description": "A searchable navigation tree with a floating section index for long sidebars.",
+    "meta": {
+      "category": "Navigation",
+      "pro": true
+    }
   }
 ]

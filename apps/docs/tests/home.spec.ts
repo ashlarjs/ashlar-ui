@@ -49,7 +49,7 @@ test("header switches categories on the same catalogue page", async ({ page }) =
   await expect(page.locator('[data-category="blocks"]')).toHaveAttribute("aria-pressed", "true");
 });
 
-test("docs use the display face and keep current navigation unfilled", async ({ page }) => {
+test("docs keep the current page unfilled and highlight only other rows on hover", async ({ page }) => {
   await page.goto("/docs/button/");
   const transparent = "rgba(0, 0, 0, 0)";
   const sidebar = page.locator("[data-docs-sidebar]");
@@ -57,7 +57,22 @@ test("docs use the display face and keep current navigation unfilled", async ({ 
   await expect(sidebar).toHaveCSS("border-inline-end-width", "0px");
   await expect(sidebar.locator("label")).toHaveCSS("border-width", "0px");
   await expect(page.locator("#preview")).toHaveCSS("border-width", "0px");
-  await expect(sidebar.locator("[aria-current=page]")).toHaveCSS("background-color", transparent);
+  const selected = sidebar.locator("[aria-current=page]");
+  await expect(selected).toHaveCSS("background-color", transparent);
+  const hover = sidebar.locator('[data-slot="sidebar-hover"]');
+  if (await hover.count()) {
+    await expect(sidebar.locator("astro-island:not([ssr]) [data-slot=sidebar-index]")).toBeVisible();
+    const other = sidebar.locator('a[href="/docs/locale-provider/"]');
+    await other.hover();
+    await expect(hover).toHaveCSS("opacity", "1");
+    const heading = sidebar.locator("details:has([aria-current=page]) summary");
+    const group = await heading.boundingBox();
+    await expect.poll(async () => (await hover.boundingBox())?.width).toBe(group?.width);
+    expect((await hover.boundingBox())?.x).toBe(group?.x);
+    await selected.hover();
+    await expect(hover).toHaveCSS("opacity", "0");
+    await expect(selected).toHaveCSS("background-color", transparent);
+  }
   await expect(page.locator("body")).toHaveCSS("font-family", /Onest Variable/);
   await expect(page.locator("main h1").first()).toHaveCSS("font-family", /Plus Jakarta Sans Variable/);
   const current = page.locator("[data-site-header] nav [aria-current=page]");
@@ -316,6 +331,11 @@ test("the sidebar filter shows focus without an outer ring", async ({ page }) =>
   await expect(label).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(icon).not.toHaveCSS("color", idle);
   await page.keyboard.press("Tab");
+  const heading = page.locator("[data-docs-sidebar] summary").first();
+  if (await heading.count()) {
+    await expect(heading).toBeFocused();
+    await page.keyboard.press("Tab");
+  }
   await expect(page.locator("[data-sidebar-scroll] a").first()).toHaveCSS("text-decoration-line", "underline");
 });
 
@@ -350,5 +370,23 @@ test("the mega menu keeps its contents through dismissal and skips motion when r
     await expect(viewport).toHaveCount(0);
     expect(await page.evaluate(() => document.body.dataset.menuExit), action).toBe(action === "reduced" ? undefined : "finished");
     await page.mouse.move(1200, 650);
+  }
+});
+
+test("static code and FAQ panels work before hydration", async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false, baseURL: test.info().project.use.baseURL });
+  try {
+    for (const [url, selector] of [["/docs/button/", "#code"], ["/blog/best-solidjs-component-libraries/", "#faq details:first-child"]]) {
+      await page.goto(url);
+      const root = page.locator(selector);
+      const trigger = root.locator("[data-slot=collapsible-trigger]").first();
+      const panel = root.locator("[data-slot=collapsible-panel]").first();
+      await expect(trigger).toBeVisible();
+      await expect(panel).toBeHidden();
+      await trigger.press("Enter");
+      await expect(panel).toBeVisible();
+    }
+  } finally {
+    await page.close();
   }
 });

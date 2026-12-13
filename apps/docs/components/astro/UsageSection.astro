@@ -1,18 +1,24 @@
 ---
+import { NativeCollapsible } from "@ashlar-ui/ui/components/collapsible";
 import { ChevronRightIcon, CodeIcon } from "@ashlar-ui/ui/icons";
 
 type Props = { title: string; open?: boolean; id?: string; compact?: boolean };
 const { title, open = false, id, compact } = Astro.props;
 ---
 
-<details id={id} open={open} class="group/section scroll-mt-20">
-  <summary class:list={[
-    "flex cursor-pointer list-none items-center gap-2 outline-none select-none decoration-1.5 underline-offset-4 focus-visible:text-foreground focus-visible:underline [&::-webkit-details-marker]:hidden",
-    compact ? "mb-2 h-8 w-fit rounded-lg text-ui font-medium text-muted-foreground hover:text-foreground" : "h-14 justify-between text-lg font-semibold",
-  ]}>
+<NativeCollapsible
+  id={id}
+  open={open}
+  class="scroll-mt-20"
+  triggerClass={compact
+    ? "mb-2 w-fit px-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
+    : "h-14 justify-between px-0 text-lg font-semibold hover:bg-transparent"}
+  panelClass={compact ? "flex flex-col gap-3" : "flex flex-col gap-3 pb-6"}
+>
+  <span slot="trigger" class="contents">
     {compact && <CodeIcon class="size-4" />}
     {title}
-    <ChevronRightIcon class="size-4 text-muted-foreground group-open/section:rotate-90 motion-safe:transition-transform motion-safe:duration-200" />
-  </summary>
-  <div class:list={["flex flex-col gap-3", !compact && "pb-6"]}><slot /></div>
-</details>
+    <ChevronRightIcon class="size-4 text-muted-foreground group-open/disclosure:rotate-90 motion-safe:transition-transform motion-safe:duration-standard" />
+  </span>
+  <slot />
+</NativeCollapsible>

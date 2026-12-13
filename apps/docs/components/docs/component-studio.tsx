@@ -1,3 +1,5 @@
+import { NativeSelect } from "@ashlar-ui/ui/components/native-select";
+import { Button } from "@ashlar-ui/ui/components/button";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { Tabs, TabsList, TabsTab, TabsPanel } from "@ashlar-ui/ui/components/tabs";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
@@ -49,11 +51,25 @@ export default function ComponentStudio(props: StudioProps) {
   const lines = createMemo(() => source().trimEnd().split("\n"));
   const long = () => lines().length > 24;
   const visibleSource = () => long() && !expanded() ? lines().slice(0, 18).join("\n") : source();
-  const field = "h-7 cursor-pointer rounded-md border border-border bg-background px-1.5 text-ui text-foreground";
 
   onSettled(() => {
     const id = location.hash.match(/^#example-(.+)$/)?.[1];
     if (id && props.entries.some((e) => e.key === `${props.name}/${id}`)) setKey(`${props.name}/${id}`);
+
+    // Astro handles same-page hashes with pushState, so no hashchange fires.
+    const follow = (event: MouseEvent) => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.defaultPrevented) return;
+      const link = event.target instanceof Element && event.target.closest<HTMLAnchorElement>('[data-slot="sidebar-preview"] a[href]');
+      if (!link || link.pathname !== location.pathname) return;
+      const slug = link.hash.match(/^#example-(.+)$/)?.[1];
+      const target = slug ? `${props.name}/${slug}` : props.name;
+      if (!props.entries.some(e => e.key === target)) return;
+      event.preventDefault();
+      setCode(false);
+      select(target);
+    };
+    document.addEventListener("click", follow, true);
+    return () => document.removeEventListener("click", follow, true);
   });
 
   let stage: HTMLDivElement | undefined;
@@ -109,7 +125,7 @@ export default function ComponentStudio(props: StudioProps) {
                 data-framed={viewport() === "fit" ? undefined : ""}
                 style={{ "max-width": VIEWPORTS[viewport()] }}
               >
-                <div class="min-w-0 max-w-full px-2 py-10 sm:p-8">
+                <div class="flex w-full min-w-0 items-center justify-center px-2 py-10 @lg:px-5 @2xl:px-8">
                   <Demo id={entry().key} pro={props.pro} options={tooltip() ? { side: side(), delay: delay(), preview: true } : undefined} />
                 </div>
               </div>
@@ -126,10 +142,9 @@ export default function ComponentStudio(props: StudioProps) {
                 class="rounded-2xl bg-transparent shadow-none! [&_pre]:w-full! [&_.line]:w-full [&_.line]:whitespace-pre-wrap [&_.line]:wrap-anywhere [&_.line]:ps-[calc(2rem+var(--code-gutter))] [&_.line]:before:-ms-[calc(1rem+var(--code-gutter))]"
               />
               <Show when={long()}>
-                <button
-                  type="button"
+                <Button variant="ghost"
                   aria-expanded={expanded() ? "true" : "false"}
-                  class="flex h-10 w-full items-center justify-center gap-1.5 rounded-xl text-ui font-medium text-muted-foreground hover:text-foreground"
+                  class="h-10 w-full rounded-xl text-muted-foreground hover:text-foreground"
                   onClick={(event) => {
                     if (expanded()) event.currentTarget.closest('[role="tabpanel"]')?.scrollIntoView({ block: "start" });
                     setExpanded(!expanded());
@@ -137,7 +152,7 @@ export default function ComponentStudio(props: StudioProps) {
                 >
                   {expanded() ? t.collapseCode : t.expandCode}
                   <ChevronDownIcon class={cn("size-3.5", expanded() && "rotate-180")} />
-                </button>
+                </Button>
               </Show>
             </TabsPanel>
           </Show>
@@ -146,19 +161,19 @@ export default function ComponentStudio(props: StudioProps) {
       <Show when={tooltip()}>
         <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 -mt-3 px-3 py-1 text-ui-sm text-muted-foreground">
           <label class="flex items-center gap-2">{t.tooltipPlacement}
-            <select class={field} value={side()} onChange={(e) => setSide(e.currentTarget.value as ReturnType<typeof side>)}>
+            <NativeSelect size="sm" class="w-auto text-foreground" value={side()} onChange={(e) => setSide(e.currentTarget.value as ReturnType<typeof side>)}>
               <option value="top">{t.tooltipTop}</option>
               <option value="right">{t.tooltipRight}</option>
               <option value="bottom">{t.tooltipBottom}</option>
               <option value="left">{t.tooltipLeft}</option>
-            </select>
+            </NativeSelect>
           </label>
           <label class="flex items-center gap-2">{t.tooltipDelay}
-            <select class={field} value={String(delay())} onChange={(e) => setDelay(Number(e.currentTarget.value))}>
+            <NativeSelect size="sm" class="w-auto text-foreground" value={String(delay())} onChange={(e) => setDelay(Number(e.currentTarget.value))}>
               <option value="0">0 ms</option>
               <option value="300">300 ms</option>
               <option value="800">800 ms</option>
-            </select>
+            </NativeSelect>
           </label>
         </div>
       </Show>
@@ -186,12 +201,11 @@ function ExampleList(props: { entries: StudioEntry[]; active: string; select: (k
         <For each={props.entries}>
           {(item) => (
             <li class="flex">
-              <button
-                type="button"
+              <Button variant="ghost"
                 data-focus="card"
                 aria-pressed={props.active === item.key ? "true" : "false"}
                 onClick={() => props.select(item.key)}
-                class="group flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-xl px-3 py-2.5 text-start outline-none transition-colors duration-instant hover:bg-fill-hover focus-visible:bg-fill-hover aria-pressed:bg-fill-active pointer-coarse:py-3"
+                class="group h-auto w-full min-w-0 flex-col items-start gap-0.5 rounded-xl py-2.5 text-start font-normal whitespace-normal hover:bg-fill-hover focus-visible:bg-fill-hover aria-pressed:bg-fill-active pointer-coarse:py-3"
               >
                 <span class="text-ui font-medium text-muted-foreground decoration-1.5 underline-offset-4 group-hover:text-foreground group-focus-visible:text-foreground group-focus-visible:underline group-aria-pressed:text-foreground">
                   {item.title}
@@ -199,7 +213,7 @@ function ExampleList(props: { entries: StudioEntry[]; active: string; select: (k
                 <Show when={item.description}>
                   <span class="line-clamp-2 text-ui-sm text-muted-foreground" innerHTML={item.description} />
                 </Show>
-              </button>
+              </Button>
             </li>
           )}
         </For>

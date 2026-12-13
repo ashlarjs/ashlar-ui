@@ -10,7 +10,7 @@ if (!import.meta.env.SSR) await preloadPageDemos();
  * A Pro item's demo exists only when the private Pro checkout was there at build time; without it,
  * `pro` shows a short placeholder instead of the "No demo" note.
  */
-export function Demo(props: { id: string; pro?: boolean; options?: object }) {
+export function Demo(props: { id: string; pro?: boolean; options?: object; framed?: boolean; dir?: "rtl" }) {
   const component = createMemo(() => {
     const c = loadedDemo(props.id);
     if (!c && hasDemo(props.id)) void loadDemo(props.id);
@@ -27,7 +27,8 @@ export function Demo(props: { id: string; pro?: boolean; options?: object }) {
     );
   return (
     // data-demo: the component keeps its own focus ring here (see "Keyboard focus" in globals.css).
-    <div data-demo class="contents">
+    // Astro observes the first element for client:visible. A display:contents root never intersects.
+    <div data-demo dir={props.dir} class={props.framed ? "flex min-h-40 items-center justify-center overflow-auto rounded-xl bg-shell p-5 sm:p-8" : "contents"}>
       <Show when={component()} keyed fallback={fallback()}>
         {(C) => <C {...props.options} />}
       </Show>

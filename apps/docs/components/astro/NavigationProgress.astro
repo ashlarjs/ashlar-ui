@@ -1,0 +1,51 @@
+---
+import { Progress } from "@ashlar-ui/ui/components/progress";
+---
+
+<div data-navigation-progress transition:persist="navigation-progress" aria-hidden="true"
+  class="pointer-events-none fixed inset-x-0 top-0 z-[100] origin-left opacity-0 rtl:origin-right">
+  <Progress value={100} class="[&_[data-slot=progress-track]]:h-0.5" />
+</div>
+
+<script>
+  import { animate } from "motion";
+  import { DURATION, EASE_OUT, reducedMotion } from "@ashlar-ui/ui/lib/motion";
+
+  const bar = document.querySelector<HTMLElement>("[data-navigation-progress]")!;
+  let animation: ReturnType<typeof animate> | undefined;
+  let timer: number | undefined;
+  let generation = 0;
+  function complete() {
+    clearTimeout(timer);
+    const id = ++generation;
+    if (!animation) return;
+    animation.stop();
+    animation = animate(bar, { scaleX: 1 }, {
+      duration: reducedMotion() ? 0 : DURATION.quick, ease: EASE_OUT,
+      onComplete() {
+        if (id !== generation) return;
+        animation = animate(bar, { opacity: 0 }, {
+          duration: DURATION.quick,
+          onComplete() { if (id === generation) animation = undefined; },
+        });
+      },
+    });
+  }
+  document.addEventListener("astro:before-preparation", event => {
+    const id = ++generation;
+    clearTimeout(timer);
+    // Cached pages finish before the bar appears. A superseding navigation
+    // continues the visible bar without flashing back to zero.
+    timer = window.setTimeout(() => {
+      if (id !== generation || event.defaultPrevented || event.signal.aborted) return;
+      animation?.stop();
+      if (!animation) bar.style.transform = "scaleX(0)";
+      animation = animate(bar, { opacity: 1, scaleX: reducedMotion() ? 1 : .94 }, {
+        opacity: { duration: DURATION.instant },
+        scaleX: { duration: reducedMotion() ? 0 : 4, ease: EASE_OUT },
+      });
+    }, animation ? 0 : 90);
+    event.signal.addEventListener("abort", () => { if (id === generation) complete(); }, { once: true });
+  });
+  document.addEventListener("astro:after-swap", complete);
+</script>

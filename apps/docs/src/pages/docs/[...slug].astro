@@ -87,12 +87,12 @@ const toc = doc
 
 {item && (
   <Docs toc={toc} title={item.title} description={item.description}>
-    <div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-5 pt-8 pb-12 sm:px-8 lg:px-10 lg:pt-10 xl:grid-cols-[minmax(0,1fr)_11rem]">
+    <div class="mx-auto grid w-full max-w-7xl grid-cols-1 gap-12 px-5 pt-3 pb-12 sm:px-8 md:ps-2 md:max-xl:pe-12 lg:ps-4 xl:pe-10 xl:grid-cols-[minmax(0,1fr)_11rem]">
       <article class="flex min-w-0 w-full flex-col gap-12">
-        <header class="flex flex-col gap-3">
+        <header data-docs-intro class="relative flex flex-col gap-3">
           <Breadcrumbs items={[{ title: t.components, href: "/docs/components/" }, { title: t.cat[category] ?? category, href: `/docs/components/#${category.toLowerCase()}` }, { title: item.title }]} />
           <div class="flex items-start justify-between gap-4">
-            <h1 class="flex items-center gap-3 text-3xl font-semibold tracking-tight sm:text-[2.625rem] sm:leading-tight sm:tracking-[-0.045em]">
+            <h1 class="flex min-w-0 items-center gap-3 text-3xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-[2.125rem] lg:text-[2.625rem] sm:leading-tight sm:tracking-[-0.045em]">
               {item.title}
               {item.meta?.pro && <span class="rounded-full px-2 py-0.5 text-ui-sm font-medium tracking-normal shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
             </h1>
@@ -150,9 +150,7 @@ const toc = doc
               <div id={`example-${ex.id}`} class="flex scroll-mt-20 flex-col gap-3">
                 <h3 class="text-lg font-medium">{ex.title}</h3>
                 {ex.description && <p class="text-ui text-muted-foreground" set:html={inline(ex.description, locale)} />}
-                <div class="flex min-h-40 items-center justify-center overflow-auto rounded-xl bg-shell p-5 sm:p-8">
-                  <Demo client:visible id={`${item.name}/${ex.id}`} pro={pro} />
-                </div>
+                <Demo framed client:visible={{ rootMargin: "240px" }} id={`${item.name}/${ex.id}`} pro={pro} />
                 {!pro && <UsageSection compact title={t.code}>
                   <Code title="example.tsx" code={src(demoPath(item.name, ex.id))} />
                 </UsageSection>}
@@ -165,9 +163,7 @@ const toc = doc
           <section id="rtl" class="flex scroll-mt-20 flex-col gap-3">
             <h2 class="text-xl font-semibold tracking-tight">{t.rtl}</h2>
             <p class="text-ui text-muted-foreground" set:html={inline(t.rtlNote, locale)} />
-            <div dir="rtl" class="flex min-h-40 items-center justify-center overflow-auto rounded-xl bg-shell p-5 sm:p-8">
-              <Demo client:visible id={item.name} pro={pro} />
-            </div>
+            <Demo framed dir="rtl" client:visible={{ rootMargin: "240px" }} id={item.name} pro={pro} />
           </section>
         )}
 

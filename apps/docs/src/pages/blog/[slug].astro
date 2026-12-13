@@ -1,5 +1,6 @@
 ---
 /* A blog post: title, date and reading time, the MDX body in typeset, an outline rail, then more posts. */
+import { NativeCollapsible } from "@ashlar-ui/ui/components/collapsible";
 import Base from "@/src/layouts/Base.astro";
 import Header from "@/components/astro/Header.astro";
 import Toc from "@/components/site/toc";
@@ -84,13 +85,13 @@ const jsonLd = [
             <h2 class="text-xl font-semibold tracking-tight">Frequently asked questions</h2>
             <div class="flex flex-col divide-y divide-border rounded-xl border border-border">
               {fm.faq.map((f) => (
-                <details class="group px-4 py-3 [&_summary::-webkit-details-marker]:hidden">
-                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 text-ui font-medium">
+                <NativeCollapsible class="px-4 py-3" triggerClass="h-auto justify-between gap-4 px-0 hover:bg-transparent">
+                  <span slot="trigger" class="contents">
                     {f.q}
-                    <span aria-hidden="true" class="text-muted-foreground transition-transform group-open:rotate-45">+</span>
-                  </summary>
+                    <span aria-hidden="true" class="text-muted-foreground motion-safe:transition-transform group-open/disclosure:rotate-45">+</span>
+                  </span>
                   <p class="pt-2 text-ui text-muted-foreground">{f.a}</p>
-                </details>
+                </NativeCollapsible>
               ))}
             </div>
           </section>

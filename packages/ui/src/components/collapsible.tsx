@@ -49,6 +49,35 @@ export type CollapsibleTriggerProps = KobalteAttrs<Omit<JSX.ButtonHTMLAttributes
   chevron?: boolean;
 };
 
+const triggerClass =
+  "group/collapsible-trigger inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-3 text-ui font-medium text-foreground transition-colors duration-quick ease-out outline-none select-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-50 data-expanded:bg-muted/60 [&_svg]:size-4 [&_svg]:shrink-0";
+
+/** Static disclosures keep anchors, browser find and keyboard toggling available before hydration. */
+export function NativeCollapsible(props: JSX.IntrinsicElements["details"] & {
+  trigger: JSX.Element;
+  triggerClass?: string;
+  panelClass?: string;
+}) {
+  const rest = omit(props, "class", "children", "trigger", "triggerClass", "panelClass");
+  return (
+    <details
+      data-slot="collapsible"
+      class={cn(
+        "group/disclosure [&::details-content]:overflow-clip motion-safe:[interpolate-size:allow-keywords]",
+        "motion-safe:[&::details-content]:transition-[height,opacity,content-visibility] motion-safe:[&::details-content]:transition-discrete motion-safe:[&::details-content]:duration-standard motion-safe:[&::details-content]:ease-ash",
+        "[&:not([open])::details-content]:h-0 [&:not([open])::details-content]:opacity-0",
+        props.class,
+      )}
+      {...rest}
+    >
+      <summary data-slot="collapsible-trigger" class={cn(triggerClass, "flex list-none [&::-webkit-details-marker]:hidden", props.triggerClass)}>
+        {props.trigger}
+      </summary>
+      <div data-slot="collapsible-panel" class={props.panelClass}>{props.children}</div>
+    </details>
+  );
+}
+
 /** Trigger row with a chevron that turns when open. Pass `chevron={false}` for a custom trigger. */
 export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
   const rest = omit(props, "class", "children", "chevron");
@@ -56,7 +85,7 @@ export function CollapsibleTrigger(props: CollapsibleTriggerProps) {
     <KCollapsible.Trigger
       data-slot="collapsible-trigger"
       class={cn(
-        "group/collapsible-trigger inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-3 text-ui font-medium text-foreground transition-colors duration-quick ease-out outline-none select-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-50 data-expanded:bg-muted/60 [&_svg]:size-4 [&_svg]:shrink-0",
+        triggerClass,
         props.class,
       )}
       {...rest}

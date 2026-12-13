@@ -1,4 +1,5 @@
 ---
+import { Button } from "@ashlar-ui/ui/components/button";
 import Docs from "@/src/layouts/Docs.astro";
 import PageHeader from "@/components/astro/PageHeader.astro";
 import { Demo } from "@/components/docs/demo";
@@ -13,18 +14,18 @@ const items = groups.flatMap((g) => g.items.map((item) => ({ item, category: g.c
 const locale = getLocale(Astro.url);
 const t = ui(locale);
 const chip =
-  "flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 text-ui-lg text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-1.5 focus-visible:underline-offset-4 aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-foreground";
+  "rounded-full text-ui-lg font-normal text-muted-foreground hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-1.5 focus-visible:underline-offset-4 aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-foreground";
 ---
 
 <Docs title={t.components}>
-  <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
+  <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 pt-3 pb-8 sm:px-8 md:ps-2 lg:pe-10 lg:ps-4 lg:pb-10">
     <PageHeader title={t.components} lede={fmt(t.componentsLede, COMPONENT_COUNT)} />
     <div role="toolbar" aria-label={t.categories} data-filter class="sticky top-14 z-10 -mx-2 flex items-center gap-0.5 overflow-x-auto bg-background/90 px-2 py-2 backdrop-blur-xl [scrollbar-width:none]">
-      <button type="button" data-category="" aria-pressed="true" data-focus="text" class={chip}>{t.filterAll}<span class="text-ui-sm tabular-nums text-muted-foreground">{items.length}</span></button>
+      <Button variant="ghost" data-category="" aria-pressed="true" data-focus="text" class={chip}>{t.filterAll}<span class="text-ui-sm tabular-nums text-muted-foreground">{items.length}</span></Button>
       {groups.map((g) => (
-        <button type="button" data-category={g.category.toLowerCase()} aria-pressed="false" data-focus="text" class={chip}>
+        <Button variant="ghost" data-category={g.category.toLowerCase()} aria-pressed="false" data-focus="text" class={chip}>
           {t.cat[g.category] ?? g.category}<span class="text-ui-sm tabular-nums text-muted-foreground">{g.items.length}</span>
-        </button>
+        </Button>
       ))}
     </div>
     <ul data-wall class="columns-1 gap-4 sm:columns-2 xl:columns-3">

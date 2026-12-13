@@ -109,8 +109,7 @@ function Keyboard(props: { l: FiguresLabels["keyboard"]; figure: string }) {
                 <For each={Array.from({ length: COLS }, (_, col) => row * COLS + col)}>
                   {(i) => (
                     <div role="gridcell" aria-selected={pos() === i ? "true" : "false"}>
-                      <button
-                        type="button"
+                      <Button variant="ghost" size="icon-lg"
                         tabindex={pos() === i ? 0 : -1}
                         aria-label={props.l.position.replace("{0}", String(row + 1)).replace("{1}", String((i % COLS) + 1))}
                         onClick={() => void setPos(i)}
@@ -164,18 +163,17 @@ function Tokens(props: { l: FiguresLabels["tokens"]; figure: string }) {
         <div class="flex flex-wrap justify-center gap-1">
           <For each={["primary", "success", "warning", "destructive"] as Role[]}>
             {(r) => (
-              <button
-                type="button"
+              <Button variant="ghost" size="xs"
                 aria-pressed={role() === r ? "true" : "false"}
                 onClick={() => void setRole(r)}
                 class={cn(
-                  "flex h-6 items-center gap-1.5 rounded-full px-2 text-ui-xs transition-colors",
+                  "gap-1.5 rounded-full",
                   role() === r ? "bg-secondary text-foreground" : "text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span class="size-2 rounded-full" style={{ background: `var(--${r === "primary" ? "foreground" : r})` }} />
                 {props.l.roles[r]}
-              </button>
+              </Button>
             )}
           </For>
         </div>
@@ -192,14 +190,13 @@ function Tokens(props: { l: FiguresLabels["tokens"]; figure: string }) {
           {props.l.radius}
           <For each={RADII}>
             {(r) => (
-              <button
-                type="button"
+              <Button variant="ghost" size="xs"
                 aria-pressed={radius() === r ? "true" : "false"}
                 onClick={() => void setRadius(r)}
                 class={cn("rounded px-1.5 py-0.5 tabular-nums", radius() === r ? "bg-secondary text-foreground" : "hover:text-foreground")}
               >
                 {r}
-              </button>
+              </Button>
             )}
           </For>
         </div>

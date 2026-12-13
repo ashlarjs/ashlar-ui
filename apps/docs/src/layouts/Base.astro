@@ -1,6 +1,7 @@
 ---
 /* Document shell for every page: <html>, <head>, metadata and the pre-paint theme script. */
 import "@/src/styles/globals.css";
+import NavigationProgress from "@/components/astro/NavigationProgress.astro";
 import { ClientRouter } from "astro:transitions";
 import { themeScript } from "@/lib/theme";
 import { commandGroupScript } from "@ashlar-ui/ui/components/command-copy";
@@ -67,6 +68,7 @@ const abs = (href: string) => new URL(href, origin).href;
     <script is:inline set:html={commandGroupScript("package-manager")} />
   </head>
   <body class="bg-background font-sans text-foreground antialiased">
+    <NavigationProgress />
     <slot />
   </body>
 </html>
