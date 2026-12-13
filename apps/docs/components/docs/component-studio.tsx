@@ -5,6 +5,7 @@ import { Tabs, TabsList, TabsTab, TabsPanel } from "@ashlar-ui/ui/components/tab
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 import { CodeBlock, CodeCopyButton } from "@ashlar-ui/ui/components/code-block";
+import { WindowFrame, WindowFrameBar, WindowFrameBody, WindowFrameTitle } from "@ashlar-ui/ui/components/window-frame";
 import { ChevronDownIcon, MonitorIcon, CodeIcon, EyeIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { Demo } from "./demo";
 import { ui, type Locale } from "@/lib/i18n";
@@ -119,25 +120,10 @@ export default function ComponentStudio(props: StudioProps) {
             </div>
           </div>
           <TabsPanel value="preview" class="min-w-0 rounded-2xl">
-            <div class={cn("studio-stage flex justify-center overflow-auto rounded-2xl p-3 sm:p-4", props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72")}>
-              <div
-                class="flex w-full flex-col overflow-hidden rounded-2xl transition-[max-width] duration-300 ease-ash data-[framed]:bg-background data-[framed]:shadow-lg"
-                data-framed={viewport() === "fit" ? undefined : ""}
-                style={{ "max-width": VIEWPORTS[viewport()] }}
-              >
-                <Show when={viewport() !== "fit"}>
-                  <div class="flex items-center justify-between bg-secondary/45 px-3.5 py-1.5 font-mono text-ui-2xs text-muted-foreground select-none">
-                    <span class="flex items-center gap-1.5">
-                      <span aria-hidden="true" class="size-1.5 rounded-full bg-foreground/25" />
-                      <span class="capitalize">{viewport()}</span>
-                    </span>
-                    <span class="tabular-nums">{VIEWPORTS[viewport()]}</span>
-                  </div>
-                </Show>
-                <div class="flex flex-1 w-full min-w-0 items-center justify-center px-3 py-10 @lg:px-5 @2xl:px-8">
-                  <Demo id={entry().key} pro={props.pro} options={tooltip() ? { side: side(), delay: delay(), preview: true } : undefined} />
-                </div>
-              </div>
+            <div class={cn("studio-stage flex justify-center overflow-auto rounded-2xl p-3 sm:p-5", props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72")}>
+              <ViewportFrame viewport={viewport()}>
+                <Demo id={entry().key} pro={props.pro} options={tooltip() ? { side: side(), delay: delay(), preview: true } : undefined} />
+              </ViewportFrame>
             </div>
           </TabsPanel>
           <Show when={hasSource()}>
@@ -193,6 +179,107 @@ export default function ComponentStudio(props: StudioProps) {
         <p class="px-1 pt-1 text-ui text-muted-foreground" innerHTML={entry().description} />
       </Show>
     </section>
+  );
+}
+
+/**
+ * Renders the demo inside a realistic device shell when a viewport preset is active:
+ * `desktop` uses AshlarUI's own WindowFrame, `tablet` and `mobile` wrap the screen in a clean
+ * iPad / iPhone bezel with status bar and home indicator.
+ */
+function ViewportFrame(props: { viewport: Viewport; children: any }) {
+  const statusIcons = () => (
+    <span aria-hidden="true" class="flex items-center gap-1.5 text-foreground/85">
+      {/* Signal bars */}
+      <svg width="15" height="10" viewBox="0 0 15 10" fill="currentColor">
+        <rect x="0" y="6.5" width="2.5" height="3.5" rx="0.7" />
+        <rect x="3.8" y="4.5" width="2.5" height="5.5" rx="0.7" />
+        <rect x="7.6" y="2.2" width="2.5" height="7.8" rx="0.7" />
+        <rect x="11.4" y="0" width="2.5" height="10" rx="0.7" />
+      </svg>
+      {/* Wi-Fi */}
+      <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+        <path d="M1.2 3.4C4.4 0.6 9.6 0.6 12.8 3.4" />
+        <path d="M3.5 5.8C5.4 4.1 8.6 4.1 10.5 5.8" />
+        <circle cx="7" cy="8.4" r="1.1" fill="currentColor" stroke="none" />
+      </svg>
+      {/* Battery */}
+      <svg width="22" height="10.5" viewBox="0 0 22 10.5" fill="none">
+        <rect x="0.6" y="0.6" width="18.2" height="9.3" rx="2.6" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.1" />
+        <rect x="2.2" y="2.2" width="15" height="6.1" rx="1.4" fill="currentColor" class="text-success" />
+        <path d="M20.2 3.5V7" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" />
+      </svg>
+    </span>
+  );
+
+  return (
+    <Show
+      when={props.viewport !== "fit"}
+      fallback={
+        <div class="flex w-full min-w-0 items-center justify-center px-2 py-10 @lg:px-5 @2xl:px-8">
+          {props.children}
+        </div>
+      }
+    >
+      <Show
+        when={props.viewport === "desktop"}
+        fallback={
+          <div
+            data-framed=""
+            data-device={props.viewport}
+            style={{ "max-width": VIEWPORTS[props.viewport] }}
+            class={cn(
+              "my-2 flex w-full flex-col bg-foreground/[0.08] p-2.5 shadow-xl transition-[max-width] duration-300 ease-ash dark:bg-white/[0.07]",
+              props.viewport === "mobile" ? "rounded-[44px]" : "rounded-[30px]",
+            )}
+          >
+            <div
+              class={cn(
+                "flex min-h-0 flex-1 flex-col overflow-hidden bg-background",
+                props.viewport === "mobile" ? "rounded-[34px]" : "rounded-[22px]",
+              )}
+            >
+              {/* Authentic iOS / iPadOS status bar */}
+              <div
+                aria-hidden="true"
+                class={cn(
+                  "relative flex shrink-0 items-center justify-between select-none",
+                  props.viewport === "mobile" ? "px-6 pt-3.5 pb-2" : "px-5 pt-3 pb-2",
+                )}
+              >
+                <span class="text-ui-xs font-semibold tracking-tight tabular-nums text-foreground">9:41</span>
+                <Show when={props.viewport === "mobile"}>
+                  <span class="absolute left-1/2 top-2.5 h-6 w-24 -translate-x-1/2 rounded-full bg-black dark:bg-[#050505]" />
+                </Show>
+                {statusIcons()}
+              </div>
+              <div class="flex flex-1 min-w-0 items-center justify-center px-4 py-8">
+                {props.children}
+              </div>
+              {/* Home indicator */}
+              <div aria-hidden="true" class="flex shrink-0 justify-center pt-2 pb-2.5">
+                <span class={cn("h-1 rounded-full bg-foreground/22", props.viewport === "mobile" ? "w-28" : "w-36")} />
+              </div>
+            </div>
+          </div>
+        }
+      >
+        <WindowFrame
+          data-framed=""
+          data-device="desktop"
+          size="sm"
+          style={{ "max-width": VIEWPORTS.desktop }}
+          class="my-2 w-full bg-foreground/[0.07] dark:bg-white/[0.06]"
+        >
+          <WindowFrameBar>
+            <WindowFrameTitle align="center">1024px</WindowFrameTitle>
+          </WindowFrameBar>
+          <WindowFrameBody class="flex items-center justify-center px-6 py-10">
+            {props.children}
+          </WindowFrameBody>
+        </WindowFrame>
+      </Show>
+    </Show>
   );
 }
 
