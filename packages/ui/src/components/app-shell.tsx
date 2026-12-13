@@ -1,5 +1,7 @@
 import { Collapsible as KCollapsible } from "@kobalte/core/collapsible";
-import { Dialog as KDialog } from "@kobalte/core/dialog";
+// Namespace import: `Dialog.Content` on the merged root is replaced by AlertDialogContent once
+// @kobalte/core/alert-dialog loads (it Object.assigns onto the same function), the named exports are not.
+import * as KDialog from "@kobalte/core/dialog";
 import { dynamic, type JSX } from "@solidjs/web";
 import { createExitHold } from "../lib/presence";
 import { children as resolveChildren, createContext, createSignal, createUniqueId, omit, onSettled, Show, useContext } from "solid-js";
@@ -423,7 +425,7 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
       </aside>
 
       <Show when={drawer() && shell.isMobile}>
-        <KDialog open={shell.mobileOpen} onOpenChange={shell.setMobileOpen}>
+        <KDialog.Root open={shell.mobileOpen} onOpenChange={shell.setMobileOpen}>
           <KDialog.Portal>
             <KDialog.Overlay class="fixed inset-0 z-50 bg-black/40 data-expanded:animate-in data-expanded:fade-in-0 data-expanded:duration-standard data-closed:animate-out data-closed:fade-out-0 data-closed:duration-quick" />
             <KDialog.Content
@@ -462,7 +464,7 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
               </div>
             </KDialog.Content>
           </KDialog.Portal>
-        </KDialog>
+        </KDialog.Root>
       </Show>
     </>
   );
