@@ -1414,7 +1414,7 @@ export function Table<T>(props: TableProps<T>) {
           </div>
 
           {/* Body ------------------------------------------------------------ */}
-          <div ref={body} role="rowgroup" onPointerDown={onSwipeStart} onFocusIn={onBodyFocusIn} onFocusOut={onBodyFocusOut} class="relative" style={{ height: px(bodyHeight()) }}>
+          <div ref={body} data-slot="table-body" role="rowgroup" onPointerDown={onSwipeStart} onFocusIn={onBodyFocusIn} onFocusOut={onBodyFocusOut} class="relative" style={{ height: px(bodyHeight()) }}>
             <Show
               when={!showSkeleton()}
               fallback={
