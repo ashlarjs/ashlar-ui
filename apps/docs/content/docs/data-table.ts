@@ -207,7 +207,12 @@ export default {
         {
           name: "onRowClick",
           type: "(ctx, event) => void",
-          description: "Row click, e.g. to open a detail drawer.",
+          description: "Row click, or Enter or Space on a focused row, e.g. to open a detail drawer. Setting it makes rows focusable.",
+        },
+        {
+          name: "rowLabel",
+          type: "(ctx: TableRowContext<T>) => string",
+          description: "Accessible name of a row, e.g. the record's title.",
         },
         {
           name: "rowClass",
