@@ -102,13 +102,7 @@ export default function IndexedNavigation(props: {
             if (link.isNew) return <parts.SidebarNote>{props.labels.new}</parts.SidebarNote>;
           },
           badge: link.isPro ? () => (
-            <span
-              class="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal text-primary-text"
-              style={{
-                background: "color-mix(in oklab, var(--primary) 11%, transparent)",
-                "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent)",
-              }}
-            >
+            <span class="inline-flex h-4.5 shrink-0 items-center gap-1 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal text-primary-text">
               <AshlarMark size={10} class="shrink-0" />
               {props.labels.pro}
             </span>
