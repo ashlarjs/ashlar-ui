@@ -88,7 +88,29 @@ export default function IndexedNavigation(props: {
           keywords: link.isPro ? props.labels.pro : link.isNew ? props.labels.new : "",
           end: () => {
             if (link.href === props.overview) return <span class="ms-auto font-[Inter_Variable,Inter,sans-serif] text-[12px] font-[480] tracking-normal tabular-nums">{props.count}</span>;
-            if (link.isPro) return <span class="ms-auto rounded-full px-1.5 text-[10px] font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]">{props.labels.pro}</span>;
+            if (link.isPro) return (
+              <span
+                class="ms-auto inline-flex h-4 shrink-0 items-center gap-1 rounded-control-sm px-1.5 text-[10px] leading-none font-semibold tracking-[0.03em] [--pro-a:#b45309] [--pro-b:#d97706] [--pro-c:#92400e] dark:[--pro-a:#fde68a] dark:[--pro-b:#f59e0b] dark:[--pro-c:#fbbf24]"
+                style={{
+                  background: "color-mix(in oklab, var(--pro-b) 9%, transparent)",
+                  "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--pro-b) 34%, transparent)",
+                }}
+              >
+                <svg aria-hidden="true" viewBox="0 0 10 10" class="size-2 shrink-0" style={{ fill: "var(--pro-b)" }}>
+                  <path d="M5 0.5 L6.2 3.8 L9.5 5 L6.2 6.2 L5 9.5 L3.8 6.2 L0.5 5 L3.8 3.8 Z" />
+                </svg>
+                <span
+                  style={{
+                    "background-image": "linear-gradient(100deg, var(--pro-a), var(--pro-b) 55%, var(--pro-c))",
+                    "-webkit-background-clip": "text",
+                    "background-clip": "text",
+                    color: "transparent",
+                  }}
+                >
+                  {props.labels.pro}
+                </span>
+              </span>
+            );
             if (link.isNew) return <parts.SidebarNote>{props.labels.new}</parts.SidebarNote>;
           },
         };
