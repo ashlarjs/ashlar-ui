@@ -490,6 +490,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
     return labels().range(nf.format(from), nf.format(to), nf.format(total()), noun());
   };
   const pageSizeLabelId = createUniqueId();
+  const pageSizeValueId = createUniqueId();
 
   const empty = () =>
     isEmpty() ? (
@@ -565,7 +566,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               as={Button}
               variant="outline"
               size="sm"
-              aria-label={activeFilterCount() ? labels().filterSelection(labels().filters, activeFilterCount()) : labels().filters}
+              // Named by its visible "Filter", with the count when there is one (WCAG 2.5.3).
+              aria-label={activeFilterCount() ? labels().filterSelection(labels().filter, activeFilterCount()) : undefined}
             >
               <FilterIcon data-icon="inline-start" />
               {labels().filter}
@@ -724,8 +726,9 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                 {labels().rowsPerPage}
               </span>
               <KMenu placement="top-end" gutter={4}>
-                <KMenu.Trigger as={Button} variant="outline" size="sm" aria-labelledby={pageSizeLabelId} class="min-w-16 justify-between tabular-nums">
-                  {pageSize()}
+                {/* "Rows per page 50": the label, then the visible value. */}
+                <KMenu.Trigger as={Button} variant="outline" size="sm" aria-labelledby={`${pageSizeLabelId} ${pageSizeValueId}`} class="min-w-16 justify-between tabular-nums">
+                  <span id={pageSizeValueId}>{pageSize()}</span>
                   <ChevronDownIcon data-icon="inline-end" class="text-muted-foreground" />
                 </KMenu.Trigger>
                 <KMenu.Portal>

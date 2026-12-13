@@ -1220,6 +1220,15 @@ export function Table<T>(props: TableProps<T>) {
       // The scrollbar sits inside the box, so grow by its thickness to keep `height` for header and rows.
       style={{ height: px(height() + scrollbarX()) }}
     >
+      {/* Outside the grid: a status region or a hint among the header and rows breaks the grid's structure. */}
+      <span data-slot="table-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only">
+        {showSkeleton() ? labels().loadingRows : announcement()}
+      </span>
+      <Show when={rowsFocusable()}>
+        <span id={hintId} class="sr-only">
+          {labels().openRowHint}
+        </span>
+      </Show>
       <div
         ref={scroller}
         data-slot="table"
@@ -1233,14 +1242,6 @@ export function Table<T>(props: TableProps<T>) {
         class="size-full overflow-auto overscroll-contain rounded-inner outline-none focus-key:focus-border data-swipe-selecting:cursor-default data-swipe-selecting:select-none"
       >
         <div class="relative min-w-full" style={{ width: px(contentWidth()) }}>
-          <span data-slot="table-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only">
-            {announcement()}
-          </span>
-          <Show when={rowsFocusable()}>
-            <span id={hintId} class="sr-only">
-              {labels().openRowHint}
-            </span>
-          </Show>
 
           {/* Header ---------------------------------------------------------- */}
           <div
@@ -1419,9 +1420,6 @@ export function Table<T>(props: TableProps<T>) {
               when={!showSkeleton()}
               fallback={
                 <div role="row" aria-busy="true" class="absolute inset-x-0 top-0">
-                  <span class="sr-only" role="status">
-                    {labels().loadingRows}
-                  </span>
                   <For each={Array.from({ length: skeletonCount() }, (_, i) => i)}>
                     {(i) => (
                       <TableSkeletonRow
