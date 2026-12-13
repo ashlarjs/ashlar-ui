@@ -1,23 +1,37 @@
-import { createSignal, For } from "solid-js";
+import { createSignal, For, onSettled } from "solid-js";
 import { Badge } from "@ashlar-ui/ui/components/badge";
 import { Button } from "@ashlar-ui/ui/components/button";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
+import { BoltIcon } from "@ashlar-ui/ui/icons";
+import { reducedMotion } from "@ashlar-ui/ui/lib/motion";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 
 /*
- * Three small hands-on figures for the landing page, one idea each: density (compare row heights),
- * keyboard (move through a grid with the arrow keys) and tokens (swap a role and a radius, and a few
- * real parts follow). Each stage is a live region of the page, not a picture.
+ * Four hands-on figures for the landing page, one idea each:
+ * 1. Fine-grained SolidJS 2 reactivity (update a single signal and watch only that text node patch while the component runs once)
+ * 2. Desktop density (compare 28px vs 40px row heights)
+ * 3. Keyboard navigation (move through a 5x3 grid with roving tabindex and arrow keys)
+ * 4. Token cascade (swap a role and a radius, and every part follows)
+ * Each stage is a live interactive region of the page, not a static illustration.
  */
 
 export type FigureText = { title: string; body: string; hint: string };
+type Role = "primary" | "success" | "warning" | "destructive";
+type MetricKey = "latency" | "throughput" | "queue" | "uptime";
+
 export type FiguresLabels = {
   figure: string;
+  reactivity: FigureText & {
+    patchOne: string;
+    burst: string;
+    renders: string;
+    patches: string;
+    metrics: Record<MetricKey, string>;
+  };
   density: FigureText & { compact: string; comfortable: string; rows: string };
   keyboard: FigureText & { position: string };
   tokens: FigureText & { roles: Record<Role, string>; radius: string; save: string; cancel: string; shipped: string };
 };
-type Role = "primary" | "success" | "warning" | "destructive";
 
 const ROWS = ["Overview", "Reports", "Playbooks", "Members", "Billing", "Settings", "Audit log", "Integrations"];
 
@@ -26,16 +40,154 @@ function Frame(props: { n: number; label: string; text: FigureText; children: an
     <figure data-demo class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div class="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-ui-xs tracking-wide text-muted-foreground uppercase">
         <span>
-          {props.label} {props.n}
+          {props.label} {String(props.n).padStart(2, "0")}
         </span>
         <span>{props.text.hint}</span>
       </div>
-      <div class="relative flex h-60 items-center justify-center overflow-hidden bg-background/60 p-5">{props.children}</div>
+      <div class="relative flex h-64 items-center justify-center overflow-hidden bg-shell/60 p-5">{props.children}</div>
       <figcaption class="flex flex-col gap-1.5 border-t border-border px-4 py-4">
         <span class="text-ui-lg font-semibold">{props.text.title}</span>
-        <span class="text-ui text-muted-foreground">{props.text.body}</span>
+        <span class="text-ui leading-relaxed text-muted-foreground">{props.text.body}</span>
       </figcaption>
     </figure>
+  );
+}
+
+const METRIC_SERIES: { key: MetricKey; values: readonly string[] }[] = [
+  { key: "latency", values: ["11 ms", "9 ms", "12 ms", "8 ms", "10 ms"] },
+  { key: "throughput", values: ["4.8k/s", "5.1k/s", "4.9k/s", "5.4k/s", "5.2k/s"] },
+  { key: "queue", values: ["12", "9", "14", "7", "11"] },
+  { key: "uptime", values: ["99.98%", "99.99%", "99.98%", "99.99%", "100.0%"] },
+];
+
+function Reactivity(props: { l: FiguresLabels["reactivity"]; figure: string }) {
+  // In SolidJS 2, this component body executes once on mount; only individual signal text nodes update.
+  let treeRenders = 0;
+  treeRenders += 1;
+
+  const [patches, setPatches] = createSignal(0);
+  const [cursor, setCursor] = createSignal(0);
+  const timers: number[] = [];
+
+  const signals = METRIC_SERIES.map((series) => {
+    const [step, setStep] = createSignal(0);
+    const [hits, setHits] = createSignal(0);
+    const [active, setActive] = createSignal(false);
+    let flashTimer: number | undefined;
+
+    const trigger = () => {
+      setStep((s) => (s + 1) % series.values.length);
+      setHits((h) => h + 1);
+      setPatches((p) => p + 1);
+      if (!reducedMotion()) {
+        setActive(true);
+        if (flashTimer !== undefined) window.clearTimeout(flashTimer);
+        flashTimer = window.setTimeout(() => setActive(false), 420);
+        timers.push(flashTimer);
+      }
+    };
+
+    return {
+      key: series.key,
+      value: () => series.values[step()],
+      hits,
+      active,
+      trigger,
+    };
+  });
+
+  onSettled(() => () => timers.forEach((id) => window.clearTimeout(id)));
+
+  const patchOne = () => {
+    const idx = cursor();
+    signals[idx]!.trigger();
+    setCursor((idx + 1) % signals.length);
+  };
+
+  const burst = () => {
+    const start = cursor();
+    if (reducedMotion()) {
+      for (let i = 0; i < signals.length; i++) {
+        signals[(start + i) % signals.length]!.trigger();
+      }
+      setCursor(start);
+      return;
+    }
+    for (let i = 0; i < signals.length; i++) {
+      const id = window.setTimeout(() => {
+        signals[(start + i) % signals.length]!.trigger();
+      }, i * 110);
+      timers.push(id);
+    }
+    setCursor(start);
+  };
+
+  return (
+    <Frame n={1} label={props.figure} text={props.l}>
+      <div class="flex w-full max-w-72 flex-col gap-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <Button size="sm" variant="outline" onClick={patchOne} class="h-7 flex-1 justify-center gap-1.5 bg-background text-ui-xs">
+            <BoltIcon class="size-3.5" />
+            {props.l.patchOne}
+          </Button>
+          <Button size="sm" variant="ghost" onClick={burst} class="h-7 px-2.5 font-mono text-ui-xs tabular-nums">
+            {props.l.burst}
+          </Button>
+        </div>
+        <div
+          data-signal-list
+          class="divide-y divide-border overflow-hidden rounded-lg border border-border bg-background"
+        >
+          <For each={signals}>
+            {(row) => (
+              <button
+                type="button"
+                onClick={row.trigger}
+                class={cn(
+                  "flex h-8 w-full items-center justify-between gap-2 px-2.5 text-start text-ui-sm outline-none transition-colors duration-200 hover:bg-fill-hover focus-key:bg-focus-highlight motion-reduce:transition-none",
+                  row.active() && "bg-primary-subtle",
+                )}
+              >
+                <span class="flex min-w-0 items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    class={cn(
+                      "size-1.5 shrink-0 rounded-full transition-colors duration-200 motion-reduce:transition-none",
+                      row.active() ? "bg-primary" : row.hits() > 0 ? "bg-success" : "bg-border-strong",
+                    )}
+                  />
+                  <span class="truncate text-muted-foreground">{props.l.metrics[row.key]}</span>
+                </span>
+                <span class="flex shrink-0 items-center gap-2 font-mono tabular-nums">
+                  <span class={cn("font-medium transition-colors duration-200 motion-reduce:transition-none", row.active() ? "text-primary-text" : "text-foreground")}>
+                    {row.value()}
+                  </span>
+                  <span
+                    class={cn(
+                      "min-w-6 rounded px-1 py-0.5 text-center text-[11px] leading-none transition-colors duration-200 motion-reduce:transition-none",
+                      row.active()
+                        ? "bg-primary text-primary-foreground"
+                        : row.hits() > 0
+                          ? "bg-secondary text-foreground"
+                          : "text-fg-tertiary",
+                    )}
+                  >
+                    {row.hits()}×
+                  </span>
+                </span>
+              </button>
+            )}
+          </For>
+        </div>
+        <div
+          aria-live="polite"
+          class="flex items-center justify-between gap-2 font-mono text-ui-xs text-muted-foreground tabular-nums"
+        >
+          <span>{props.l.renders.replace("{0}", String(treeRenders))}</span>
+          <span>{props.l.patches.replace("{0}", String(patches()))}</span>
+        </div>
+      </div>
+    </Frame>
   );
 }
 
@@ -44,7 +196,7 @@ function Density(props: { l: FiguresLabels["density"]; figure: string }) {
   const h = () => (mode() === "compact" ? 28 : 40);
   const fit = () => Math.floor(168 / (h() + 2));
   return (
-    <Frame n={1} label={props.figure} text={props.l}>
+    <Frame n={2} label={props.figure} text={props.l}>
       <div class="flex w-full max-w-64 flex-col gap-3">
         <SegmentedControl
           size="sm"
@@ -56,7 +208,7 @@ function Density(props: { l: FiguresLabels["density"]; figure: string }) {
             { value: "comfortable", label: props.l.comfortable },
           ]}
         />
-        <div class="h-42 overflow-hidden rounded-lg border border-border bg-card p-1">
+        <div class="h-42 overflow-hidden rounded-lg border border-border bg-background p-1">
           <For each={ROWS}>
             {(r, i) => (
               <div
@@ -95,7 +247,7 @@ function Keyboard(props: { l: FiguresLabels["keyboard"]; figure: string }) {
     (e.currentTarget as HTMLElement).querySelectorAll("button")[next]?.focus();
   };
   return (
-    <Frame n={2} label={props.figure} text={props.l}>
+    <Frame n={3} label={props.figure} text={props.l}>
       <div class="flex flex-col items-center gap-4">
         <div
           role="grid"
@@ -116,7 +268,7 @@ function Keyboard(props: { l: FiguresLabels["keyboard"]; figure: string }) {
                         onClick={() => void setPos(i)}
                         class={cn(
                           "block size-9 rounded-md border transition-colors duration-150 focus-key:border-focus",
-                          pos() === i ? "border-transparent bg-primary" : "border-border bg-card hover:bg-fill-hover",
+                          pos() === i ? "border-transparent bg-primary" : "border-border bg-background hover:bg-fill-hover",
                         )}
                       />
                     </div>
@@ -159,7 +311,7 @@ function Tokens(props: { l: FiguresLabels["tokens"]; figure: string }) {
     "--control-radius-sm": `${Math.max(0, radius() - 2)}px`,
   });
   return (
-    <Frame n={3} label={props.figure} text={props.l}>
+    <Frame n={4} label={props.figure} text={props.l}>
       <div class="flex w-full max-w-64 flex-col gap-4">
         <div class="flex flex-wrap justify-center gap-1">
           <For each={["primary", "success", "warning", "destructive"] as Role[]}>
@@ -179,7 +331,7 @@ function Tokens(props: { l: FiguresLabels["tokens"]; figure: string }) {
             )}
           </For>
         </div>
-        <div style={vars()} class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border p-4">
+        <div style={vars()} class="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border bg-background p-4">
           <Badge variant="primary">{props.l.shipped}</Badge>
           <div class="flex gap-2">
             <Button size="sm">{props.l.save}</Button>
@@ -210,7 +362,8 @@ function Tokens(props: { l: FiguresLabels["tokens"]; figure: string }) {
 
 export default function LandingFigures(props: { labels: FiguresLabels }) {
   return (
-    <div class="grid gap-5 lg:grid-cols-3">
+    <div class="grid gap-5 md:grid-cols-2">
+      <Reactivity l={props.labels.reactivity} figure={props.labels.figure} />
       <Density l={props.labels.density} figure={props.labels.figure} />
       <Keyboard l={props.labels.keyboard} figure={props.labels.figure} />
       <Tokens l={props.labels.tokens} figure={props.labels.figure} />
