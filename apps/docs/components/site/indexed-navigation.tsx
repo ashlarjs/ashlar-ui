@@ -1,3 +1,4 @@
+import { prefetch } from "astro:prefetch";
 import type { JSX } from "@solidjs/web";
 import { Errored, Show, untrack, createSignal, onSettled, type Component } from "solid-js";
 import {
@@ -31,13 +32,37 @@ export default function IndexedNavigation(props: {
 }) {
   const [current, setCurrent] = createSignal(untrack(() => props.current));
   const [query, setQuery] = createSignal("");
+  const preloaded = new Set<string>();
+  let intent: ReturnType<typeof setTimeout> | undefined;
+  let lastHref: string | undefined;
+  function warm(target: EventTarget | null) {
+    const link = target instanceof Element ? target.closest<HTMLAnchorElement>("a[href]") : null;
+    if (!link) return;
+    const href = link.pathname;
+    if (href === current() || href === lastHref || preloaded.has(href)) return;
+    lastHref = href;
+    clearTimeout(intent);
+    intent = setTimeout(() => {
+      preloaded.add(href);
+      prefetch(link.href);
+      const name = href.split("/").filter(Boolean).pop();
+      if (name && hasDemo(name) && !loadedDemo(name)) void loadDemo(name).catch(() => {});
+    }, 60);
+  }
+  function cancelWarm() {
+    clearTimeout(intent);
+    lastHref = undefined;
+  }
   onSettled(() => {
     const refresh = () => {
       setQuery("");
       setCurrent(location.pathname);
     };
     document.addEventListener("astro:after-swap", refresh);
-    return () => document.removeEventListener("astro:after-swap", refresh);
+    return () => {
+      clearTimeout(intent);
+      document.removeEventListener("astro:after-swap", refresh);
+    };
   });
   // The Astro island persists for a single locale. Only query and current change on navigation.
   const sections = untrack(() => props.groups.map(group => {
@@ -70,8 +95,12 @@ export default function IndexedNavigation(props: {
       }),
     };
   }));
-  return <parts.SidebarIndex class="pt-1 pb-4 [&_[data-sidebar-scroll]]:pe-7" sections={sections} labels={props.labels}
-    current={current()} query={query()} onQueryChange={setQuery} />;
+  return (
+    <div class="contents" onPointerOver={event => warm(event.target)} onPointerLeave={cancelWarm} onFocusIn={event => warm(event.target)}>
+      <parts.SidebarIndex class="pt-1 pb-4 [&_[data-sidebar-scroll]]:pe-7" sections={sections} labels={props.labels}
+        current={current()} query={query()} onQueryChange={setQuery} />
+    </div>
+  );
 }
 
 // Mount one real example only while its card is showing. Charts measure their own
