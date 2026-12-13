@@ -38,7 +38,7 @@ export default {
   notes: [
     {
       title: "Validation",
-      body: "Validate however you like and pass the message to `FieldError`; it rises in while it has a message and renders nothing when it is empty.",
+      body: "Validate however you like and pass the message to `FieldError`. Inside a `Field` it rises in while the field is `invalid` and has a message, so it can stay in the markup; otherwise it renders nothing.",
     },
   ],
   api: [
