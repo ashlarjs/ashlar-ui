@@ -14,7 +14,7 @@ import {
 export default function PopoverControlled() {
   const [open, setOpen] = createSignal(false)
   const [name, setName] = createSignal("Kyoto trip")
-  const [draft, setDraft] = createSignal(name())
+  const [draft, setDraft] = createSignal(() => name())
 
   return (
     <Popover

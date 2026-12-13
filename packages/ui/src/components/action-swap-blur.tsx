@@ -118,12 +118,11 @@ export function ActionSwapButton(props: ActionSwapButtonProps) {
   let timer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(timer));
   createEffect(
-    () => active()?.value,
-    (v) => {
+    () => [active()?.value, items()[0], props.resetAfter] as const,
+    ([v, first, resetAfter]) => {
       clearTimeout(timer);
-      const first = items()[0];
-      if (!props.resetAfter || !first || v === first.value) return;
-      timer = setTimeout(() => select(first), props.resetAfter);
+      if (!resetAfter || !first || v === first.value) return;
+      timer = setTimeout(() => select(first), resetAfter);
     },
   );
 

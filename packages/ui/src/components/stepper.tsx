@@ -60,7 +60,8 @@ export function Stepper(props: StepperProps) {
       defaultValue={untrack(() => props.value ?? props.defaultValue)}
       rawValue={props.value}
       onRawValueChange={(next: number) => {
-        const prev = value();
+        // Kobalte calls this from an effect callback as well as from events.
+        const prev = untrack(value);
         if (prev != null && !Number.isNaN(next) && next !== prev) setDirection(next > prev ? 1 : -1);
         setCurrent(next);
         if (!Number.isNaN(next)) props.onChange?.(next);

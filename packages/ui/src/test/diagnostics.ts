@@ -1,7 +1,7 @@
 import { OBSERVE } from "solid-js";
 import { attribution } from "solid-js/attribution";
 
-export type Diagnostic = { code: string; severity: string; message: string };
+export type Diagnostic = { code: string; severity: string; message: string; where?: string };
 
 /**
  * Collects Solid's dev diagnostics (STRICT_READ_UNTRACKED, EFFECT_RELAY_TEAR, SILENT_HOLD…) while
@@ -17,7 +17,12 @@ export async function collectDiagnostics(run: () => unknown | Promise<unknown>):
   } finally {
     attribution.disable();
   }
-  return (capture.stop() as Diagnostic[])
+  return (capture.stop() as Array<Diagnostic & { ownerPath?: string[]; loc?: string }>)
     .filter((d) => d.severity === "warn" || d.severity === "error")
-    .map(({ code, severity, message }) => ({ code, severity, message }));
+    .map(({ code, severity, message, ownerPath, loc }) => ({
+      code,
+      severity,
+      message,
+      where: [ownerPath?.join(" › "), loc].filter(Boolean).join(" at ") || undefined,
+    }));
 }

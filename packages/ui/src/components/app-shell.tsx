@@ -4,7 +4,7 @@ import { Collapsible as KCollapsible } from "@kobalte/core/collapsible";
 import * as KDialog from "@kobalte/core/dialog";
 import { dynamic, type JSX } from "@solidjs/web";
 import { createExitHold } from "../lib/presence";
-import { children as resolveChildren, createContext, createSignal, createUniqueId, omit, onSettled, Show, useContext } from "solid-js";
+import { children as resolveChildren, createContext, createSignal, createUniqueId, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import { ChevronDownIcon, ChevronRightIcon, MenuIcon, SidebarIcon, XIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useLocale } from "./locale-provider";
@@ -672,7 +672,7 @@ export function AppShellSidebarItem(props: AppShellSidebarItemProps) {
   );
   const kids = resolveChildren(() => props.children);
   const hasChildren = () => kids.toArray().filter((k) => k != null && k !== false).length > 0;
-  const [innerOpen, setInnerOpen] = createSignal(props.defaultOpen ?? false);
+  const [innerOpen, setInnerOpen] = createSignal(untrack(() => props.defaultOpen) ?? false);
   const subOpen = () => props.itemOpen ?? innerOpen();
   const setSubOpen = (next: boolean) => {
     if (props.itemOpen === undefined) setInnerOpen(next);

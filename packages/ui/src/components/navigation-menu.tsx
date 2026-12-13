@@ -1,4 +1,5 @@
 import { NavigationMenu as KNav, useNavigationMenuContext } from "@kobalte/core/navigation-menu";
+import { useMenubarContext } from "@kobalte/core/menubar";
 import type { JSX } from "@solidjs/web";
 import { createEffect, createSignal, omit, untrack } from "solid-js";
 import { ChevronDownIcon } from "../icons";
@@ -20,11 +21,24 @@ import { cn, type KobalteAttrs } from "../lib/utils";
  * outside the triggers' arrow-key loop; move them into it if Kobalte adds top-level link items.
  */
 
+/**
+ * Kobalte 2.1's menus unregister from the menubar (a navigation menu is one) in their cleanup by writing a signal, which
+ * Solid 2 refuses during cleanup: unmounting the bar threw REACTIVE_WRITE_IN_OWNED_SCOPE in dev
+ * and halted the app. Render inside the root: it moves that write to a microtask after cleanup.
+ */
+function DeferMenuUnregister() {
+  const ctx = useMenubarContext();
+  const unregister = ctx.unregisterMenu;
+  ctx.unregisterMenu = (value: string) => queueMicrotask(() => unregister(value));
+  return null;
+}
+
 export function NavigationMenu(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & { orientation?: "horizontal" | "vertical"; skipDelayDuration?: number }) {
   const rest = omit(props, "class", "children");
   const [present, setPresent] = createSignal(false);
   return (
     <KNav data-slot="navigation-menu" forceMount={present()} gutter={6} class={cn("relative flex min-w-max items-center gap-0.5", props.class)} {...rest}>
+      <DeferMenuUnregister />
       {props.children}
       <MenuViewport setPresent={setPresent} />
     </KNav>

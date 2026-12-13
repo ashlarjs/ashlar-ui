@@ -78,11 +78,11 @@ export function Aurora(props: AuroraProps) {
       >
         <For each={colors()}>
           {(color, i) => {
-            const { at } = CLOUDS[i() % CLOUDS.length];
+            const at = () => CLOUDS[i() % CLOUDS.length].at;
             return (
               <div
                 class="absolute rounded-full will-change-transform"
-                style={{ left: `${at[0]}%`, top: `${at[1]}%`, width: "65%", height: "90%", background: `radial-gradient(closest-side, ${color}, transparent)` }}
+                style={{ left: `${at()[0]}%`, top: `${at()[1]}%`, width: "65%", height: "90%", background: `radial-gradient(closest-side, ${color}, transparent)` }}
               />
             );
           }}

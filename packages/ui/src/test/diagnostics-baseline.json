@@ -1,19 +1,10 @@
 {
   "$comment": "Solid diagnostics the docs demos raise today. demos.test.tsx fails on any code not listed for a demo; remove entries as they are fixed, never add to hide a new one.",
   "known": {
-    "action-swap-blur-demo.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "action-swap-roll-demo.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
     "app-shell-demo.tsx": [
       "STRICT_READ_UNTRACKED"
     ],
     "app-shell/collapsed.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "aurora-demo.tsx": [
       "STRICT_READ_UNTRACKED"
     ],
     "color-picker/inline.tsx": [
@@ -24,55 +15,7 @@
     "command-copy-demo.tsx": [
       "EFFECT_RELAY_TEAR"
     ],
-    "endpoint-demo.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "file-tree-demo.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "file-tree/controlled-expanded.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "file-tree/explicit-values.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "file-tree/items.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "file-tree/open-file.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "floating-outline-demo.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "floating-outline/press.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "gantt-demo.tsx": [
-      "UNSTABLE_LIST_IDENTITY"
-    ],
     "input-otp/controlled.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "outline-demo.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "outline/popover.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "outline/tracks.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "outline/variants.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "pinned-list-demo.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "pinned-list/limit.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "popover/controlled.tsx": [
       "STRICT_READ_UNTRACKED"
     ],
     "range-slider-inline-demo.tsx": [
@@ -118,47 +61,32 @@
       "EFFECT_WRITES_OWN_SOURCE",
       "STRICT_READ_UNTRACKED"
     ],
-    "stepper-demo.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
-    "stepper/format.tsx": [
-      "STRICT_READ_UNTRACKED"
-    ],
     "tabs-demo.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "tabs/controlled.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "tabs/disabled.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "tabs/full-width.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "tabs/ghost.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "tabs/icon-only.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "tabs/sizes.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "tabs/underline.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "tabs/vertical.tsx": [
-      "EFFECT_RELAY_TEAR",
-      "STRICT_READ_UNTRACKED"
+      "EFFECT_RELAY_TEAR"
     ],
     "time-picker-demo.tsx": [
       "STRICT_READ_UNTRACKED"
@@ -170,10 +98,5 @@
       "STRICT_READ_UNTRACKED"
     ]
   },
-  "skip": {
-    "code-block/group.tsx": "Throws REACTIVE_WRITE_IN_OWNED_SCOPE on mount",
-    "menubar-demo.tsx": "Throws REACTIVE_WRITE_IN_OWNED_SCOPE on mount (in <Menu>)",
-    "menubar/radio-items.tsx": "Throws REACTIVE_WRITE_IN_OWNED_SCOPE on mount (in <Menu>)",
-    "navigation-menu-demo.tsx": "Throws REACTIVE_WRITE_IN_OWNED_SCOPE on mount (in <Menu>)"
-  }
+  "skip": {}
 }

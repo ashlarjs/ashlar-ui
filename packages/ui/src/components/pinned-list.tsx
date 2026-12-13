@@ -150,7 +150,7 @@ export function PinnedList<T extends { id: string }>(props: PinnedListProps<T>) 
           <Show when={props.pinnedTitle !== null}>{title("title:pinned", `${uid}-pinned`, props.pinnedTitle ?? "Pinned")}</Show>
           <ul class="flex flex-col">
             <For each={pinnedItems()} keyed={(i) => i.id}>
-              {(item) => row(item())}
+              {(item) => <>{row(item())}</>}
             </For>
           </ul>
           <Show when={pinnedItems().length === 0}>
@@ -166,7 +166,7 @@ export function PinnedList<T extends { id: string }>(props: PinnedListProps<T>) 
         </Show>
         <ul class="flex flex-col">
           <For each={restItems()} keyed={(i) => i.id}>
-            {(item) => row(item())}
+            {(item) => <>{row(item())}</>}
           </For>
         </ul>
       </section>

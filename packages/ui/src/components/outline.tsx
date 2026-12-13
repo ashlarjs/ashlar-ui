@@ -1,6 +1,6 @@
 import { Popover as KPopover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
-import { type Accessor, createEffect, createMemo, createSignal, For, omit, onCleanup, onSettled, Show } from "solid-js";
+import { type Accessor, createEffect, createMemo, createSignal, For, omit, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { animate } from "motion";
 import { ArrowUpIcon, ChevronDownIcon } from "../icons";
 import { cn } from "../lib/utils";
@@ -60,8 +60,9 @@ export function createHeadingState(
   trackPosition: Accessor<boolean>,
   root: Accessor<HTMLElement | undefined> = () => undefined,
 ): HeadingState {
-  const [active, setActive] = createSignal<string | undefined>(ids()[0]);
-  const [lastVisible, setLastVisible] = createSignal<string | undefined>(ids()[0]);
+  // Derived writable signals: they start at the first heading, and restart there when the headings change.
+  const [active, setActive] = createSignal<string | undefined>(() => ids()[0]);
+  const [lastVisible, setLastVisible] = createSignal<string | undefined>(() => ids()[0]);
   const [position, setPosition] = createSignal(0);
   // A clicked entry holds while its jump or smooth scroll runs, so the track doesn't march
   // through every section in between (or land on a neighbour the page can't scroll past).
@@ -109,7 +110,7 @@ export function createHeadingState(
         const indexAt = (y: number) => tops.reduce((found, top, i) => (top < y ? i : found), 0);
         let next = indexAt(at);
         // Keep the current section until a heading is clearly past the line.
-        const current = els.findIndex((el) => el.id === active());
+        const current = els.findIndex((el) => el.id === untrack(active));
         if (current >= 0 && next !== current && indexAt(at - HYSTERESIS) <= current && current <= indexAt(at + HYSTERESIS)) next = current;
         setActive(els[next]!.id);
         let shown = next;
@@ -117,7 +118,7 @@ export function createHeadingState(
         setLastVisible(els[Math.max(shown, next)]!.id);
       };
       afterSettle = () => {
-        const id = active();
+        const id = untrack(active);
         const el = id ? document.getElementById(id) : null;
         const top = el ? el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0) : undefined;
         if (top === undefined || top < 0 || top > (box ?? document.documentElement).clientHeight) update();
@@ -242,19 +243,21 @@ export function OutlineList(props: {
     if (indicator) indicator.style.clipPath = `inset(${edges.top}px -2px ${Math.max(0, height - edges.bottom)}px -2px)`;
   };
 
-  const place = () => setTrack(buildTrack(list, props.mode, props.shape, props.state.active(), props.state.lastVisible(), props.state.position()));
+  const inputs = () => [props.mode, props.shape, props.state.active(), props.state.lastVisible(), props.state.position()] as const;
+  /** Rebuilds the track; the effect passes what it tracked, layout callbacks read the inputs now. */
+  const place = (v: ReturnType<typeof inputs> = untrack(inputs)) => setTrack(buildTrack(list, ...v));
 
   onSettled(() => {
     place();
-    const ro = new ResizeObserver(place);
+    const ro = new ResizeObserver(() => place());
     ro.observe(list);
     return () => ro.disconnect();
   });
 
   createEffect(
-    () => [props.mode, props.shape, props.state.active(), props.state.lastVisible(), props.state.position(), props.items] as const,
-    () => {
-      if (list) place();
+    () => (props.items, inputs()),
+    (v) => {
+      if (list) place(v);
     },
   );
 
@@ -269,7 +272,7 @@ export function OutlineList(props: {
       clip(t.height);
       return;
     }
-    anim = animate(edges, { top: to.top, bottom: to.bottom }, { ...(props.mode === "progress" ? SPRING_PROGRESS : SPRING_PANEL), onUpdate: () => clip(t.height) });
+    anim = animate(edges, { top: to.top, bottom: to.bottom }, { ...(untrack(() => props.mode) === "progress" ? SPRING_PROGRESS : SPRING_PANEL), onUpdate: () => clip(t.height) });
   });
 
   return (
@@ -329,16 +332,18 @@ export function OutlineList(props: {
 
 /** Keeps the current entry inside the scroll box, moving it only as far as needed and without animation. */
 export function keepInView(box: Accessor<HTMLElement | undefined>, list: Accessor<HTMLElement | undefined>, active: Accessor<string | undefined>) {
-  createEffect(active, (id) => {
-    const vp = box();
-    const link = list()?.querySelector<HTMLElement>(`[data-outline-id="${CSS.escape(id ?? "")}"]`);
-    if (!vp || !link) return;
-    const pad = 24;
-    const top = link.offsetTop;
-    const bottom = top + link.offsetHeight;
-    if (top - pad < vp.scrollTop) vp.scrollTop = Math.max(0, top - pad);
-    else if (bottom + pad > vp.scrollTop + vp.clientHeight) vp.scrollTop = bottom + pad - vp.clientHeight;
-  });
+  createEffect(
+    () => [active(), box(), list()] as const,
+    ([id, vp, el]) => {
+      const link = el?.querySelector<HTMLElement>(`[data-outline-id="${CSS.escape(id ?? "")}"]`);
+      if (!vp || !link) return;
+      const pad = 24;
+      const top = link.offsetTop;
+      const bottom = top + link.offsetHeight;
+      if (top - pad < vp.scrollTop) vp.scrollTop = Math.max(0, top - pad);
+      else if (bottom + pad > vp.scrollTop + vp.clientHeight) vp.scrollTop = bottom + pad - vp.clientHeight;
+    },
+  );
 }
 
 function scrollToTop(e: MouseEvent) {

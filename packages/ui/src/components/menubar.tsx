@@ -1,4 +1,4 @@
-import { Menubar as KMenubar } from "@kobalte/core/menubar";
+import { Menubar as KMenubar, useMenubarContext } from "@kobalte/core/menubar";
 import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { CheckIcon, ChevronRightIcon } from "../icons";
@@ -14,9 +14,26 @@ import { cn, type KobalteAttrs } from "../lib/utils";
 
 type Div = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>;
 
+/**
+ * Kobalte 2.1's menus unregister from the menubar in their cleanup by writing a signal, which
+ * Solid 2 refuses during cleanup: unmounting the bar threw REACTIVE_WRITE_IN_OWNED_SCOPE in dev
+ * and halted the app. Render inside the root: it moves that write to a microtask after cleanup.
+ */
+function DeferMenuUnregister() {
+  const ctx = useMenubarContext();
+  const unregister = ctx.unregisterMenu;
+  ctx.unregisterMenu = (value: string) => queueMicrotask(() => unregister(value));
+  return null;
+}
+
 export function Menubar(props: Div) {
-  const rest = omit(props, "class");
-  return <KMenubar data-slot="menubar" class={cn("frame-xl frame-p-1 flex h-9 w-fit items-center gap-0.5 bg-card shadow-raised", props.class)} {...rest} />;
+  const rest = omit(props, "class", "children");
+  return (
+    <KMenubar data-slot="menubar" class={cn("frame-xl frame-p-1 flex h-9 w-fit items-center gap-0.5 bg-card shadow-raised", props.class)} {...rest}>
+      <DeferMenuUnregister />
+      {props.children}
+    </KMenubar>
+  );
 }
 
 export const MenubarMenu = KMenubar.Menu;

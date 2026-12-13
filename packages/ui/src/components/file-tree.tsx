@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { children as resolveChildren, createMemo, createSignal, For, omit, onCleanup, Show } from "solid-js";
+import { children as resolveChildren, createMemo, createSignal, For, omit, onCleanup, Show, untrack } from "solid-js";
 import { cva } from "class-variance-authority";
 import { ChevronDownIcon, FileIcon, FolderIcon, FolderOpenIcon } from "../icons";
 import { cn } from "../lib/utils";
@@ -175,8 +175,8 @@ export function FileTree(props: FileTreeProps) {
   );
   const size = () => props.size ?? "default";
   const indent = () => props.indent ?? (size() === "sm" ? 12 : 20);
-  const [innerValue, setInnerValue] = createSignal<string | null>(props.defaultValue ?? null);
-  const [innerExpanded, setInnerExpanded] = createSignal<string[]>(props.defaultExpanded ?? []);
+  const [innerValue, setInnerValue] = createSignal<string | null>(untrack(() => props.defaultValue) ?? null);
+  const [innerExpanded, setInnerExpanded] = createSignal<string[]>(untrack(() => props.defaultExpanded) ?? []);
   const selected = () => (props.value === undefined ? innerValue() : props.value);
   const expandedList = () => props.expanded ?? innerExpanded();
   const open = createMemo(() => new Set(expandedList()));
@@ -187,7 +187,8 @@ export function FileTree(props: FileTreeProps) {
   const byValue = createMemo(() => new Map(rows().map((r) => [r.node.value, r])));
   const values = createMemo(() => rows().map((r) => r.node.value));
 
-  const [focused, setFocused] = createSignal<string | null>(selected());
+  // Follows the selection until the keyboard moves focus elsewhere.
+  const [focused, setFocused] = createSignal<string | null>(() => selected());
   const refs = new Map<string, HTMLDivElement>();
   let typed = { text: "", timer: 0 };
 
