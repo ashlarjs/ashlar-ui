@@ -1,4 +1,4 @@
-import { createMemo, createSignal, flush, onSettled, untrack } from "solid-js";
+import { createMemo, createSignal, flush, onSettled } from "solid-js";
 import {
   Virtualizer,
   elementScroll,
@@ -42,9 +42,11 @@ export function createVirtualizer(options: () => ElementVirtualizerOptions) {
     },
   });
 
-  const instance = new Virtualizer<HTMLElement, HTMLElement>(resolve(untrack(options)));
+  // Built empty: `options` is only read in the memo below, so a count that waits on async rows
+  // suspends the readers of `items()` instead of throwing in the component body.
+  const instance = new Virtualizer<HTMLElement, HTMLElement>(resolve({ count: 0, estimateSize: () => 0, getScrollElement: () => null }));
 
-  // Hand new options to the instance whenever an option signal changes.
+  // Hand the options to the instance, and again whenever an option signal changes.
   const synced = createMemo(() => {
     instance.setOptions(resolve(options()));
     return {};

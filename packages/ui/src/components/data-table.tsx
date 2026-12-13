@@ -308,16 +308,18 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   });
 
   const initialSort = untrack(() => props.defaultSort);
-  const solid = createSolidTable<Features, T>(() => ({
-    features,
-    data: props.data as T[],
-    columns: coreColumns(),
-    getRowId: (row: T, index: number) => props.getRowId(row, index),
-    initialState: {
-      sorting: initialSort ? [{ id: initialSort.key, desc: initialSort.direction === "desc" }] : [],
-      pagination: { pageIndex: 0, pageSize: untrack(() => props.defaultPageSize) ?? 10 },
-    },
-  }));
+  const solid = createSolidTable<Features, T>(
+    () => ({
+      features,
+      columns: coreColumns(),
+      getRowId: (row: T, index: number) => props.getRowId(row, index),
+      initialState: {
+        sorting: initialSort ? [{ id: initialSort.key, desc: initialSort.direction === "desc" }] : [],
+        pagination: { pageIndex: 0, pageSize: untrack(() => props.defaultPageSize) ?? 10 },
+      },
+    }),
+    () => props.data,
+  );
   const table = solid.table;
 
   const sort = createMemo<SortState>(() => {

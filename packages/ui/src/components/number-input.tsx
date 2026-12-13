@@ -1,6 +1,6 @@
 import { NumberField as KNumberField } from "@kobalte/core/number-field";
 import type { JSX } from "@solidjs/web";
-import { Show, createUniqueId, untrack } from "solid-js";
+import { Show, createSignal, createUniqueId } from "solid-js";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { MinusIcon, PlusIcon } from "../icons";
 import { cn } from "../lib/utils";
@@ -62,14 +62,20 @@ export function NumberInput(props: NumberInputProps) {
   // The prefix and unit are read with the value through aria-describedby.
   const describedBy = () =>
     [props.prefix ? `num-${id}-prefix` : "", props.unit ? `num-${id}-unit` : "", control["aria-describedby"] ?? ""].filter(Boolean).join(" ") || undefined;
-  const initial = untrack(() => props.value ?? props.defaultValue);
+  // Derived from the value, so a pending async value suspends instead of being read at mount.
+  // Kobalte gets it controlled: it reads a default once, in its body.
+  const [inner, setInner] = createSignal<number | null | undefined>(() => props.value ?? props.defaultValue);
+  const value = () => (props.value !== undefined ? props.value : inner());
   return (
     <KNumberField
       data-slot="number-input"
       data-size={size()}
-      defaultValue={initial ?? undefined}
-      rawValue={props.value === undefined ? undefined : (props.value ?? Number.NaN)}
-      onRawValueChange={(v: number) => props.onChange?.(Number.isNaN(v) ? null : v)}
+      rawValue={value() ?? Number.NaN}
+      onRawValueChange={(v: number) => {
+        const next = Number.isNaN(v) ? null : v;
+        setInner(next);
+        props.onChange?.(next);
+      }}
       minValue={props.min}
       maxValue={props.max}
       step={props.step ?? 1}

@@ -12,7 +12,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "vitest run"
+    "test": "vitest run && NODE_ENV=production vitest run -c vitest.prod.config.ts"
   },
   "dependencies": {
     "@ashlar-ui/core": "workspace:*",

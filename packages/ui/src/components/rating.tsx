@@ -58,7 +58,7 @@ function Stars(props: RatingStarsProps) {
   const field = useField();
   const max = () => Math.min(50, Math.max(1, props.max ?? 5));
   const label = (v: number) => (props.getValueLabel ? props.getValueLabel(v, max()) : `${v} out of ${max()}`);
-  const [inner, setInner] = createSignal<number | null>(untrack(() => props.value ?? props.defaultValue ?? null));
+  const [inner, setInner] = createSignal<number | null>(() => props.value ?? props.defaultValue ?? null);
   const value = () => (props.value !== undefined ? props.value : inner());
   const set = (v: number | null) => {
     setInner(v);
@@ -144,7 +144,7 @@ function Stars(props: RatingStarsProps) {
 
 function Thumbs(props: RatingThumbsProps) {
   const field = useField();
-  const [inner, setInner] = createSignal<"up" | "down" | null>(untrack(() => props.value ?? props.defaultValue ?? null));
+  const [inner, setInner] = createSignal<"up" | "down" | null>(() => props.value ?? props.defaultValue ?? null);
   const value = () => (props.value !== undefined ? props.value : inner());
   const size = () => props.size ?? "default";
   const item = (v: "up" | "down") => (

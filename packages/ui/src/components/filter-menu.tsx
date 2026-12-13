@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, untrack } from "solid-js";
+import { For, Show, createMemo, createSignal } from "solid-js";
 import { CheckIcon, ChevronDownIcon, XIcon } from "../icons";
 import { itemExitMotion } from "../lib/motion";
 import { removeWithExit } from "../lib/presence";
@@ -41,9 +41,9 @@ export type FilterMenuProps = {
 type Row = { kind: "group"; group: FilterGroup } | { kind: "option"; group: FilterGroup; option: FilterOption };
 
 export function FilterMenu(props: FilterMenuProps) {
-  const [inner, setInner] = createSignal<FilterValue>(untrack(() => props.value ?? props.defaultValue ?? {}));
+  const [inner, setInner] = createSignal<FilterValue>(() => props.value ?? props.defaultValue ?? {});
   const value = () => props.value ?? inner();
-  const [open, setOpen] = createSignal<string[]>(untrack(() => props.defaultOpen ?? (props.groups[0] ? [props.groups[0].id] : [])));
+  const [open, setOpen] = createSignal<string[]>(() => props.defaultOpen ?? (props.groups[0] ? [props.groups[0].id] : []));
   const [active, setActive] = createSignal(0);
   const [announce, setAnnounce] = createSignal("");
   let list!: HTMLDivElement;
