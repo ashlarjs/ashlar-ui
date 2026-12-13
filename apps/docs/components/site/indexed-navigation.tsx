@@ -90,13 +90,18 @@ export default function IndexedNavigation(props: {
           end: () => {
             if (link.href === props.overview) return <span class="ms-auto font-[Inter_Variable,Inter,sans-serif] text-[12px] font-[480] tracking-normal tabular-nums">{props.count}</span>;
             if (link.isPro) return (
-              <span class="ms-auto inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm bg-secondary/70 px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]">
-                <AshlarMark size={10} class="shrink-0 opacity-85" />
-                {props.labels.pro}
+              <span title={props.labels.pro} aria-label={props.labels.pro} class="ms-auto inline-flex shrink-0 items-center text-muted-foreground/75 transition-colors duration-quick group-hover/row:text-foreground">
+                <AshlarMark size={11} />
               </span>
             );
             if (link.isNew) return <parts.SidebarNote>{props.labels.new}</parts.SidebarNote>;
           },
+          badge: link.isPro ? () => (
+            <span class="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm bg-secondary/70 px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]">
+              <AshlarMark size={10} class="shrink-0 opacity-85" />
+              {props.labels.pro}
+            </span>
+          ) : undefined,
         };
       }),
     };
