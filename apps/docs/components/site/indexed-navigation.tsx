@@ -89,26 +89,9 @@ export default function IndexedNavigation(props: {
           end: () => {
             if (link.href === props.overview) return <span class="ms-auto font-[Inter_Variable,Inter,sans-serif] text-[12px] font-[480] tracking-normal tabular-nums">{props.count}</span>;
             if (link.isPro) return (
-              <span
-                class="ms-auto inline-flex h-4 shrink-0 items-center gap-1 rounded-control-sm px-1.5 text-[10px] leading-none font-semibold tracking-[0.04em] [--pro-a:#0f172a] [--pro-b:#475569] [--pro-c:#1e293b] [--pro-bg:rgba(15,23,42,0.05)] [--pro-ring:rgba(15,23,42,0.22)] dark:[--pro-a:#ffffff] dark:[--pro-b:#cbd5e1] dark:[--pro-c:#94a3b8] dark:[--pro-bg:rgba(255,255,255,0.07)] dark:[--pro-ring:rgba(255,255,255,0.22)]"
-                style={{
-                  background: "linear-gradient(135deg, var(--pro-bg), transparent)",
-                  "box-shadow": "inset 0 0 0 1px var(--pro-ring)",
-                }}
-              >
-                <svg aria-hidden="true" viewBox="0 0 10 10" class="size-2 shrink-0" style={{ fill: "var(--pro-a)" }}>
-                  <path d="M5 0.5 L6.2 3.8 L9.5 5 L6.2 6.2 L5 9.5 L3.8 6.2 L0.5 5 L3.8 3.8 Z" />
-                </svg>
-                <span
-                  style={{
-                    "background-image": "linear-gradient(110deg, var(--pro-a), var(--pro-b) 55%, var(--pro-c))",
-                    "-webkit-background-clip": "text",
-                    "background-clip": "text",
-                    color: "transparent",
-                  }}
-                >
-                  {props.labels.pro}
-                </span>
+              <span class="ms-auto inline-flex h-4 shrink-0 items-center gap-1 rounded-[3px] px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[9.5px] leading-none font-medium tracking-[0.1em] text-foreground/80 uppercase shadow-[inset_0_0_0_1px_var(--border-strong)]">
+                <span aria-hidden="true" class="size-[3px] shrink-0 bg-foreground/60" />
+                {props.labels.pro}
               </span>
             );
             if (link.isNew) return <parts.SidebarNote>{props.labels.new}</parts.SidebarNote>;
