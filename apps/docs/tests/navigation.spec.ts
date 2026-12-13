@@ -424,3 +424,20 @@ test("sidebar active highlight width tracks scrolled height and aligns with its 
   expect(Math.abs((startBox.x + startBox.width) - (tickStartBox.x + tickStartBox.width))).toBeLessThan(0.5);
   expect(Math.abs((endBox.x + endBox.width) - (tickEndBox.x + tickEndBox.width))).toBeLessThan(0.5);
 });
+
+test("revisiting a sidebar page serves from in-memory cache without re-fetching", async ({ page }) => {
+  await link(page, "checkbox").evaluate(el => (el as HTMLAnchorElement).click());
+  await checkPage(page, "checkbox");
+  await link(page, "input").evaluate(el => (el as HTMLAnchorElement).click());
+  await checkPage(page, "input");
+
+  let refetched = 0;
+  await page.route("**/docs/checkbox/", async route => {
+    refetched++;
+    await route.continue();
+  });
+  await link(page, "checkbox").evaluate(el => (el as HTMLAnchorElement).click());
+  await checkPage(page, "checkbox");
+  expect(refetched).toBe(0);
+  await expect(page.locator("[data-navigation-progress]")).toHaveCSS("opacity", "0");
+});

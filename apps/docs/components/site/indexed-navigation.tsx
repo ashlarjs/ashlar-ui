@@ -1,5 +1,5 @@
-import { prefetch } from "astro:prefetch";
 import type { JSX } from "@solidjs/web";
+import { warmRoute } from "@/lib/route-cache";
 import { Errored, Show, untrack, createSignal, onSettled, type Component } from "solid-js";
 import {
   BookIcon, BoxIcon, SlidersIcon, PanelRightIcon, GridIcon, NavigationIcon, TypeIcon,
@@ -44,7 +44,7 @@ export default function IndexedNavigation(props: {
     clearTimeout(intent);
     intent = setTimeout(() => {
       preloaded.add(href);
-      prefetch(link.href);
+      warmRoute(link.href);
       const name = href.split("/").filter(Boolean).pop();
       if (name && hasDemo(name) && !loadedDemo(name)) void loadDemo(name).catch(() => {});
     }, 60);
