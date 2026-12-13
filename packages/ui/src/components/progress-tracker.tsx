@@ -77,7 +77,7 @@ export function ProgressTracker(props: ProgressTrackerProps) {
       data-complete={count() === total() ? "" : undefined}
       onPointerDown={() => setPlaying(false)}
       onKeyDown={() => setPlaying(false)}
-      class={cn("w-full max-w-90 frame-2xl frame-p-1.5 bg-muted text-foreground shadow-border dark:bg-surface-sunken", props.class)}
+      class={cn("w-full max-w-90 frame-2xl frame-p-1.5 surface-tray", props.class)}
       {...rest}
     >
       <div class="flex items-baseline justify-between gap-3 px-3 pt-2 pb-2.5">
@@ -91,7 +91,7 @@ export function ProgressTracker(props: ProgressTrackerProps) {
           /{num.format(total())}
         </span>
       </div>
-      <div class="rounded-inner bg-card p-1.5 shadow-raised">
+      <div class="surface-panel p-1.5">
         <div
           role="progressbar"
           aria-label={title()}

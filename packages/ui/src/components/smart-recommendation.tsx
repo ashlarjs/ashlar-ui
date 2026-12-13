@@ -85,10 +85,10 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
           data-slot="smart-recommendation"
           data-accepted={done() ? "" : undefined}
           aria-label={title()}
-          class={cn("@container w-full max-w-120 frame-2xl frame-p-1.5 bg-muted text-foreground shadow-border dark:bg-surface-sunken", props.class)}
+          class={cn("@container w-full max-w-120 frame-2xl frame-p-1.5 surface-tray", props.class)}
           {...rest}
         >
-          <KCollapsible open={open()} onOpenChange={setOpen} forceMount={exiting()} class="rounded-inner bg-card shadow-raised">
+          <KCollapsible open={open()} onOpenChange={setOpen} forceMount={exiting()} class="surface-panel">
             <KCollapsible.Trigger class="group/head flex w-full cursor-pointer items-center gap-2 rounded-inner px-4 py-3 text-start text-ui font-medium outline-none focus-key:focus-border">
               <span class="text-muted-foreground">
                 <SparkIcon />

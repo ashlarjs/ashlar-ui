@@ -20,11 +20,11 @@ export const cardVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-card",
+        default: "surface-card",
         muted: "bg-secondary/75",
         outline: "bg-background border border-border",
         ghost: "bg-transparent",
-        inset: "frame-2xl frame-inset-1 gap-0 rounded-2xl bg-secondary/65 p-1 dark:bg-background/60",
+        inset: "frame-2xl frame-inset-1 gap-0 rounded-2xl surface-tray p-1",
       },
       size: {
         sm: "[--card-spacing:--spacing(3.5)]",
@@ -78,7 +78,7 @@ function part(slot: string, base: string) {
 /** The clean inner surface of an inset Card. */
 export const CardPanel = part(
   "card-panel",
-  "flex flex-col gap-(--card-spacing) overflow-hidden rounded-inner bg-card py-(--card-spacing)",
+  "flex flex-col gap-(--card-spacing) overflow-hidden surface-panel py-(--card-spacing)",
 );
 export const CardHeader = part(
   "card-header",

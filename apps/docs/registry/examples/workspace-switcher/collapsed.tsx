@@ -9,7 +9,7 @@ const workspaces = [
 export default function WorkspaceSwitcherCollapsed() {
   const [value, setValue] = createSignal("northwind");
   return (
-    <div class="w-14 frame-3xl frame-p-2 bg-shell">
+    <div class="w-14 frame-2xl frame-p-2 surface-card">
       <WorkspaceSwitcher workspaces={workspaces} value={value()} onValueChange={setValue} collapsed />
     </div>
   );

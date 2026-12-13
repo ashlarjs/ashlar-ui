@@ -90,19 +90,19 @@ export default function ComponentStudio(props: StudioProps) {
           value={code() && hasSource() ? "code" : "preview"}
           onChange={(value) => setCode(value === "code")}
         >
-          <div class="flex items-center gap-2">
-            <TabsList variant="underline" aria-label={t.preview} class="gap-4 shadow-none">
-              <TabsTab value="preview" class="px-1"><EyeIcon />{t.preview}</TabsTab>
+          <div class="flex items-center justify-between gap-2">
+            <TabsList size="sm" aria-label={t.preview}>
+              <TabsTab value="preview"><EyeIcon />{t.preview}</TabsTab>
               <Show when={hasSource()}>
-                <TabsTab value="code" class="px-1"><CodeIcon />{t.code}</TabsTab>
+                <TabsTab value="code"><CodeIcon />{t.code}</TabsTab>
               </Show>
             </TabsList>
-            <div class="ms-auto flex shrink-0 items-center gap-1">
+            <div class="ms-auto flex shrink-0 items-center gap-1.5">
               <Show when={!code() || !hasSource()}>
                 <SegmentedControl
                   ariaLabel={t.viewport}
                   size="sm"
-                  class="shrink-0 bg-transparent @max-lg:hidden [&_button]:px-2"
+                  class="shrink-0 @max-lg:hidden [&_button]:px-2"
                   value={viewport()}
                   onChange={setViewport}
                   options={[
@@ -193,25 +193,33 @@ export default function ComponentStudio(props: StudioProps) {
  */
 function ExampleList(props: { entries: StudioEntry[]; active: string; select: (key: string) => void; label: string }) {
   return (
-    <div data-example-list class="flex flex-col gap-2">
-      <h3 class="px-3 text-ui-sm font-medium text-muted-foreground">
-        {props.label} <span class="ms-1 tabular-nums text-fg-tertiary">{props.entries.length}</span>
-      </h3>
-      <ul class="grid gap-1 @2xl:grid-cols-2">
+    <div data-example-list class="flex flex-col gap-2.5">
+      <div class="flex items-center gap-2 px-1">
+        <h3 class="text-ui-sm font-medium text-muted-foreground">{props.label}</h3>
+        <span class="rounded-full bg-secondary px-2 py-0.5 font-mono text-ui-2xs tabular-nums text-muted-foreground">
+          {props.entries.length}
+        </span>
+      </div>
+      <ul class="grid gap-2 @2xl:grid-cols-2">
         <For each={props.entries}>
           {(item) => (
             <li class="flex">
-              <Button variant="ghost"
+              <Button
+                variant="ghost"
                 data-focus="self"
                 aria-pressed={props.active === item.key ? "true" : "false"}
                 onClick={() => props.select(item.key)}
-                class="group h-auto w-full min-w-0 flex-col items-start gap-0.5 rounded-xl py-2.5 text-start font-normal whitespace-normal hover:bg-fill-hover focus-key:bg-focus-highlight aria-pressed:bg-fill-active pointer-coarse:py-3"
+                class="group h-auto w-full min-w-0 flex-col items-start gap-1 rounded-2xl bg-shell/65 px-4 py-3 text-start font-normal whitespace-normal transition-colors duration-quick hover:bg-shell focus-key:bg-focus-highlight aria-pressed:bg-secondary dark:bg-shell/75 dark:hover:bg-card/70 dark:aria-pressed:bg-card pointer-coarse:py-3.5"
               >
-                <span class="text-ui font-medium text-muted-foreground group-hover:text-foreground group-[:focus-visible:not([data-pointer-focus])]:text-foreground group-[:focus-visible:not([data-pointer-focus])]:focus-underline group-aria-pressed:text-foreground">
+                <span class="flex items-center gap-2 text-ui font-medium text-muted-foreground group-hover:text-foreground group-[:focus-visible:not([data-pointer-focus])]:text-foreground group-[:focus-visible:not([data-pointer-focus])]:focus-underline group-aria-pressed:text-foreground">
+                  <span
+                    aria-hidden="true"
+                    class="size-1.5 shrink-0 rounded-full bg-foreground/20 transition-colors group-aria-pressed:bg-foreground"
+                  />
                   {item.title}
                 </span>
                 <Show when={item.description}>
-                  <span class="line-clamp-2 text-ui-sm text-muted-foreground" innerHTML={item.description} />
+                  <span class="line-clamp-2 ps-3.5 text-ui-sm text-muted-foreground" innerHTML={item.description} />
                 </Show>
               </Button>
             </li>

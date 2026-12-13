@@ -177,27 +177,37 @@ const toc = doc
                   {part.extends && <span class="text-ui-sm text-muted-foreground">{t.extends} <code class="font-mono">{part.extends}</code></span>}
                 </div>
                 {part.description && <p class="text-ui text-muted-foreground" set:html={inline(part.description, locale)} />}
-                <div class="overflow-x-auto rounded-xl bg-shell">
-                  <table class="w-full text-ui">
-                    <thead>
-                      <tr class="border-b border-border text-ui-sm text-muted-foreground">
-                        <th class="px-4 py-2 text-start font-medium">{t.prop}</th>
-                        <th class="px-4 py-2 text-start font-medium">{t.type}</th>
-                        <th class="px-4 py-2 text-start font-medium">{t.default}</th>
-                        <th class="px-4 py-2 text-start font-medium">{t.description}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {part.props.map((p) => (
-                        <tr class="border-b border-border-subtle align-top last:border-0">
-                          <td class="px-4 py-2.5 whitespace-nowrap"><code class="font-mono text-ui-sm font-medium">{p.name}{p.required ? "" : "?"}</code></td>
-                          <td class="max-w-56 px-4 py-2.5"><code class="font-mono text-ui-sm break-words text-muted-foreground">{p.type}</code></td>
-                          <td class="px-4 py-2.5 whitespace-nowrap"><code class="font-mono text-ui-sm text-muted-foreground">{p.default ?? "–"}</code></td>
-                          <td class="min-w-56 px-4 py-2.5 text-ui-sm text-muted-foreground" set:html={inline(p.description, locale)} />
+                <div class="overflow-x-auto frame-2xl frame-p-1.5 bg-shell">
+                  <div class="overflow-hidden surface-panel">
+                    <table class="w-full text-ui">
+                      <thead>
+                        <tr class="bg-secondary/45 text-ui-xs font-medium tracking-wide text-muted-foreground">
+                          <th class="px-4 py-2.5 text-start font-medium">{t.prop}</th>
+                          <th class="px-4 py-2.5 text-start font-medium">{t.type}</th>
+                          <th class="px-4 py-2.5 text-start font-medium">{t.default}</th>
+                          <th class="px-4 py-2.5 text-start font-medium">{t.description}</th>
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody class="divide-y divide-border-subtle">
+                        {part.props.map((p) => (
+                          <tr class="align-top transition-colors hover:bg-secondary/35">
+                            <td class="px-4 py-3 whitespace-nowrap">
+                              <code class="rounded-md bg-secondary/75 px-1.5 py-0.5 font-mono text-ui-xs font-medium text-foreground">
+                                {p.name}{p.required ? "" : "?"}
+                              </code>
+                            </td>
+                            <td class="max-w-56 px-4 py-3">
+                              <code class="font-mono text-ui-xs break-words text-muted-foreground">{p.type}</code>
+                            </td>
+                            <td class="px-4 py-3 whitespace-nowrap">
+                              <code class="font-mono text-ui-xs text-muted-foreground">{p.default ?? "–"}</code>
+                            </td>
+                            <td class="min-w-56 px-4 py-3 text-ui-sm text-muted-foreground" set:html={inline(p.description, locale)} />
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
                 {part.dataAttributes && (
                   <ul class="flex flex-col gap-1 text-ui-sm text-muted-foreground">
@@ -214,25 +224,34 @@ const toc = doc
             <h2 class="text-xl font-semibold tracking-tight">{t.accessibility}</h2>
             {doc.accessibility && <ul class="flex flex-col gap-2 text-ui text-muted-foreground">{doc.accessibility.map((l) => <li class="flex gap-2"><span class="text-fg-tertiary">–</span><span set:html={inline(l, locale)} /></li>)}</ul>}
             {doc.keyboard && (
-              <div class="overflow-x-auto rounded-xl bg-shell">
-                <table class="w-full text-ui">
-                  <thead>
-                    <tr class="border-b border-border text-ui-sm text-muted-foreground">
-                      <th class="w-48 px-4 py-2 text-start font-medium">{t.keys}</th>
-                      <th class="px-4 py-2 text-start font-medium">{t.action}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {doc.keyboard.map((k) => (
-                      <tr class="border-b border-border-subtle align-top last:border-0">
-                        <td class="px-4 py-2.5 whitespace-nowrap">
-                          {k.keys.split(" + ").map((key, i) => <>{i > 0 && <span class="mx-1 text-fg-tertiary">+</span>}<kbd class="rounded-[4px] border border-border bg-secondary px-1.5 py-0.5 font-mono text-ui-xs">{key}</kbd></>)}
-                        </td>
-                        <td class="px-4 py-2.5 text-ui-sm text-muted-foreground" set:html={inline(k.action, locale)} />
+              <div class="overflow-x-auto frame-2xl frame-p-1.5 bg-shell">
+                <div class="overflow-hidden surface-panel">
+                  <table class="w-full text-ui">
+                    <thead>
+                      <tr class="bg-secondary/45 text-ui-xs font-medium tracking-wide text-muted-foreground">
+                        <th class="w-48 px-4 py-2.5 text-start font-medium">{t.keys}</th>
+                        <th class="px-4 py-2.5 text-start font-medium">{t.action}</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody class="divide-y divide-border-subtle">
+                      {doc.keyboard.map((k) => (
+                        <tr class="align-top transition-colors hover:bg-secondary/35">
+                          <td class="px-4 py-3 whitespace-nowrap">
+                            {k.keys.split(" + ").map((key, i) => (
+                              <>
+                                {i > 0 && <span class="mx-1.5 text-fg-tertiary">+</span>}
+                                <kbd class="inline-flex h-5.5 min-w-5.5 items-center justify-center surface-kbd px-1.5 font-mono text-ui-xs font-medium">
+                                  {key}
+                                </kbd>
+                              </>
+                            ))}
+                          </td>
+                          <td class="px-4 py-3 text-ui-sm text-muted-foreground" set:html={inline(k.action, locale)} />
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             )}
           </section>
@@ -243,9 +262,9 @@ const toc = doc
             <h2 class="text-xl font-semibold tracking-tight">{t.notes}</h2>
             <div class="grid gap-3 sm:grid-cols-2">
               {doc.notes.map((n) => (
-                <div class="flex flex-col gap-1.5 rounded-xl bg-shell px-4 py-3.5">
-                  <h3 class="text-ui font-medium">{n.title}</h3>
-                  <p class="text-ui text-muted-foreground" set:html={inline(n.body, locale)} />
+                <div class="flex flex-col gap-1.5 rounded-2xl bg-shell p-5 dark:bg-card/80">
+                  <h3 class="text-ui font-semibold">{n.title}</h3>
+                  <p class="text-ui-sm leading-relaxed text-muted-foreground" set:html={inline(n.body, locale)} />
                 </div>
               ))}
             </div>

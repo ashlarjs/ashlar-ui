@@ -1012,6 +1012,33 @@ html[data-accent="violet"].dark {
   --frame-inner-2: max(calc(var(--frame-r) - var(--frame-p) - var(--frame-b)), 0px);
 }
 
+/* ───────────── Semantic surfaces: borderless-first single source of truth ───────────── */
+@utility surface-card {
+  border-radius: var(--radius-2xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+@utility surface-tray {
+  background-color: color-mix(in oklab, var(--secondary) 65%, transparent);
+  color: var(--foreground);
+  &:where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--background) 60%, transparent);
+  }
+}
+
+@utility surface-panel {
+  border-radius: var(--frame-inner-1, var(--radius-xl));
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+@utility surface-kbd {
+  border-radius: var(--radius-md);
+  background-color: var(--secondary);
+  color: var(--foreground);
+}
+
 /* Dual-theme syntax highlighting (defaultColor: false). */
 .shiki,
 .shiki span {

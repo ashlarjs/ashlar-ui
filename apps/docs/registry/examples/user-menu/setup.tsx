@@ -8,7 +8,7 @@ const steps = ["Add a photo", "Verify your email", "Invite a teammate", "Connect
 export default function UserMenuSetup() {
   const [done, setDone] = createSignal(1);
   return (
-    <div class="w-60 frame-3xl frame-p-2 bg-shell">
+    <div class="w-64 frame-2xl frame-p-2 surface-card">
       <UserMenu
         name="Dana Chen"
         email="dana@northwind.dev"
