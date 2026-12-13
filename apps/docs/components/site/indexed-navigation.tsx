@@ -11,7 +11,7 @@ import type { NavCategory } from "@/lib/nav";
 
 const pro = import.meta.glob<{
   SidebarIndex: Component<Record<string, unknown>>;
-  SidebarNote: Component<{ children: JSX.Element }>;
+  SidebarNote: Component<{ children: JSX.Element; class?: string }>;
 }>("@ashlar-pro/src/components/sidebar-index.tsx", { eager: true });
 const parts = Object.values(pro)[0];
 export const hasSidebarIndex = !!parts;
@@ -101,7 +101,12 @@ export default function IndexedNavigation(props: {
               <AshlarMark size={10} class="shrink-0 opacity-85" />
               {props.labels.pro}
             </span>
-          ) : undefined,
+          ) : link.isNew ? () => <parts.SidebarNote class="ms-0">{props.labels.new}</parts.SidebarNote> : undefined,
+          previewClass: link.isPro
+            ? "border-foreground/30 ring-1 ring-inset ring-foreground/10 dark:border-foreground/28 dark:ring-foreground/12"
+            : link.isNew
+              ? "border-violet-500/35 ring-1 ring-inset ring-violet-500/15 dark:border-violet-400/35 dark:ring-violet-400/15"
+              : undefined,
         };
       }),
     };
