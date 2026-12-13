@@ -71,14 +71,13 @@ export default function ComponentsMenu(props: {
           badge: e.pro
             ? () => (
                 <span
-                  class="ms-auto inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal [--pro:oklch(0.50_0.19_285)] [--pro-fg:oklch(0.45_0.19_285)] dark:[--pro:oklch(0.72_0.19_290)] dark:[--pro-fg:oklch(0.84_0.12_290)]"
+                  class="ms-auto inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal text-primary-text"
                   style={{
-                    color: "var(--pro-fg)",
-                    background: "color-mix(in oklab, var(--pro) 11%, transparent)",
-                    "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--pro) 28%, transparent)",
+                    background: "color-mix(in oklab, var(--primary) 11%, transparent)",
+                    "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent)",
                   }}
                 >
-                  <AshlarMark size={10} class="shrink-0" style={{ color: "var(--pro)" }} />
+                  <AshlarMark size={10} class="shrink-0" />
                   {props.proBadge}
                 </span>
               )
@@ -86,7 +85,7 @@ export default function ComponentsMenu(props: {
               ? () => <SidebarNote>{props.newBadge}</SidebarNote>
               : undefined,
           previewOverlay: e.pro
-            ? () => <BorderBeam duration={8} length={90} width={1} color="oklch(0.72 0.19 290)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
+            ? () => <BorderBeam duration={8} length={90} width={1} color="var(--primary)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
             : e.isNew
               ? () => <BorderBeam duration={6} length={80} width={1} color="color-mix(in oklab, var(--foreground) 55%, transparent)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
               : undefined,

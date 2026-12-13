@@ -94,8 +94,7 @@ export default function IndexedNavigation(props: {
               <span
                 title={props.labels.pro}
                 aria-label={props.labels.pro}
-                class="ms-auto inline-flex shrink-0 items-center opacity-75 transition-opacity duration-quick group-hover/row:opacity-100 [--pro:oklch(0.50_0.19_285)] dark:[--pro:oklch(0.75_0.16_290)]"
-                style={{ color: "var(--pro)" }}
+                class="ms-auto inline-flex shrink-0 items-center text-primary-text opacity-80 transition-opacity duration-quick group-hover/row:opacity-100"
               >
                 <AshlarMark size={11} />
               </span>
@@ -104,20 +103,19 @@ export default function IndexedNavigation(props: {
           },
           badge: link.isPro ? () => (
             <span
-              class="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal [--pro:oklch(0.50_0.19_285)] [--pro-fg:oklch(0.45_0.19_285)] dark:[--pro:oklch(0.72_0.19_290)] dark:[--pro-fg:oklch(0.84_0.12_290)]"
+              class="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal text-primary-text"
               style={{
-                color: "var(--pro-fg)",
-                background: "color-mix(in oklab, var(--pro) 11%, transparent)",
-                "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--pro) 28%, transparent)",
+                background: "color-mix(in oklab, var(--primary) 11%, transparent)",
+                "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--primary) 28%, transparent)",
               }}
             >
-              <AshlarMark size={10} class="shrink-0" style={{ color: "var(--pro)" }} />
+              <AshlarMark size={10} class="shrink-0" />
               {props.labels.pro}
             </span>
           ) : link.isNew ? () => <parts.SidebarNote class="ms-0">{props.labels.new}</parts.SidebarNote> : undefined,
           previewClass: undefined,
           previewOverlay: link.isPro
-            ? () => <BorderBeam duration={8} length={90} width={1} color="oklch(0.72 0.19 290)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
+            ? () => <BorderBeam duration={8} length={90} width={1} color="var(--primary)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
             : link.isNew
               ? () => <BorderBeam duration={6} length={80} width={1} color="color-mix(in oklab, var(--foreground) 55%, transparent)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
               : undefined,
