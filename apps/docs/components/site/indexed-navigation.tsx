@@ -5,6 +5,7 @@ import {
   BookIcon, BoxIcon, SlidersIcon, PanelRightIcon, GridIcon, NavigationIcon, TypeIcon,
   PlayIcon, SparklesIcon, TableIcon, ChartIcon, BotIcon, FolderIcon, FileTextIcon,
 } from "@ashlar-ui/ui/icons";
+import { BorderBeam } from "@ashlar-ui/ui/components/border-beam";
 import { hasDemo, loadedDemo, loadDemo } from "@/components/docs/demos";
 import { AshlarMark } from "@/components/site/logo";
 import type { NavCategory } from "@/lib/nav";
@@ -102,10 +103,11 @@ export default function IndexedNavigation(props: {
               {props.labels.pro}
             </span>
           ) : link.isNew ? () => <parts.SidebarNote class="ms-0">{props.labels.new}</parts.SidebarNote> : undefined,
-          previewClass: link.isPro
-            ? "relative overflow-hidden ring-1 ring-inset ring-foreground/15 before:content-[''] before:pointer-events-none before:absolute before:inset-x-6 before:top-0 before:z-10 before:h-px before:bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--foreground)_55%,transparent),transparent)]"
+          previewClass: undefined,
+          previewOverlay: link.isPro
+            ? () => <BorderBeam duration={8} length={90} width={1} color="color-mix(in oklab, var(--foreground) 55%, transparent)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
             : link.isNew
-              ? "relative overflow-hidden before:content-[''] before:pointer-events-none before:absolute before:inset-x-6 before:top-0 before:z-10 before:h-px before:bg-[linear-gradient(90deg,transparent,rgba(56,189,248,0.8)_28%,rgba(167,139,250,0.95)_52%,rgba(244,114,182,0.8)_76%,transparent)] after:content-[''] after:pointer-events-none after:absolute after:inset-x-12 after:-top-2 after:h-5 after:rounded-full after:bg-violet-500/18 after:blur-md"
+              ? () => <BorderBeam duration={6} length={80} width={1} color="oklch(0.72 0.19 290)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
               : undefined,
         };
       }),
