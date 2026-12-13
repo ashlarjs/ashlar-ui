@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import registry from "../../../../../packages/registry/registry.json";
+import { installTarget } from "@/lib/install-target";
 import { readSource, workspaceImports } from "@/lib/source";
 
 /**
@@ -40,6 +41,7 @@ export const GET: APIRoute = ({ params }) => {
     registryDependencies: (("registryDependencies" in item ? item.registryDependencies : undefined) ?? []).map((d) => `${base}/r/${d}.json`),
     files: (item.files as File[]).map((f) => ({
       ...f,
+      ...(f.target && { target: installTarget(f.target) }),
       path: f.path.replace(/^packages\/(ui|core)\/src\//, "").replace(/^packages\/tokens\//, ""),
       content: rewriteFile(f, readSource(f.path)),
     })),
