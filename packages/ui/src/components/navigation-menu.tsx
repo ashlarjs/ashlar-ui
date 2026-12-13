@@ -1,6 +1,6 @@
 import { NavigationMenu as KNav, useNavigationMenuContext } from "@kobalte/core/navigation-menu";
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, omit } from "solid-js";
+import { createEffect, createSignal, omit, untrack } from "solid-js";
 import { ChevronDownIcon } from "../icons";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
@@ -36,18 +36,17 @@ export function NavigationMenu(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivEle
 function MenuViewport(props: { setPresent: (value: boolean) => void }) {
   const menu = useNavigationMenuContext();
   const open = () => menu.dataset()["data-expanded"] !== undefined;
-  createEffect(open, (expanded) => {
+  createEffect(() => ({ expanded: open(), viewport: menu.viewportRef() }), ({ expanded, viewport }) => {
     if (expanded) {
       props.setPresent(true);
       return;
     }
-    const viewport = menu.viewportRef();
     if (!viewport) return;
     let cancelled = false;
     const frame = requestAnimationFrame(async () => {
       const animations = viewport.getAnimations().filter((a) => "animationName" in a);
       await Promise.allSettled(animations.map((a) => a.finished));
-      if (!cancelled && !open()) props.setPresent(false);
+      if (!cancelled && !untrack(open)) props.setPresent(false);
     });
     return () => {
       cancelled = true;

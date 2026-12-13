@@ -1,6 +1,6 @@
 import { Tabs as KTabs, useTabsContext } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
-import { createContext, createEffect, omit, onSettled, useContext } from "solid-js";
+import { createContext, createEffect, omit, onSettled, untrack, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { createIndicatorMotion } from "../lib/motion";
@@ -154,13 +154,13 @@ function TabsIndicator(props: { variant: TabsVariant }) {
   function target(tab: HTMLElement) {
     const box = { x: tab.offsetLeft, y: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight };
     if (props.variant !== "underline") return box;
-    return ctx.orientation() === "vertical"
+    return untrack(ctx.orientation) === "vertical"
       ? { x: 0, y: box.y, width: 2, height: box.height }
       : { x: box.x, y: box.y + box.height - 2, width: box.width, height: 2 };
   }
 
-  function place(animated: boolean) {
-    const tab = ctx.selectedTab();
+  /** The effect passes the tab it tracked; layout callbacks read the current one untracked. */
+  function place(animated: boolean, tab = untrack(ctx.selectedTab)) {
     if (el) move(el, tab ? target(tab) : null, animated);
   }
 
@@ -178,8 +178,8 @@ function TabsIndicator(props: { variant: TabsVariant }) {
 
   createEffect(
     () => ctx.selectedTab(),
-    () => {
-      place(true);
+    (tab) => {
+      place(true, tab);
     },
   );
 
