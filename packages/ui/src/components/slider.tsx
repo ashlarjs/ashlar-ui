@@ -1,16 +1,16 @@
-import { Slider as KSlider } from "@kobalte/core/slider";
-import { For, Show, createMemo, createSignal, untrack } from "solid-js";
+import { Slider as KSlider, useSliderContext } from "@kobalte/core/slider";
+import { For, Show, createEffect, createMemo, createSignal, untrack } from "solid-js";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { cn } from "../lib/utils";
 import { useField } from "./field";
 
 export type SliderSize = "sm" | "default" | "lg";
 
-// Thumb 16 / 20 / 24px on a 6 / 8 / 10px track.
-const sliderSizes: Record<SliderSize, { control: [string, string]; track: [string, string]; thumb: string }> = {
-  sm: { control: ["h-4 w-full", "h-full w-4 flex-col justify-center"], track: ["h-1.5 w-full", "h-full w-1.5"], thumb: "size-4" },
-  default: { control: ["h-5 w-full", "h-full w-5 flex-col justify-center"], track: ["h-2 w-full", "h-full w-2"], thumb: "size-5" },
-  lg: { control: ["h-6 w-full", "h-full w-6 flex-col justify-center"], track: ["h-2.5 w-full", "h-full w-2.5"], thumb: "size-6" },
+// Keep the painted rail independent of the larger pointer target.
+const sliderSizes: Record<SliderSize, { control: [string, string]; track: [string, string]; thumb: string; bar: [string, string] }> = {
+  sm: { control: ["h-7 w-full", "h-full w-7 flex-col justify-center"], track: ["h-1 w-full", "h-full w-1"], thumb: "size-4", bar: ["h-4.5 w-1.5", "h-1.5 w-4.5"] },
+  default: { control: ["h-8 w-full", "h-full w-8 flex-col justify-center"], track: ["h-1.5 w-full", "h-full w-1.5"], thumb: "size-5", bar: ["h-6 w-1.5", "h-1.5 w-6"] },
+  lg: { control: ["h-9 w-full", "h-full w-9 flex-col justify-center"], track: ["h-2 w-full", "h-full w-2"], thumb: "size-6", bar: ["h-7 w-1.5", "h-1.5 w-7"] },
 };
 
 // `contained`: a pill 24 / 32 / 40px tall with the thumb inside it, 3px from the edge. The Kobalte track is inset by
@@ -49,6 +49,8 @@ export type SliderProps<V extends number | number[] = number | number[]> = {
   size?: ControlSize;
   /** `default`: a thin track under a raised thumb. `contained`: a thick track with the thumb inside it. */
   variant?: "default" | "contained";
+  /** Draw a narrow grip for precise positioning, or a round knob. */
+  thumbShape?: "round" | "bar";
   class?: string;
   "aria-label"?: string;
   "aria-labelledby"?: string;
@@ -56,9 +58,11 @@ export type SliderProps<V extends number | number[] = number | number[]> = {
 
 const toArray = (v: number | number[] | undefined, min: number) => (v === undefined ? [min] : typeof v === "number" ? [v] : v);
 
-/** Slider with an inset well track, a primary fill and a raised thumb. Pass an array for a range. */
+/** Slider with a primary fill and independently sized grips. Pass an array for a range. */
 export function Slider<V extends number | number[]>(props: SliderProps<V>) {
   const field = useField();
+  // Kobalte calls focus() at the end of a pointer drag, which can match :focus-visible.
+  const [pointerFocus, setPointerFocus] = createSignal(false);
   const inherited = useControlSize<ControlSize>(() => props.size);
   const size = (): SliderSize => (inherited() === "xs" ? "sm" : (inherited() as SliderSize));
   const min = () => props.min ?? 0;
@@ -69,6 +73,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
   const values = () => (props.value !== undefined ? toArray(props.value, min()) : inner());
   const out = (v: number[]) => (range ? v : v[0]) as V;
   const contained = () => props.variant === "contained";
+  const bar = () => props.thumbShape === "bar";
   const dims = () => sliderSizes[size()];
   const box = () => containedSizes[size()];
   const axis = () => (vertical() ? 1 : 0);
@@ -80,9 +85,10 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
 
   const ticks = createMemo(() => {
     if (!props.ticks) return [];
-    const count = typeof props.ticks === "number" ? props.ticks : Math.floor(span() / step()) + 1;
+    const stepped = props.ticks === true;
+    const count = typeof props.ticks === "number" ? Math.floor(props.ticks) : Math.floor(span() / step() + 1e-9) + 1;
     if (count < 2 || count > 101) return [];
-    return Array.from({ length: count }, (_, i) => min() + (span() * i) / (count - 1));
+    return Array.from({ length: count }, (_, i) => min() + (stepped ? step() * i : (span() * i) / (count - 1)));
   });
 
   return (
@@ -117,7 +123,16 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
       >
         <KSlider.Track
           data-slot="slider-track"
-          class={cn("relative", contained() ? cn("isolate", box().track[axis()]) : cn("rounded-control-sm bg-muted shadow-well", dims().track[axis()]))}
+          onPointerDown={() => setPointerFocus(true)}
+          class={cn(
+            "relative rounded-full bg-foreground/15 data-disabled:pointer-events-none",
+            // The pseudo-element forwards presses near the thin line to the track.
+            contained() ? cn("isolate bg-transparent", box().track[axis()]) : cn(
+              "before:absolute before:inset-0",
+              vertical() ? "before:-inset-x-3 pointer-coarse:before:-inset-x-5 pointer-coarse:before:-inset-y-2" : "before:-inset-y-3 pointer-coarse:before:-inset-y-5 pointer-coarse:before:-inset-x-2",
+              dims().track[axis()],
+            ),
+          )}
         >
           <Show when={contained()}>
             {/* The pill itself; inside the track so a press on its ends still moves the thumb. */}
@@ -126,12 +141,12 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
           <KSlider.Fill
             data-slot="slider-indicator"
             class={cn(
-              "absolute",
+              "pointer-events-none absolute",
               vertical() ? "inset-x-0" : "inset-y-0",
               contained()
                 ? // Dark mode mixes the primary toward the well so the light thumb still stands out on a neutral (white) primary.
                   cn("rounded-full bg-primary dark:bg-[color-mix(in_oklab,var(--primary)_55%,var(--muted))]", box().out[axis()])
-                : "rounded-control-sm bg-primary",
+                : "rounded-full bg-primary",
             )}
           />
           <For each={ticks()}>
@@ -143,10 +158,12 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
                   aria-hidden="true"
                   data-slot="slider-tick"
                   data-active={active() ? "" : undefined}
+                  data-value={tick}
                   style={{ [vertical() ? "bottom" : "inset-inline-start"]: `${pct()}%` }}
                   class={cn(
-                    "pointer-events-none absolute rounded-full transition-colors duration-instant",
-                    contained() ? "size-1 bg-foreground/25 data-active:bg-card/60 dark:data-active:bg-foreground/55" : "size-1 bg-foreground/20 data-active:bg-primary-foreground/70",
+                    "pointer-events-none absolute rounded-full",
+                    !contained() && (tick === min() || tick === max()) && "invisible",
+                    contained() ? "size-1 bg-foreground/25 data-active:bg-card/60 dark:data-active:bg-foreground/55" : "size-0.75 bg-foreground/40 data-active:bg-primary-foreground/80",
                     vertical() ? "left-1/2 -translate-x-1/2 translate-y-1/2" : "top-1/2 -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2",
                   )}
                 />
@@ -155,38 +172,80 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
           </For>
           {/* By position, not by value: keyed by value, every move rebuilt the thumb and Kobalte lost the drag. */}
           <For each={values()} keyed={false}>
-            {(_, index) => (
-              <KSlider.Thumb
-                data-slot="slider-thumb"
-                aria-label={props.getThumbLabel?.(index)}
-                class={cn(
-                  // The primitive centres the thumb along the track; this centres it across.
-                  "group/thumb block rounded-full outline-none",
-                  contained() ? "bg-card shadow-surface dark:bg-foreground" : "bg-card shadow-raised",
-                  vertical() ? "left-1/2 -translate-x-1/2" : "top-1/2 -translate-y-1/2",
-                  contained() ? box().thumb : dims().thumb,
-                  "transition-[box-shadow,scale] duration-instant ease-ash hover:scale-105 active:scale-110 has-focus-visible:ring-2 has-focus-visible:ring-ring motion-reduce:transition-none motion-reduce:scale-100",
-                )}
-              >
-                <KSlider.Input />
-                <Show when={props.showValue}>
+            {(_, index) => {
+              const { state } = useSliderContext();
+              let grip!: HTMLSpanElement;
+              // Give discrete stops a short recoil without delaying the actual pointer position.
+              let last = values()[index];
+              createEffect(() => values()[index], (value) => {
+                const changed = last !== value;
+                last = value;
+                if (!changed || !props.ticks || step() / span() < 0.04 || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+                const recoil = vertical() ? "scale(1.16, .88)" : "scale(.88, 1.16)";
+                const a = grip.animate([{ transform: recoil }, { transform: "scale(.98)" }, { transform: "none" }], {
+                  duration: 240, easing: "cubic-bezier(.22, 1, .36, 1)",
+                });
+                return () => a.cancel();
+              });
+              const label = () => props.getThumbLabel?.(index);
+              const text = () => format(values()[index] ?? min());
+              return (
+                <KSlider.Thumb
+                  data-slot="slider-thumb"
+                  onPointerDown={() => setPointerFocus(true)}
+                  onKeyDown={() => setPointerFocus(false)}
+                  onBlur={() => setPointerFocus(false)}
+                  data-pointer-focus={pointerFocus() ? "" : undefined}
+                  data-dragging={state.isThumbDragging(index) ? "" : undefined}
+                  data-shape={bar() ? "bar" : "round"}
+                  aria-label={label() ?? props["aria-label"]}
+                  aria-labelledby={label() ? undefined : props["aria-labelledby"] ?? field?.labelId}
+                  aria-valuemin={state.getThumbMinValue(index)}
+                  aria-valuemax={state.getThumbMaxValue(index)}
+                  aria-valuetext={props.formatValue ? text() : state.getThumbValueLabel(index)}
+                  class={cn(
+                    "group/thumb grid cursor-grab place-items-center rounded-full outline-none focus-visible:z-10 data-dragging:z-10 data-dragging:cursor-grabbing data-disabled:pointer-events-none",
+                    vertical() ? "left-1/2 -translate-x-1/2" : "top-1/2 -translate-y-1/2",
+                    // On touch, let the full rail own single-value drags. Browser hit correction
+                    // otherwise redirects nearby taps onto the grip and discards the new value.
+                    !range && !contained() && "pointer-coarse:pointer-events-none",
+                    contained() ? box().thumb : vertical() ? "size-7 pointer-coarse:w-11" : "size-7 pointer-coarse:h-11",
+                  )}
+                >
+                  <KSlider.Input aria-hidden="true" />
                   <span
-                    data-slot="slider-value"
                     aria-hidden="true"
+                    ref={grip}
+                    data-slot="slider-grip"
                     class={cn(
-                      "pointer-events-none absolute rounded-md bg-popover px-2 py-0.5 text-ui-sm font-medium whitespace-nowrap text-popover-foreground tabular-nums shadow-surface",
-                      "transition-[opacity,scale] duration-standard ease-ash motion-reduce:transition-none",
-                      vertical() ? "top-1/2 left-full ml-2 origin-left -translate-y-1/2" : "bottom-full left-1/2 mb-2 origin-bottom -translate-x-1/2",
-                      props.showValue === "always"
-                        ? "opacity-100"
-                        : "scale-75 opacity-0 group-hover/thumb:scale-100 group-hover/thumb:opacity-100 group-has-focus-visible/thumb:scale-100 group-has-focus-visible/thumb:opacity-100 group-active/thumb:scale-100 group-active/thumb:opacity-100",
+                      "pointer-events-none rounded-full outline-offset-3 outline-ring group-[:focus-visible:not([data-pointer-focus])]/thumb:outline-2",
+                      "motion-safe:transition-transform motion-safe:duration-quick motion-safe:ease-ash motion-safe:group-hover/thumb:scale-105",
+                      bar()
+                        ? cn("bg-foreground shadow-[0_0_0_2.5px_var(--background)]", dims().bar[axis()],
+                          vertical() ? "motion-safe:group-data-dragging/thumb:scale-x-125" : "motion-safe:group-data-dragging/thumb:scale-y-125")
+                        : cn("bg-card shadow-surface dark:bg-foreground", contained() ? "size-full motion-safe:group-data-dragging/thumb:scale-90" : cn(dims().thumb, "motion-safe:group-data-dragging/thumb:scale-115")),
                     )}
-                  >
-                    {format(values()[index] ?? 0)}
-                  </span>
-                </Show>
-              </KSlider.Thumb>
-            )}
+                  />
+                  <Show when={props.showValue}>
+                    <span
+                      data-slot="slider-value"
+                      aria-hidden="true"
+                      class={cn(
+                        "pointer-events-none absolute rounded-full bg-foreground px-2.5 py-1 text-ui-sm font-medium whitespace-nowrap text-background tabular-nums",
+                        "transition-[opacity,transform] duration-quick ease-ash motion-reduce:transition-none",
+                        vertical() ? "top-1/2 left-full ml-2 origin-left -translate-y-1/2" : "bottom-full left-1/2 mb-2 origin-bottom -translate-x-1/2",
+                        props.showValue !== "always" && [
+                          "opacity-0 group-hover/thumb:opacity-100 group-[:focus-visible:not([data-pointer-focus])]/thumb:opacity-100 group-data-dragging/thumb:opacity-100",
+                          "motion-safe:transform-[scale(.75)] motion-safe:group-hover/thumb:transform-none motion-safe:group-[:focus-visible:not([data-pointer-focus])]/thumb:transform-none motion-safe:group-data-dragging/thumb:transform-none",
+                        ],
+                      )}
+                    >
+                      {text()}
+                    </span>
+                  </Show>
+                </KSlider.Thumb>
+              );
+            }}
           </For>
         </KSlider.Track>
       </div>
