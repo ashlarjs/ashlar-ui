@@ -9,6 +9,28 @@ import { render, settle } from "./render";
 const codes = (d: { code: string }[]) => d.map((x) => x.code);
 
 // ASH-106: interactions the demos test can't reach by mounting alone.
+describe("collectDiagnostics", () => {
+  it("doesn't report CPU-time budgets, which depend on the machine's load", async () => {
+    const found = await collectDiagnostics(async () => {
+      const [n, setN] = createSignal(0);
+      // A memo that takes ~15ms a run: over HOT_SCOPE_TIME's 8ms budget on any machine.
+      render(() => {
+        const slow = createMemo(() => {
+          const end = performance.now() + 15;
+          while (performance.now() < end);
+          return n();
+        });
+        return <p>{slow()}</p>;
+      });
+      for (let i = 1; i <= 3; i++) {
+        setN(i);
+        await settle();
+      }
+    });
+    expect(codes(found).filter((c) => c === "HOT_SCOPE_TIME" || c === "WASTED_RECOMPUTE")).toEqual([]);
+  });
+});
+
 describe("Solid diagnostics during interaction", () => {
   it("SegmentedControl moves its thumb without an untracked read", async () => {
     const found = await collectDiagnostics(async () => {
@@ -69,11 +91,15 @@ describe("Solid diagnostics during interaction", () => {
 
   it("Tooltip closes at once when its click also starts async work", async () => {
     let closedDuringWait: boolean | undefined;
+    // The page loads when the test releases it, not after a timer, so a slow machine can't reorder
+    // the click and the load.
+    const pending: Array<() => void> = [];
+    const release = () => pending.splice(0).forEach((r) => r());
     const found = await collectDiagnostics(async () => {
       const [page, setPage] = createSignal(1);
       const data = createMemo(async () => {
         const p = page();
-        await new Promise((r) => setTimeout(r, 300));
+        await new Promise<void>((r) => pending.push(r));
         return `Page ${p}`;
       });
       render(() => (
@@ -87,14 +113,22 @@ describe("Solid diagnostics during interaction", () => {
           </Tooltip>
         </div>
       ));
-      await settle(400);
+      await settle();
+      release();
+      await settle();
+      expect(document.body.textContent).toContain("Page 1");
       const trigger = document.querySelector("button")!;
       trigger.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerType: "mouse" }));
       trigger.click();
-      await settle(50);
+      await settle();
       const content = document.querySelector('[data-slot="tooltip-content"]');
       closedDuringWait = !content || content.hasAttribute("data-closed");
-      await settle(400);
+      // Hold the next page past the hold-warning threshold (200ms), as a slow request would; a loaded
+      // machine only makes the hold longer, never shorter.
+      await settle(250);
+      release();
+      await settle();
+      expect(document.body.textContent).toContain("Page 2");
     });
     expect(closedDuringWait).toBe(true);
     expect(codes(found)).toEqual([]);
