@@ -16,8 +16,8 @@ import {
   startOfDay,
   type DateRange,
 } from "./calendar";
+import { pickerPopoverClass } from "../lib/picker";
 import {
-  pickerPopoverClass,
   plainSpaces,
   useFocusDayOnOpen,
   useStableLocale,

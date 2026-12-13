@@ -22,6 +22,7 @@ export default {
   examples: [
     { id: "alpha", title: "Opacity", description: "`alpha` adds the opacity slider and 8-digit hex values." },
     { id: "swatch-only", title: "Swatch only" },
+    { id: "inline-presets", title: "Inline presets", description: "`inlinePresets` puts the swatches in a row beside the chip; the panel keeps the area, sliders and hex." },
     { id: "inline", title: "Inline panel", description: "`ColorPickerPanel` without the chip and popover." },
   ],
   api: [
@@ -33,6 +34,7 @@ export default {
         { name: "onChangeEnd", type: "(hex: string) => void", description: "Once a drag or an edit ends." },
         { name: "alpha", type: "boolean", default: "false", description: "Opacity slider; without it opacity is dropped." },
         { name: "presets", type: "(string | { value; label })[]", description: "Swatches under the sliders." },
+        { name: "inlinePresets", type: "boolean", default: "false", description: "Shows the presets in a row beside the chip instead of in the panel." },
         { name: "label", type: "string", default: `"Colour"`, description: "What the colour is for; names the chip and panel." },
         { name: "showValue", type: "boolean", default: "true", description: "The hex next to the swatch." },
         { name: "size", type: `"sm" | "default"`, description: "28 or 32px chip." },
