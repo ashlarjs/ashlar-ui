@@ -111,7 +111,7 @@ test("filter the sidebar and edit the live Tooltip example", async ({ page }) =>
   await expect(tip).toContainText("Edit");
   await page.keyboard.press("Escape");
   await expect(tip).toHaveCount(0);
-  await preview.getByRole("button", { name: "Code", exact: true }).click();
+  await preview.getByRole("tab", { name: "Code", exact: true }).click();
   await expect(preview.locator("pre")).toContainText('side = "bottom"');
   await expect(preview.locator("pre")).toContainText("delay = 0");
   await expect(preview.locator("pre")).toContainText("@/components/ui/tooltip");
@@ -121,20 +121,57 @@ test("filter the sidebar and edit the live Tooltip example", async ({ page }) =>
     });
   });
   await preview.getByRole("button", { name: "Copy example" }).click();
+  await preview.getByRole("button", { name: "Show full code" }).click();
   const displayed = await preview.locator("pre").innerText();
   await expect.poll(() => page.evaluate(() => document.body.dataset.copied)).toEqual(displayed.trim());
   await preview.getByRole("radio", { name: "Default" }).press("ArrowRight");
   await expect(preview.locator("pre")).toContainText("TooltipSides");
-  await preview.getByRole("button", { name: "Preview", exact: true }).click();
+  await preview.getByRole("tab", { name: "Preview", exact: true }).click();
   await expect(preview.getByRole("button", { name: "left", exact: true })).toBeVisible();
 });
 
 test("the public Pro preview has no source or install controls", async ({ page }) => {
   await page.goto("/docs/query-builder/");
   await expect(page.locator("#preview")).toBeVisible();
-  await expect(page.locator("#preview").getByRole("button", { name: "Code" })).toHaveCount(0);
+  await expect(page.locator("#preview").getByRole("tab", { name: "Code" })).toHaveCount(0);
   await expect(page.locator("#install, #code pre")).toHaveCount(0);
   const signIn = page.locator('#code [data-pro-code="query-builder"] [data-pro-status] a');
   await expect(signIn).toBeVisible();
   await expect(signIn).toHaveAttribute("href", "/account");
 });
+
+for (const width of [375, 1440]) {
+  test(`Slider studio at ${width}px keeps short code visible and switches examples in place`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    if (width === 375) await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/docs/slider/");
+    const studio = page.locator("astro-island:not([ssr]) #preview");
+    await studio.getByRole("tab", { name: "Preview" }).press("ArrowRight");
+    await expect(studio.getByRole("tab", { name: "Code" })).toHaveAttribute("aria-selected", "true");
+    const panel = studio.getByRole("tabpanel");
+    await expect(panel.locator("pre")).toContainText("SliderDemo");
+    await expect(panel.locator("[data-slot=code-block-header]")).toHaveCount(0);
+    await expect(panel.getByRole("button", { name: "Show full code" })).toHaveCount(0);
+    await expect(panel.locator("pre .line").last()).toHaveText("}");
+    expect(await panel.evaluate((el) => {
+      const last = el.querySelector("pre .line:last-child")!.getBoundingClientRect();
+      return last.bottom <= el.getBoundingClientRect().bottom && document.documentElement.scrollWidth <= innerWidth;
+    })).toBe(true);
+    const options = studio.getByRole("radiogroup", { name: "Example" });
+    await options.getByRole("radio", { name: "Default" }).press("ArrowRight");
+    await expect(options.getByRole("radio", { name: "Range" })).toBeChecked();
+    await expect(page).toHaveURL(/#example-range$/);
+    await expect(panel.locator("pre")).toContainText("SliderRange");
+    await expect.poll(() => options.evaluate((el) => {
+      const indicator = el.querySelector("[data-slot=segmented-control-indicator]")!.getBoundingClientRect();
+      const selected = el.querySelector("[aria-checked=true]")!.getBoundingClientRect();
+      return Math.abs(indicator.left - selected.left) + Math.abs(indicator.width - selected.width);
+    })).toBeLessThan(1.5);
+    const install = page.locator("#install");
+    await install.getByRole("tab", { name: "npm", exact: true }).click();
+    await expect(install.getByRole("tabpanel")).toContainText("npx");
+    await page.reload();
+    await expect(install.getByRole("tab", { name: "npm", exact: true })).toHaveAttribute("aria-selected", "true");
+    await expect(options.getByRole("radio", { name: "Range" })).toBeChecked();
+  });
+}

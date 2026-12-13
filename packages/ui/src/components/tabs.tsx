@@ -2,9 +2,8 @@ import { Tabs as KTabs, useTabsContext } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
 import { createContext, createEffect, omit, onSettled, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
-import { animate } from "motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
-import { FADE_REDUCED, reducedMotion, SPRING_THUMB } from "../lib/motion";
+import { createIndicatorMotion } from "../lib/motion";
 
 /*
  * Switch between panels of related content in one place.
@@ -149,7 +148,7 @@ export function TabsList(props: TabsListProps) {
 function TabsIndicator(props: { variant: TabsVariant }) {
   const ctx = useTabsContext();
   let el!: HTMLSpanElement;
-  let placed = false;
+  const move = createIndicatorMotion();
 
   /** The box under a tab: the full chip, or a 2px bar along its bottom (start edge when vertical). */
   function target(tab: HTMLElement) {
@@ -162,28 +161,7 @@ function TabsIndicator(props: { variant: TabsVariant }) {
 
   function place(animated: boolean) {
     const tab = ctx.selectedTab();
-    if (!el) return;
-    if (!tab) {
-      el.style.opacity = "0";
-      return;
-    }
-    const to = target(tab);
-    const snap = () => {
-      el.style.transform = `translate(${to.x}px, ${to.y}px)`;
-      el.style.width = `${to.width}px`;
-      el.style.height = `${to.height}px`;
-    };
-    if (!animated || !placed) {
-      snap();
-      el.style.opacity = "1";
-    } else if (reducedMotion()) {
-      snap();
-      void animate(el, { opacity: [0, 1] }, FADE_REDUCED);
-    } else {
-      el.style.opacity = "1";
-      void animate(el, { x: to.x, y: to.y, width: `${to.width}px`, height: `${to.height}px` }, SPRING_THUMB);
-    }
-    placed = true;
+    if (el) move(el, tab ? target(tab) : null, animated);
   }
 
   onSettled(() => {

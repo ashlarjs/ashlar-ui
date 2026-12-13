@@ -2747,13 +2747,13 @@
    "title": "Command Copy",
    "description": "A shell command or prompt with a copy button, with tabs.",
    "dependencies": [
-    "@kobalte/core",
     "class-variance-authority"
    ],
    "registryDependencies": [
     "theme",
     "utils",
-    "code-block"
+    "code-block",
+    "tabs"
    ],
    "files": [
     {
