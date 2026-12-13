@@ -9,6 +9,7 @@ import { ThinkingLoader } from "@ashlar-ui/ui/components/thinking-loader";
 import { ArrowUpRightIcon, ChartIcon, Columns2Icon, SparklesIcon } from "@ashlar-ui/ui/icons";
 import { AccentPicker, ThemeSwitch } from "@/components/site/theme-controls";
 import { localize, ui, type Dict, type Locale } from "@/lib/i18n";
+import { createQueryState } from "@/lib/query-state";
 import KanbanDemo from "@/registry/examples/kanban-demo";
 import HeroApp from "./hero-app";
 
@@ -24,7 +25,10 @@ const history = Array.from({ length: 180 }, (_, i) => {
 
 function AnalyticsStage(props: { labels: Labels }) {
   const t = props.labels;
-  const [range, setRange] = createSignal("30");
+  const [range, setRange] = createQueryState<string>("range", {
+    defaultValue: "30",
+    parse: (raw) => (raw === "7" || raw === "30" || raw === "90" ? raw : null),
+  });
   const rows = createMemo(() => history.slice(-Number(range())));
   const metrics = createMemo(() =>
     (["visitors", "signups", "sales"] as const).map((key) => {
@@ -76,7 +80,10 @@ function AnalyticsStage(props: { labels: Labels }) {
 export default function LandingHeroBento(props: { locale: Locale }) {
   const t = ui(props.locale);
   const labels = t.showcase;
-  const [mode, setMode] = createSignal("analytics");
+  const [mode, setMode] = createQueryState<string>("stage", {
+    defaultValue: "analytics",
+    parse: (raw) => (raw === "analytics" || raw === "board" || raw === "agent" ? raw : null),
+  });
   const [liveRun, setLiveRun] = createSignal(true);
   const [motionPreset, setMotionPreset] = createSignal("glide");
   const demos = [

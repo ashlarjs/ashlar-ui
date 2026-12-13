@@ -9,6 +9,7 @@ import { WindowFrame, WindowFrameBar, WindowFrameBody, WindowFrameTitle } from "
 import { ChevronDownIcon, MonitorIcon, CodeIcon, EyeIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { Demo } from "./demo";
 import { ui, type Locale } from "@/lib/i18n";
+import { createQueryState } from "@/lib/query-state";
 
 /** One thing the stage can show: the main demo or a named example, with its source. */
 /** `description` is trusted HTML from inlinePlain(): inline code only, no links or other markup. */
@@ -35,13 +36,38 @@ type Viewport = keyof typeof VIEWPORTS;
  */
 export default function ComponentStudio(props: StudioProps) {
   const t = ui(props.locale ?? "en");
-  const [key, setKey] = createSignal(props.entries[0]?.key ?? props.name);
-  const [viewport, setViewport] = createSignal<Viewport>("fit");
+  const defaultKey = props.entries[0]?.key ?? props.name;
+  const [key, setKey] = createQueryState<string>("example", {
+    defaultValue: defaultKey,
+    parse: (raw) => {
+      const target = raw.includes("/") ? raw : `${props.name}/${raw}`;
+      return props.entries.some((e) => e.key === target) ? target : null;
+    },
+    serialize: (k) => (k.includes("/") ? k.split("/")[1]! : k),
+  });
+  const [viewport, setViewport] = createQueryState<Viewport>("device", {
+    defaultValue: "fit",
+    parse: (raw) => (raw in VIEWPORTS ? (raw as Viewport) : null),
+  });
   const entry = () => props.entries.find((e) => e.key === key()) ?? props.entries[0]!;
 
-  const [code, setCode] = createSignal(false);
-  const [side, setSide] = createSignal<"top" | "bottom" | "left" | "right">("top");
-  const [delay, setDelay] = createSignal(300);
+  const [view, setView] = createQueryState<"preview" | "code">("view", {
+    defaultValue: "preview",
+    parse: (raw) => (raw === "code" || raw === "preview" ? raw : null),
+  });
+  const code = () => view() === "code";
+  const setCode = (next: boolean) => setView(next ? "code" : "preview");
+  const [side, setSide] = createQueryState<"top" | "bottom" | "left" | "right">("side", {
+    defaultValue: "top",
+    parse: (raw) => (raw === "top" || raw === "bottom" || raw === "left" || raw === "right" ? raw : null),
+  });
+  const [delay, setDelay] = createQueryState<number>("delay", {
+    defaultValue: 300,
+    parse: (raw) => {
+      const n = Number(raw);
+      return n === 0 || n === 300 || n === 800 ? n : null;
+    },
+  });
   const tooltip = () => key() === "tooltip";
   const source = () => {
     if (!tooltip()) return entry().source;
@@ -54,8 +80,11 @@ export default function ComponentStudio(props: StudioProps) {
   const visibleSource = () => long() && !expanded() ? lines().slice(0, 18).join("\n") : source();
 
   onSettled(() => {
+    // Backwards-compatible support for legacy `#example-<id>` hashes when `?example=` is absent.
     const id = location.hash.match(/^#example-(.+)$/)?.[1];
-    if (id && props.entries.some((e) => e.key === `${props.name}/${id}`)) setKey(`${props.name}/${id}`);
+    if (id && !new URLSearchParams(location.search).has("example") && props.entries.some((e) => e.key === `${props.name}/${id}`)) {
+      setKey(`${props.name}/${id}`);
+    }
 
     // Astro handles same-page hashes with pushState, so no hashchange fires.
     const follow = (event: MouseEvent) => {
@@ -79,8 +108,6 @@ export default function ComponentStudio(props: StudioProps) {
     setKey(k);
     // The list sits under the stage: bring the swapped demo back into view on short screens.
     stage?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-    const id = k.includes("/") ? k.split("/")[1] : "";
-    history.replaceState(history.state, "", id ? `#example-${id}` : location.pathname + location.search);
   }
 
   return (
