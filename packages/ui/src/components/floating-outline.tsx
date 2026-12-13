@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createMemo, createSignal, createUniqueId, For, omit, onSettled } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, For, omit, onSettled } from "solid-js";
 import { cn } from "../lib/utils";
 import { reducedMotion } from "../lib/motion";
 import { useLocale } from "./locale-provider";
@@ -17,6 +17,7 @@ import { createHeadingState, keepInView, OutlineList, type OutlineItem, type Out
  *
  * shortcut: the panel opens beside the rail, centred on it, and doesn't flip when the rail sits
  * near a screen edge; the rail is centred vertically, so that only matters for very long lists.
+ * On a phone or in a narrow container the panel narrows to the room beside the rail (ASH-111).
  */
 
 export type FloatingOutlineItem = OutlineItem;
@@ -56,6 +57,9 @@ const ACTIVE_WIDTH = 22;
 const FALLOFF = [1, 0.5, 0.34];
 const FAR = 0.2;
 const DEFAULT_LINE = 112;
+/** The panel's distance from the rail (`ms-2` / `me-2`), and the least space it leaves at the far edge. */
+const PANEL_GAP = 8;
+const PANEL_GUTTER = 8;
 
 /** Rail of lines at the screen edge that opens into the page outline. */
 export function FloatingOutline(props: FloatingOutlineProps) {
@@ -105,6 +109,26 @@ export function FloatingOutline(props: FloatingOutlineProps) {
   const [list, setList] = createSignal<HTMLUListElement>();
   keepInView(box, list, state.active);
   let timer: ReturnType<typeof setTimeout> | undefined;
+
+  // The panel is 16rem wide, but never wider than the room between the rail and the edge of its
+  // containing block (the viewport when fixed, the positioned parent when absolute), less a gutter.
+  const [room, setRoom] = createSignal<number>();
+  const measureRoom = () => {
+    if (!nav) return;
+    const rail = nav.getBoundingClientRect();
+    const parent = (props.strategy ?? "fixed") === "absolute" ? (nav.offsetParent as HTMLElement | null) : null;
+    const edge = parent ? parent.getBoundingClientRect() : { left: 0, right: document.documentElement.clientWidth };
+    const rtl = getComputedStyle(nav).direction === "rtl";
+    const opensLeft = (side() === "end") !== rtl;
+    const space = opensLeft ? rail.left - edge.left : edge.right - rail.right;
+    setRoom(Math.max(0, Math.floor(space - PANEL_GAP - PANEL_GUTTER)));
+  };
+  createEffect(open, (isOpen) => {
+    if (!isOpen) return;
+    measureRoom();
+    window.addEventListener("resize", measureRoom);
+    return () => window.removeEventListener("resize", measureRoom);
+  });
 
   const schedule = (next: boolean) => {
     clearTimeout(timer);
@@ -237,8 +261,9 @@ export function FloatingOutline(props: FloatingOutlineProps) {
         id={panelId}
         data-slot="floating-outline-panel"
         inert={!open()}
+        style={room() != null ? { "--floating-outline-room": `${room()}px` } : undefined}
         class={cn(
-          "absolute top-1/2 flex w-64 -translate-y-1/2 flex-col gap-2 frame-lg frame-p-2 bg-popover text-ui text-popover-foreground shadow-surface",
+          "absolute top-1/2 flex w-64 max-w-[var(--floating-outline-room,16rem)] -translate-y-1/2 flex-col gap-2 frame-lg frame-p-2 bg-popover text-ui text-popover-foreground shadow-surface",
           // A bridge across the gap, so the pointer can travel from the rail without closing the panel.
           "before:absolute before:inset-y-0 before:w-3 before:content-['']",
           side() === "end" ? "end-full me-2 origin-right before:-end-3 rtl:origin-left" : "start-full ms-2 origin-left before:-start-3 rtl:origin-right",
