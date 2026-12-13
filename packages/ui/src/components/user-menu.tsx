@@ -32,6 +32,7 @@ export type UserMenuSetup = {
 export type UserMenuProps = {
   class?: string;
   id?: string;
+  /** Names the trigger while only the avatar shows (compact or collapsed). Expanded, the visible name names it. */
   "aria-label"?: string;
   disabled?: boolean;
   name: string;
@@ -69,7 +70,9 @@ function UserAvatar(props: { name: string; image?: string; class?: string }) {
       data-slot="user-avatar"
       class={cn("grid size-7 shrink-0 place-items-center overflow-hidden rounded-full bg-muted text-ui-xs font-medium text-muted-foreground", props.class)}
     >
-      <Show when={props.image && !broken()} fallback={initialsOf(props.name)}>
+      {/* Initials come from CSS, not a text node: in a compact trigger they would otherwise be read as the
+          visible label and fail to match its name (WCAG 2.5.3). */}
+      <Show when={props.image && !broken()} fallback={<span data-initials={initialsOf(props.name)} class="before:content-[attr(data-initials)]" />}>
         <img src={props.image} alt="" class="size-full object-cover" onError={() => setBroken(true)} />
       </Show>
     </span>
@@ -125,7 +128,9 @@ export function UserMenu(props: UserMenuProps) {
     <NavMenu placement={`${props.side ?? "top"}-${props.align ?? "start"}`.replace("-center", "") as "top"}>
       <NavMenuTrigger
         data-slot="user-menu"
-        aria-label={props["aria-label"] ?? locale.labels.accountMenu(props.name)}
+        // Expanded, the visible name and email name the trigger (WCAG 2.5.3); compact or collapsed, only the
+        // avatar shows, so it needs a label.
+        aria-label={compact() ? (props["aria-label"] ?? locale.labels.accountMenu(props.name)) : undefined}
         class={cn(
           "flex min-w-0 cursor-pointer items-center rounded-inner text-start text-ui outline-none transition-colors duration-instant hover:bg-secondary focus-key:focus-border data-expanded:bg-secondary",
           compact() ? (variant() === "compact" ? "size-8 justify-center" : "h-10 w-full justify-center") : "h-11 w-full gap-2.5 px-2",
