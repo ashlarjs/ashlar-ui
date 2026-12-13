@@ -88,11 +88,7 @@ const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
         <ul aria-label={t.builtWith} class="flex flex-wrap gap-x-5 gap-y-1">
           {stack.map((s) => <li class="font-medium">{s}</li>)}
         </ul>
-        <div class="flex flex-wrap items-center gap-3">
-          <a href={withBase(COMPONENTS_HREF)} class="hover:text-foreground">{categories} {t.statCategories}</a>
-          <span aria-hidden="true">·</span>
-          <span>{t.licensed}</span>
-        </div>
+        <a href={withBase(COMPONENTS_HREF)} class="hover:text-foreground">{categories} {t.statCategories}</a>
       </div>
     </section>
 
