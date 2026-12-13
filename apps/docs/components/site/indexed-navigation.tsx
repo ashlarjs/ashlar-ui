@@ -103,9 +103,9 @@ export default function IndexedNavigation(props: {
             </span>
           ) : link.isNew ? () => <parts.SidebarNote class="ms-0">{props.labels.new}</parts.SidebarNote> : undefined,
           previewClass: link.isPro
-            ? "border-foreground/30 ring-1 ring-inset ring-foreground/10 dark:border-foreground/28 dark:ring-foreground/12"
+            ? "relative border-foreground/18 before:pointer-events-none before:absolute before:inset-x-5 before:-top-px before:h-px before:bg-linear-to-r before:from-transparent before:via-foreground/50 before:to-transparent"
             : link.isNew
-              ? "border-violet-500/35 ring-1 ring-inset ring-violet-500/15 dark:border-violet-400/35 dark:ring-violet-400/15"
+              ? "relative before:pointer-events-none before:absolute before:inset-x-6 before:-top-px before:h-px before:bg-linear-to-r before:from-transparent before:via-violet-400/80 before:to-transparent"
               : undefined,
         };
       }),
