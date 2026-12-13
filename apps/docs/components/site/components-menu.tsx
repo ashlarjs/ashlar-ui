@@ -1,4 +1,6 @@
+import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled, type Component } from "solid-js";
+import { BorderBeam } from "@ashlar-ui/ui/components/border-beam";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -7,6 +9,7 @@ import {
 } from "@ashlar-ui/ui/components/navigation-menu";
 import { Demo } from "@/components/docs/demo";
 import { hasDemo, loadDemo } from "@/components/docs/demos";
+import { AshlarMark } from "@/components/site/logo";
 
 /*
  * The header's Components menu, built with the Pro Mega Menu. Pro source lives in the private
@@ -15,9 +18,11 @@ import { hasDemo, loadDemo } from "@/components/docs/demos";
  */
 const pro = import.meta.glob<{ MegaMenuPanel: Component<Record<string, unknown>> }>("@ashlar-pro/src/components/mega-menu.tsx", { eager: true });
 const MegaMenuPanel = Object.values(pro)[0]?.MegaMenuPanel;
+const note = import.meta.glob<{ SidebarNote: Component<{ children: JSX.Element; class?: string }> }>("@ashlar-pro/src/components/sidebar-index.tsx", { eager: true });
+const SidebarNote = Object.values(note)[0]?.SidebarNote;
 export const hasMegaMenu = () => !!MegaMenuPanel;
 
-export type MenuItem = { name: string; title: string; href: string; pro?: boolean };
+export type MenuItem = { name: string; title: string; href: string; pro?: boolean; isNew?: boolean };
 export type MenuCategory = { id: string; label: string; href: string; count: number; summary: string; page?: boolean; entries: MenuItem[] };
 
 // Fit large examples without changing the layout that determines their natural size.
@@ -49,6 +54,7 @@ export default function ComponentsMenu(props: {
   all: { label: string; href: string; count: number };
   explore: string;
   proBadge: string;
+  newBadge: string;
   locale: string;
 }) {
   if (!MegaMenuPanel) return null;
@@ -62,7 +68,21 @@ export default function ComponentsMenu(props: {
         return {
           title: e.title,
           href: e.href,
-          badge: e.pro ? props.proBadge : undefined,
+          badge: e.pro
+            ? () => (
+                <span class="ms-auto inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm bg-secondary/70 px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]">
+                  <AshlarMark size={10} class="shrink-0 opacity-85" />
+                  {props.proBadge}
+                </span>
+              )
+            : e.isNew && SidebarNote
+              ? () => <SidebarNote>{props.newBadge}</SidebarNote>
+              : undefined,
+          previewOverlay: e.pro
+            ? () => <BorderBeam duration={8} length={90} width={1} color="oklch(0.72 0.19 290)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
+            : e.isNew
+              ? () => <BorderBeam duration={6} length={80} width={1} color="color-mix(in oklab, var(--foreground) 55%, transparent)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
+              : undefined,
           // Responsive charts measure the transformed bounds themselves. Render at 1:1.
           // The menu demo is just a trigger row, even though it lives under Blocks.
           previewScale: chart || menu ? 1 : undefined,

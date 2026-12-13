@@ -5,7 +5,7 @@ import Search from "@/components/site/search";
 import spanMark from "../../../../assets/brand/ashlar-motion.svg?raw";
 import { GithubIcon } from "@ashlar-ui/ui/icons";
 import { COMPONENTS_HREF, REPO_URL } from "@/lib/pages";
-import { navGroups } from "@/lib/nav";
+import { NEW, navGroups } from "@/lib/nav";
 import { searchIndex } from "@/lib/search";
 import { COMPONENT_COUNT, getGroups, getItem } from "@/lib/docs";
 import LanguageMenu from "@/components/site/language-menu";
@@ -62,7 +62,7 @@ const menuCategories: MenuCategory[] = megaMenu
         count: g.items.length,
         summary: fmt(g.items.length === 1 ? t.menuSummaryOne : t.menuSummary, g.items.length, label),
         page: g.category === "Templates" || g.category === "Blocks",
-        entries: items.slice(0, 9).map((i) => ({ name: i.name, title: i.title, href: localize(`/docs/${i.name}/`, locale), pro: i.meta?.pro })),
+        entries: items.slice(0, 9).map((i) => ({ name: i.name, title: i.title, href: localize(`/docs/${i.name}/`, locale), pro: i.meta?.pro, isNew: NEW.has(i.name) })),
       };
     })
   : [];
@@ -94,6 +94,7 @@ const iconLink =
           all={{ label: t.menuAll, href: localize(COMPONENTS_HREF, locale), count: COMPONENT_COUNT }}
           explore={t.menuExplore}
           proBadge={t.proBadge}
+          newBadge={t.newBadge}
           locale={locale}
         />
       ) : (
