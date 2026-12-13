@@ -28,6 +28,8 @@ export const DURATION = {
 
 /** Sliding thumbs and indicators (segmented controls, tabs). */
 export const SPRING_THUMB = { type: "spring", stiffness: 500, damping: 40, mass: 0.6 } as const;
+/** Calm, weightier no-overshoot glide for pill tabs and segmented controls (beUI feel). */
+export const SPRING_TABS = { type: "spring", stiffness: 245, damping: 36, mass: 1.2 } as const;
 /** Panels, popovers and layout shifts. */
 export const SPRING_PANEL = { type: "spring", stiffness: 380, damping: 36, mass: 0.8 } as const;
 /** Cross-fade used in place of movement when motion is reduced. */
@@ -41,14 +43,40 @@ export function reducedMotion(): boolean {
   }
 }
 
+/** Sync clipped foreground-inverted label overlays to an indicator element's live bounding box. */
+export function syncIndicatorClips(container: HTMLElement | null, indicator: HTMLElement | null) {
+  if (!container || !indicator) return;
+  const labels = Array.from(container.querySelectorAll<HTMLElement>("[data-indicator-mask]"));
+  if (!labels.length) return;
+  const hidden = indicator.style.opacity === "0";
+  if (hidden) {
+    for (const label of labels) label.style.clipPath = "inset(0 100% 0 0)";
+    return;
+  }
+  const pill = indicator.getBoundingClientRect();
+  const clips = labels.map((label) => {
+    const bounds = label.getBoundingClientRect();
+    const left = Math.max(0, Math.min(bounds.width, pill.left - bounds.left));
+    const right = Math.max(0, Math.min(bounds.width, bounds.right - pill.right));
+    return left + right >= bounds.width - 0.5 ? "inset(0 100% 0 0)" : `inset(0 ${right}px 0 ${left}px)`;
+  });
+  labels.forEach((label, i) => {
+    if (label.style.clipPath !== clips[i]) label.style.clipPath = clips[i];
+  });
+}
+
 /** Resize once, then animate from the current visual box using only transforms. */
-export function createIndicatorMotion() {
+export function createIndicatorMotion(
+  spring: { type: "spring"; stiffness: number; damping: number; mass: number } = SPRING_THUMB,
+  onFrame?: () => void,
+) {
   let animation: ReturnType<typeof animate> | undefined;
   return (el: HTMLElement, box: { x: number; y: number; width: number; height: number } | null, glide: boolean) => {
     const from = glide && box && el.style.opacity === "1" ? el.getBoundingClientRect() : null;
     animation?.stop();
     if (!box || !box.width || !box.height) {
       el.style.opacity = "0";
+      onFrame?.();
       return;
     }
     const { x, y, width, height } = box;
@@ -56,18 +84,26 @@ export function createIndicatorMotion() {
     Object.assign(el.style, {
       opacity: "1", transformOrigin: "0 0", transform: end, width: `${width}px`, height: `${height}px`,
     });
-    if (!from?.width || !from.height) return;
+    if (!from?.width || !from.height) {
+      onFrame?.();
+      return;
+    }
     if (reducedMotion()) {
-      animation = animate(el, { opacity: [0, 1] }, FADE_REDUCED);
+      animation = animate(el, { opacity: [0, 1] }, { ...FADE_REDUCED, onComplete: onFrame });
+      onFrame?.();
       return;
     }
     const to = el.getBoundingClientRect();
-    if (!to.width || !to.height) return;
+    if (!to.width || !to.height) {
+      onFrame?.();
+      return;
+    }
     // Convert viewport deltas back to local pixels, including scaled preview frames.
     const dx = (from.left - to.left) * width / to.width;
     const dy = (from.top - to.top) * height / to.height;
     const start = `translate(${x + dx}px, ${y + dy}px) scale(${from.width / to.width}, ${from.height / to.height})`;
-    animation = animate(el, { transform: [start, end] }, SPRING_THUMB);
+    animation = animate(el, { transform: [start, end] }, { ...spring, onUpdate: onFrame, onComplete: onFrame });
+    onFrame?.();
   };
 }
 

@@ -3,7 +3,7 @@ import { createEffect, createMemo, For, onSettled, untrack } from "solid-js";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { cn } from "../lib/utils";
-import { createIndicatorMotion } from "../lib/motion";
+import { createIndicatorMotion, SPRING_TABS, syncIndicatorClips } from "../lib/motion";
 
 /*
  * Pick one of a few options in place: billing cycle, chart type, light / dark, date range.
@@ -72,14 +72,13 @@ const item = cva(
 );
 
 const THUMB = {
-  neutral:
-    "bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-foreground dark:shadow-[0_1px_4px_rgba(0,0,0,0.4)]",
+  neutral: "bg-foreground",
   success: "bg-success-subtle",
   destructive: "bg-destructive-subtle",
 } as const;
 
 const ACTIVE_TEXT = {
-  neutral: "text-foreground dark:text-background",
+  neutral: "text-background",
   success: "text-success-text",
   destructive: "text-destructive-text",
 } as const;
@@ -88,7 +87,7 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   let root!: HTMLDivElement;
   let thumb!: HTMLSpanElement;
   const buttons: HTMLButtonElement[] = [];
-  const move = createIndicatorMotion();
+  const move = createIndicatorMotion(SPRING_TABS, () => syncIndicatorClips(root, thumb));
 
   const size = useControlSize(() => props.size);
   const pill = () => props.pill ?? true;
@@ -172,7 +171,19 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
           const on = () => opt.value === props.value;
           return (
             <button
-              ref={(el) => (buttons[i()] = el)}
+              ref={(el) => {
+                buttons[i()] = el;
+                queueMicrotask(() => {
+                  const mask = el.querySelector<HTMLElement>("[data-indicator-mask]");
+                  if (!mask) return;
+                  mask.replaceChildren(
+                    ...Array.from(el.childNodes)
+                      .filter((n) => n !== mask)
+                      .map((n) => n.cloneNode(true)),
+                  );
+                  syncIndicatorClips(root, thumb);
+                });
+              }}
               type="button"
               role="radio"
               data-slot="segmented-control-item"
@@ -186,10 +197,20 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
                 item({ size: size() }),
                 pill() && "rounded-full",
                 props.block && "min-w-0 flex-1",
-                on() ? ACTIVE_TEXT[opt.tone ?? "neutral"] : "text-muted-foreground hover:text-foreground",
+                "text-muted-foreground hover:text-foreground",
               )}
             >
               {opt.label}
+              <span
+                data-indicator-mask=""
+                aria-hidden="true"
+                inert
+                class={cn(
+                  "pointer-events-none absolute inset-0 inline-flex items-center justify-center [gap:inherit] [padding:inherit] [&_svg]:size-3.5 [&_svg]:shrink-0",
+                  ACTIVE_TEXT[opt.tone ?? "neutral"],
+                )}
+                style={{ "clip-path": "inset(0 100% 0 0)" }}
+              />
             </button>
           );
         }}

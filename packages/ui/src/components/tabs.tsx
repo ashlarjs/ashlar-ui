@@ -1,9 +1,9 @@
 import { Tabs as KTabs, useTabsContext } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
-import { createContext, createEffect, omit, onSettled, untrack, useContext } from "solid-js";
+import { createContext, createEffect, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn, type KobalteAttrs } from "../lib/utils";
-import { createIndicatorMotion } from "../lib/motion";
+import { createIndicatorMotion, SPRING_TABS, syncIndicatorClips } from "../lib/motion";
 
 /*
  * Switch between panels of related content in one place.
@@ -29,7 +29,7 @@ export const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "gap-0.5 bg-secondary/80",
+        default: "gap-0.5 rounded-full bg-secondary/80 p-1",
         pill: "gap-0.5 rounded-full bg-secondary/80 p-1",
         underline:
           "gap-1 shadow-[inset_0_-1px_0_var(--border)] data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:shadow-[inset_1px_0_0_var(--border)]",
@@ -38,39 +38,34 @@ export const tabsListVariants = cva(
       size: { xs: "", sm: "", default: "", lg: "" },
     },
     compoundVariants: [
-      { variant: "default", size: "xs", class: "rounded-lg p-0.5" },
-      { variant: "default", size: "sm", class: "rounded-xl p-1" },
-      { variant: "default", size: ["default", "lg"], class: "rounded-xl p-1" },
-      { variant: "pill", size: "xs", class: "p-0.5" },
+      { variant: ["default", "pill"], size: "xs", class: "p-0.5" },
     ],
     defaultVariants: { variant: "default", size: "default" },
   },
 );
 
 export const tabsTabVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground transition-[color,transform] duration-instant outline-none hover:text-foreground focus-key:focus-border motion-safe:active:scale-[0.97] data-[orientation=vertical]:justify-start data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-64 data-icon-only:aspect-square data-icon-only:px-0 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground transition-[color,transform] duration-instant outline-none hover:text-foreground focus-key:focus-border motion-safe:active:scale-[0.97] data-[orientation=vertical]:justify-start data-disabled:pointer-events-none data-disabled:opacity-64 data-icon-only:aspect-square data-icon-only:px-0 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "dark:data-selected:text-background",
-        pill: "rounded-full dark:data-selected:text-background",
-        underline: "rounded-md focus-key:focus-border",
-        ghost: "rounded-inner focus-key:focus-border",
+        default: "rounded-full",
+        pill: "rounded-full",
+        underline: "rounded-md focus-key:focus-border data-selected:text-foreground",
+        ghost: "rounded-full focus-key:focus-border data-selected:text-foreground",
       },
       size: {
-        xs: "px-2 text-ui-xs [&_svg]:size-3",
-        sm: "px-2.5 text-ui-sm",
-        default: "px-3 text-ui",
-        lg: "px-3.5 text-ui-lg [&_svg]:size-4",
+        xs: "px-2.5 text-ui-xs [&_svg]:size-3",
+        sm: "px-3 text-ui-sm",
+        default: "px-3.5 text-ui",
+        lg: "px-4 text-ui-lg [&_svg]:size-4",
       },
     },
     compoundVariants: [
-      { variant: ["default", "pill"], size: "xs", class: "h-5" },
-      { variant: ["default", "pill"], size: "sm", class: "h-5" },
-      { variant: ["default", "pill"], size: "default", class: "h-6" },
-      { variant: ["default", "pill"], size: "lg", class: "h-7" },
-      { variant: "default", size: "xs", class: "rounded-md" },
-      { variant: "default", size: ["sm", "default", "lg"], class: "rounded-lg" },
+      { variant: ["default", "pill"], size: "xs", class: "h-6" },
+      { variant: ["default", "pill"], size: "sm", class: "h-7" },
+      { variant: ["default", "pill"], size: "default", class: "h-8" },
+      { variant: ["default", "pill"], size: "lg", class: "h-9" },
       { variant: "underline", size: "xs", class: "h-6 px-1.5" },
       { variant: "underline", size: "sm", class: "h-7 px-2" },
       { variant: "underline", size: "default", class: "h-8 px-2.5" },
@@ -94,11 +89,9 @@ const TabsListContext = createContext<{ readonly size: TabsSize; readonly varian
 });
 
 const INDICATOR: Record<TabsVariant, string> = {
-  ghost: "rounded-lg bg-secondary",
-  default:
-    "rounded-lg bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-foreground dark:shadow-[0_1px_4px_rgba(0,0,0,0.4)]",
-  pill:
-    "rounded-full bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-foreground dark:shadow-[0_1px_4px_rgba(0,0,0,0.4)]",
+  ghost: "rounded-full bg-secondary",
+  default: "rounded-full bg-foreground",
+  pill: "rounded-full bg-foreground",
   underline: "rounded-full bg-foreground",
 };
 
@@ -171,7 +164,7 @@ export function TabsList(props: TabsListProps) {
           data-slot="tabs-hover"
           class={cn(
             "pointer-events-none absolute top-0 left-0 -z-20 bg-fill-hover/80 opacity-0 transition-opacity duration-instant",
-            variant() === "pill" ? "rounded-full" : variant() === "underline" ? "rounded-lg" : "rounded-lg",
+            variant() === "underline" ? "rounded-lg" : "rounded-full",
           )}
         />
         <TabsIndicator variant={variant()} />
@@ -187,7 +180,12 @@ export function TabsList(props: TabsListProps) {
 function TabsIndicator(props: { variant: TabsVariant }) {
   const ctx = useTabsContext();
   let el!: HTMLSpanElement;
-  const move = createIndicatorMotion();
+  const sync = () => {
+    if (props.variant === "default" || props.variant === "pill") {
+      syncIndicatorClips(el?.parentElement ?? null, el ?? null);
+    }
+  };
+  const move = createIndicatorMotion(SPRING_TABS, sync);
 
   /** The box under a tab: the full chip, or a 2px bar along its bottom (start edge when vertical). */
   function target(tab: HTMLElement) {
@@ -244,15 +242,46 @@ export type TabsTabProps = KobalteAttrs<Omit<JSX.ButtonHTMLAttributes<HTMLButton
 
 export function TabsTab(props: TabsTabProps) {
   const list = useContext(TabsListContext);
-  const rest = omit(props, "class", "iconOnly");
+  const rest = omit(props, "class", "iconOnly", "children");
+  let trigger!: HTMLButtonElement;
+  let mask!: HTMLSpanElement;
+  const masked = () => list.variant === "default" || list.variant === "pill";
+
+  onSettled(() => {
+    if (!masked() || !trigger || !mask) return;
+    const mirror = () => {
+      mask.replaceChildren(
+        ...Array.from(trigger.childNodes)
+          .filter((n) => n !== mask)
+          .map((n) => n.cloneNode(true)),
+      );
+      const indicator = trigger.parentElement?.querySelector<HTMLElement>('[data-slot="tabs-indicator"]') ?? null;
+      syncIndicatorClips(trigger.parentElement, indicator);
+    };
+    mirror();
+  });
+
   return (
     <KTabs.Trigger
+      ref={trigger}
       data-slot="tabs-tab"
       data-size={list.size}
       data-icon-only={props.iconOnly ? "" : undefined}
       class={cn(tabsTabVariants({ size: list.size, variant: list.variant }), props.class)}
       {...rest}
-    />
+    >
+      {props.children}
+      <Show when={masked()}>
+        <span
+          ref={mask}
+          data-indicator-mask=""
+          aria-hidden="true"
+          inert
+          class="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-background [gap:inherit] [padding:inherit] [&_svg]:size-3.5 [&_svg]:shrink-0"
+          style={{ "clip-path": "inset(0 100% 0 0)" }}
+        />
+      </Show>
+    </KTabs.Trigger>
   );
 }
 
