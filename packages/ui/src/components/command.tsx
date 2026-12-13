@@ -1,4 +1,6 @@
-import { Dialog as KDialog } from "@kobalte/core/dialog";
+// Namespace import: `Dialog.Content` on the merged root is replaced by AlertDialogContent once
+// @kobalte/core/alert-dialog loads (it Object.assigns onto the same function), the named exports are not.
+import * as KDialog from "@kobalte/core/dialog";
 import type { JSX } from "@solidjs/web";
 import { Show, createContext, createEffect, createSignal, createUniqueId, omit, onSettled, untrack, useContext, type Accessor } from "solid-js";
 import { SearchIcon } from "../icons";
@@ -338,7 +340,7 @@ export function CommandDialog(props: CommandDialogProps) {
     onOpenChange: (open) => props.onOpenChange?.(open),
   });
   return (
-    <KDialog open={state.open()} onOpenChange={state.setOpen} forceMount={state.forceMount()}>
+    <KDialog.Root open={state.open()} onOpenChange={state.setOpen} forceMount={state.forceMount()}>
       <KDialog.Portal>
         <KDialog.Overlay
           data-slot="command-dialog-backdrop"
@@ -362,6 +364,6 @@ export function CommandDialog(props: CommandDialogProps) {
           <Command {...props.commandProps}>{props.children}</Command>
         </KDialog.Content>
       </KDialog.Portal>
-    </KDialog>
+    </KDialog.Root>
   );
 }

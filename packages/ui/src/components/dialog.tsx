@@ -1,4 +1,6 @@
-import { Dialog as KDialog } from "@kobalte/core/dialog";
+// Namespace import: `Dialog.Content` on the merged root is replaced by AlertDialogContent once
+// @kobalte/core/alert-dialog loads (it Object.assigns onto the same function), the named exports are not.
+import * as KDialog from "@kobalte/core/dialog";
 import type { JSX } from "@solidjs/web";
 import { Show, omit } from "solid-js";
 import { XIcon } from "../icons";
@@ -10,13 +12,22 @@ function DialogRoot(props: { children: JSX.Element; open?: boolean; defaultOpen?
   const state = createOverlayState(props);
   // Close parts take their names from their text, not a generic "Dismiss".
   return (
-    <KDialog translations={{ dismiss: "" }} open={state.open()} onOpenChange={state.setOpen} forceMount={state.forceMount()} modal={props.modal}>
+    <KDialog.Root translations={{ dismiss: "" }} open={state.open()} onOpenChange={state.setOpen} forceMount={state.forceMount()} modal={props.modal}>
       {props.children}
-    </KDialog>
+    </KDialog.Root>
   );
 }
 /** Root. Also carries the primitive parts (`Dialog.Portal`, `Dialog.Content`…) for custom layouts. */
-export const Dialog = Object.assign(DialogRoot, KDialog);
+export const Dialog = Object.assign(DialogRoot, {
+  Root: KDialog.Root,
+  Trigger: KDialog.Trigger,
+  Portal: KDialog.Portal,
+  Overlay: KDialog.Overlay,
+  Content: KDialog.Content,
+  CloseButton: KDialog.CloseButton,
+  Title: KDialog.Title,
+  Description: KDialog.Description,
+});
 export const DialogTrigger = KDialog.Trigger;
 export const DialogClose = KDialog.CloseButton;
 
