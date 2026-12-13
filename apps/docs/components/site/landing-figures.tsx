@@ -37,15 +37,15 @@ const ROWS = ["Overview", "Reports", "Playbooks", "Members", "Billing", "Setting
 
 function Frame(props: { n: number; label: string; text: FigureText; children: any }) {
   return (
-    <figure data-demo class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
-      <div class="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-ui-xs tracking-wide text-muted-foreground uppercase">
+    <figure data-demo class="flex flex-col overflow-hidden rounded-2xl bg-card/85">
+      <div class="flex items-center justify-between px-4 py-2.5 font-mono text-ui-xs tracking-wide text-muted-foreground uppercase">
         <span>
           {props.label} {String(props.n).padStart(2, "0")}
         </span>
         <span>{props.text.hint}</span>
       </div>
-      <div class="relative flex h-64 items-center justify-center overflow-hidden bg-shell/60 p-5">{props.children}</div>
-      <figcaption class="flex flex-col gap-1.5 border-t border-border px-4 py-4">
+      <div class="relative mx-2 flex h-64 items-center justify-center overflow-hidden rounded-xl bg-shell/75 p-5">{props.children}</div>
+      <figcaption class="flex flex-col gap-1.5 px-4 py-4">
         <span class="text-ui-lg font-semibold">{props.text.title}</span>
         <span class="text-ui leading-relaxed text-muted-foreground">{props.text.body}</span>
       </figcaption>

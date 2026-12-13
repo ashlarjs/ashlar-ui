@@ -39,12 +39,14 @@ export interface SegmentedControlProps<V extends string> {
   size?: ControlSize;
   /** Stretch equal-width segments across the container (forms). */
   block?: boolean;
+  /** Rounded full pill track and thumb (HeroUI-style). Default true. */
+  pill?: boolean;
   /** Clicking the selected segment clears it (onChange receives ""). */
   allowDeselect?: boolean;
   class?: string;
 }
 
-const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-auto bg-muted scrollbar-none", {
+const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-auto bg-secondary/80 scrollbar-none", {
   variants: {
     size: {
       xs: "frame-control-sm frame-p-0.5",
@@ -56,7 +58,7 @@ const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-a
 });
 
 const item = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-inner font-medium whitespace-nowrap outline-none select-none transition-colors duration-150 focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-inner font-medium whitespace-nowrap outline-none select-none transition-[color,transform] duration-instant focus-key:focus-border motion-safe:active:scale-[0.97] disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       size: {
@@ -70,7 +72,8 @@ const item = cva(
 );
 
 const THUMB = {
-  neutral: "bg-background shadow-raised dark:bg-fill-active dark:shadow-none",
+  neutral:
+    "bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-card dark:shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]",
   success: "bg-success-subtle",
   destructive: "bg-destructive-subtle",
 } as const;
@@ -88,6 +91,7 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   const move = createIndicatorMotion();
 
   const size = useControlSize(() => props.size);
+  const pill = () => props.pill ?? true;
   // Read `options` once per change, in an owned computation. An inline options array with JSX labels
   // compiles to a getter that builds new elements on every read; reading it from effect callbacks,
   // ResizeObserver or event handlers would create components with no owner.
@@ -151,14 +155,15 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
       data-slot="segmented-control"
       data-size={size()}
       onKeyDown={onKeyDown}
-      class={cn(track({ size: size() }), props.block ? "flex w-full" : "inline-flex w-fit", props.class)}
+      class={cn(track({ size: size() }), pill() && "rounded-full", props.block ? "flex w-full" : "inline-flex w-fit", props.class)}
     >
       <span
         ref={thumb}
         data-slot="segmented-control-indicator"
         aria-hidden="true"
         class={cn(
-          "pointer-events-none absolute top-0 left-0 -z-10 rounded-inner opacity-0",
+          "pointer-events-none absolute top-0 left-0 -z-10 opacity-0",
+          pill() ? "rounded-full" : "rounded-inner",
           THUMB[tone()],
         )}
       />
@@ -179,6 +184,7 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
               onClick={() => select(i())}
               class={cn(
                 item({ size: size() }),
+                pill() && "rounded-full",
                 props.block && "min-w-0 flex-1",
                 on() ? ACTIVE_TEXT[opt.tone ?? "neutral"] : "text-muted-foreground hover:text-foreground",
               )}

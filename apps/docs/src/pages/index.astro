@@ -1,23 +1,20 @@
 ---
 import Base from "@/src/layouts/Base.astro";
 import Header from "@/components/astro/Header.astro";
-import { Demo } from "@/components/docs/demo";
-import Showcase from "@/components/site/showcase";
+import LandingHeroBento from "@/components/site/landing-hero-bento";
 import LandingGallery from "@/components/site/landing-gallery";
 import LandingFigures from "@/components/site/landing-figures";
 import PmCommand from "@/components/site/pm-command";
-import { AccentPicker, ThemeSwitch } from "@/components/site/theme-controls";
 import { AshlarMark } from "@/components/site/logo";
 import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   CalendarDaysIcon,
   ChartIcon,
-  CodeIcon,
   FilterIcon,
   GridIcon,
   MenuIcon,
-  SidebarIcon,
+  NavigationIcon,
   SlidersIcon,
   TableIcon,
   UploadIcon,
@@ -37,7 +34,6 @@ const count = COMPONENT_COUNT;
 const categories = getGroups().length;
 const installCommand = "pnpm dlx shadcn@latest add https://ashlarui.com/r/theme.json";
 
-// Only the initial three demos need to be ready for hydration.
 const collections = [
   { value: "featured", label: t.featured, demos: ["switch/settings-row", "line-chart", "timeline"] },
   { value: "forms", label: t.cat.Forms, demos: ["combobox", "rating", "file-upload"] },
@@ -55,7 +51,7 @@ const collections = [
 const coreProBlocks = [
   { slug: "data-grid", fallbackTitle: "Data Grid", icon: TableIcon, description: t.proSection.core.items["data-grid"] },
   { slug: "query-builder", fallbackTitle: "Query Builder", icon: FilterIcon, description: t.proSection.core.items["query-builder"] },
-  { slug: "sidebar-index", fallbackTitle: "Sidebar Index", icon: SidebarIcon, description: t.proSection.core.items["sidebar-index"] },
+  { slug: "sidebar-index", fallbackTitle: "Sidebar Index", icon: NavigationIcon, description: t.proSection.core.items["sidebar-index"] },
   { slug: "admin-dashboard", fallbackTitle: "Admin Dashboard", icon: GridIcon, description: t.proSection.core.items["admin-dashboard"] },
   { slug: "mega-menu", fallbackTitle: "Mega Menu", icon: MenuIcon, description: t.proSection.core.items["mega-menu"] },
 ].map((item) => {
@@ -84,14 +80,13 @@ const tradingProBlocks = [
 });
 
 const isCjk = locale === "zh-hant" || locale === "ja";
-const section = "mx-auto mt-20 max-w-7xl px-5 sm:px-8 lg:mt-28 lg:px-12";
 const heroHeading = isCjk
-  ? "text-[clamp(1.875rem,4.1vw,3.5rem)] leading-[1.2] font-semibold tracking-normal text-balance"
-  : "text-[clamp(2rem,4.8vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.045em] text-balance";
+  ? "text-[clamp(2rem,4.5vw,3.75rem)] leading-[1.18] font-semibold tracking-normal text-balance"
+  : "text-[clamp(2.35rem,5.4vw,4.75rem)] leading-[1.02] font-semibold tracking-[-0.045em] text-balance";
 const heading = isCjk
-  ? "text-3xl font-semibold leading-[1.24] tracking-normal text-balance sm:text-4xl lg:text-[2.5rem]"
-  : "text-3xl font-semibold leading-[1.12] tracking-[-0.04em] text-balance sm:text-4xl lg:text-[2.625rem]";
-const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
+  ? "text-2xl font-semibold leading-[1.24] tracking-normal text-balance sm:text-3xl lg:text-[2.25rem]"
+  : "text-2xl font-semibold leading-[1.1] tracking-[-0.035em] text-balance sm:text-3xl lg:text-[2.35rem]";
+const rail = "mx-auto max-w-7xl px-5 sm:px-8 lg:px-12";
 ---
 
 <Base
@@ -115,239 +110,234 @@ const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
   ]}
 >
   <Header />
+
   <main class="relative overflow-x-clip">
-    <section class="mx-auto max-w-7xl px-5 pt-10 sm:px-8 lg:px-12 lg:pt-16">
-      <a
-        href={withBase(CHANGELOG_HREF)}
-        class="group inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-shell/70 py-1 ps-1.5 pe-3 text-ui font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
-      >
-        <Badge size="sm" live class="rounded-full">{t.newBadge}</Badge>
-        <span class="truncate">{t.heroBadge}</span>
-        <ArrowRightIcon class="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-      </a>
-      <div class="mt-6 grid items-end gap-7 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
-        <h1 class={heroHeading}>
-          {t.heroTitle}
-          <span class="block text-muted-foreground">{t.heroSecond}</span>
-        </h1>
-        <div class="flex min-w-0 max-w-xl flex-col gap-4 lg:pb-1">
-          <p class="text-base leading-relaxed text-pretty text-muted-foreground">{fmt(t.heroLede, count)}</p>
-          <div class="flex flex-wrap items-center gap-2">
+    {/* ── Act 1: Centered Editorial Hero + Live Bento Stage ── */}
+    <section class="relative">
+      <div class={rail + " pt-12 pb-14 sm:pt-16 lg:pt-20 lg:pb-20"}>
+        <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
+          <a
+            href={withBase(CHANGELOG_HREF)}
+            class="group inline-flex items-center gap-2 rounded-full bg-secondary/75 py-1 ps-1.5 pe-3 text-ui-xs font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
+          >
+            <Badge size="sm" live class="rounded-full">{t.newBadge}</Badge>
+            <span>{t.heroBadge}</span>
+            <ArrowRightIcon class="size-3 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          </a>
+
+          <h1 class={"mt-6 " + heroHeading}>
+            {t.heroTitle}
+            <span class="block text-muted-foreground">{t.heroSecond}</span>
+          </h1>
+
+          <p class="mt-5 max-w-xl text-base leading-relaxed text-pretty text-muted-foreground sm:text-lg">
+            {fmt(t.heroLede, count)}
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-2.5">
             <a href={withBase("/docs/installation/")} class={buttonVariants({ size: "lg" })}>
               {t.getStarted} <ArrowRightIcon data-icon="inline-end" />
             </a>
-            <a href={withBase(COMPONENTS_HREF)} class={buttonVariants({ variant: "outline", size: "lg" })}>
+            <a href={withBase(COMPONENTS_HREF)} class={buttonVariants({ variant: "secondary", size: "lg" })}>
               {t.browseComponents}
             </a>
           </div>
-          <div class="min-w-0 pt-0.5">
+
+          <div class="mt-5 w-full max-w-lg text-start">
             <CommandCopy
-              client:load
+              client:idle
               command={installCommand}
-              label={t.copyInstall}
-              class="h-9 rounded-lg bg-shell text-ui-xs shadow-none ring-1 ring-border"
+              class="w-full rounded-xl border-0 bg-secondary/65 shadow-none ring-0"
             />
           </div>
         </div>
-      </div>
-      <Showcase client:load locale={locale} />
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-border/70 pt-5 pb-6 text-ui text-muted-foreground">
-        <ul aria-label={t.builtWith} class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
-          {stack.map((s) => <li class="font-medium">{s}</li>)}
-        </ul>
-        <a href={withBase(COMPONENTS_HREF)} class="transition-colors hover:text-foreground">
-          {categories} {t.statCategories}
-        </a>
+
+        {/* Immediate play-in-place 12-column Bento studio */}
+        <LandingHeroBento client:load locale={locale} />
       </div>
     </section>
 
-    <section aria-labelledby="live" class={section}>
-      <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
-        <div class="max-w-xl">
-          <h2 id="live" class={heading}>{t.liveTitle}</h2>
-          <p class="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">{t.liveLede}</p>
-        </div>
-        <a href={withBase(COMPONENTS_HREF)} class="group inline-flex shrink-0 items-center gap-2 text-sm font-medium hover:underline">
-          {fmt(t.allCount, count)} <ArrowRightIcon class="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-        </a>
-      </div>
-      <LandingGallery client:visible={{ rootMargin: "480px" }} locale={locale} groups={collections} />
-    </section>
-
-    <section aria-labelledby="why" class={section}>
-      <div class="max-w-2xl">
-        <h2 id="why" class={heading}>{t.whyTitle}</h2>
-        <p class="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">{t.whyLede}</p>
-      </div>
-      <div class="mt-9">
-        <LandingFigures client:visible={{ rootMargin: "480px" }} labels={t.figures} />
-      </div>
-    </section>
-
-    <section aria-labelledby="theme" class={section}>
-      <div class="grid items-center gap-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
-        <div class="max-w-lg">
-          <h2 id="theme" class={heading}>{t.themeTitle}</h2>
-          <p class="mt-4 text-base leading-relaxed text-pretty text-muted-foreground">{t.themeLede}</p>
-          <div class="mt-8 flex max-w-sm flex-col gap-4">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-sm font-medium">{t.accent}</span>
-              <AccentPicker client:idle size="lg" locale={locale} />
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4">
-              <span class="text-sm font-medium">{t.theme}</span>
-              <ThemeSwitch client:idle locale={locale} />
-            </div>
+    {/* ── Act 2: Borderless Telemetry Strip ── */}
+    <section aria-label={t.builtWith}>
+      <div class={rail + " py-4"}>
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          <div class="rounded-2xl bg-card/70 px-5 py-4">
+            <div class="font-mono text-2xl font-semibold tracking-tight tabular-nums">{count}+</div>
+            <div class="mt-1 text-ui-xs text-muted-foreground">{categories} {t.statCategories}</div>
           </div>
-          <a href={withBase("/docs/theming/")} class="group mt-8 inline-flex items-center gap-2 text-sm font-medium hover:underline">
-            {t.themeLink} <ArrowRightIcon class="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+          <div class="rounded-2xl bg-card/70 px-5 py-4">
+            <div class="font-mono text-2xl font-semibold tracking-tight">SolidJS 2</div>
+            <div class="mt-1 text-ui-xs text-muted-foreground">Fine-grained native graph</div>
+          </div>
+          <div class="rounded-2xl bg-card/70 px-5 py-4">
+            <div class="font-mono text-2xl font-semibold tracking-tight">Tailwind 4</div>
+            <div class="mt-1 text-ui-xs text-muted-foreground">One token, every part</div>
+          </div>
+          <div class="rounded-2xl bg-card/70 px-5 py-4">
+            <div class="font-mono text-2xl font-semibold tracking-tight">shadcn CLI</div>
+            <div class="mt-1 text-ui-xs text-muted-foreground">MIT · Own the full source</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* ── Act 3: Interactive Play-in-Place Component Gallery ── */}
+    <section aria-labelledby="live">
+      <div class={rail + " py-16 lg:py-24"}>
+        <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
+          <div class="max-w-xl">
+            <span class="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">01 / Play in place</span>
+            <h2 id="live" class={"mt-2 " + heading}>{t.liveTitle}</h2>
+            <p class="mt-2.5 text-base leading-relaxed text-pretty text-muted-foreground">{t.liveLede}</p>
+          </div>
+          <a
+            href={withBase(COMPONENTS_HREF)}
+            class="group inline-flex shrink-0 items-center gap-1.5 rounded-control bg-secondary/75 px-3.5 py-2 text-ui-sm font-medium transition-colors hover:bg-secondary"
+          >
+            {fmt(t.allCount, count)}
+            <ArrowRightIcon class="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </a>
         </div>
-        <div class="relative isolate flex min-h-[24rem] items-center justify-center overflow-hidden rounded-3xl border border-border bg-shell py-8 sm:min-h-[28rem]">
-          <div
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-0 -z-10"
-            style="background-image: linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 25%, transparent 90%); opacity: 0.7;"
-          />
-          <div
-            aria-hidden="true"
-            class="pointer-events-none absolute inset-0 -z-10"
-            style="background: radial-gradient(ellipse 65% 65% at 50% 50%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 72%);"
-          />
-          <div class="rounded-2xl bg-background p-4 shadow-xl ring-1 ring-foreground/10 sm:p-5">
-            <Demo client:only="solid-js" id="calendar" options={{ locale, labels: t.calendar }}>
-              <div slot="fallback" class="h-72 w-56" aria-hidden="true"></div>
-            </Demo>
-          </div>
-        </div>
+        <LandingGallery client:visible={{ rootMargin: "480px" }} locale={locale} groups={collections} />
       </div>
     </section>
 
-    <section aria-labelledby="pro" class={section}>
-      <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
+    {/* ── Act 4: Engineering Craft & SolidJS 2 Reactivity Lab ── */}
+    <section aria-labelledby="why">
+      <div class={rail + " py-16 lg:py-24"}>
         <div class="max-w-2xl">
-          <div class="mb-3 flex flex-wrap items-center gap-2 text-ui-xs font-medium text-muted-foreground">
-            <Badge variant="outline" size="sm">{t.proBadge}</Badge>
-            <span class="font-mono">{t.proSection.eyebrow}</span>
-          </div>
-          <h2 id="pro" class={heading}>{t.proSection.title}</h2>
-          <p class="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">{t.proSection.lede}</p>
+          <span class="font-mono text-[11px] tracking-widest text-muted-foreground uppercase">02 / Architecture & Craft</span>
+          <h2 id="why" class={"mt-2 " + heading}>{t.whyTitle}</h2>
         </div>
-        <a href={withBase("/docs/pro/")} class="group inline-flex shrink-0 items-center gap-2 text-sm font-medium hover:underline">
-          {t.proSection.explore} <ArrowRightIcon class="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
-        </a>
-      </div>
-
-      <div class="mt-9 grid gap-5 lg:grid-cols-2">
-        <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
-          <div class="flex items-start justify-between gap-3 border-b border-border bg-shell/60 px-5 py-4">
-            <div class="min-w-0">
-              <h3 class="text-base font-semibold tracking-tight text-foreground">{t.proSection.core.title}</h3>
-              <p class="mt-1 text-ui text-pretty text-muted-foreground">{t.proSection.core.description}</p>
-            </div>
-            <span class="shrink-0 rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-ui-xs text-muted-foreground tabular-nums">
-              {fmt(t.proSection.blocksCount, coreProBlocks.length)}
-            </span>
-          </div>
-          <ul class="divide-y divide-border">
-            {coreProBlocks.map((block) => (
-              <li>
-                <a
-                  href={block.href}
-                  data-focus="fill"
-                  class="group flex items-start gap-3.5 px-5 py-4 transition-colors hover:bg-fill-hover outline-none"
-                >
-                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors group-hover:border-border-strong group-hover:text-foreground">
-                    <block.icon class="size-4" />
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="flex flex-wrap items-center gap-2">
-                      <span lang="en" class="text-sm font-medium text-foreground">{block.title}</span>
-                      {!block.hasPage && (
-                        <span class="rounded border border-border bg-shell px-1.5 py-0.5 font-mono text-[11px] leading-none text-muted-foreground">
-                          {t.proSection.previewSoon}
-                        </span>
-                      )}
-                    </span>
-                    <span class="mt-1 block text-ui leading-relaxed text-pretty text-muted-foreground">{block.description}</span>
-                  </span>
-                  <ArrowUpRightIcon class="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none" />
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div class="mt-auto border-t border-border bg-shell/40 px-5 py-3 font-mono text-ui-xs text-muted-foreground">
-            {t.proSection.core.footer}
-          </div>
+        <div class="mt-8">
+          <LandingFigures client:visible={{ rootMargin: "480px" }} labels={t.figures} />
         </div>
-
-        <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
-          <div class="flex items-start justify-between gap-3 border-b border-border bg-shell/60 px-5 py-4">
-            <div class="min-w-0">
-              <h3 class="text-base font-semibold tracking-tight text-foreground">{t.proSection.trading.title}</h3>
-              <p class="mt-1 text-ui text-pretty text-muted-foreground">{t.proSection.trading.description}</p>
-            </div>
-            <span class="shrink-0 rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-ui-xs text-muted-foreground tabular-nums">
-              {fmt(t.proSection.blocksCount, tradingProBlocks.length)}
-            </span>
-          </div>
-          <ul class="divide-y divide-border">
-            {tradingProBlocks.map((block) => (
-              <li>
-                <a
-                  href={block.href}
-                  data-focus="fill"
-                  class="group flex items-start gap-3.5 px-5 py-4 transition-colors hover:bg-fill-hover outline-none"
-                >
-                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors group-hover:border-border-strong group-hover:text-foreground">
-                    <block.icon class="size-4" />
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span lang="en" class="block text-sm font-medium text-foreground">{block.title}</span>
-                    <span class="mt-1 block text-ui leading-relaxed text-pretty text-muted-foreground">{block.description}</span>
-                  </span>
-                  <ArrowUpRightIcon class="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none" />
-                </a>
-              </li>
-            ))}
-          </ul>
-          <div class="mt-auto border-t border-border bg-shell/40 px-5 py-3 font-mono text-ui-xs text-muted-foreground">
-            {t.proSection.trading.footer}
-          </div>
-        </div>
-      </div>
-
-      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-shell/60 px-5 py-3.5 text-ui text-muted-foreground">
-        <span class="flex items-center gap-2.5">
-          <CodeIcon class="size-4 shrink-0 text-foreground" />
-          <span>{t.proSection.ownership}</span>
-        </span>
-        <a href={withBase("/docs/pro/")} class="font-medium text-foreground hover:underline">
-          {t.getPro}
-        </a>
       </div>
     </section>
 
-    <section aria-labelledby="start" class={section + " mb-20 lg:mb-28"}>
-      <div class="grid items-center gap-8 border-t border-border pt-14 lg:grid-cols-2 lg:gap-16">
-        <div>
-          <AshlarMark size={38} class="mb-5 text-foreground" />
+    {/* ── Act 5: AshlarUI Pro Monolith (Core Blocks & Trading Pack) ── */}
+    <section aria-labelledby="pro">
+      <div class={rail + " py-16 lg:py-24"}>
+        <div class="relative isolate overflow-hidden rounded-3xl bg-card/80 p-6 sm:p-8 lg:p-10">
+          <div class="flex flex-col items-start justify-between gap-4 pb-8 lg:flex-row lg:items-end">
+            <div class="max-w-2xl">
+              <div class="inline-flex items-center gap-2 font-mono text-[11px] tracking-widest text-muted-foreground uppercase">
+                <AshlarMark size={13} class="text-foreground" />
+                <span>{t.proSection.eyebrow}</span>
+              </div>
+              <h2 id="pro" class={"mt-2.5 " + heading}>{t.proSection.title}</h2>
+              <p class="mt-2.5 text-base leading-relaxed text-pretty text-muted-foreground">{t.proSection.lede}</p>
+            </div>
+            <div class="flex flex-col items-start gap-2 lg:items-end">
+              <span class="font-mono text-ui-xs text-muted-foreground">{t.proSection.ownership}</span>
+              <a href={withBase("/docs/pro/")} class={buttonVariants({ size: "sm" })}>
+                {t.proSection.cta} <ArrowRightIcon data-icon="inline-end" />
+              </a>
+            </div>
+          </div>
+
+          <div class="grid gap-8 lg:grid-cols-2">
+            {/* Core Application Blocks */}
+            <div class="flex flex-col gap-3">
+              <div class="flex items-baseline justify-between gap-3">
+                <h3 class="text-base font-semibold tracking-tight">{t.proSection.core.title}</h3>
+                <span class="font-mono text-ui-xs text-muted-foreground tabular-nums">{coreProBlocks.length} blocks</span>
+              </div>
+              <p class="text-ui-sm text-muted-foreground">{t.proSection.core.lede}</p>
+              <ul class="mt-1 flex flex-col gap-1">
+                {coreProBlocks.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li>
+                      <a
+                        href={item.href}
+                        class="group flex items-start gap-3 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-secondary/75 focus-key:bg-focus-highlight"
+                      >
+                        <Icon class="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+                        <span class="min-w-0 flex-1">
+                          <span class="flex items-center gap-2">
+                            <span lang="en" class="text-ui font-medium text-foreground">{item.title}</span>
+                            <span class="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
+                              <AshlarMark size={9} />
+                              {t.proBadge}
+                            </span>
+                            {!item.hasPage && (
+                              <span class="font-mono text-[10px] text-muted-foreground">{t.proSection.previewSoon}</span>
+                            )}
+                          </span>
+                          <span class="mt-0.5 block text-ui-sm text-muted-foreground">{item.description}</span>
+                        </span>
+                        <ArrowUpRightIcon class="mt-1 size-4 shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground group-hover:opacity-100" />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* Trading & Fintech Pack */}
+            <div class="flex flex-col gap-3">
+              <div class="flex items-baseline justify-between gap-3">
+                <h3 class="text-base font-semibold tracking-tight">{t.proSection.trading.title}</h3>
+                <span class="font-mono text-ui-xs text-muted-foreground tabular-nums">{tradingProBlocks.length} blocks</span>
+              </div>
+              <p class="text-ui-sm text-muted-foreground">{t.proSection.trading.lede}</p>
+              <ul class="mt-1 flex flex-col gap-1">
+                {tradingProBlocks.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <li>
+                      <a
+                        href={item.href}
+                        class="group flex items-start gap-3 rounded-xl px-3 py-3 outline-none transition-colors hover:bg-secondary/75 focus-key:bg-focus-highlight"
+                      >
+                        <Icon class="mt-1 size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
+                        <span class="min-w-0 flex-1">
+                          <span class="flex items-center gap-2">
+                            <span lang="en" class="text-ui font-medium text-foreground">{item.title}</span>
+                            <span class="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground">
+                              <AshlarMark size={9} />
+                              {t.proBadge}
+                            </span>
+                          </span>
+                          <span class="mt-0.5 block text-ui-sm text-muted-foreground">{item.description}</span>
+                        </span>
+                        <ArrowUpRightIcon class="mt-1 size-4 shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground group-hover:opacity-100" />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    {/* ── Closing Monolith CTA ── */}
+    <section aria-labelledby="start">
+      <div class={rail + " py-20 lg:py-28"}>
+        <div class="mx-auto flex max-w-2xl flex-col items-center text-center">
+          <AshlarMark size={36} class="mb-5 text-foreground" />
           <h2 id="start" class={heading}>{t.startTitle}</h2>
           <p class="mt-3 text-base text-pretty text-muted-foreground">{t.startLede}</p>
-        </div>
-        <div class="flex min-w-0 flex-col items-start gap-5">
-          <div class="w-full">
+          <div class="mt-7 w-full max-w-lg text-start">
             <PmCommand client:visible command={installCommand} />
           </div>
-          <a href={withBase("/docs/installation/")} class={buttonVariants({ size: "lg" })}>
-            {t.startLink} <ArrowRightIcon data-icon="inline-end" />
-          </a>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <a href={withBase("/docs/installation/")} class={buttonVariants({ size: "lg" })}>
+              {t.startLink} <ArrowRightIcon data-icon="inline-end" />
+            </a>
+            <a href={withBase("/docs/theming/")} class={buttonVariants({ variant: "secondary", size: "lg" })}>
+              {t.themeLink}
+            </a>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="border-t border-border">
+  <footer>
     <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-4 px-5 py-8 text-ui text-muted-foreground sm:px-8 lg:px-12">
       <span class="flex items-center gap-2 font-medium text-foreground"><AshlarMark size={16} /> AshlarUI</span>
       <span>{t.licensed}</span>

@@ -29,7 +29,8 @@ export const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "gap-0.5 bg-muted",
+        default: "gap-0.5 bg-secondary/80",
+        pill: "gap-0.5 rounded-full bg-secondary/80 p-1",
         underline:
           "gap-1 shadow-[inset_0_-1px_0_var(--border)] data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:shadow-[inset_1px_0_0_var(--border)]",
         ghost: "gap-0.5",
@@ -37,19 +38,25 @@ export const tabsListVariants = cva(
       size: { xs: "", sm: "", default: "", lg: "" },
     },
     compoundVariants: [
-      { variant: "default", size: "xs", class: "frame-control-sm frame-p-0.5" },
-      { variant: "default", size: "sm", class: "frame-control-md frame-p-1" },
-      { variant: "default", size: ["default", "lg"], class: "frame-control frame-p-1" },
+      { variant: "default", size: "xs", class: "rounded-lg p-0.5" },
+      { variant: "default", size: "sm", class: "rounded-xl p-1" },
+      { variant: "default", size: ["default", "lg"], class: "rounded-xl p-1" },
+      { variant: "pill", size: "xs", class: "p-0.5" },
     ],
     defaultVariants: { variant: "default", size: "default" },
   },
 );
 
 export const tabsTabVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-key:focus-border data-[orientation=vertical]:justify-start data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-64 data-icon-only:aspect-square data-icon-only:px-0 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground transition-[color,transform] duration-instant outline-none hover:text-foreground focus-key:focus-border motion-safe:active:scale-[0.97] data-[orientation=vertical]:justify-start data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-64 data-icon-only:aspect-square data-icon-only:px-0 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
-      variant: { default: "", underline: "rounded-md focus-key:focus-border", ghost: "rounded-inner focus-key:focus-border" },
+      variant: {
+        default: "",
+        pill: "rounded-full",
+        underline: "rounded-md focus-key:focus-border",
+        ghost: "rounded-inner focus-key:focus-border",
+      },
       size: {
         xs: "px-2 text-ui-xs [&_svg]:size-3",
         sm: "px-2.5 text-ui-sm",
@@ -58,10 +65,12 @@ export const tabsTabVariants = cva(
       },
     },
     compoundVariants: [
-      { variant: "default", size: "xs", class: "h-5 rounded-inner" },
-      { variant: "default", size: "sm", class: "h-5 rounded-inner" },
-      { variant: "default", size: "default", class: "h-6 rounded-inner" },
-      { variant: "default", size: "lg", class: "h-7 rounded-inner" },
+      { variant: ["default", "pill"], size: "xs", class: "h-5" },
+      { variant: ["default", "pill"], size: "sm", class: "h-5" },
+      { variant: ["default", "pill"], size: "default", class: "h-6" },
+      { variant: ["default", "pill"], size: "lg", class: "h-7" },
+      { variant: "default", size: "xs", class: "rounded-md" },
+      { variant: "default", size: ["sm", "default", "lg"], class: "rounded-lg" },
       { variant: "underline", size: "xs", class: "h-6 px-1.5" },
       { variant: "underline", size: "sm", class: "h-7 px-2" },
       { variant: "underline", size: "default", class: "h-8 px-2.5" },
@@ -85,8 +94,11 @@ const TabsListContext = createContext<{ readonly size: TabsSize; readonly varian
 });
 
 const INDICATOR: Record<TabsVariant, string> = {
-  ghost: "bg-secondary",
-  default: "bg-background shadow-raised dark:bg-fill-active",
+  ghost: "rounded-lg bg-secondary",
+  default:
+    "rounded-lg bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-card dark:shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]",
+  pill:
+    "rounded-full bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-card dark:shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]",
   underline: "rounded-full bg-foreground",
 };
 
@@ -116,6 +128,22 @@ export function TabsList(props: TabsListProps) {
   const rest = omit(props, "class", "children", "size", "variant");
   const size = () => props.size ?? "default";
   const variant = () => props.variant ?? "default";
+  let hoverEl!: HTMLSpanElement;
+  const moveHover = createIndicatorMotion();
+
+  function onPointerOver(e: PointerEvent) {
+    if (e.pointerType !== "mouse" || !hoverEl) return;
+    const tab = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
+    if (!tab || tab.matches("[data-selected],[data-disabled]")) {
+      hoverEl.style.opacity = "0";
+      return;
+    }
+    moveHover(hoverEl, { x: tab.offsetLeft, y: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight }, true);
+  }
+  function onPointerLeave() {
+    if (hoverEl) hoverEl.style.opacity = "0";
+  }
+
   return (
     <TabsListContext
       value={{
@@ -131,10 +159,21 @@ export function TabsList(props: TabsListProps) {
         data-slot="tabs-list"
         data-size={size()}
         data-variant={variant()}
+        onPointerOver={onPointerOver}
+        onPointerLeave={onPointerLeave}
         class={cn(tabsListVariants({ size: size(), variant: variant() }), props.class)}
         {...rest}
       >
         {props.children}
+        <span
+          ref={hoverEl}
+          aria-hidden="true"
+          data-slot="tabs-hover"
+          class={cn(
+            "pointer-events-none absolute top-0 left-0 -z-20 bg-fill-hover/80 opacity-0 transition-opacity duration-instant",
+            variant() === "pill" ? "rounded-full" : variant() === "underline" ? "rounded-lg" : "rounded-lg",
+          )}
+        />
         <TabsIndicator variant={variant()} />
       </KTabs.List>
     </TabsListContext>
@@ -190,7 +229,6 @@ function TabsIndicator(props: { variant: TabsVariant }) {
       data-slot="tabs-indicator"
       class={cn(
         "pointer-events-none absolute top-0 left-0 -z-10 opacity-0",
-        props.variant !== "underline" && "rounded-inner",
         INDICATOR[props.variant],
       )}
     />
@@ -232,7 +270,10 @@ export function TabsPanel(props: TabsPanelProps) {
     <KTabs.Content
       data-slot="tabs-panel"
       data-typeset={props.typeset === true ? "" : props.typeset || undefined}
-      class={cn("outline-none focus-key:focus-border", props.class)}
+      class={cn(
+        "outline-none focus-key:focus-border data-selected:animate-in data-selected:fade-in-0 data-selected:slide-in-from-bottom-1 data-selected:duration-quick data-selected:ease-ash motion-reduce:animate-none",
+        props.class,
+      )}
       {...rest}
     />
   );

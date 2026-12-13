@@ -166,13 +166,8 @@ test("gallery, calendar and keyboard demo work on a narrow localized page", asyn
   await expect(gallery.locator("[data-slot=heatmap]")).toBeVisible();
   await group.getByRole("radio", { name: "Agent" }).click();
   await expect(gallery.locator("a[href='/zh-hant/docs/agent-log/']")).toBeVisible();
-  const theme = page.locator("section[aria-labelledby=theme]");
-  await theme.getByRole("radio", { name: "紫" }).click();
+  await page.locator("main").getByRole("radio", { name: "紫" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-accent", "violet");
-  const month = theme.locator("[data-slot=calendar]");
-  const before = await month.innerText();
-  await theme.getByRole("button", { name: "下個月" }).click();
-  await expect.poll(() => month.innerText()).not.toBe(before);
   const grid = page.locator("section[aria-labelledby=why] astro-island:not([ssr]) [role=grid]");
   await page.locator("section[aria-labelledby=why]").scrollIntoViewIfNeeded();
   await grid.locator('[tabindex="0"]').press("ArrowDown");
