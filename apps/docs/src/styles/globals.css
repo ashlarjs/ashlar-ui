@@ -214,6 +214,11 @@ main :is(h1, h2):not(astro-island *) {
   font-family: var(--heading-font);
 }
 
+/* CJK display headings should never inherit tight Latin negative tracking. */
+:is(:lang(zh), :lang(zh-Hant), :lang(ja)) main :is(h1, h2):not(astro-island *) {
+  letter-spacing: 0;
+}
+
 /* Only a validated six-digit swatch supplies these two variables. Keep text on
    normal surfaces independent of the accent, even for very pale brand colours. */
 [data-accent="custom"] {

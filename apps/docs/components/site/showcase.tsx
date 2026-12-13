@@ -71,22 +71,36 @@ function Analytics(props: { labels: Labels }) {
   );
 }
 
-function Contours() {
+function ArchitecturalBackdrop() {
   return (
-    <svg aria-hidden="true" viewBox="0 0 1184 440" preserveAspectRatio="none" class="absolute inset-0 size-full">
-      <defs>
-        <linearGradient id="ocean" x2="1" y2=".55">
-          <stop stop-color="var(--chart-2)" />
-          <stop offset=".46" stop-color="var(--info)" />
-          <stop offset="1" stop-color="var(--chart-6)" />
-        </linearGradient>
-      </defs>
-      <rect width="1184" height="440" fill="url(#ocean)" />
-      {Array.from({length: 54}, (_, i) => (
-        <path d={`M-10 ${80+i*7} C165 ${-160+i*12} 265 ${710-i*6} 550 ${285-i*7} S930 ${550-i*12} 1200 ${370-i*6}`}
-          fill="none" stroke="var(--background)" stroke-opacity=".42" stroke-width=".85"/>
-      ))}
-    </svg>
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+      {/* Subtle architectural hairline grid fading cleanly toward the frame perimeter. */}
+      <div
+        class="absolute inset-0 opacity-75 dark:opacity-55"
+        style={{
+          "background-image":
+            "linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px)",
+          "background-size": "32px 32px",
+          "mask-image": "radial-gradient(ellipse 88% 82% at 50% 42%, black 22%, transparent 92%)",
+        }}
+      />
+      {/* Quiet top-edge surface wash tinted gently by the active accent token. */}
+      <div
+        class="absolute inset-x-0 top-0 h-72"
+        style={{
+          background:
+            "radial-gradient(ellipse 68% 72% at 50% 0%, color-mix(in oklab, var(--primary) 8%, transparent), transparent 74%)",
+        }}
+      />
+      {/* Top inner hairline highlight for crisp studio depth on dark and light surfaces. */}
+      <div
+        class="absolute inset-x-10 top-0 h-px"
+        style={{
+          background:
+            "linear-gradient(to right, transparent, color-mix(in oklab, var(--foreground) 16%, transparent), transparent)",
+        }}
+      />
+    </div>
   );
 }
 
@@ -101,20 +115,20 @@ export default function Showcase(props: { locale: Locale }) {
   ];
   const active = () => demos.find(item => item.value === mode())!;
   return (
-    <div class="mt-8 lg:mt-12">
-      <div class="mb-3 flex items-center justify-between gap-1">
+    <div class="mt-8 lg:mt-10">
+      <div class="mb-3 flex items-center justify-between gap-2">
         <SegmentedControl ariaLabel={labels.title} value={mode()} onChange={setMode}
           options={demos.map(d => ({value: d.value, label: <span class="flex items-center gap-1.5"><d.icon class="size-4 max-sm:hidden"/>{d.title}</span>}))} />
         <a aria-label={labels.view + " · " + active().title} href={localize("/docs/" + active().slug + "/", props.locale)}
-          class="flex size-8 items-center justify-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground sm:w-auto">
+          class="flex size-8 items-center justify-center gap-1 rounded-md text-sm font-medium text-muted-foreground transition-colors hover:text-foreground sm:w-auto sm:px-1.5">
           <span class="max-sm:hidden">{labels.view}</span><ArrowUpRightIcon class="size-4" />
         </a>
       </div>
-      <div class="relative isolate overflow-hidden rounded-2xl p-2 sm:rounded-3xl sm:p-7 lg:p-10">
-        <Contours />
+      <div class="relative isolate overflow-hidden rounded-2xl border border-border bg-shell p-2.5 sm:rounded-3xl sm:p-6 lg:p-9">
+        <ArchitecturalBackdrop />
         <div class="relative mx-auto max-w-[60rem]">
           <Show when={mode() === "analytics"}><Analytics labels={labels} /></Show>
-          <Show when={mode() === "board"}><div class="overflow-x-auto rounded-2xl bg-background p-3 shadow-xl lg:[&_[data-slot=kanban-column]]:min-w-0 lg:[&_[data-slot=kanban-column]]:flex-1"><KanbanDemo /></div></Show>
+          <Show when={mode() === "board"}><div class="overflow-x-auto rounded-2xl bg-background p-3 shadow-xl ring-1 ring-foreground/10 lg:[&_[data-slot=kanban-column]]:min-w-0 lg:[&_[data-slot=kanban-column]]:flex-1"><KanbanDemo /></div></Show>
           <Show when={mode() === "agent"}><HeroApp caption={t.heroCaption} /></Show>
         </div>
       </div>
