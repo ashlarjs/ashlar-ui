@@ -263,7 +263,7 @@
   --success-foreground: oklch(100% 0 0);
   --success-subtle: oklch(54.5% 0.1191 162.48 / 0.1);
   --success-border: oklch(54.5% 0.1191 162.48 / 0.3);
-  --success-text: oklch(50.8% 0.1064 165.61);
+  --success-text: oklch(49% 0.1064 165.61);
   --warning: oklch(76.9% 0.1668 70.08);
   --warning-hover: oklch(80.4% 0.1589 70.08);
   --warning-foreground: oklch(14.5% 0 0);
