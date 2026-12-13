@@ -204,10 +204,10 @@ function ViewportFrame(props: { viewport: Viewport; children: any }) {
         <circle cx="7" cy="8.4" r="1.1" fill="currentColor" stroke="none" />
       </svg>
       {/* Battery */}
-      <svg width="22" height="10.5" viewBox="0 0 22 10.5" fill="none">
-        <rect x="0.6" y="0.6" width="18.2" height="9.3" rx="2.6" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.1" />
-        <rect x="2.2" y="2.2" width="15" height="6.1" rx="1.4" fill="currentColor" class="text-success" />
-        <path d="M20.2 3.5V7" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.3" stroke-linecap="round" />
+      <svg width="24" height="11" viewBox="0 0 24 11" fill="none">
+        <rect x="0.6" y="0.6" width="19.8" height="9.8" rx="2.8" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.1" />
+        <rect x="2.2" y="2.2" width="16.6" height="6.6" rx="1.5" fill="#30d158" />
+        <path d="M21.8 3.6V7.4" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round" />
       </svg>
     </span>
   );
@@ -228,28 +228,20 @@ function ViewportFrame(props: { viewport: Viewport; children: any }) {
             data-framed=""
             data-device={props.viewport}
             style={{ "max-width": VIEWPORTS[props.viewport] }}
-            class={cn(
-              "my-2 flex w-full flex-col bg-foreground/[0.08] p-2.5 shadow-xl transition-[max-width] duration-300 ease-ash dark:bg-white/[0.07]",
-              props.viewport === "mobile" ? "rounded-[44px]" : "rounded-[30px]",
-            )}
+            class="device-shell my-2 flex flex-col"
           >
-            <div
-              class={cn(
-                "flex min-h-0 flex-1 flex-col overflow-hidden bg-background",
-                props.viewport === "mobile" ? "rounded-[34px]" : "rounded-[22px]",
-              )}
-            >
+            <div class="device-screen flex-1">
               {/* Authentic iOS / iPadOS status bar */}
               <div
                 aria-hidden="true"
                 class={cn(
                   "relative flex shrink-0 items-center justify-between select-none",
-                  props.viewport === "mobile" ? "px-6 pt-3.5 pb-2" : "px-5 pt-3 pb-2",
+                  props.viewport === "mobile" ? "px-7 pt-3.5 pb-2.5" : "px-6 pt-3 pb-2",
                 )}
               >
                 <span class="text-ui-xs font-semibold tracking-tight tabular-nums text-foreground">9:41</span>
                 <Show when={props.viewport === "mobile"}>
-                  <span class="absolute left-1/2 top-2.5 h-6 w-24 -translate-x-1/2 rounded-full bg-black dark:bg-[#050505]" />
+                  <span class="device-island" />
                 </Show>
                 {statusIcons()}
               </div>
@@ -258,7 +250,7 @@ function ViewportFrame(props: { viewport: Viewport; children: any }) {
               </div>
               {/* Home indicator */}
               <div aria-hidden="true" class="flex shrink-0 justify-center pt-2 pb-2.5">
-                <span class={cn("h-1 rounded-full bg-foreground/22", props.viewport === "mobile" ? "w-28" : "w-36")} />
+                <span class={cn("device-home", props.viewport === "mobile" ? "w-28" : "w-36")} />
               </div>
             </div>
           </div>

@@ -13,7 +13,7 @@ export default function CalendarDemo(props: {
     return format ? format.format(day) : day.toDateString();
   };
   return (
-    <div class="flex flex-col items-center gap-3">
+    <div class="flex flex-col items-center gap-3 surface-card p-4">
       <Calendar value={date()} onChange={setDate} locale={props.locale} labels={props.labels} />
       <p class="text-ui-sm text-muted-foreground" aria-live="polite">{selected()}</p>
     </div>
