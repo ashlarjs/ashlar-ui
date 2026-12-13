@@ -6,6 +6,7 @@ import { ActionSwapButton } from "../components/action-swap-blur";
 import { AgentLog } from "../components/agent-log";
 import { Calendar } from "../components/calendar";
 import { ColorPicker } from "../components/color-picker";
+import { Combobox, ComboboxContent, ComboboxInput } from "../components/combobox";
 import { DataTable } from "../components/data-table";
 import { DatePicker } from "../components/date-picker";
 import { EventCalendar } from "../components/event-calendar";
@@ -77,6 +78,16 @@ const cases: Case[] = [
   ["DatePicker value", day, (v) => <DatePicker aria-label="Date" value={v()} />],
   ["TimePicker value", "09:30", (v) => <TimePicker aria-label="Time" value={v()} />],
   ["ActionSwapButton items", [{ value: "copy", label: "Copy" }], (v) => <ActionSwapButton items={v()} />, "Copy"],
+  [
+    "Combobox options",
+    ["Apple", "Pear"],
+    (v) => (
+      <Combobox defaultOpen options={v()}>
+        <ComboboxInput aria-label="Fruit" />
+        <ComboboxContent />
+      </Combobox>
+    ),
+  ],
 ];
 
 afterEach(cleanup);
