@@ -9,6 +9,7 @@ import {
 } from "@tanstack/virtual-core";
 
 export type { VirtualItem };
+export { defaultRangeExtractor } from "@tanstack/virtual-core";
 
 export type ElementVirtualizerOptions = Omit<
   VirtualizerOptions<HTMLElement, HTMLElement>,

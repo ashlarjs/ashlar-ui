@@ -1,4 +1,6 @@
-import { Dialog as KDialog } from "@kobalte/core/dialog";
+// Namespace import: `Dialog.Content` on the merged root is replaced by AlertDialogContent once
+// @kobalte/core/alert-dialog loads (it Object.assigns onto the same function), the named exports are not.
+import * as KDialog from "@kobalte/core/dialog";
 import type { JSX } from "@solidjs/web";
 import { Show, createContext, createSignal, omit, onSettled, useContext, type Accessor } from "solid-js";
 import { animate } from "motion";
@@ -88,7 +90,7 @@ export function MorphingModal(props: MorphingModalProps) {
     <MorphingModalContext
       value={{ view, direction, canGoBack: () => stack().length > 1, push, back, reset, navigated: () => navigated }}
     >
-      <KDialog
+      <KDialog.Root
         open={state.open()}
         forceMount={state.forceMount()}
         translations={{ dismiss: "" }}
@@ -99,7 +101,7 @@ export function MorphingModal(props: MorphingModalProps) {
         }}
       >
         {props.children}
-      </KDialog>
+      </KDialog.Root>
     </MorphingModalContext>
   );
 }

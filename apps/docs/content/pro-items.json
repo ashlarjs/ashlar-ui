@@ -48,5 +48,35 @@
       "category": "Blocks",
       "pro": true
     }
+  },
+  {
+    "name": "trade-entry",
+    "type": "registry:block",
+    "title": "Trade Entry",
+    "description": "A drawer form to log or edit a trade, with the P&L, R multiple, risk and hold time worked out as you type.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "performance-analytics",
+    "type": "registry:block",
+    "title": "Performance Analytics",
+    "description": "Trading performance from closed trades: equity with an underwater drawdown, results by setup, symbol, tag, weekday, hour or side, and the R-multiple distribution.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "trade-import",
+    "type": "registry:block",
+    "title": "Trade Import",
+    "description": "Import closed trades from a broker's CSV in three steps: choose the file, match its columns, and check a preview with bad rows and duplicates marked.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
   }
 ]

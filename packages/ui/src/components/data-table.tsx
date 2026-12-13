@@ -156,7 +156,10 @@ export type DataTableProps<T> = {
   /** Noun for the footer and empty states ("customers"). Default "rows". */
   noun?: string;
   rowHeight?: number;
-  onRowClick?: (ctx: TableRowContext<T>, event: MouseEvent) => void;
+  /** A row was clicked, or activated with Enter or Space. Setting it makes rows focusable (see Table). */
+  onRowClick?(ctx: TableRowContext<T>, event: MouseEvent | KeyboardEvent): void;
+  /** Accessible name of a row, e.g. the record's title. Without it a row is named by its cells. */
+  rowLabel?: (ctx: TableRowContext<T>) => string;
   rowClass?: (ctx: TableRowContext<T>) => string | undefined;
   /** `plain` (default): header on the card surface. `surface`: tinted header band. */
   variant?: TableVariant;
@@ -701,7 +704,8 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         headerHeight={headerHeight()}
         height={height()}
         emptyState={empty()}
-        onRowClick={props.onRowClick}
+        onRowClick={props.onRowClick ? (ctx, e) => props.onRowClick?.(ctx, e) : undefined}
+        rowLabel={props.rowLabel}
         rowClass={props.rowClass}
         variant={props.variant ?? "plain"}
       />
