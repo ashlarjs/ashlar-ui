@@ -31,7 +31,7 @@ function Analytics(props: { labels: Labels }) {
   const channels = [t.direct, t.search, t.referrals, t.social, t.email];
   const shares = { "7": [42, 28, 16, 9, 5], "30": [38, 30, 17, 11, 4], "90": [34, 32, 18, 10, 6] };
   return (
-    <div class="rounded-2xl bg-background shadow-xl ring-1 ring-foreground/10">
+    <div data-demo class="rounded-2xl bg-background shadow-xl ring-1 ring-foreground/10">
       <div class="flex items-center justify-between border-b px-3 py-3 sm:px-6">
         <div class="flex items-center gap-2 font-semibold tracking-tight">
           <svg aria-hidden="true" viewBox="0 0 24 24" class="size-6 fill-info"><path d="M1 21 7 8h4L5 21zm7 0L17 2h4l-9 19zm7 0 5-11h4l-5 11z"/></svg>

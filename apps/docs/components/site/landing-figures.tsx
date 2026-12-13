@@ -23,7 +23,7 @@ const ROWS = ["Overview", "Reports", "Playbooks", "Members", "Billing", "Setting
 
 function Frame(props: { n: number; label: string; text: FigureText; children: any }) {
   return (
-    <figure class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+    <figure data-demo class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div class="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-ui-xs tracking-wide text-muted-foreground uppercase">
         <span>
           {props.label} {props.n}

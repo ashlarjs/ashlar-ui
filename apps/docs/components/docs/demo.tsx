@@ -26,8 +26,11 @@ export function Demo(props: { id: string; pro?: boolean; options?: object }) {
       <p class="text-ui-sm text-muted-foreground">No demo for {props.id}</p>
     );
   return (
-    <Show when={component()} keyed fallback={fallback()}>
-      {(C) => <C {...props.options} />}
-    </Show>
+    // data-demo: the component keeps its own focus ring here (see "Keyboard focus" in globals.css).
+    <div data-demo class="contents">
+      <Show when={component()} keyed fallback={fallback()}>
+        {(C) => <C {...props.options} />}
+      </Show>
+    </div>
   );
 }

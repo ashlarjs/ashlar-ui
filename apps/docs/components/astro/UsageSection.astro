@@ -7,7 +7,7 @@ const { title, open = false, id, compact } = Astro.props;
 
 <details id={id} open={open} class="group/section scroll-mt-20">
   <summary class:list={[
-    "flex cursor-pointer list-none items-center gap-2 outline-none select-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden",
+    "flex cursor-pointer list-none items-center gap-2 outline-none select-none decoration-1.5 underline-offset-4 focus-visible:text-foreground focus-visible:underline [&::-webkit-details-marker]:hidden",
     compact ? "mb-2 h-8 w-fit rounded-lg text-ui font-medium text-muted-foreground hover:text-foreground" : "h-14 justify-between text-lg font-semibold",
   ]}>
     {compact && <CodeIcon class="size-4" />}

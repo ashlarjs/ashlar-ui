@@ -24,11 +24,11 @@ export default function LandingGallery(props: { locale: Locale; groups: Collecti
         <For each={active().examples}>
           {(item) => (
             <article class="group/example flex min-w-0 flex-col sm:max-lg:last:col-span-2">
-              <div class="flex min-h-64 flex-1 items-center justify-center rounded-2xl bg-shell p-5 sm:max-lg:[&>*]:max-w-sm">
+              <div class="flex min-h-64 flex-1 items-center justify-center rounded-2xl bg-shell p-5 sm:max-lg:[&_[data-demo]>*]:max-w-sm">
                 <Demo id={item.demo} />
               </div>
               <a href={localize("/docs/" + item.name + "/", props.locale)}
-                class="flex items-center justify-between gap-3 rounded-md px-1 py-3 text-sm font-medium outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring">
+                class="flex items-center justify-between gap-3 rounded-md px-1 py-3 text-sm font-medium outline-none underline-offset-4 hover:underline focus-visible:underline focus-visible:decoration-1.5">
                 <span lang="en">{item.title}</span>
                 <ArrowUpRightIcon class="size-4 text-muted-foreground transition-transform group-hover/example:translate-x-0.5 group-hover/example:-translate-y-0.5 motion-reduce:transition-none" />
               </a>

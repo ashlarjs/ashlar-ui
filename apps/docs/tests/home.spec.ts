@@ -72,7 +72,7 @@ test("docs use the display face and keep current navigation unfilled", async ({ 
   }
 });
 
-test("Components reserves the focus ring for keyboard navigation", async ({ page }) => {
+test("Components uses a keyboard underline without a pointer ring", async ({ page }) => {
   await page.goto("/");
   const trigger = page.locator("header [data-slot=navigation-menu-trigger]");
   test.skip(!(await trigger.count()), "Optional Pro menu unavailable");
@@ -84,13 +84,16 @@ test("Components reserves the focus ring for keyboard navigation", async ({ page
   await trigger.hover();
   await expect(page.locator("[data-slot=mega-menu]")).toBeVisible();
   await expect(trigger).toHaveAttribute("data-hover-shadow", /^(?!.*2px).+$/);
+  await expect(trigger).toHaveCSS("text-decoration-line", "none");
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
-  await expect(trigger).toHaveCSS("box-shadow", /2px/);
+  await expect(trigger).toHaveCSS("text-decoration-line", "underline");
+  await expect(trigger).toHaveCSS("box-shadow", /^(?!.*2px).+$/);
   await page.keyboard.press("Shift+Tab");
   await page.keyboard.press("Tab");
   await expect(trigger).toBeFocused();
-  await expect(trigger).toHaveCSS("box-shadow", /2px/);
+  await expect(trigger).toHaveCSS("text-decoration-line", "underline");
+  await expect(trigger).toHaveCSS("box-shadow", /^(?!.*2px).+$/);
 });
 
 test("components menu centers charts and blocks and closes with Escape", async ({ page }) => {
@@ -301,6 +304,19 @@ test("the header mark completes a staggered assembly and replays on hover and fo
   await mark.focus();
   await expect.poll(animations).toContain("running");
   await finished();
+});
+
+test("the sidebar filter shows focus without an outer ring", async ({ page }) => {
+  await page.goto("/docs/switch/");
+  const label = page.locator("[data-docs-sidebar] label");
+  const icon = label.locator("svg");
+  const idle = await icon.evaluate((el) => getComputedStyle(el).color);
+  await label.getByRole("searchbox").click();
+  await expect(label).toHaveCSS("box-shadow", "none");
+  await expect(label).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(icon).not.toHaveCSS("color", idle);
+  await page.keyboard.press("Tab");
+  await expect(page.locator("[data-sidebar-scroll] a").first()).toHaveCSS("text-decoration-line", "underline");
 });
 
 test("the mega menu keeps its contents through dismissal and skips motion when requested", async ({ page }) => {

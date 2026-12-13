@@ -11,6 +11,35 @@
 @source "../../../../../ashlar-ui-pro/src";
 @source "../../../../../ashlar-ui-pro/examples";
 
+/*
+ * Keyboard focus on the docs site. Rings clash with the quiet chrome, so the site's own controls show
+ * focus as a fill and its links as an underline. :focus-visible keeps both off for mouse and touch.
+ * Demos ([data-demo]) keep each component's own focus style, since that is what the component ships.
+ * Unlayered on purpose: it must win over the components' ring utilities.
+ * data-focus opts an element into another cue:
+ *   text   underline only, for text controls whose fill would read as "selected"
+ *   card   the element draws its own focus (a surface fill and an underlined title)
+ *   inset  a colour swatch: an inset edge drawn by the element itself
+ */
+:focus-visible:not(:where([data-demo], [data-demo] *)) {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+:is(a, summary, [data-focus="text"]):focus-visible:not([data-focus="fill"], [data-focus="card"], :where([data-demo], [data-demo] *)) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+:is(button, [role="tab"], [role="radio"], [role="option"], [role="menuitem"], [data-focus="fill"]):focus-visible:not(a, [data-focus="text"], [data-focus="card"], [data-focus="inset"], :where([data-demo], [data-demo] *)) {
+  background-color: var(--fill-active);
+  color: var(--foreground);
+}
+/* Panels and scroll regions: a hairline inside the edge. */
+:is([role="tabpanel"], [tabindex="0"]:not(a, button, input, textarea, select, summary, [role])):focus-visible:not(:where([data-demo], [data-demo] *)) {
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+}
+
 /* The docs canvas is slightly warm. Preserve a visible step for borderless previews. */
 :root.dark {
   --background: #0e0e0d;
