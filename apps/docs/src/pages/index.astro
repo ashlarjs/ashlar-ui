@@ -19,7 +19,7 @@ import { fmt, getLocale, localize, ui } from "@/lib/i18n";
 const locale = getLocale(Astro.url);
 const t = ui(locale);
 const withBase = (href: string) => localize(href, locale);
-const count = getItems().filter((i) => !i.meta?.pro).length;
+const count = getItems().length;
 const categories = getGroups().length;
 
 // Only the initial three demos need to be ready for hydration.

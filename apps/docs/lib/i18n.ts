@@ -162,7 +162,7 @@ const en = {
   heroBadge: "Kanban, Event Calendar and Gantt",
   heroTitle: "SolidJS components",
   heroSecond: "for data-rich apps.",
-  heroLede: "Build dashboards and AI tools with {0} free components and blocks. Copy the source into your project and make it yours.",
+  heroLede: "Build dashboards and AI tools with {0} components and blocks. Copy the source into your project and make it yours.",
   showcase: {
     "title": "Live examples",
     "analytics": "Analytics",
@@ -203,7 +203,7 @@ const en = {
   startTitle: "Start with the theme.",
   startLede: "Add the tokens once, then pull in components as you need them.",
   startLink: "Read the installation guide",
-  licensed: "MIT licensed.",
+  licensed: "Free components are MIT licensed.",
   footer: "Footer",
   figures: {
     figure: "Fig",
@@ -333,7 +333,7 @@ const zhHant: Dict = {
   heroBadge: "看板、行事曆與甘特圖",
   heroTitle: "專為資料密集型應用",
   heroSecond: "打造的 SolidJS 元件",
-  heroLede: "用 {0} 個免費元件與區塊打造儀表板和 AI 工具。將原始碼複製到專案，隨時調整。",
+  heroLede: "用 {0} 個元件與區塊打造儀表板和 AI 工具。將原始碼複製到專案，隨時調整。",
   showcase: {
     "title": "互動範例",
     "analytics": "數據分析",
@@ -374,7 +374,7 @@ const zhHant: Dict = {
   startTitle: "從主題開始。",
   startLede: "先加入一次 token，之後再依需要加入元件。",
   startLink: "閱讀安裝指南",
-  licensed: "MIT 授權。",
+  licensed: "免費元件採用 MIT 授權。",
   footer: "頁尾",
   figures: {
     figure: "圖",
@@ -501,7 +501,7 @@ const ja: Dict = {
   heroBadge: "カンバン、カレンダー、ガントチャート",
   heroTitle: "データを活かす",
   heroSecond: "SolidJS コンポーネント",
-  heroLede: "{0} 個の無料コンポーネントとブロックでダッシュボードや AI ツールを構築。ソースを取り込んで自由に編集できます。",
+  heroLede: "{0} 個のコンポーネントとブロックでダッシュボードや AI ツールを構築。ソースを取り込んで自由に編集できます。",
   showcase: {
     "title": "操作できる例",
     "analytics": "分析",
@@ -542,7 +542,7 @@ const ja: Dict = {
   startTitle: "まずはテーマから。",
   startLede: "トークンを一度追加したら、あとは必要なコンポーネントを足していくだけ。",
   startLink: "インストールガイドを読む",
-  licensed: "MIT ライセンス。",
+  licensed: "無料コンポーネントは MIT ライセンスです。",
   footer: "フッター",
   figures: {
     figure: "図",

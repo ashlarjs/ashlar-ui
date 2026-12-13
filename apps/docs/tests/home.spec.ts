@@ -20,6 +20,16 @@ test("showcase switches date ranges and links to the active component", async ({
   await expect(link).toHaveAttribute("href", "/docs/agent-log/");
 });
 
+test("home and sidebar totals match the full catalogue", async ({ page }) => {
+  await page.goto("/docs/components/");
+  const total = await page.locator("[data-wall] [data-card]").count();
+  expect(total).toBeGreaterThan(0);
+  await expect(page.locator('[data-sidebar-scroll] a[href="/docs/components/"] span')).toHaveText(String(total));
+  await page.goto("/");
+  await expect(page.locator("main p").first()).toContainText(`${total} components and blocks`);
+  await expect(page.getByRole("link", { name: `All ${total} components` })).toBeVisible();
+});
+
 test("header switches categories on the same catalogue page", async ({ page }) => {
   await page.goto("/");
   for (const category of ["blocks", "charts"]) {
