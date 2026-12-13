@@ -28,13 +28,16 @@ export function getGuide(slug: string) {
  */
 export function outline(guide: Guide): { depth: number; slug: string; text: string }[] {
   const out: { depth: number; slug: string; text: string }[] = [];
+  // Astro disambiguates repeated headings and preserves spaces around punctuation in IDs.
+  const headings = guide.getHeadings().filter((h) => h.depth === 2 || h.depth === 3);
+  let index = 0;
   let fenced = false;
   for (const line of guide.source.split("\n")) {
     if (line.trim().startsWith("```")) fenced = !fenced;
     if (fenced) continue;
     const h = line.match(/^(#{2,3}) (.+)$/);
     const step = line.match(/<Step title="([^"]+)">/);
-    if (h) out.push({ depth: h[1]!.length, slug: slug(h[2]!), text: h[2]!.trim() });
+    if (h) out.push(headings[index++] ?? { depth: h[1]!.length, slug: slug(h[2]!), text: h[2]!.trim() });
     else if (step) out.push({ depth: 2, slug: slug(step[1]!), text: step[1]! });
   }
   return out;

@@ -50,6 +50,16 @@ test("wide docs keep only the side outline visible", async ({ page }) => {
   await expect(page.locator('main aside [data-slot="outline"]')).toBeVisible();
 });
 
+test("changelog outline targets each release and repeated heading in order", async ({ page }) => {
+  await page.setViewportSize({ width: 1360, height: 812 });
+  await page.goto("/docs/changelog/");
+  const headings = await page.locator("article .typeset :is(h2, h3)").evaluateAll((nodes) => nodes.map((el) => el.id));
+  expect(headings.length).toBeGreaterThan(0);
+  const links = page.locator("main aside [data-outline-id]");
+  await expect.poll(() => links.evaluateAll((nodes) => nodes.map((el) => el.getAttribute("href"))))
+    .toEqual(headings.map((id) => "#" + id));
+});
+
 test("medium widths reveal the floating outline from the keyboard", async ({ page }) => {
   await page.setViewportSize({ width: 1160, height: 800 });
   await page.goto("/docs/pie-chart/");
