@@ -103,9 +103,9 @@ export default function IndexedNavigation(props: {
             </span>
           ) : link.isNew ? () => <parts.SidebarNote class="ms-0">{props.labels.new}</parts.SidebarNote> : undefined,
           previewClass: link.isPro
-            ? "relative border-foreground/18 before:pointer-events-none before:absolute before:inset-x-5 before:-top-px before:h-px before:bg-linear-to-r before:from-transparent before:via-foreground/50 before:to-transparent"
+            ? "relative overflow-hidden ring-1 ring-inset ring-foreground/15 before:content-[''] before:pointer-events-none before:absolute before:inset-x-6 before:top-0 before:z-10 before:h-px before:bg-[linear-gradient(90deg,transparent,color-mix(in_oklab,var(--foreground)_55%,transparent),transparent)]"
             : link.isNew
-              ? "relative before:pointer-events-none before:absolute before:inset-x-6 before:-top-px before:h-px before:bg-linear-to-r before:from-transparent before:via-violet-400/80 before:to-transparent"
+              ? "relative overflow-hidden before:content-[''] before:pointer-events-none before:absolute before:inset-x-6 before:top-0 before:z-10 before:h-px before:bg-[linear-gradient(90deg,transparent,rgba(56,189,248,0.8)_28%,rgba(167,139,250,0.95)_52%,rgba(244,114,182,0.8)_76%,transparent)] after:content-[''] after:pointer-events-none after:absolute after:inset-x-12 after:-top-2 after:h-5 after:rounded-full after:bg-violet-500/18 after:blur-md"
               : undefined,
         };
       }),
