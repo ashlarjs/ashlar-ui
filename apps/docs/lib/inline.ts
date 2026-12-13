@@ -10,3 +10,9 @@ export function inline(text: string | undefined, locale: Locale = "en"): string 
       return `<a href="${href}" class="font-medium text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-current outline-none focus-visible:decoration-current focus-visible:decoration-2">${label}</a>`;
     });
 }
+
+/** inline() for text that sits inside a control: inline code is kept, links become their label. */
+export function inlinePlain(text: string | undefined): string {
+  if (!text) return "";
+  return inline(text.replace(/\[([^\]\n]+)\]\(\/docs\/[a-z0-9-]+\/?\)/g, "$1"));
+}

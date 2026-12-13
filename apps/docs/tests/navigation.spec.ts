@@ -44,7 +44,7 @@ test("sidebar, interactive demo, search and Back share the same navigation histo
   await checkPage(page, "switch");
   await expect.poll(() => nav.evaluate((el) => el.scrollTop)).toBe(offset);
 
-  const studio = page.locator("main astro-island:not([ssr])").filter({ has: page.getByRole("radio", { name: "Saving" }) }).first();
+  const studio = page.locator("main astro-island:not([ssr]) #preview");
   const control = studio.locator("[data-slot=switch]").first();
   const input = studio.getByRole("switch").first();
   await expect(input).toBeChecked();
@@ -52,13 +52,13 @@ test("sidebar, interactive demo, search and Back share the same navigation histo
   await expect(input).not.toBeChecked();
   await control.click();
   await expect(input).toBeChecked();
-  const saving = studio.getByRole("radio", { name: "Saving" });
+  const saving = studio.locator("[data-example-list]").getByRole("button", { name: /^Saving/ });
   await saving.click();
   await checkPage(page, "switch", "#example-async");
   await search(page);
   await page.goBack();
   await checkPage(page, "switch", "#example-async");
-  await expect(saving).toHaveAttribute("aria-checked", "true");
+  await expect(saving).toHaveAttribute("aria-pressed", "true");
   expect(await nav.evaluate((el, first) => el === first, original)).toBe(true);
 });
 
@@ -147,7 +147,7 @@ test("filter the sidebar and edit the live Tooltip example", async ({ page }) =>
   await preview.getByRole("button", { name: "Show full code" }).click();
   const displayed = await preview.locator("pre").innerText();
   await expect.poll(() => page.evaluate(() => document.body.dataset.copied)).toEqual(displayed.trim());
-  await preview.getByRole("radio", { name: "Default" }).press("ArrowRight");
+  await preview.locator("[data-example-list] button").nth(1).click();
   await expect(preview.locator("pre")).toContainText("TooltipSides");
   await preview.getByRole("tab", { name: "Preview", exact: true }).click();
   await expect(preview.getByRole("button", { name: "left", exact: true })).toBeVisible();
@@ -180,21 +180,23 @@ for (const width of [375, 1440]) {
       const last = el.querySelector("pre .line:last-child")!.getBoundingClientRect();
       return last.bottom <= el.getBoundingClientRect().bottom && document.documentElement.scrollWidth <= innerWidth;
     })).toBe(true);
-    const options = studio.getByRole("radiogroup", { name: "Example" });
-    await options.getByRole("radio", { name: "Default" }).press("ArrowRight");
-    await expect(options.getByRole("radio", { name: "Range" })).toBeChecked();
+    const examples = studio.locator("[data-example-list]");
+    const range = examples.getByRole("button", { name: /^Range/ });
+    await expect(examples.locator("[aria-pressed=true]")).toHaveText(/^Default/);
+    // Choosing from the list under the stage keeps the Code view and swaps its source in place.
+    await range.click();
+    await expect(range).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/#example-range$/);
     await expect(panel.locator("pre")).toContainText("SliderRange");
-    await expect.poll(() => options.evaluate((el) => {
-      const indicator = el.querySelector("[data-slot=segmented-control-indicator]")!.getBoundingClientRect();
-      const selected = el.querySelector("[aria-checked=true]")!.getBoundingClientRect();
-      return Math.abs(indicator.left - selected.left) + Math.abs(indicator.width - selected.width);
-    })).toBeLessThan(1.5);
+    expect(await panel.evaluate((el) => el.getBoundingClientRect().top < innerHeight)).toBe(true);
     const install = page.locator("#install");
+    // The install command hydrates when it scrolls into view; click it only once it is live.
+    await install.getByRole("tab", { name: "npm", exact: true }).scrollIntoViewIfNeeded();
+    await expect(install.locator("astro-island:not([ssr])")).toHaveCount(1);
     await install.getByRole("tab", { name: "npm", exact: true }).click();
     await expect(install.getByRole("tabpanel")).toContainText("npx");
     await page.reload();
     await expect(install.getByRole("tab", { name: "npm", exact: true })).toHaveAttribute("aria-selected", "true");
-    await expect(options.getByRole("radio", { name: "Range" })).toBeChecked();
+    await expect(range).toHaveAttribute("aria-pressed", "true");
   });
 }

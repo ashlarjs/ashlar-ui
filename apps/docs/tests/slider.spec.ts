@@ -36,7 +36,9 @@ test("a drag follows the pointer, then keyboard focus takes over", async ({ page
 
 test("range limits, fractional stops, vertical controls and disabled state", async ({ page }) => {
   const studio = page.locator("#preview");
-  const choose = (name: string) => studio.getByRole("radio", { name }).click();
+  const choose = async (name: string) => {
+    await studio.locator("[data-example-list]").getByRole("button", { name: new RegExp(`^${name}`) }).click();
+  };
   await choose("Range");
   const lower = studio.getByRole("slider", { name: "Minimum price" });
   const upper = studio.getByRole("slider", { name: "Maximum price" });
@@ -67,7 +69,7 @@ test.describe("touch", () => {
       await expect(volume).toHaveAttribute("aria-valuetext", `${percent}%`);
       await expect(volume.locator("[data-slot=slider-value]")).toHaveCSS("opacity", "0");
     }
-    await stage.getByRole("radio", { name: "Ticks" }).tap();
+    await stage.locator("[data-example-list]").getByRole("button", { name: /^Ticks/ }).tap();
     const speed = stage.getByRole("slider", { name: "Playback speed" });
     await speed.press("ArrowLeft");
     await expect(speed).toHaveAttribute("aria-valuetext", "0.75×");
