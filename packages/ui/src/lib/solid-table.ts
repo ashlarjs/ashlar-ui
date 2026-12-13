@@ -6,29 +6,33 @@ export { storeReactivityBindings };
 
 /**
  * A `@tanstack/table-core` table driven from Solid. The table owns its state (sorting, filters,
- * pagination…); `options` is read in a memo, so new `data` or `columns` reach the table when the
- * signals they come from change. Read row models inside `track()`-ing scopes:
+ * pagination…); `options` and `data` are read in a memo, so new rows or columns reach the table
+ * when the signals they come from change. Read row models inside `track()`-ing scopes:
  *
  *   const features = tableFeatures({ coreReactivityFeature: storeReactivityBindings(), rowSortingFeature, … });
- *   const t = createSolidTable(() => ({ features, data: props.data, columns, getRowId: (r) => r.id }));
+ *   const t = createSolidTable(() => ({ features, columns, getRowId: (r) => r.id }), () => props.data);
  *   const rows = createMemo(() => (t.track(), t.table.getRowModel().rows));
+ *
+ * `data` is never read while the table is built, only in that memo: rows from a pending async
+ * value suspend whatever reads the table to the nearest `<Loading>`.
  *
  * Register `coreReactivityFeature: storeReactivityBindings()` in `features`.
  */
-export function createSolidTable<TFeatures extends TableFeatures, TData extends RowData>(options: () => TableOptions<TFeatures, TData>) {
-  const table: Table<TFeatures, TData> = constructTable(untrack(options));
+export function createSolidTable<TFeatures extends TableFeatures, TData extends RowData>(
+  options: () => Omit<TableOptions<TFeatures, TData>, "data">,
+  data: () => readonly TData[],
+) {
+  const table: Table<TFeatures, TData> = constructTable({ ...untrack(options), data: [] } as unknown as TableOptions<TFeatures, TData>);
 
   // The table's store changes on every state write; a counter carries that into Solid.
   const [version, setVersion] = createSignal(0);
   const subscription = table.store.subscribe(() => setVersion((v) => v + 1));
   onCleanup(() => subscription.unsubscribe());
 
-  // Hand new options (data, columns) to the table whenever the signals behind them change.
-  let first = true;
+  // Hand the rows and new options (columns…) to the table whenever the signals behind them change.
   const synced = createMemo(() => {
-    const next = options();
-    if (first) first = false;
-    else untrack(() => table.setOptions((prev) => ({ ...prev, ...next })));
+    const next = { ...options(), data: data() as TData[] };
+    untrack(() => table.setOptions((prev) => ({ ...prev, ...next })));
     return {};
   });
 

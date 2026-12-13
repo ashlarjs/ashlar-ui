@@ -455,7 +455,7 @@ function ZoomButton(props: {
       title={props.label}
       disabled={props.disabled}
       onClick={props.onClick}
-      class="grid size-7 place-items-center text-ui-sm text-muted-foreground transition-colors duration-quick ease-ash hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none disabled:opacity-40 motion-reduce:transition-none"
+      class="grid size-7 place-items-center text-ui-sm text-muted-foreground transition-colors duration-quick ease-ash hover:bg-fill-hover hover:text-foreground focus-key:focus-border disabled:opacity-40 motion-reduce:transition-none"
     >
       <span aria-hidden="true">{props.children}</span>
     </button>

@@ -108,7 +108,7 @@ export function AccentPicker(props: AccentPickerProps) {
             <KRadioGroup.ItemInput class="peer" aria-label={label(a)} />
             <KRadioGroup.ItemControl
               data-accent={a}
-              class="relative grid size-7 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground ring-offset-2 ring-offset-background outline-none transition-[box-shadow] duration-quick after:absolute after:inset-0 after:rounded-full after:ring-1 after:ring-foreground/10 after:ring-inset peer-focus-visible:ring-2 peer-focus-visible:ring-ring data-checked:ring-2 data-checked:ring-foreground/30"
+              class="relative grid size-7 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground ring-offset-2 ring-offset-background outline-none transition-[box-shadow] duration-quick after:absolute after:inset-0 after:rounded-full after:ring-1 after:ring-foreground/10 after:ring-inset peer-focus-key:after:focus-border data-checked:ring-2 data-checked:ring-foreground/30"
             >
               <KRadioGroup.ItemIndicator class="flex animate-pop [&_svg]:size-3.5">
                 <CheckIcon weight="bold" />

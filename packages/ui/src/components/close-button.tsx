@@ -10,7 +10,7 @@ import { useLocale } from "./locale-provider";
  * least as big as the glyph's box. The accessible name comes from the locale ("Close").
  */
 export const closeButtonVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground active:bg-fill-active focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground active:bg-fill-active focus-key:focus-border disabled:pointer-events-none disabled:opacity-64",
   {
     variants: {
       size: {

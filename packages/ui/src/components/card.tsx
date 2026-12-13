@@ -29,7 +29,7 @@ export const cardVariants = cva(
         lg: "[--card-spacing:--spacing(6)]",
       },
       interactive: {
-        true: "cursor-pointer outline-none transition-[box-shadow,background-color] duration-150 hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring",
+        true: "cursor-pointer outline-none transition-[box-shadow,background-color] duration-150 hover:shadow-raised-hover focus-key:focus-border",
         false: "",
       },
     },

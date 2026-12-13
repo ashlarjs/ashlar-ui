@@ -93,7 +93,7 @@ export function ExpandableButton(props: ExpandableButtonProps) {
       }}
       class={cn(
         "inline-flex h-10 shrink-0 cursor-pointer items-center rounded-control p-0.5 text-ui font-medium whitespace-nowrap outline-none select-none",
-        "transition-[box-shadow,background-color,color] duration-instant focus-visible:ring-2 focus-visible:ring-ring active:bg-muted disabled:pointer-events-none disabled:opacity-50",
+        "transition-[box-shadow,background-color,color] duration-instant focus-key:focus-border active:bg-muted disabled:pointer-events-none disabled:opacity-50",
         surface,
         "data-expanded:bg-primary data-expanded:text-primary-foreground data-expanded:shadow-primary data-expanded:hover:bg-primary-hover data-expanded:active:bg-primary-hover",
         props.class,
@@ -160,7 +160,7 @@ export function ExpandableChip(props: ExpandableChipProps) {
           aria-expanded={open() ? "true" : "false"}
           aria-controls={open() ? actionId : undefined}
           onClick={() => setOpen(!open())}
-          class="h-8 cursor-pointer rounded-control px-3 whitespace-nowrap outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="h-8 cursor-pointer rounded-control px-3 whitespace-nowrap outline-none select-none focus-key:focus-border"
         >
           {props.label}
         </button>
@@ -179,7 +179,7 @@ export function ExpandableChip(props: ExpandableChipProps) {
                 }
               }}
               class={cn(
-                "grid size-6 cursor-pointer place-items-center rounded-inner outline-none transition-colors duration-instant focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
+                "grid size-6 cursor-pointer place-items-center rounded-inner outline-none transition-colors duration-instant focus-key:focus-border [&_svg]:size-3.5",
                 props.actionTone === "destructive" ? "text-destructive-text hover:bg-destructive/12" : "text-muted-foreground hover:text-foreground",
               )}
             >

@@ -17,7 +17,7 @@ export type TagColor = "default" | "blue" | "green" | "orange" | "red" | "purple
 export type TagItem = { id: string; label: JSX.Element; color?: TagColor; disabled?: boolean; textValue?: string };
 
 const tagVariants = cva(
-  "group/tag inline-flex max-w-56 items-center gap-1 font-medium outline-none transition-[box-shadow,background-color,color] duration-instant select-none focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64",
+  "group/tag inline-flex max-w-56 items-center gap-1 font-medium outline-none transition-[box-shadow,background-color,color] duration-instant select-none focus-key:focus-border data-disabled:pointer-events-none data-disabled:opacity-64",
   {
     variants: {
       size: {
@@ -136,7 +136,7 @@ export function TagGroup(props: TagGroupProps) {
                 data-slot="tag"
                 class={cn(
                   tagVariants({ size: props.size, color: item.color ?? "default", selectable: mode() !== "none" }),
-                  isSelected() && "bg-foreground text-background shadow-none",
+                  isSelected() && "bg-foreground text-background shadow-none focus-gap-foreground focus-key:focus-border-solid",
                   props.onRemove && "pe-0.5",
                   itemExitMotion,
                 )}

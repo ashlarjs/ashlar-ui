@@ -111,7 +111,7 @@ export function DrawerContent(props: DrawerContentProps) {
             <D.Close
               data-slot="drawer-close"
               aria-label={props.closeLabel ?? "Close"}
-              class="absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-control text-muted-foreground transition-colors duration-instant outline-none hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              class="absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-control text-muted-foreground transition-colors duration-instant outline-none hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
             >
               <XIcon size={16} />
             </D.Close>

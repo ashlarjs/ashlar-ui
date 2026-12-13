@@ -14,20 +14,24 @@ test("a drag follows the pointer, then keyboard focus takes over", async ({ page
   const volume = stage.getByRole("slider", { name: "Volume" });
   const grip = volume.locator("[data-slot=slider-grip]");
   const track = (await stage.locator("[data-slot=slider-track]").boundingBox())!;
+  const idle = await grip.evaluate((el) => getComputedStyle(el).boxShadow);
   await volume.hover();
   await expect(volume.locator("[data-slot=slider-value]")).toHaveCSS("opacity", "0");
   await page.mouse.down();
   await page.mouse.move(track.x + track.width * 0.8, track.y, { steps: 8 });
   await expect(volume).toHaveAttribute("data-dragging", "");
   await expect(volume).toHaveAttribute("aria-valuetext", "80%");
+  // Pointer focus shows nothing: no outline and no focus border on the grip.
   await expect(grip).toHaveCSS("outline-style", "none");
+  await expect(grip).toHaveCSS("box-shadow", idle);
   await expect(volume.locator("[data-slot=slider-value]")).toHaveText("80%");
   await expect(volume.locator("[data-slot=slider-value]")).toHaveCSS("opacity", "1");
   await page.mouse.up();
   await expect(volume).not.toHaveAttribute("data-dragging", "");
   await volume.press("ArrowLeft");
   await expect(volume).toHaveAttribute("aria-valuetext", "79%");
-  await expect(grip).toHaveCSS("outline-width", "2px");
+  await expect(grip).toHaveCSS("outline-style", "none");
+  await expect(grip).not.toHaveCSS("box-shadow", idle);
   await stage.getByRole("button", { name: "Mute" }).click();
   await expect(volume).toHaveAttribute("aria-valuenow", "0");
   await stage.getByRole("button", { name: "Unmute" }).click();

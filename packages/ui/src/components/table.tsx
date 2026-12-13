@@ -308,7 +308,7 @@ function skeletonWidth(row: number, col: number) {
 /* -------------------------------------------------------------------------- */
 
 export const tableHeaderLabelClass =
-  "group/label flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-lg px-3 text-ui font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[reorderable=true]:cursor-grab data-[dragging=true]:cursor-grabbing";
+  "group/label flex h-full min-w-0 flex-1 items-center gap-1.5 rounded-lg px-3 text-ui font-medium text-muted-foreground outline-none select-none hover:text-foreground focus-key:focus-border data-[reorderable=true]:cursor-grab data-[dragging=true]:cursor-grabbing";
 
 export function TableSortIndicator(props: { direction: SortDirection | null }) {
   return (
@@ -317,7 +317,7 @@ export function TableSortIndicator(props: { direction: SortDirection | null }) {
       fallback={
         <ChevronsUpDownIcon
           aria-hidden="true"
-          class="size-3.5 shrink-0 opacity-50 transition-opacity duration-150 group-hover/label:opacity-80 group-focus-visible/label:opacity-80"
+          class="size-3.5 shrink-0 opacity-50 transition-opacity duration-150 group-hover/label:opacity-80 group-[:focus-visible:not([data-pointer-focus])]/label:opacity-80"
         />
       }
     >
@@ -1185,7 +1185,7 @@ export function Table<T>(props: TableProps<T>) {
           data-slot="table-row-grip"
           aria-label={labels().reorderRow(indexOfRow(ctx.rowId) + 1)}
           disabled={!canReorderRows()}
-          class="inline-flex h-7 w-5 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
+          class="inline-flex h-7 w-5 cursor-grab touch-none items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-key:focus-border active:cursor-grabbing disabled:cursor-default disabled:opacity-30 disabled:hover:bg-transparent"
           onPointerDown={(e) => startRowDrag(e, indexOfRow(ctx.rowId), ctx.rowId)}
           onClick={(e) => e.stopPropagation()}
           onKeyDown={(e) => moveRowBy(e, ctx.rowId)}
@@ -1220,6 +1220,15 @@ export function Table<T>(props: TableProps<T>) {
       // The scrollbar sits inside the box, so grow by its thickness to keep `height` for header and rows.
       style={{ height: px(height() + scrollbarX()) }}
     >
+      {/* Outside the grid: a status region or a hint among the header and rows breaks the grid's structure. */}
+      <span data-slot="table-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only">
+        {showSkeleton() ? labels().loadingRows : announcement()}
+      </span>
+      <Show when={rowsFocusable()}>
+        <span id={hintId} class="sr-only">
+          {labels().openRowHint}
+        </span>
+      </Show>
       <div
         ref={scroller}
         data-slot="table"
@@ -1230,17 +1239,9 @@ export function Table<T>(props: TableProps<T>) {
         aria-multiselectable={role() === "grid" && props.selectable ? "true" : undefined}
         aria-busy={props.loading ? "true" : undefined}
         tabindex={role() === "table" ? 0 : undefined}
-        class="size-full overflow-auto overscroll-contain rounded-inner outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-swipe-selecting:cursor-default data-swipe-selecting:select-none"
+        class="size-full overflow-auto overscroll-contain rounded-inner outline-none focus-key:focus-border data-swipe-selecting:cursor-default data-swipe-selecting:select-none"
       >
         <div class="relative min-w-full" style={{ width: px(contentWidth()) }}>
-          <span data-slot="table-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only">
-            {announcement()}
-          </span>
-          <Show when={rowsFocusable()}>
-            <span id={hintId} class="sr-only">
-              {labels().openRowHint}
-            </span>
-          </Show>
 
           {/* Header ---------------------------------------------------------- */}
           <div
@@ -1403,7 +1404,7 @@ export function Table<T>(props: TableProps<T>) {
                             props.onColumnResize?.(column.key, Math.round(next));
                           }}
                         >
-                          <span class="h-full w-px bg-transparent transition-[background-color,width] duration-150 group-hover/header:bg-border group-hover/resize:w-0.75 group-hover/resize:rounded-full group-hover/resize:bg-foreground/40 group-focus-visible/resize:w-0.75 group-focus-visible/resize:rounded-full group-focus-visible/resize:bg-foreground/40 group-data-resizing/resize:w-0.75 group-data-resizing/resize:rounded-full group-data-resizing/resize:bg-foreground/40" />
+                          <span class="h-full w-px bg-transparent transition-[background-color,width] duration-150 group-hover/header:bg-border group-hover/resize:w-0.75 group-hover/resize:rounded-full group-hover/resize:bg-foreground/40 group-[:focus-visible:not([data-pointer-focus])]/resize:w-0.75 group-[:focus-visible:not([data-pointer-focus])]/resize:rounded-full group-[:focus-visible:not([data-pointer-focus])]/resize:bg-foreground/40 group-data-resizing/resize:w-0.75 group-data-resizing/resize:rounded-full group-data-resizing/resize:bg-foreground/40" />
                         </div>
                       </Show>
                     </div>
@@ -1419,9 +1420,6 @@ export function Table<T>(props: TableProps<T>) {
               when={!showSkeleton()}
               fallback={
                 <div role="row" aria-busy="true" class="absolute inset-x-0 top-0">
-                  <span class="sr-only" role="status">
-                    {labels().loadingRows}
-                  </span>
                   <For each={Array.from({ length: skeletonCount() }, (_, i) => i)}>
                     {(i) => (
                       <TableSkeletonRow
@@ -1481,7 +1479,7 @@ export function Table<T>(props: TableProps<T>) {
                           animate() && (rowDrag() ? "transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" : "transition-[background-color] duration-150"),
                           props.onRowClick && "cursor-pointer",
                           // The ring is drawn over the cells, which have their own backgrounds when pinned.
-                          "outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-30 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset focus-visible:after:content-['']",
+                          "outline-none focus-key:after:pointer-events-none focus-key:after:absolute focus-key:after:inset-0 focus-key:after:z-30 focus-key:after:focus-border focus-key:after:content-['']",
                           "data-row-dragging:z-20 data-row-dragging:shadow-surface data-row-dragging:transition-none",
                           props.rowClass?.(ctx()),
                         )}

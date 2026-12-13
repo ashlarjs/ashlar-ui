@@ -23,7 +23,7 @@ export default function HighlightTabs() {
             aria-checked={range() === r ? "true" : "false"}
             value={r}
             onClick={() => setRange(r)}
-            class="h-7 cursor-pointer rounded-md px-3 text-ui-sm font-medium text-muted-foreground outline-none tabular-nums data-highlighted:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            class="h-7 cursor-pointer rounded-md px-3 text-ui-sm font-medium text-muted-foreground outline-none tabular-nums data-highlighted:text-foreground focus-key:focus-border"
           >
             {r}
           </HighlightItem>

@@ -8,7 +8,7 @@ import { useFieldControl } from "./field";
 
 // Same well, heights and text as Input; the browser draws the option list.
 export const nativeSelectVariants = cva(
-  "w-full min-w-0 cursor-pointer appearance-none bg-background shadow-well transition-[box-shadow,background-color] outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 dark:bg-input/32 aria-invalid:ring-2 aria-invalid:ring-destructive/30 [&>option]:bg-popover [&>option]:text-popover-foreground",
+  "w-full min-w-0 cursor-pointer appearance-none bg-background shadow-well transition-[box-shadow,background-color] outline-none focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 dark:bg-input/32 aria-invalid:ring-2 aria-invalid:ring-destructive/30 [&>option]:bg-popover [&>option]:text-popover-foreground",
   {
     variants: {
       size: {

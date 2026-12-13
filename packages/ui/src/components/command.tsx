@@ -166,7 +166,7 @@ export function CommandInput(props: Omit<JSX.InputHTMLAttributes<HTMLInputElemen
   const cmd = useCommand();
   const rest = omit(props, "class", "onInput");
   return (
-    <div data-slot="command-input-wrapper" class="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3">
+    <div data-slot="command-input-wrapper" class="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 focus-key-within:border-focus">
       <SearchIcon class="size-4 shrink-0 text-muted-foreground" />
       <input
         data-slot="command-input"

@@ -73,7 +73,7 @@ export default function MobileNav(props: { groups: NavGroup[]; pathname: string;
               onChange={value => setQuery(value)}
               placeholder={t.filterNav}
               aria-label={t.filterNav}
-              class="bg-secondary shadow-none focus-within:bg-fill-active dark:bg-secondary"
+              class="bg-secondary shadow-none focus-key-within:bg-focus-highlight dark:bg-secondary"
             />
           </div>
 

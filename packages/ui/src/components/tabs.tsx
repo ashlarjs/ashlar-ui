@@ -46,10 +46,10 @@ export const tabsListVariants = cva(
 );
 
 export const tabsTabVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-[orientation=vertical]:justify-start data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-64 data-icon-only:aspect-square data-icon-only:px-0 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 font-medium whitespace-nowrap text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-key:focus-border data-[orientation=vertical]:justify-start data-selected:text-foreground data-disabled:pointer-events-none data-disabled:opacity-64 data-icon-only:aspect-square data-icon-only:px-0 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
-      variant: { default: "", underline: "rounded-md focus-visible:ring-inset", ghost: "rounded-inner focus-visible:ring-inset" },
+      variant: { default: "", underline: "rounded-md focus-key:focus-border", ghost: "rounded-inner focus-key:focus-border" },
       size: {
         xs: "px-2 text-ui-xs [&_svg]:size-3",
         sm: "px-2.5 text-ui-sm",
@@ -232,7 +232,7 @@ export function TabsPanel(props: TabsPanelProps) {
     <KTabs.Content
       data-slot="tabs-panel"
       data-typeset={props.typeset === true ? "" : props.typeset || undefined}
-      class={cn("outline-none focus-visible:ring-2 focus-visible:ring-ring", props.class)}
+      class={cn("outline-none focus-key:focus-border", props.class)}
       {...rest}
     />
   );

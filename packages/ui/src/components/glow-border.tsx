@@ -85,9 +85,9 @@ export function GlowBorder(props: GlowBorderProps) {
   };
 
   return (
-    <div data-slot="glow-border" data-active={props.active !== false ? "" : undefined} class={cn("relative", props.class)} style={props.style} {...rest}>
+    <div data-slot="glow-border" data-active={props.active !== false ? "" : undefined} class={cn("group/glow relative", props.class)} style={props.style} {...rest}>
       <Show when={props.surface !== false}>
-        <span aria-hidden="true" class="absolute inset-0 bg-card shadow-raised" style={{ "border-radius": corner() }} />
+        <span aria-hidden="true" class="absolute inset-0 bg-card shadow-raised group-has-[:is(input,textarea):focus-visible:not([data-pointer-focus])]/glow:focus-border" style={{ "border-radius": corner() }} />
       </Show>
       <span
         ref={clip}

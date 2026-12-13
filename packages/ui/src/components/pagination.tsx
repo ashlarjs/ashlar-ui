@@ -225,7 +225,7 @@ export function PaginationPageSize(props: PaginationPageSizeProps) {
           disabled={props.disabled}
           onChange={(e) => props.onChange(Number(e.currentTarget.value))}
           class={cn(
-            "cursor-pointer appearance-none rounded-control bg-secondary ps-2.5 pe-7 text-foreground tabular-nums outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64",
+            "cursor-pointer appearance-none rounded-control bg-secondary ps-2.5 pe-7 text-foreground tabular-nums outline-none hover:bg-foreground/6 focus-key:focus-border disabled:pointer-events-none disabled:opacity-64",
             SIZES[size()].select,
           )}
         >

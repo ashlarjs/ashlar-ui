@@ -90,7 +90,7 @@ export function SettingsRow(props: SettingsRowProps) {
         "flex min-h-14 flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 not-first:border-t not-first:border-border",
         props.size === "sm" && "min-h-10 gap-x-4 gap-y-1.5 py-2",
         props.interactive &&
-          "w-full cursor-pointer flex-nowrap gap-x-3 text-start text-inherit outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset active:bg-foreground/8 [-webkit-tap-highlight-color:transparent]",
+          "w-full cursor-pointer flex-nowrap gap-x-3 text-start text-inherit outline-none hover:bg-secondary focus-key:bg-focus-highlight active:bg-foreground/8 [-webkit-tap-highlight-color:transparent]",
         props.class,
       )}
       {...rest}
@@ -213,7 +213,7 @@ export function SettingsNavItem(props: SettingsNavItemProps) {
       data-slot="settings-nav-item"
       aria-current={props.isActive ? "page" : undefined}
       class={cn(
-        "flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-ui whitespace-nowrap text-foreground/80 outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
+        "flex h-8 shrink-0 cursor-pointer items-center gap-2 rounded-lg px-2.5 text-ui whitespace-nowrap text-foreground/80 outline-none hover:bg-secondary hover:text-foreground focus-key:focus-border [&_svg]:size-4 [&_svg]:shrink-0",
         props.isActive && "bg-foreground/6 text-foreground hover:bg-foreground/6",
         props.class,
       )}

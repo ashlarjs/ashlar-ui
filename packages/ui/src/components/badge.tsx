@@ -5,21 +5,21 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
 export const badgeVariants = cva(
-  "group/badge inline-flex w-fit max-w-full shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-control-sm font-medium whitespace-nowrap tabular-nums icon-bold transition-[box-shadow,background-color] focus-visible:ring-2 focus-visible:ring-ring [&>svg]:pointer-events-none [&>svg]:size-3.5",
+  "group/badge inline-flex w-fit max-w-full shrink-0 items-center justify-center gap-1.5 overflow-hidden rounded-control-sm font-medium whitespace-nowrap tabular-nums icon-bold transition-[box-shadow,background-color] [&>svg]:pointer-events-none [&>svg]:size-3.5",
   {
     variants: {
       variant: {
-        chip: "bg-muted text-foreground [a]:hover:bg-accent",
-        primary: "bg-primary text-primary-foreground [a]:hover:bg-primary-hover",
-        success: "bg-success text-success-foreground [a]:hover:bg-success-hover",
-        warning: "bg-warning text-warning-foreground [a]:hover:bg-warning-hover",
-        destructive: "bg-destructive text-destructive-foreground [a]:hover:bg-destructive-hover",
-        outline: "text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] [a]:hover:bg-muted",
+        chip: "bg-muted text-foreground [a]:hover:bg-accent focus-key:focus-border",
+        primary: "bg-primary text-primary-foreground [a]:hover:bg-primary-hover focus-gap-primary focus-key:focus-border-solid",
+        success: "bg-success text-success-foreground [a]:hover:bg-success-hover focus-gap-success focus-key:focus-border-solid",
+        warning: "bg-warning text-warning-foreground [a]:hover:bg-warning-hover focus-gap-warning focus-key:focus-border-solid",
+        destructive: "bg-destructive text-destructive-foreground [a]:hover:bg-destructive-hover focus-gap-destructive focus-key:focus-border-solid",
+        outline: "text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] [a]:hover:bg-muted focus-key:focus-border",
         // Soft status tints: a pale fill with matching text, for statuses in dense lists.
-        info: "bg-info-subtle text-info-text",
-        "success-soft": "bg-success-subtle text-success-text",
-        "warning-soft": "bg-warning-subtle text-warning-text",
-        "destructive-soft": "bg-destructive-subtle text-destructive-text",
+        info: "bg-info-subtle text-info-text focus-key:focus-border",
+        "success-soft": "bg-success-subtle text-success-text focus-key:focus-border",
+        "warning-soft": "bg-warning-subtle text-warning-text focus-key:focus-border",
+        "destructive-soft": "bg-destructive-subtle text-destructive-text focus-key:focus-border",
       },
       size: {
         default: "h-6 px-2 text-ui-sm has-data-[slot=badge-avatar]:ps-1 has-data-[slot=avatar]:ps-1 [&>[data-slot=avatar]]:size-4",

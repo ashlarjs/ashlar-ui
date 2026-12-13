@@ -202,8 +202,16 @@ test("accent previews stay local and keyboard selection persists", async ({ page
   await trigger.click();
   const palette = page.locator("[data-slot=popover-content]");
   const scene = palette.locator(".accent-scene");
-  await palette.getByRole("radio", { name: "Violet" }).hover();
-  await expect(scene).toHaveAttribute("data-accent", "violet");
+  const violet = palette.getByRole("radio", { name: "Violet" });
+  await expect(violet).toBeVisible();
+  // Under load the palette can still be opening when the pointer arrives, so the swatch misses the
+  // enter. Wait for the open animation, then hover until the preview state is there.
+  await palette.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished)));
+  await expect(async () => {
+    await page.mouse.move(0, 0);
+    await violet.hover();
+    await expect(scene).toHaveAttribute("data-accent", "violet", { timeout: 1000 });
+  }).toPass();
   await expect(root).not.toHaveAttribute("data-accent");
   expect(await page.evaluate(() => localStorage.getItem("accent"))).toBeNull();
   await palette.getByRole("radio", { name: "Blue" }).click();
@@ -321,12 +329,23 @@ test("the header mark completes a staggered assembly and replays on hover and fo
   await finished();
 });
 
-test("the sidebar filter shows focus without an outer ring", async ({ page }) => {
+test("the sidebar filter shows focus from the keyboard only", async ({ page }) => {
   await page.goto("/docs/switch/");
   const label = page.locator("[data-docs-sidebar] label");
   const icon = label.locator("svg");
   const idle = await icon.evaluate((el) => getComputedStyle(el).color);
-  await label.getByRole("searchbox").click();
+  const search = label.getByRole("searchbox");
+  await search.click();
+  await expect(search).toBeFocused();
+  await page.mouse.move(0, 0);
+  // A click into the field shows nothing.
+  await expect(label).toHaveCSS("box-shadow", "none");
+  await expect(label).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(icon).toHaveCSS("color", idle);
+  // Arriving by keyboard shows the highlight fill, still with no ring.
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(search).toBeFocused();
   await expect(label).toHaveCSS("box-shadow", "none");
   await expect(label).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await expect(icon).not.toHaveCSS("color", idle);

@@ -23,7 +23,7 @@ export const toolbarVariants = cva("flex items-center gap-0.5 outline-none data-
 });
 
 const itemClass =
-  "inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-inner px-1.5 data-[size=label]:gap-1 data-[size=label]:px-2 text-ui font-medium whitespace-nowrap text-muted-foreground no-underline outline-none select-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 data-disabled:pointer-events-none data-disabled:opacity-64 data-pressed:bg-fill-active data-pressed:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
+  "inline-flex h-7 min-w-7 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-inner px-1.5 data-[size=label]:gap-1 data-[size=label]:px-2 text-ui font-medium whitespace-nowrap text-muted-foreground no-underline outline-none select-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 data-disabled:pointer-events-none data-disabled:opacity-64 data-pressed:bg-fill-active data-pressed:text-foreground aria-expanded:bg-secondary aria-expanded:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
 
 const ITEM = "[data-toolbar-item]:not(:disabled):not([data-disabled])";
 
@@ -133,7 +133,7 @@ export function ToolbarInput(props: JSX.InputHTMLAttributes<HTMLInputElement>) {
     <input
       data-toolbar-item=""
       data-slot="toolbar-input"
-      class={cn("h-7 min-w-0 rounded-inner bg-transparent px-2 text-ui outline-none placeholder:text-muted-foreground/72 focus-visible:bg-secondary", props.class)}
+      class={cn("h-7 min-w-0 rounded-inner bg-transparent px-2 text-ui outline-none placeholder:text-muted-foreground/72 focus-key:focus-border", props.class)}
       {...rest}
     />
   );

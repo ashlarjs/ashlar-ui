@@ -4,7 +4,7 @@ import { Collapsible as KCollapsible } from "@kobalte/core/collapsible";
 import * as KDialog from "@kobalte/core/dialog";
 import { dynamic, type JSX } from "@solidjs/web";
 import { createExitHold } from "../lib/presence";
-import { children as resolveChildren, createContext, createSignal, createUniqueId, omit, onSettled, Show, useContext } from "solid-js";
+import { children as resolveChildren, createContext, createSignal, createUniqueId, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import { ChevronDownIcon, ChevronRightIcon, MenuIcon, SidebarIcon, XIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useLocale } from "./locale-provider";
@@ -307,7 +307,7 @@ export function AppShellTrigger(props: JSX.ButtonHTMLAttributes<HTMLButtonElemen
       }}
       class={cn(
         "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control-sm text-muted-foreground transition-colors duration-instant outline-none",
-        "hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4",
+        "hover:bg-fill-hover hover:text-foreground focus-key:focus-border [&_svg]:size-4",
         props.class,
       )}
       {...rest}
@@ -449,7 +449,7 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
                 </KDialog.Title>
                 <KDialog.CloseButton
                   aria-label={locale.labels.close}
-                  class="-me-2 inline-flex size-7 items-center justify-center rounded-control-sm text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4"
+                  class="-me-2 inline-flex size-7 items-center justify-center rounded-control-sm text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-key:focus-border [&_svg]:size-4"
                 >
                   <XIcon />
                 </KDialog.CloseButton>
@@ -611,7 +611,7 @@ export function AppShellSidebarGroupLabel(props: AppShellSidebarGroupLabelProps)
             type="button"
             aria-expanded={(props.open ?? true) ? "true" : "false"}
             onClick={() => props.onToggle?.()}
-            class="flex min-w-0 cursor-pointer items-center gap-1 rounded-sm py-0.5 text-start outline-none transition-colors duration-instant hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+            class="flex min-w-0 cursor-pointer items-center gap-1 rounded-sm py-0.5 text-start outline-none transition-colors duration-instant hover:text-foreground focus-key:focus-border"
           >
             <span class="truncate">{props.children}</span>
             <ChevronDownIcon
@@ -672,7 +672,7 @@ export function AppShellSidebarItem(props: AppShellSidebarItemProps) {
   );
   const kids = resolveChildren(() => props.children);
   const hasChildren = () => kids.toArray().filter((k) => k != null && k !== false).length > 0;
-  const [innerOpen, setInnerOpen] = createSignal(props.defaultOpen ?? false);
+  const [innerOpen, setInnerOpen] = createSignal(untrack(() => props.defaultOpen) ?? false);
   const subOpen = () => props.itemOpen ?? innerOpen();
   const setSubOpen = (next: boolean) => {
     if (props.itemOpen === undefined) setInnerOpen(next);
@@ -684,8 +684,8 @@ export function AppShellSidebarItem(props: AppShellSidebarItemProps) {
 
   const activeFill = () =>
     props.variant === "outline"
-      ? "bg-fill-active font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]"
-      : "bg-fill-active font-medium text-foreground";
+      ? "bg-fill-active font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] focus-key:data-active:bg-fill-strong"
+      : "bg-fill-active font-medium text-foreground focus-key:data-active:bg-fill-strong";
   const inactiveFill = () =>
     props.variant === "outline"
       ? "bg-secondary/80 font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-fill-hover"
@@ -714,7 +714,7 @@ export function AppShellSidebarItem(props: AppShellSidebarItemProps) {
             if (disclosure() && !e.defaultPrevented) setSubOpen(!subOpen());
           }}
           class={cn(
-            "relative flex cursor-pointer items-center text-ui no-underline transition-colors duration-instant outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
+            "relative flex cursor-pointer items-center text-ui no-underline transition-colors duration-instant outline-none focus-key:bg-focus-highlight [&_svg]:size-4 [&_svg]:shrink-0",
             panel.collapsed ? "mx-auto size-9 justify-center rounded-inner px-0" : "h-8 min-w-0 flex-1 gap-2.5 rounded-inner px-2 text-start",
             props.active ? activeFill() : inactiveFill(),
             props.class,
@@ -859,7 +859,7 @@ export function AppShellRailItem(props: AppShellRailItemProps) {
         aria-current={props.active ? "page" : undefined}
         aria-label={props["aria-label"] ?? props.label}
         class={cn(
-          "relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-inner text-muted-foreground transition-colors duration-instant outline-none hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-active:bg-fill-active data-active:text-foreground [&_svg]:size-4.5 [&_svg]:shrink-0",
+          "relative flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-inner text-muted-foreground transition-colors duration-instant outline-none hover:bg-fill-hover hover:text-foreground focus-key:bg-focus-highlight data-active:bg-fill-active data-active:text-foreground [&_svg]:size-4.5 [&_svg]:shrink-0",
           props.class,
         )}
         {...rest}

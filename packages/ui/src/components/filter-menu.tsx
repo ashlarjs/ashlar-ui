@@ -1,4 +1,4 @@
-import { For, Show, createMemo, createSignal, untrack } from "solid-js";
+import { For, Show, createMemo, createSignal } from "solid-js";
 import { CheckIcon, ChevronDownIcon, XIcon } from "../icons";
 import { itemExitMotion } from "../lib/motion";
 import { removeWithExit } from "../lib/presence";
@@ -41,9 +41,9 @@ export type FilterMenuProps = {
 type Row = { kind: "group"; group: FilterGroup } | { kind: "option"; group: FilterGroup; option: FilterOption };
 
 export function FilterMenu(props: FilterMenuProps) {
-  const [inner, setInner] = createSignal<FilterValue>(untrack(() => props.value ?? props.defaultValue ?? {}));
+  const [inner, setInner] = createSignal<FilterValue>(() => props.value ?? props.defaultValue ?? {});
   const value = () => props.value ?? inner();
-  const [open, setOpen] = createSignal<string[]>(untrack(() => props.defaultOpen ?? (props.groups[0] ? [props.groups[0].id] : [])));
+  const [open, setOpen] = createSignal<string[]>(() => props.defaultOpen ?? (props.groups[0] ? [props.groups[0].id] : []));
   const [active, setActive] = createSignal(0);
   const [announce, setAnnounce] = createSignal("");
   let list!: HTMLDivElement;
@@ -113,7 +113,7 @@ export function FilterMenu(props: FilterMenuProps) {
   };
 
   const rowClass =
-    "flex w-full cursor-pointer items-center gap-2 rounded-inner px-2 text-start outline-none transition-colors duration-instant hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring";
+    "flex w-full cursor-pointer items-center gap-2 rounded-inner px-2 text-start outline-none transition-colors duration-instant hover:bg-accent focus-key:bg-focus-highlight";
 
   return (
     <div data-slot="filter-menu" class={cn("flex w-72 flex-col gap-2 frame-lg frame-inset-1 bg-popover p-1 text-popover-foreground shadow-surface", props.class)}>
@@ -126,7 +126,7 @@ export function FilterMenu(props: FilterMenuProps) {
             commit({});
             setAnnounce("Cleared all filters");
           }}
-          class="rounded-inner px-1.5 py-0.5 text-ui-sm text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+          class="rounded-inner px-1.5 py-0.5 text-ui-sm text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:focus-border disabled:opacity-50"
         >
           {props.labels?.clearAll ?? "Clear all"}
         </button>
@@ -141,7 +141,7 @@ export function FilterMenu(props: FilterMenuProps) {
                   type="button"
                   aria-label={props.labels?.remove?.(c.text) ?? `Remove ${c.text}`}
                   onClick={(e) => void removeWithExit(e.currentTarget.parentElement, () => toggle(c.g, c.o))}
-                  class="grid size-5 shrink-0 cursor-pointer place-items-center rounded-inner text-muted-foreground outline-none transition-colors duration-instant hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                  class="grid size-5 shrink-0 cursor-pointer place-items-center rounded-inner text-muted-foreground outline-none transition-colors duration-instant hover:bg-muted hover:text-foreground focus-key:focus-border"
                 >
                   <XIcon size={12} />
                 </button>

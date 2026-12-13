@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { children as resolveChildren, createMemo, createSignal, For, omit, onCleanup, Show } from "solid-js";
+import { children as resolveChildren, createMemo, createSignal, For, omit, onCleanup, Show, untrack } from "solid-js";
 import { cva } from "class-variance-authority";
 import { ChevronDownIcon, FileIcon, FolderIcon, FolderOpenIcon } from "../icons";
 import { cn } from "../lib/utils";
@@ -175,8 +175,8 @@ export function FileTree(props: FileTreeProps) {
   );
   const size = () => props.size ?? "default";
   const indent = () => props.indent ?? (size() === "sm" ? 12 : 20);
-  const [innerValue, setInnerValue] = createSignal<string | null>(props.defaultValue ?? null);
-  const [innerExpanded, setInnerExpanded] = createSignal<string[]>(props.defaultExpanded ?? []);
+  const [innerValue, setInnerValue] = createSignal<string | null>(untrack(() => props.defaultValue) ?? null);
+  const [innerExpanded, setInnerExpanded] = createSignal<string[]>(untrack(() => props.defaultExpanded) ?? []);
   const selected = () => (props.value === undefined ? innerValue() : props.value);
   const expandedList = () => props.expanded ?? innerExpanded();
   const open = createMemo(() => new Set(expandedList()));
@@ -187,7 +187,8 @@ export function FileTree(props: FileTreeProps) {
   const byValue = createMemo(() => new Map(rows().map((r) => [r.node.value, r])));
   const values = createMemo(() => rows().map((r) => r.node.value));
 
-  const [focused, setFocused] = createSignal<string | null>(selected());
+  // Follows the selection until the keyboard moves focus elsewhere.
+  const [focused, setFocused] = createSignal<string | null>(() => selected());
   const refs = new Map<string, HTMLDivElement>();
   let typed = { text: "", timer: 0 };
 
@@ -326,11 +327,11 @@ export function FileTree(props: FileTreeProps) {
               }}
               style={{ "padding-inline-start": `${pad() + row().depth * indent() + (isFolder() ? 0 : CHEVRON)}px` }}
               class={cn(
-                "relative flex shrink-0 cursor-pointer items-center gap-2 pe-2.5 outline-none select-none transition-colors duration-instant hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                "relative flex shrink-0 cursor-pointer items-center gap-2 pe-2.5 outline-none select-none transition-colors duration-instant hover:bg-secondary focus-key:bg-focus-highlight",
                 size() === "sm" ? "h-6" : "h-8 rounded-lg",
                 "group-data-[variant=card]/file-tree:rounded-inner",
                 // The selected row reads as selected: the neutral row-active fill.
-                "data-selected:bg-fill-active data-selected:text-foreground",
+                "data-selected:bg-fill-active data-selected:text-foreground focus-key:data-selected:bg-fill-strong",
                 node().disabled && "cursor-not-allowed opacity-45 hover:bg-transparent",
                 node().class,
               )}

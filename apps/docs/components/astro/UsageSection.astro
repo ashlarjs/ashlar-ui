@@ -11,8 +11,8 @@ const { title, open = false, id, compact } = Astro.props;
   open={open}
   class="scroll-mt-20"
   triggerClass={compact
-    ? "mb-2 w-fit px-0 text-muted-foreground hover:bg-transparent hover:text-foreground"
-    : "h-14 justify-between px-0 text-lg font-semibold hover:bg-transparent"}
+    ? "mb-2 w-fit px-0 text-muted-foreground hover:bg-transparent hover:text-foreground focus-key:text-foreground focus-key:focus-underline"
+    : "h-14 justify-between px-0 text-lg font-semibold hover:bg-transparent focus-key:text-foreground focus-key:focus-underline"}
   panelClass={compact ? "flex flex-col gap-3" : "flex flex-col gap-3 pb-6"}
 >
   <span slot="trigger" class="contents">

@@ -217,7 +217,7 @@ export function AlertClose(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
       }}
       class={cn(
         size() === "sm" ? "-my-0.5 -me-1 size-6" : "-my-1 -me-1.5 size-7",
-        "flex shrink-0 cursor-pointer items-center justify-center self-start rounded-control text-muted-foreground transition-colors duration-quick ease-out outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5",
+        "flex shrink-0 cursor-pointer items-center justify-center self-start rounded-control text-muted-foreground transition-colors duration-quick ease-out outline-none hover:bg-muted hover:text-foreground focus-key:focus-border [&_svg]:size-3.5",
         props.class,
       )}
       {...rest}

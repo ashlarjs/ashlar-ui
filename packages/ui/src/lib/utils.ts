@@ -1,5 +1,7 @@
 import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
+// Side effect: marks pointer-caused focus so keyboard focus alone shows (see the theme's "Keyboard focus").
+import "./focus-modality";
 
 // The theme adds a 13px desktop type scale (text-ui-2xs … text-ui-lg) and concentric radius
 // utilities. Teach tailwind-merge about them so `cn("text-ui", "text-muted-foreground")` keeps both.

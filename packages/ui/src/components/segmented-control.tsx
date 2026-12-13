@@ -56,7 +56,7 @@ const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-a
 });
 
 const item = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-inner font-medium whitespace-nowrap outline-none select-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-inner font-medium whitespace-nowrap outline-none select-none transition-colors duration-150 focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       size: {

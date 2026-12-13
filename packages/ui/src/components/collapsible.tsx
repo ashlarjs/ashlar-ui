@@ -50,7 +50,7 @@ export type CollapsibleTriggerProps = KobalteAttrs<Omit<JSX.ButtonHTMLAttributes
 };
 
 const triggerClass =
-  "group/collapsible-trigger inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-3 text-ui font-medium text-foreground transition-colors duration-quick ease-out outline-none select-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-50 data-expanded:bg-muted/60 [&_svg]:size-4 [&_svg]:shrink-0";
+  "group/collapsible-trigger inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg px-3 text-ui font-medium text-foreground transition-colors duration-quick ease-out outline-none select-none hover:bg-accent focus-key:focus-border data-disabled:pointer-events-none data-disabled:opacity-50 data-expanded:bg-muted/60 [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** Static disclosures keep anchors, browser find and keyboard toggling available before hydration. */
 export function NativeCollapsible(props: JSX.IntrinsicElements["details"] & {

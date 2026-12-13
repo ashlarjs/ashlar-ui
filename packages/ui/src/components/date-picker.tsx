@@ -6,17 +6,11 @@ import {
 } from "@ashlar-ui/core/control-size";
 import { CalendarIcon, ChevronsUpDownIcon } from "../icons";
 import { createExitHold } from "../lib/presence";
-import { popupMotion } from "../lib/motion";
+import { pickerPopoverClass } from "../lib/picker";
 import { cn } from "../lib/utils";
 import { Calendar, isoKey } from "./calendar";
 import { useField, useFieldControl } from "./field";
 import { selectTriggerVariants } from "./select";
-
-/** The popover surface for pickers that open a panel (DatePicker, DateRangePicker, ColorPicker, TimePicker). */
-export const pickerPopoverClass = cn(
-  "z-50 w-auto origin-(--kb-popover-content-transform-origin) frame-lg frame-inset-1 bg-popover p-1 text-popover-foreground shadow-surface outline-none",
-  popupMotion,
-);
 
 /** Moves focus to the calendar's tabbable day each time the popover opens. */
 export function useFocusDayOnOpen(open: () => boolean) {

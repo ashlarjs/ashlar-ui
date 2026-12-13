@@ -77,7 +77,8 @@ export function Checkbox(props: CheckboxProps) {
           // The dark well only applies while unchecked, so no variant order can paint it over the checked fill.
           "dark:not-data-checked:not-data-indeterminate:bg-input/32",
           "transition-[background-color,box-shadow,scale] duration-150 ease-out active:scale-92 data-disabled:active:scale-100 data-readonly:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100",
-          "peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+          // Checked, the fill meets the page, so focus is an inner border 2px in, in the label colour.
+          "peer-focus-key:focus-border data-checked:focus-gap-primary data-indeterminate:focus-gap-primary peer-focus-key:data-checked:focus-border-solid peer-focus-key:data-indeterminate:focus-border-solid",
           "data-checked:bg-primary data-checked:shadow-primary data-indeterminate:bg-primary data-indeterminate:shadow-primary",
           "data-invalid:shadow-[inset_0_0_0_1px_var(--destructive)] data-disabled:cursor-not-allowed data-disabled:opacity-64 data-readonly:cursor-default",
           props.class,

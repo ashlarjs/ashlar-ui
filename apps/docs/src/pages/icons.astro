@@ -17,7 +17,7 @@ const sets = [
   { id: "outline", label: labels.outline, names: Object.keys(outline).filter(key => key.endsWith("Icon")).sort(), file: "icons" },
 ];
 const tones = ["chart-6", "chart-5", "info", "chart-1", "chart-7", "success", "info", "chart-5", "destructive", "chart-2", "chart-4", "chart-1"];
-const action = "h-9 rounded-lg text-muted-foreground hover:text-foreground aria-pressed:bg-fill-active aria-pressed:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-1.5 focus-visible:underline-offset-4";
+const action = "h-9 rounded-lg text-muted-foreground hover:text-foreground aria-pressed:bg-fill-active aria-pressed:text-foreground focus-key:text-foreground focus-key:focus-underline";
 ---
 
 <Base title={t.icons}>
@@ -25,7 +25,7 @@ const action = "h-9 rounded-lg text-muted-foreground hover:text-foreground aria-
   <main data-icon-library data-copied={t.copied} data-failed={labels.failed} class="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-16">
     <div class="flex flex-wrap items-center justify-between gap-5">
       <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Ashlar {t.icons}</h1>
-      <label class="flex h-10 w-full items-center gap-2 rounded-xl bg-shell px-3 text-sm text-muted-foreground focus-within:bg-fill-active focus-within:text-foreground sm:w-72">
+      <label class="flex h-10 w-full items-center gap-2 rounded-xl bg-shell px-3 text-sm text-muted-foreground focus-key-within:bg-focus-highlight focus-key-within:text-foreground sm:w-72">
         <outline.SearchIcon size={17} />
         <Input type="search" aria-label={labels.search} placeholder={labels.search} class="w-full min-w-0 h-full bg-transparent px-0 text-foreground shadow-none placeholder:text-muted-foreground focus-visible:ring-0 dark:bg-transparent" />
       </label>

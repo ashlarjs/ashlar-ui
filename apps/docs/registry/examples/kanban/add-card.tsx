@@ -30,7 +30,7 @@ export default function KanbanAddCard() {
         <button
           type="button"
           onClick={() => add(column.id)}
-          class="flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 text-ui-sm text-muted-foreground outline-none hover:bg-card hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+          class="flex h-8 w-full cursor-pointer items-center gap-1.5 rounded-lg px-2 text-ui-sm text-muted-foreground outline-none hover:bg-card hover:text-foreground focus-key:focus-border"
         >
           <PlusIcon class="size-3.5" />
           Add card

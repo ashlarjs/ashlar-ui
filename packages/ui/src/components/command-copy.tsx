@@ -169,7 +169,7 @@ export function CommandGroup(props: CommandGroupProps) {
           <For each={props.items}>
             {(item) => (
               // Every panel is in the page, so the head script can show the remembered one before hydration.
-              <TabsPanel forceMount value={item.value} data-value={item.value} class="hidden outline-none focus-visible:ring-2 focus-visible:ring-ring data-selected:block">
+              <TabsPanel forceMount value={item.value} data-value={item.value} class="hidden outline-none focus-key:focus-border data-selected:block">
                 <div class="flex min-h-11 items-center rounded-inner bg-card px-3.5 py-2 shadow-raised">
                   <Command command={item.command} prompt={props.prompt} />
                 </div>

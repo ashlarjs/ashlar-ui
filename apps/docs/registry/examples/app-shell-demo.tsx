@@ -54,7 +54,7 @@ export default function AppShellDemo() {
                   <button
                     type="button"
                     aria-label="New service"
-                    class="grid size-6 cursor-pointer place-items-center rounded-sm text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                    class="grid size-6 cursor-pointer place-items-center rounded-sm text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
                   >
                     <PlusIcon class="size-3.5" />
                   </button>

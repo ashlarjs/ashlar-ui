@@ -14,7 +14,7 @@ const items = groups.flatMap((g) => g.items.map((item) => ({ item, category: g.c
 const locale = getLocale(Astro.url);
 const t = ui(locale);
 const chip =
-  "rounded-full text-ui-lg font-normal text-muted-foreground hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:decoration-1.5 focus-visible:underline-offset-4 aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-foreground";
+  "rounded-full text-ui-lg font-normal text-muted-foreground hover:text-foreground focus-key:text-foreground focus-key:focus-underline aria-pressed:bg-secondary aria-pressed:font-medium aria-pressed:text-foreground";
 ---
 
 <Docs title={t.components}>
@@ -32,11 +32,11 @@ const chip =
       {items.map(({ item, category }) => (
         <li data-card={category.toLowerCase()} class="mb-6 break-inside-avoid">
           <a
-            data-focus="card"
+            data-focus="self"
             href={localize(`/docs/${item.name}/`, locale)}
             class="group flex flex-col gap-2.5 rounded-2xl outline-none"
           >
-            <div class="overflow-hidden rounded-2xl bg-shell group-hover:bg-fill-active group-focus-visible:bg-fill-active">
+            <div class="overflow-hidden rounded-2xl bg-shell group-hover:bg-fill-active group-[:focus-visible:not([data-pointer-focus])]:bg-fill-active">
               {category === "Templates" || category === "Blocks" ? (
                 hasDemo(item.name) || item.meta?.pro ? (
                   <div class="pointer-events-none relative h-72 overflow-hidden" inert aria-hidden="true">
@@ -52,7 +52,7 @@ const chip =
               )}
             </div>
             <div class="flex flex-col gap-0.5 px-1">
-              <span class="flex items-center gap-2 text-base font-medium tracking-tight decoration-1.5 underline-offset-4 group-focus-visible:underline">
+              <span class="flex items-center gap-2 text-base font-medium tracking-tight group-[:focus-visible:not([data-pointer-focus])]:focus-underline">
                 {item.title}
                 {item.meta?.pro && <span class="rounded-full px-1.5 text-[10px] leading-4 font-medium tracking-normal shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
               </span>

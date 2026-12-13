@@ -88,7 +88,7 @@ export function AccordionTrigger(props: AccordionTriggerProps) {
       <KAccordion.Trigger
         data-slot="accordion-trigger"
         class={cn(
-          "group/accordion-trigger flex flex-1 cursor-pointer items-center gap-2.5 rounded-inner ps-3 pe-2.5 text-start text-ui font-medium text-foreground transition-colors duration-quick outline-none select-none focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none",
+          "group/accordion-trigger flex flex-1 cursor-pointer items-center gap-2.5 rounded-inner ps-3 pe-2.5 text-start text-ui font-medium text-foreground transition-colors duration-quick outline-none select-none focus-key:focus-border data-disabled:pointer-events-none",
           ghost
             ? "min-h-9 py-1.5 hover:not-data-expanded:bg-secondary data-disabled:opacity-64"
             : "min-h-11 py-2 hover:not-data-expanded:bg-card/50 data-disabled:opacity-50",

@@ -66,6 +66,10 @@ const abs = (href: string) => new URL(href, origin).href;
     <script is:inline set:html={themeScript} />
     <ClientRouter />
     <script is:inline set:html={commandGroupScript("package-manager")} />
+    <script>
+      // Tells keyboard focus from pointer focus before any island loads, so a click never shows focus.
+      import "@ashlar-ui/ui/lib/focus-modality";
+    </script>
   </head>
   <body class="bg-background font-sans text-foreground antialiased">
     <NavigationProgress />

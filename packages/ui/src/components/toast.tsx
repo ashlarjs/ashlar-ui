@@ -446,7 +446,7 @@ function ToastItem(props: { rec: Rec; top: boolean; limit: number; expanded: boo
       aria-hidden={shown() || r.phase() === "leave" ? undefined : "true"}
       tabindex={shown() ? 0 : -1}
       class={cn(
-        "absolute inset-x-0 cursor-default touch-pan-y overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-surface outline-none select-none focus-visible:ring-2 focus-visible:ring-ring",
+        "absolute inset-x-0 cursor-default touch-pan-y overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-surface outline-none select-none focus-key:focus-border",
         props.top ? "top-0 origin-top" : "bottom-0 origin-bottom",
         (!shown() || r.phase() === "leave") && "pointer-events-none",
       )}
@@ -492,7 +492,7 @@ function ToastItem(props: { rec: Rec; top: boolean; limit: number; expanded: boo
               <button
                 type="button"
                 data-slot="toast-action"
-                class="mt-2 inline-flex h-7 w-fit cursor-pointer items-center rounded-md bg-card px-2.5 text-ui-sm font-medium shadow-raised transition-[box-shadow,background-color] duration-instant ease-out outline-none hover:bg-accent hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring"
+                class="mt-2 inline-flex h-7 w-fit cursor-pointer items-center rounded-md bg-card px-2.5 text-ui-sm font-medium shadow-raised transition-[box-shadow,background-color] duration-instant ease-out outline-none hover:bg-accent hover:shadow-raised-hover focus-key:focus-border"
                 onClick={(e) => {
                   action().onClick(e);
                   if (!e.defaultPrevented) leave(r);
@@ -508,7 +508,7 @@ function ToastItem(props: { rec: Rec; top: boolean; limit: number; expanded: boo
           aria-label="Close"
           data-slot="toast-close"
           onClick={() => leave(r)}
-          class="absolute end-3 top-3 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-3.5!"
+          class="absolute end-3 top-3 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border [&_svg]:size-3.5!"
         >
           <XIcon />
         </button>
