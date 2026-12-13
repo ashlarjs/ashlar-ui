@@ -122,9 +122,9 @@
   --color-shell-border: var(--shell-border);
   /* gen-theme:inline:end */
 
-  /* Geist for interface text (system UI faces, with CJK, behind it), Maple Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
+  /* Onest for interface text (system UI faces, with CJK, behind it), Maple Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
   --font-sans:
-    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
+    "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Microsoft JhengHei", "Microsoft YaHei", "Meiryo", sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
   --font-sans--font-feature-settings: normal;
@@ -139,7 +139,7 @@
   --font-heading:
     var(
       --heading-font,
-      -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif
+      "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif
     );
   --font-heading--font-feature-settings: var(--heading-font-features, normal);
 
@@ -968,6 +968,6 @@ html[data-accent="violet"].dark {
 /* Japanese text takes Japanese CJK faces first, so shared kanji get Japanese glyph shapes. */
 :lang(ja) {
   --font-sans:
-    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Hiragino Sans",
+    "Onest Variable", "Onest", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
 }

@@ -166,6 +166,8 @@ export type CodeBlockProps = Omit<JSX.HTMLAttributes<HTMLElement>, "title" | "ch
   code?: string;
   /** Language for highlighting (`tsx`, `bash`, `json` …), also named in the title bar. */
   language?: string;
+  /** Hide the title bar while keeping syntax highlighting, e.g. under a separate toolbar. */
+  showHeader?: boolean;
   /** Title bar text, usually a file name. Also the tab label inside a CodeGroup. */
   title?: JSX.Element;
   /** Title bar icon; `false` hides it. Default: a file icon when `title` looks like a file name. */
@@ -240,10 +242,10 @@ function CodeBlockContent(props: Pick<CodeBlockProps, "code" | "language" | "htm
  * title or language the copy button floats on hover.
  */
 export function CodeBlock(props: CodeBlockProps) {
-  const rest = omit(props, "class", "code", "language", "title", "icon", "html", "lineNumbers", "highlightLines", "wrap", "copyable", "onCopy", "maxHeight");
+  const rest = omit(props, "class", "code", "language", "showHeader", "title", "icon", "html", "lineNumbers", "highlightLines", "wrap", "copyable", "onCopy", "maxHeight");
   const group = useContext(CodeGroupContext);
   let content: HTMLDivElement | undefined;
-  const header = () => props.title !== undefined || props.language !== undefined;
+  const header = () => props.showHeader !== false && (props.title !== undefined || props.language !== undefined);
   const copyValue = () => props.code?.replace(/\n$/, "") ?? codeText(content);
   const body = (cls: string) => (
     <CodeBlockContent

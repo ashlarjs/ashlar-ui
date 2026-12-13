@@ -1,10 +1,9 @@
 import { Tabs as KTabs, useTabsContext } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
-import { createContext, createEffect, omit, onSettled, useContext } from "solid-js";
+import { createContext, createEffect, omit, onSettled, untrack, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
-import { animate } from "motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
-import { FADE_REDUCED, reducedMotion, SPRING_THUMB } from "../lib/motion";
+import { createIndicatorMotion } from "../lib/motion";
 
 /*
  * Switch between panels of related content in one place.
@@ -149,41 +148,20 @@ export function TabsList(props: TabsListProps) {
 function TabsIndicator(props: { variant: TabsVariant }) {
   const ctx = useTabsContext();
   let el!: HTMLSpanElement;
-  let placed = false;
+  const move = createIndicatorMotion();
 
   /** The box under a tab: the full chip, or a 2px bar along its bottom (start edge when vertical). */
   function target(tab: HTMLElement) {
     const box = { x: tab.offsetLeft, y: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight };
     if (props.variant !== "underline") return box;
-    return ctx.orientation() === "vertical"
+    return untrack(ctx.orientation) === "vertical"
       ? { x: 0, y: box.y, width: 2, height: box.height }
       : { x: box.x, y: box.y + box.height - 2, width: box.width, height: 2 };
   }
 
-  function place(animated: boolean) {
-    const tab = ctx.selectedTab();
-    if (!el) return;
-    if (!tab) {
-      el.style.opacity = "0";
-      return;
-    }
-    const to = target(tab);
-    const snap = () => {
-      el.style.transform = `translate(${to.x}px, ${to.y}px)`;
-      el.style.width = `${to.width}px`;
-      el.style.height = `${to.height}px`;
-    };
-    if (!animated || !placed) {
-      snap();
-      el.style.opacity = "1";
-    } else if (reducedMotion()) {
-      snap();
-      void animate(el, { opacity: [0, 1] }, FADE_REDUCED);
-    } else {
-      el.style.opacity = "1";
-      void animate(el, { x: to.x, y: to.y, width: `${to.width}px`, height: `${to.height}px` }, SPRING_THUMB);
-    }
-    placed = true;
+  /** The effect passes the tab it tracked; layout callbacks read the current one untracked. */
+  function place(animated: boolean, tab = untrack(ctx.selectedTab)) {
+    if (el) move(el, tab ? target(tab) : null, animated);
   }
 
   onSettled(() => {
@@ -200,8 +178,8 @@ function TabsIndicator(props: { variant: TabsVariant }) {
 
   createEffect(
     () => ctx.selectedTab(),
-    () => {
-      place(true);
+    (tab) => {
+      place(true, tab);
     },
   );
 

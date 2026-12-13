@@ -1,4 +1,4 @@
-import { Tabs as KTabs } from "@kobalte/core/tabs";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "./tabs";
 import type { JSX } from "@solidjs/web";
 import { For, Show, createMemo, createSignal, omit, onSettled } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
@@ -149,34 +149,34 @@ export function CommandGroup(props: CommandGroupProps) {
         class={cn("frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-card-foreground shadow-border", props.class)}
         {...rest}
       >
-        <KTabs value={current()} onChange={select} class="flex flex-col gap-1.5">
+        <Tabs value={current()} onChange={select} class="flex flex-col gap-1.5">
           <div data-slot="command-group-header" class="flex h-7 items-center justify-between gap-2">
-            <KTabs.List aria-label={props.label ?? "Package manager"} class="flex min-w-0 shrink items-center gap-0.5 overflow-x-auto scrollbar-none">
+            <TabsList variant="ghost" size="sm" aria-label={props.label ?? "Package manager"} class="min-w-0 shrink [&_[data-slot=tabs-indicator]]:bg-fill-active">
               <For each={props.items}>
                 {(item) => (
-                  <KTabs.Trigger
+                  <TabsTab
                     value={item.value}
                     data-value={item.value}
-                    class="inline-flex h-7 shrink-0 cursor-pointer items-center rounded-inner px-3 font-mono text-ui-sm text-muted-foreground transition-colors duration-quick ease-ash outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-selected:bg-card data-selected:text-foreground data-selected:shadow-raised"
+                    class="font-mono"
                   >
                     {item.label ?? item.value}
-                  </KTabs.Trigger>
+                  </TabsTab>
                 )}
               </For>
-            </KTabs.List>
+            </TabsList>
             <CodeCopyButton value={() => active()!.command} label="Copy command" class="rounded-inner" />
           </div>
           <For each={props.items}>
             {(item) => (
               // Every panel is in the page, so the head script can show the remembered one before hydration.
-              <KTabs.Content forceMount value={item.value} data-value={item.value} class="hidden outline-none focus-visible:ring-2 focus-visible:ring-ring data-selected:block">
+              <TabsPanel forceMount value={item.value} data-value={item.value} class="hidden outline-none focus-visible:ring-2 focus-visible:ring-ring data-selected:block">
                 <div class="flex min-h-11 items-center rounded-inner bg-card px-3.5 py-2 shadow-raised">
                   <Command command={item.command} prompt={props.prompt} />
                 </div>
-              </KTabs.Content>
+              </TabsPanel>
             )}
           </For>
-        </KTabs>
+        </Tabs>
       </div>
     </Show>
   );

@@ -10,7 +10,7 @@ if (!import.meta.env.SSR) await preloadPageDemos();
  * A Pro item's demo exists only when the private Pro checkout was there at build time; without it,
  * `pro` shows a short placeholder instead of the "No demo" note.
  */
-export function Demo(props: { id: string; pro?: boolean }) {
+export function Demo(props: { id: string; pro?: boolean; options?: object }) {
   const component = createMemo(() => {
     const c = loadedDemo(props.id);
     if (!c && hasDemo(props.id)) void loadDemo(props.id);
@@ -26,8 +26,11 @@ export function Demo(props: { id: string; pro?: boolean }) {
       <p class="text-ui-sm text-muted-foreground">No demo for {props.id}</p>
     );
   return (
-    <Show when={component()} keyed fallback={fallback()}>
-      {(C) => <C />}
-    </Show>
+    // data-demo: the component keeps its own focus ring here (see "Keyboard focus" in globals.css).
+    <div data-demo class="contents">
+      <Show when={component()} keyed fallback={fallback()}>
+        {(C) => <C {...props.options} />}
+      </Show>
+    </div>
   );
 }

@@ -4,6 +4,7 @@
   "type": "module",
   "license": "MIT",
   "exports": {
+    "./icons/prism": "./src/icons/prism.tsx",
     "./icons": "./src/icons/index.tsx",
     "./lib/nav-menu": "./src/lib/nav-menu.tsx",
     "./lib/*": "./src/lib/*.ts",

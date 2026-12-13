@@ -93,6 +93,11 @@
       "EFFECT_WRITES_OWN_SOURCE",
       "STRICT_READ_UNTRACKED"
     ],
+    "slider/contained.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
     "slider/range.tsx": [
       "EFFECT_RELAY_TEAR",
       "EFFECT_WRITES_OWN_SOURCE",
@@ -104,6 +109,11 @@
       "STRICT_READ_UNTRACKED"
     ],
     "slider/ticks.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "slider/vertical.tsx": [
       "EFFECT_RELAY_TEAR",
       "EFFECT_WRITES_OWN_SOURCE",
       "STRICT_READ_UNTRACKED"

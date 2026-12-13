@@ -10,7 +10,7 @@ import { SITE } from "@/lib/site";
  * already carries the base path.
  */
 export const GET: APIRoute = () => {
-  const translated = ["/", COMPONENTS_HREF, ...docPaths().map((p) => (p.params.slug ? `/docs/${p.params.slug}/` : "/docs/"))];
+  const translated = ["/", "/icons/", COMPONENTS_HREF, ...docPaths().map((p) => (p.params.slug ? `/docs/${p.params.slug}/` : "/docs/"))];
   const alt = (path: string) =>
     [
       ...LOCALES.map((l) => `    <xhtml:link rel="alternate" hreflang="${l.lang}" href="${SITE}${l.prefix}${path}" />`),

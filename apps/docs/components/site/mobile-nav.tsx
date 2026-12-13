@@ -2,7 +2,7 @@ import { createMemo, createSignal, For, Show } from "solid-js";
 import { Button } from "@ashlar-ui/ui/components/button";
 import { Dialog } from "@ashlar-ui/ui/components/dialog";
 import { cn } from "@ashlar-ui/ui/lib/utils";
-import { ChevronRightIcon, MenuIcon, SearchIcon, XIcon } from "@ashlar-ui/ui/icons";
+import { ChevronRightIcon, PanelRightIcon, SearchIcon, XIcon } from "@ashlar-ui/ui/icons";
 import { AshlarMark } from "@/components/site/logo";
 import { ui, type Locale } from "@/lib/i18n";
 
@@ -48,7 +48,7 @@ export default function MobileNav(props: { groups: NavGroup[]; pathname: string;
   return (
     <>
       <Button variant="ghost" size="icon-sm" aria-label={t.openNav} class="lg:hidden" onClick={() => onOpenChange(true)}>
-        <MenuIcon />
+        <PanelRightIcon />
       </Button>
       {/* Portaled to <body>: inside the blurred header, `fixed` would size itself to the header. */}
       <Dialog open={open()} onOpenChange={onOpenChange}>
@@ -58,7 +58,7 @@ export default function MobileNav(props: { groups: NavGroup[]; pathname: string;
             as="nav"
             aria-label={t.docs}
             data-mobile-nav
-            class="fixed inset-y-2 start-2 z-50 flex w-76 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-border/60 bg-popover shadow-2xl outline-none data-expanded:animate-in data-expanded:slide-in-from-left-6 data-expanded:fade-in-0 data-expanded:duration-300 data-expanded:ease-(--ease-ash) data-closed:animate-out data-closed:slide-out-to-left-6 data-closed:fade-out-0 data-closed:duration-150 motion-reduce:animate-none lg:hidden"
+            class="fixed inset-y-2 end-2 z-50 flex w-76 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-2xl border border-border/60 bg-popover shadow-2xl outline-none data-expanded:animate-in data-expanded:slide-in-from-right-6 data-expanded:fade-in-0 data-expanded:duration-300 data-expanded:ease-(--ease-ash) data-closed:animate-out data-closed:slide-out-to-right-6 data-closed:fade-out-0 data-closed:duration-150 motion-reduce:animate-none lg:hidden"
           >
             <div class="flex flex-col gap-3 border-b border-border/60 p-3">
               <div class="flex items-center gap-2 ps-1">
@@ -68,7 +68,7 @@ export default function MobileNav(props: { groups: NavGroup[]; pathname: string;
                   <XIcon />
                 </Dialog.CloseButton>
               </div>
-              <label class="flex h-8 items-center gap-2 rounded-lg bg-secondary px-2.5 text-muted-foreground focus-within:ring-2 focus-within:ring-ring">
+              <label class="flex h-8 items-center gap-2 rounded-lg bg-secondary px-2.5 text-muted-foreground focus-within:bg-fill-active focus-within:text-foreground">
                 <SearchIcon class="size-3.5 shrink-0" />
                 <input
                   type="search"
@@ -114,6 +114,7 @@ export default function MobileNav(props: { groups: NavGroup[]; pathname: string;
                               return (
                                 <a
                                   href={l.href}
+                                  onClick={() => onOpenChange(false)}
                                   tabindex={isOpen(g.title) ? undefined : -1}
                                   aria-current={current() ? "page" : undefined}
                                   class={cn(

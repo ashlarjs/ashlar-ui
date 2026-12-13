@@ -1,10 +1,9 @@
 import type { JSX } from "@solidjs/web";
 import { createEffect, createMemo, For, onSettled, untrack } from "solid-js";
-import { animate } from "motion";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { cn } from "../lib/utils";
-import { FADE_REDUCED, reducedMotion, SPRING_THUMB } from "../lib/motion";
+import { createIndicatorMotion } from "../lib/motion";
 
 /*
  * Pick one of a few options in place: billing cycle, chart type, light / dark, date range.
@@ -86,7 +85,7 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   let root!: HTMLDivElement;
   let thumb!: HTMLSpanElement;
   const buttons: HTMLButtonElement[] = [];
-  let placed = false;
+  const move = createIndicatorMotion();
 
   const size = useControlSize(() => props.size);
   // Read `options` once per change, in an owned computation. An inline options array with JSX labels
@@ -96,31 +95,10 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   const index = createMemo(() => options().findIndex((o) => o.value === props.value));
   const tone = () => options()[index()]?.tone ?? "neutral";
 
-  /** Move the thumb under the active segment: spring after first paint, fade when motion is reduced. */
   /** Moves the thumb to segment `i`; the effect passes the index it tracked, layout callbacks read it now. */
   function place(animated: boolean, i = untrack(index)) {
     const b = buttons[i];
-    if (!thumb) return;
-    if (!b) {
-      thumb.style.opacity = "0";
-      return;
-    }
-    const to = { x: b.offsetLeft, top: b.offsetTop, width: b.offsetWidth, height: b.offsetHeight };
-    thumb.style.top = `${to.top}px`;
-    thumb.style.height = `${to.height}px`;
-    if (!animated || !placed) {
-      thumb.style.transform = `translateX(${to.x}px)`;
-      thumb.style.width = `${to.width}px`;
-      thumb.style.opacity = "1";
-    } else if (reducedMotion()) {
-      thumb.style.transform = `translateX(${to.x}px)`;
-      thumb.style.width = `${to.width}px`;
-      void animate(thumb, { opacity: [0, 1] }, FADE_REDUCED);
-    } else {
-      thumb.style.opacity = "1";
-      void animate(thumb, { x: to.x, width: `${to.width}px` }, SPRING_THUMB);
-    }
-    placed = true;
+    if (thumb) move(thumb, b ? { x: b.offsetLeft, y: b.offsetTop, width: b.offsetWidth, height: b.offsetHeight } : null, animated);
   }
 
   onSettled(() => {
@@ -149,14 +127,17 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   function onKeyDown(e: KeyboardEvent) {
     const n = options().length;
     const from = Math.max(index(), 0);
+    const rtl = getComputedStyle(root).direction === "rtl";
+    const previous = e.key === (rtl ? "ArrowRight" : "ArrowLeft") || e.key === "ArrowUp";
+    const next = e.key === (rtl ? "ArrowLeft" : "ArrowRight") || e.key === "ArrowDown";
     let to = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") to = (from + 1) % n;
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") to = (from - 1 + n) % n;
+    if (next) to = (from + 1) % n;
+    else if (previous) to = (from - 1 + n) % n;
     else if (e.key === "Home") to = 0;
     else if (e.key === "End") to = n - 1;
     if (to < 0) return;
     e.preventDefault();
-    const step = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "End" ? -1 : 1;
+    const step = previous || e.key === "End" ? -1 : 1;
     for (let k = 0; k < n && options()[to]?.disabled; k++) to = (to + step + n) % n;
     select(to);
     buttons[to]?.focus();
@@ -174,9 +155,10 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
     >
       <span
         ref={thumb}
+        data-slot="segmented-control-indicator"
         aria-hidden="true"
         class={cn(
-          "pointer-events-none absolute left-0 -z-10 rounded-inner opacity-0 transition-[background-color,box-shadow] duration-150",
+          "pointer-events-none absolute top-0 left-0 -z-10 rounded-inner opacity-0",
           THUMB[tone()],
         )}
       />

@@ -10,6 +10,7 @@ export function searchIndex(): SearchEntry[] {
     out.push({ group: "Getting started", kind: "page", title: g.frontmatter.title, href: withBase(g.href), description: g.frontmatter.description, keywords: g.frontmatter.keywords });
   }
   out.push({ group: "Getting started", kind: "page", title: "Components overview", href: withBase("/docs/components/"), keywords: "all gallery list" });
+  out.push({ group: "Getting started", kind: "page", title: "Icons", href: withBase("/icons/"), keywords: "svg prism outline 圖示 アイコン" });
   for (const grp of getGroups()) {
     for (const i of grp.items) {
       out.push({ group: grp.category, kind: "component", title: i.title, href: withBase(`/docs/${i.name}/`), description: i.description, keywords: i.name });

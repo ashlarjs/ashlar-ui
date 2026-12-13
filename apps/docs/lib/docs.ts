@@ -37,10 +37,19 @@ export type RegistryItem = {
  */
 const items: RegistryItem[] = [...(registry.items as RegistryItem[]), ...(proItems as Omit<RegistryItem, "files">[]).map((i) => ({ ...i, files: [] }))];
 
+const isPage = (i: RegistryItem) => i.type === "registry:ui" || i.type === "registry:block";
+
 /** Items that get their own docs page: components and blocks, not libs or the theme. */
 export function getItems(): RegistryItem[] {
-  return items.filter((i) => i.type === "registry:ui" || i.type === "registry:block");
+  return items.filter(isPage);
 }
+
+/**
+ * The one component count the site shows (home, header, sidebar, catalogue): the components and
+ * blocks in the registry index, packages/registry/registry.json. These are the free items anyone
+ * can install. Pro previews from content/pro-items.json are not in the index and are not counted.
+ */
+export const COMPONENT_COUNT = (registry.items as RegistryItem[]).filter(isPage).length;
 
 export function getItem(name: string): RegistryItem | undefined {
   return items.find((i) => i.name === name);

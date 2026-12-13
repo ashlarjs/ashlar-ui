@@ -220,9 +220,11 @@ export function FloatingOutline(props: FloatingOutlineProps) {
                 aria-hidden="true"
                 data-slot="floating-outline-bar"
                 data-active={distance() === 0 ? "" : undefined}
-                class="block h-0.5 shrink-0 rounded-full bg-foreground transition-[width,opacity] duration-standard ease-ash motion-reduce:transition-opacity"
+                class="block h-0.5 shrink-0 rounded-full bg-foreground motion-safe:transition-[transform,opacity] motion-safe:duration-standard motion-safe:ease-ash"
                 style={{
-                  width: `${distance() === 0 ? ACTIVE_WIDTH : BAR_WIDTH[item.depth]}px`,
+                  width: `${ACTIVE_WIDTH}px`,
+                  "transform-origin": side() === "end" ? "right" : "left",
+                  transform: `scaleX(${distance() === 0 ? 1 : BAR_WIDTH[item.depth] / ACTIVE_WIDTH})`,
                   opacity: String(FALLOFF[distance()] ?? FAR),
                 }}
               />

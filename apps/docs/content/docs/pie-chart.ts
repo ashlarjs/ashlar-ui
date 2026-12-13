@@ -2,13 +2,13 @@ import type { ComponentDoc } from "@/lib/doc-types";
 
 export default {
   whenToUse: [
-    "Up to six parts of one whole: allocation by asset class, order flow by venue",
-    "A headline total with its breakdown, as a donut",
+    "Show how a few categories divide a single total. In the portfolio above, you can see at a glance that equities account for almost half the value.",
+    "Keep the donut centre when the total matters. Set `innerRadius={0}` for a solid pie when only the proportions matter.",
   ],
   whenNotToUse: [
-    "Comparing similar sizes: angles are hard to judge, use [Bar Chart](/docs/bar-chart)",
-    "Parts over time: use a stacked [Area Chart](/docs/area-chart)",
-    "Nested parts: use [Sunburst Chart](/docs/sunburst-chart)",
+    "Use a [Bar Chart](/docs/bar-chart) to compare close values. A shared baseline makes the difference between 19% and 21% easier to see.",
+    "Use a stacked [Area Chart](/docs/area-chart) to show how the mix changes over time.",
+    "Use a [Sunburst Chart](/docs/sunburst-chart) to break each asset class down further, for example by sector.",
   ],
   accessibility: [
     'The chart is a focusable `group` with `aria-roledescription="chart"`, named by `aria-label`',
@@ -19,7 +19,15 @@ export default {
   ],
   usage: {
     imports: 'import { PieChart } from "@/components/ui/charts/pie-chart"',
-    code: '<PieChart data={allocation} aria-label="Allocation by asset class" />',
+    code: `const allocation = [
+  { name: "Equities", value: 472 },
+  { name: "Bonds", value: 328 },
+  { name: "Cash", value: 200 },
+]
+
+export function Allocation() {
+  return <PieChart data={allocation} aria-label="Allocation by asset class" />
+}`,
   },
   examples: [
     {

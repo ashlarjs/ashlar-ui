@@ -1,3 +1,4 @@
+import { navigate } from "astro:transitions/client";
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@ashlar-ui/ui/components/command";
 import { Kbd } from "@ashlar-ui/ui/components/kbd";
@@ -75,7 +76,7 @@ export default function Search(props: { entries: SearchEntry[]; locale?: Locale 
 
   return (
     <>
-      <SearchButton label={t.searchDocs} onClick={() => show(true)} class="max-sm:size-7 sm:w-56" />
+      <SearchButton label={t.searchDocs} onClick={() => show(true)} class="[&]:shadow-none max-xl:justify-center max-xl:bg-transparent max-xl:p-0 max-xl:hover:bg-secondary max-xl:[&>span]:hidden xl:w-60 xl:bg-shell" />
       <CommandDialog
         open={open()}
         onOpenChange={show}
@@ -98,7 +99,10 @@ export default function Search(props: { entries: SearchEntry[]; locale?: Locale 
               <CommandGroup heading={group}>
                 <For each={items}>
                   {(entry) => (
-                    <CommandItem value={entry.href} onSelect={() => (location.href = entry.href)}>
+                    <CommandItem value={entry.href} onSelect={() => {
+                      show(false);
+                      void navigate(entry.href);
+                    }}>
                       {entry.kind === "component" ? (
                         <BoxIcon />
                       ) : entry.kind === "heading" ? (

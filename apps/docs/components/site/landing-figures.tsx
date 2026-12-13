@@ -23,7 +23,7 @@ const ROWS = ["Overview", "Reports", "Playbooks", "Members", "Billing", "Setting
 
 function Frame(props: { n: number; label: string; text: FigureText; children: any }) {
   return (
-    <figure class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+    <figure data-demo class="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div class="flex items-center justify-between border-b border-border px-4 py-2 font-mono text-ui-xs tracking-wide text-muted-foreground uppercase">
         <span>
           {props.label} {props.n}
@@ -61,7 +61,7 @@ function Density(props: { l: FiguresLabels["density"]; figure: string }) {
             {(r, i) => (
               <div
                 class={cn(
-                  "flex items-center gap-2 rounded-md px-2 text-ui transition-[height] duration-300 ease-(--ease-ash)",
+                  "flex items-center gap-2 rounded-md px-2 text-ui transition-[height] duration-300 ease-(--ease-ash) motion-reduce:transition-none",
                   i() === 0 ? "bg-secondary font-medium" : "text-muted-foreground",
                 )}
                 style={{ height: `${h()}px` }}
@@ -92,29 +92,37 @@ function Keyboard(props: { l: FiguresLabels["keyboard"]; figure: string }) {
     if (next < 0 || next >= COLS * ROWS_N) return;
     if (Math.abs(d) === 1 && Math.floor(next / COLS) !== Math.floor(pos() / COLS)) return;
     setPos(next);
+    (e.currentTarget as HTMLElement).querySelectorAll("button")[next]?.focus();
   };
   return (
     <Frame n={2} label={props.figure} text={props.l}>
       <div class="flex flex-col items-center gap-4">
         <div
           role="grid"
-          tabindex="0"
           aria-label={props.l.title}
           onKeyDown={onKey}
-          class="relative grid grid-cols-5 gap-1.5 rounded-xl p-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          class="relative grid gap-1.5 rounded-xl p-1.5"
         >
-          <For each={Array.from({ length: COLS * ROWS_N }, (_, i) => i)}>
-            {(i) => (
-              <button
-                type="button"
-                tabindex="-1"
-                aria-label={`${Math.floor(i / COLS) + 1}, ${(i % COLS) + 1}`}
-                onClick={() => void setPos(i)}
-                class={cn(
-                  "size-9 rounded-md border transition-colors duration-150",
-                  pos() === i ? "border-transparent bg-primary" : "border-border bg-card hover:bg-fill-hover",
-                )}
-              />
+          <For each={Array.from({ length: ROWS_N }, (_, row) => row)}>
+            {(row) => (
+              <div role="row" class="flex gap-1.5">
+                <For each={Array.from({ length: COLS }, (_, col) => row * COLS + col)}>
+                  {(i) => (
+                    <div role="gridcell" aria-selected={pos() === i ? "true" : "false"}>
+                      <button
+                        type="button"
+                        tabindex={pos() === i ? 0 : -1}
+                        aria-label={props.l.position.replace("{0}", String(row + 1)).replace("{1}", String((i % COLS) + 1))}
+                        onClick={() => void setPos(i)}
+                        class={cn(
+                          "block size-9 rounded-md border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                          pos() === i ? "border-transparent bg-primary" : "border-border bg-card hover:bg-fill-hover",
+                        )}
+                      />
+                    </div>
+                  )}
+                </For>
+              </div>
             )}
           </For>
           {/* The ring glides between cells, which is the point of the figure. */}
@@ -202,7 +210,7 @@ function Tokens(props: { l: FiguresLabels["tokens"]; figure: string }) {
 
 export default function LandingFigures(props: { labels: FiguresLabels }) {
   return (
-    <div class="grid gap-3 md:grid-cols-3">
+    <div class="grid gap-5 lg:grid-cols-3">
       <Density l={props.labels.density} figure={props.labels.figure} />
       <Keyboard l={props.labels.keyboard} figure={props.labels.figure} />
       <Tokens l={props.labels.tokens} figure={props.labels.figure} />

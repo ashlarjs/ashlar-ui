@@ -1,7 +1,8 @@
 ---
+import { SearchIcon } from "@ashlar-ui/ui/icons";
 import { CHANGELOG_HREF, COMPONENTS_HREF } from "@/lib/pages";
 import { sidebar } from "@/lib/nav";
-import { getItems } from "@/lib/docs";
+import { COMPONENT_COUNT } from "@/lib/docs";
 import { getLocale, localize, ui, unlocalize } from "@/lib/i18n";
 
 const locale = getLocale(Astro.url);
@@ -10,66 +11,100 @@ const path = unlocalize(Astro.url.pathname);
 const withBase = (href: string) => localize(href, locale);
 const { guides, categories } = sidebar();
 const link =
-  "flex h-7 items-center rounded-md px-2 text-ui text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:bg-fill-active aria-[current=page]:font-medium aria-[current=page]:text-foreground";
-const summary =
-  "flex h-7 cursor-pointer list-none items-center gap-1.5 rounded-md px-2 text-ui font-medium outline-none select-none hover:bg-fill-hover focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden";
-const chevron = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" class="ms-auto size-3.5 text-muted-foreground transition-transform duration-150 group-open:rotate-180" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>`;
+  "flex h-8 shrink-0 items-center gap-2 rounded-lg px-3 text-ui text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:underline-offset-4 aria-[current=page]:font-semibold aria-[current=page]:text-foreground";
+const label = "flex h-7 items-center gap-2 px-3 text-ui-xs font-medium tracking-wider text-muted-foreground uppercase";
+const badge = "ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium tracking-normal normal-case";
 ---
 
-<aside data-docs-sidebar class="sticky top-12 hidden h-[calc(100svh-3rem)] w-64 shrink-0 flex-col border-e border-shell-border bg-shell lg:flex">
-  <nav aria-label={t.docs} data-sidebar-scroll class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-3 py-4 [scrollbar-width:thin]">
-    <details open class="group flex flex-col">
-      <summary class={summary}>{t.gettingStarted}<Fragment set:html={chevron} /></summary>
-      <div class="flex flex-col pt-0.5">
-        {guides.map((l) => (
-          <a href={withBase(l.href)} aria-current={path === l.href ? "page" : undefined} class={link}>{l.title}</a>
+<aside data-docs-sidebar transition:persist={`docs-sidebar-${locale}`} class="sticky top-14 hidden h-[calc(100svh-3.5rem)] w-60 shrink-0 flex-col lg:flex">
+  <label class="mx-4 mt-5 flex h-9 shrink-0 items-center gap-2 rounded-lg px-3 hover:bg-secondary focus-within:bg-fill-active focus-within:text-foreground text-ui text-muted-foreground">
+    <SearchIcon class="size-4" />
+    <input type="search" data-nav-filter placeholder={t.filterPages} aria-label={t.filterPages} class="min-w-0 flex-1 bg-transparent text-foreground outline-none placeholder:text-muted-foreground" />
+  </label>
+  <p data-nav-empty hidden class="px-7 pt-5 text-ui text-muted-foreground" role="status">{t.noPages}</p>
+  <nav aria-label={t.docs} data-sidebar-scroll class="mt-2 flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto scroll-fade-y px-4 pt-2 pb-6 [scrollbar-width:none]">
+    <div class="flex flex-col gap-px">
+      <span class={label}>{t.gettingStarted}</span>
+      {guides.map((l) => (
+        <a href={withBase(l.href)} aria-current={path === l.href ? "page" : undefined} class={link}>{l.title}</a>
+      ))}
+      <a href={withBase(CHANGELOG_HREF)} aria-current={path === CHANGELOG_HREF ? "page" : undefined} class={link}>{t.changelog}</a>
+      <a href={withBase(COMPONENTS_HREF)} aria-current={path === COMPONENTS_HREF ? "page" : undefined} class={link}>
+        {t.allComponents}<span class="ms-auto text-ui-sm tabular-nums text-muted-foreground">{COMPONENT_COUNT}</span>
+      </a>
+    </div>
+    {categories.map((c) => (
+      <div class="flex flex-col gap-px">
+        <span class={label}>{t.cat[c.title] ?? c.title}<span class="ms-auto tabular-nums">{c.links.length}</span></span>
+        {c.links.map((l) => (
+          <a href={withBase(l.href)} aria-current={path === l.href ? "page" : undefined} class={link}>
+            {l.title}
+            {l.isNew && <span class={`${badge} bg-secondary text-muted-foreground`}>{t.newBadge}</span>}
+            {l.isPro && <span class={`${badge} text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]`}>{t.proBadge}</span>}
+          </a>
         ))}
       </div>
-    </details>
-    <details open class="group flex flex-col">
-      <summary class={summary}>
-        {t.components} <span class="text-ui-xs font-normal text-muted-foreground">{getItems().length}</span>
-        <Fragment set:html={chevron} />
-      </summary>
-      <div class="flex flex-col gap-0.5 pt-0.5">
-        <a href={withBase(COMPONENTS_HREF)} aria-current={path === COMPONENTS_HREF ? "page" : undefined} class={link}>{t.overview}</a>
-        {categories.map((c) => (
-          <details open class="group/cat flex flex-col">
-            <summary class={summary + " ps-2 font-normal text-muted-foreground"}>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" class="size-3 transition-transform duration-150 group-open/cat:rotate-90" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
-              <span class="text-foreground">{t.cat[c.title] ?? c.title}</span>
-              <span class="text-ui-xs">{c.links.length}</span>
-            </summary>
-            <div class="ms-3.5 flex flex-col border-s border-border ps-1.5">
-              {c.links.map((l) => (
-                <a href={withBase(l.href)} aria-current={path === l.href ? "page" : undefined} class={link}>
-                  {l.title}
-                  {l.isNew && <span class="ms-auto rounded-full bg-secondary px-1.5 text-[10px] leading-4 font-medium text-muted-foreground">{t.newBadge}</span>}
-                  {l.isPro && <span class="ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]">{t.proBadge}</span>}
-                </a>
-              ))}
-            </div>
-          </details>
-        ))}
-      </div>
-    </details>
+    ))}
   </nav>
-  <div class="border-t border-shell-border px-3 py-2">
-    <a href={withBase(CHANGELOG_HREF)} aria-current={path === CHANGELOG_HREF ? "page" : undefined} class={link}>{t.changelog}</a>
-  </div>
 </aside>
 
 <script>
-  /* Keep the sidebar's scroll position from page to page, and bring the current link into view. */
-  const nav = document.querySelector<HTMLElement>("[data-sidebar-scroll]");
-  if (nav) {
-    const saved = Number(sessionStorage.getItem("sidebar-scroll"));
-    if (saved) nav.scrollTop = saved;
-    const current = nav.querySelector<HTMLElement>("[aria-current=page]");
-    if (current) {
-      const n = nav.getBoundingClientRect(), c = current.getBoundingClientRect();
-      if (c.top < n.top || c.bottom > n.bottom) current.scrollIntoView({ block: "center" });
+  /* The sidebar persists across page changes (transition:persist), keeping its scroll position.
+   * After each swap, move the current-page mark to the new page's link and bring it into view
+   * inside the sidebar only, never scrolling the page. */
+  function markCurrent(scroll: "nearest" | "center") {
+    const nav = document.querySelector<HTMLElement>("[data-sidebar-scroll]");
+    if (!nav) return;
+    let current: HTMLAnchorElement | undefined;
+    for (const a of nav.closest("aside")!.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+      const here = a.pathname === location.pathname;
+      a.toggleAttribute("aria-current", here);
+      if (here) {
+        a.setAttribute("aria-current", "page");
+        current = a;
+      }
     }
-    addEventListener("pagehide", () => sessionStorage.setItem("sidebar-scroll", String(nav.scrollTop)));
+    if (!current || !nav.contains(current)) return;
+    const n = nav.getBoundingClientRect(), c = current.getBoundingClientRect();
+    if (c.top >= n.top + 8 && c.bottom <= n.bottom - 8) return;
+    nav.scrollTop += scroll === "center" ? c.top - n.top - (n.height - c.height) / 2 : c.top < n.top ? c.top - n.top - 8 : c.bottom - n.bottom + 8;
   }
+  function filterPages(input: HTMLInputElement) {
+    const aside = input.closest("aside")!;
+    const nav = aside.querySelector<HTMLElement>("[data-sidebar-scroll]")!;
+    const query = input.value.trim().toLowerCase();
+    let matches = 0;
+    for (const group of nav.querySelectorAll<HTMLElement>(":scope > div")) {
+      const start = matches;
+      const category = group.firstElementChild?.textContent?.toLowerCase() ?? "";
+      for (const link of group.querySelectorAll("a")) {
+        link.hidden = !category.includes(query) && !link.textContent.toLowerCase().includes(query);
+        if (!link.hidden) matches++;
+      }
+      group.hidden = matches === start;
+    }
+    aside.querySelector<HTMLElement>("[data-nav-empty]")!.hidden = matches > 0;
+    nav.scrollTop = 0;
+    if (!query) markCurrent("center");
+  }
+
+  document.addEventListener("input", (event) => {
+    const input = event.target;
+    if (input instanceof HTMLInputElement && input.matches("[data-nav-filter]")) filterPages(input);
+  });
+  markCurrent("center");
+  // Moving the persisted sidebar into the new page can reset its scroll; carry it across the swap.
+  let kept = 0;
+  document.addEventListener("astro:before-swap", () => {
+    kept = document.querySelector<HTMLElement>("[data-sidebar-scroll]")?.scrollTop ?? 0;
+  });
+  document.addEventListener("astro:after-swap", () => {
+    const nav = document.querySelector<HTMLElement>("[data-sidebar-scroll]");
+    if (nav) nav.scrollTop = kept;
+    const input = document.querySelector<HTMLInputElement>("[data-nav-filter]");
+    if (input?.value) {
+      input.value = "";
+      filterPages(input);
+    } else markCurrent("nearest");
+  });
 </script>

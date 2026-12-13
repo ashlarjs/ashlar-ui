@@ -168,6 +168,21 @@
    ]
   },
   {
+   "name": "prism-icon",
+   "type": "registry:lib",
+   "title": "Prism icons",
+   "description": "Layered SVG icons for SolidJS with independent colour and size.",
+   "dependencies": [],
+   "registryDependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/icons/prism.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/prism-icon.tsx"
+    }
+   ]
+  },
+  {
    "name": "button",
    "type": "registry:ui",
    "title": "Button",
@@ -2732,13 +2747,13 @@
    "title": "Command Copy",
    "description": "A shell command or prompt with a copy button, with tabs.",
    "dependencies": [
-    "@kobalte/core",
     "class-variance-authority"
    ],
    "registryDependencies": [
     "theme",
     "utils",
-    "code-block"
+    "code-block",
+    "tabs"
    ],
    "files": [
     {

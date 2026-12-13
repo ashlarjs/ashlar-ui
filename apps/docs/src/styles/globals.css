@@ -2,12 +2,49 @@
 @import "@ashlar-ui/tokens/styles/loading.css";
 @import "@ashlar-ui/tokens/styles/fonts.css";
 
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
+
 @source "../../../../packages/ui/src";
 @source "../../components";
 @source "../../registry";
 /* The private Pro checkout, when it sits beside this repo (CI and local); ignored when missing. */
 @source "../../../../../ashlar-ui-pro/src";
 @source "../../../../../ashlar-ui-pro/examples";
+
+/*
+ * Keyboard focus on the docs site. Rings clash with the quiet chrome, so the site's own controls show
+ * focus as a fill and its links as an underline. :focus-visible keeps both off for mouse and touch.
+ * Demos ([data-demo]) keep each component's own focus style, since that is what the component ships.
+ * Unlayered on purpose: it must win over the components' ring utilities.
+ * data-focus opts an element into another cue:
+ *   text   underline only, for text controls whose fill would read as "selected"
+ *   card   the element draws its own focus (a surface fill and an underlined title)
+ *   inset  a colour swatch: an inset edge drawn by the element itself
+ */
+:focus-visible:not(:where([data-demo], [data-demo] *)) {
+  outline: none;
+  --tw-ring-shadow: 0 0 #0000;
+  --tw-ring-offset-shadow: 0 0 #0000;
+}
+:is(a, summary, [data-focus="text"]):focus-visible:not([data-focus="fill"], [data-focus="card"], :where([data-demo], [data-demo] *)) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 4px;
+}
+:is(button, [role="tab"], [role="radio"], [role="option"], [role="menuitem"], [data-focus="fill"]):focus-visible:not(a, [data-focus="text"], [data-focus="card"], [data-focus="inset"], :where([data-demo], [data-demo] *)) {
+  background-color: var(--fill-active);
+  color: var(--foreground);
+}
+/* Panels and scroll regions: a hairline inside the edge. */
+:is([role="tabpanel"], [tabindex="0"]:not(a, button, input, textarea, select, summary, [role])):focus-visible:not(:where([data-demo], [data-demo] *)) {
+  box-shadow: inset 0 0 0 1.5px var(--border-strong);
+}
+
+/* The docs canvas is slightly warm. Preserve a visible step for borderless previews. */
+:root.dark {
+  --background: #0e0e0d;
+  --shell: color-mix(in srgb, var(--background) 96%, var(--foreground));
+}
 
 /* Highlighted code: Shiki emits both themes as CSS variables; pick one per mode. */
 .shiki,
@@ -37,8 +74,7 @@
 }
 .typeset pre.astro-code {
   border-radius: var(--radius-xl);
-  background: var(--card) !important;
-  box-shadow: var(--shadow-raised);
+  background: var(--shell) !important;
   padding: 0.875rem 1rem;
   font-size: 0.75rem;
   line-height: 1.25rem;
@@ -118,85 +154,6 @@
   margin-bottom: var(--typeset-flow-block, 1.875em);
 }
 
-/* ── Landing page motion ─────────────────────────────────────────────────────────────── */
-
-/* Hero pieces rise out of a soft blur in order (`--i` sets the step). */
-.landing-in {
-  animation: landing-in 0.9s var(--ease-ash) both;
-  animation-delay: calc(var(--i, 0) * 90ms + 80ms);
-}
-@keyframes landing-in {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-    filter: blur(8px);
-  }
-}
-/* The app window also tips up from a slight tilt. */
-.landing-hero {
-  perspective: 1600px;
-}
-.landing-hero > :not(.landing-halo) {
-  animation: landing-tilt 1.2s var(--ease-ash) both;
-  animation-delay: 520ms;
-  transform-origin: 50% 0;
-}
-@keyframes landing-tilt {
-  from {
-    transform: rotateX(14deg) scale(0.96);
-  }
-}
-
-/* The hero grid (GridBackground) also fades out into the page below. */
-.landing-grid-box {
-  mask-image: linear-gradient(to bottom, black 50%, transparent 95%);
-}
-/* Light rays behind the headline: they fade in once drawing and thin out towards the edges and the window. */
-.landing-rays {
-  mask-image: radial-gradient(ellipse 60% 80% at 50% 0%, black 35%, transparent 80%);
-  animation: landing-fade 2s var(--ease-ash) 0.4s both;
-}
-@keyframes landing-fade {
-  from {
-    opacity: 0;
-  }
-}
-/* The headline's ink fades from foreground into muted at its foot. */
-.landing-ink {
-  background: linear-gradient(to bottom, var(--foreground) 45%, color-mix(in oklab, var(--foreground) 62%, transparent));
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-/* A soft wash of the accent under the app window (neutral is a quiet grey). */
-.landing-halo {
-  position: absolute;
-  inset: -6rem -10% auto;
-  height: 70%;
-  z-index: -1;
-  background: radial-gradient(ellipse 50% 50% at 50% 50%, color-mix(in oklab, var(--primary) 30%, transparent), transparent 70%);
-  filter: blur(32px);
-  pointer-events: none;
-}
-
-/* Sections ease in as they scroll into view, where the browser supports scroll timelines. */
-@supports (animation-timeline: view()) {
-  .reveal {
-    animation: landing-in linear both;
-    animation-timeline: view();
-    animation-range: entry calc(var(--i, 0) * 4%) entry calc(60% + var(--i, 0) * 4%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .landing-in,
-  .landing-rays,
-  .landing-hero > *,
-  .reveal {
-    animation: none;
-  }
-}
-
 /* Theme and accent changes crossfade (see lib/theme.ts). */
 html[data-vt="theme"]::view-transition-old(*),
 html[data-vt="theme"]::view-transition-new(*) {
@@ -205,115 +162,146 @@ html[data-vt="theme"]::view-transition-new(*) {
 }
 
 /* ── Page changes ────────────────────────────────────────────────────────────────────── */
-/* Moving between pages is a same-document-feeling crossfade: the header and sidebar hold still,
-   the current-page highlight slides to its new link, and the content rises in. */
-@view-transition {
-  navigation: auto;
-}
-[data-site-header] {
-  view-transition-name: site-header;
-}
+/* Keep the shell still and replace the old text immediately. A brief fade on the
+   incoming page avoids overlapping headings and keeps rapid clicks responsive. */
+/* Leave the header in the root transition. A named snapshot isolates its blur from the page. */
 [data-docs-sidebar] {
   view-transition-name: docs-sidebar;
-}
-[data-docs-sidebar] [aria-current="page"] {
-  view-transition-name: docs-current;
 }
 [data-docs-main] {
   view-transition-name: docs-main;
 }
-::view-transition-group(docs-current) {
-  animation-duration: 280ms;
-  animation-timing-function: var(--ease-ash);
-}
-::view-transition-old(docs-main) {
-  animation: 140ms ease-in both page-out;
-}
-::view-transition-new(docs-main) {
-  animation: 320ms var(--ease-ash) 60ms both page-in;
-}
-/* (A theme change crossfades everything, these included; see the rule further up.) */
-html:not([data-vt="theme"])::view-transition-old(site-header),
-html:not([data-vt="theme"])::view-transition-new(site-header),
-html:not([data-vt="theme"])::view-transition-old(docs-sidebar),
-html:not([data-vt="theme"])::view-transition-new(docs-sidebar) {
+html:not([data-vt="theme"]):has([data-docs-main])::view-transition-group(*),
+html:not([data-vt="theme"]):has([data-docs-main])::view-transition-new(*) {
   animation: none;
 }
-@keyframes page-out {
-  to {
-    opacity: 0;
+html:not([data-vt="theme"]):has([data-docs-main])::view-transition-old(*) {
+  animation: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-vt="theme"]):has([data-docs-main])::view-transition-new(docs-main) {
+    animation: 120ms ease-out both page-in;
   }
 }
 @keyframes page-in {
   from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  @view-transition {
-    navigation: none;
+    opacity: 0.75;
   }
 }
 
-/* ── Hero wall ───────────────────────────────────────────────────────────────────────── */
-/* Live demos either side of the app window, wider than the screen and centred, so the outer
-   columns run off both edges. Each column drifts at its own pace as the page scrolls. */
-.landing-wall {
-  overflow-x: clip;
+/* Fade the dot grid behind the demo so small controls stay legible. */
+.studio-stage {
+  background-color: var(--shell);
+  background-image:
+    radial-gradient(ellipse at center, var(--shell) 12%, transparent 75%),
+    radial-gradient(var(--border) 0.75px, transparent 0.9px);
+  background-size: auto, 18px 18px;
+  background-position: center;
 }
-.landing-wall-track {
-  margin-inline: auto;
+
+.accent-scene g {
+  transition: transform 480ms var(--ease-ash);
 }
-@media (min-width: 96rem) {
-  .landing-wall-track {
-    translate: -25vw 0;
-  }
+.accent-sample > span {
+  background: linear-gradient(153deg, color-mix(in oklab, var(--primary), var(--background) 36%) 23%, var(--primary) 24% 76%, var(--primary-active) 77%);
+  transition: transform 200ms var(--ease-ash);
 }
-/* Quiet tiles, each naming its part in the corner. The shadow token carries the edge. */
-.landing-card {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 11rem;
-  padding: 2.25rem 1.25rem 1.25rem;
-  border-radius: 1rem;
-  background: var(--card);
-  box-shadow: var(--shadow-raised);
-}
-.landing-card-name {
-  position: absolute;
-  top: 0.75rem;
-  inset-inline-start: 0.875rem;
-  font-size: var(--text-ui-xs, 11px);
-  color: var(--muted-foreground);
-}
-.landing-card > astro-island {
-  display: contents;
-}
-.landing-col {
-  opacity: 0.85;
-}
-@supports (animation-timeline: scroll()) {
-  .landing-col {
-    animation: landing-drift linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 120vh;
-  }
-}
-@keyframes landing-drift {
-  from {
-    transform: translateY(calc(var(--drift) * -0.4));
-  }
-  to {
-    transform: translateY(var(--drift));
-  }
-}
-.landing-word {
-  white-space: nowrap;
+@media (prefers-reduced-motion: no-preference) {
+  .accent-sample:hover:not(:focus-visible) > span { transform: translateY(-3px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .landing-col {
-    animation: none;
+  .accent-scene g { transition: none; }
+}
+
+/* Keep headings inside live examples in the component library's UI face. */
+main :is(h1, h2):not(astro-island *) {
+  --heading-font: "Plus Jakarta Sans Variable", "Onest Variable", system-ui, sans-serif;
+  font-family: var(--heading-font);
+}
+
+/* Only a validated six-digit swatch supplies these two variables. Keep text on
+   normal surfaces independent of the accent, even for very pale brand colours. */
+[data-accent="custom"] {
+  --primary: var(--picked);
+  --primary-foreground: var(--picked-ink);
+  /* Move away from the selected ink so interaction never lowers its contrast. */
+  --picked-edge: oklch(from var(--picked-ink) calc(1 - l) 0 0);
+  --primary-hover: color-mix(in srgb, var(--picked) 91%, var(--picked-edge));
+  --primary-active: color-mix(in srgb, var(--picked) 83%, var(--picked-edge));
+  --primary-text: var(--foreground);
+  --primary-subtle: color-mix(in oklab, var(--picked) 12%, transparent);
+  --primary-subtle-hover: color-mix(in oklab, var(--picked) 18%, transparent);
+  --primary-border: color-mix(in oklab, var(--picked) 42%, var(--foreground));
+  --ring: var(--foreground);
+  --selection: color-mix(in oklab, var(--picked) 22%, transparent);
+}
+.custom-accent {
+  background: conic-gradient(from 20deg, var(--chart-1), var(--chart-2), var(--info), var(--chart-6), var(--destructive), var(--chart-1));
+}
+.custom-accent[aria-expanded=true] svg {
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .custom-accent svg { transition: transform 220ms var(--ease-ash); }
+}
+
+/* Sibling layers sample the page independently. Blurring the header itself would
+   clip the backdrop available to its fading edge. */
+[data-site-header][data-scrolled],
+[data-site-header][data-scrolled] ~ div [data-docs-toc] {
+  background: transparent;
+}
+:is([data-site-header][data-scrolled], [data-site-header][data-scrolled] ~ div [data-docs-toc])::before,
+:is([data-site-header][data-scrolled], [data-site-header][data-scrolled] ~ div [data-docs-toc])::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: color-mix(in srgb, var(--background) 90%, transparent);
+  backdrop-filter: blur(24px);
+}
+:is([data-site-header][data-scrolled], [data-site-header][data-scrolled] ~ div [data-docs-toc])::after {
+  inset: 100% 0 auto;
+  height: 1rem;
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(black, transparent);
+}
+@media (prefers-reduced-transparency: reduce) {
+  :is([data-site-header][data-scrolled], [data-site-header][data-scrolled] ~ div [data-docs-toc])::before {
+    background: var(--background);
+    backdrop-filter: none;
+  }
+  [data-site-header]::after, [data-docs-toc]::after { display: none; }
+}
+
+/* The narrow outline shares the header surface. Keep anchors below both rows. */
+@media (width < 64rem) {
+  [data-has-toc] [data-site-header]::after { display: none; }
+  [data-docs-toc] [data-slot="outline-popover"] > button {
+    height: 2.5rem;
+    padding-inline: 0.5rem;
+    border-radius: 0;
+    background: transparent;
+    scale: none;
+  }
+  /* Show the page title until the outline supplies the current section. */
+  [data-docs-toc] [data-slot="outline-progress"] ~ span:not(:last-child) {
+    display: none;
+  }
+  [data-docs-toc] [data-slot="outline-progress"] ~ span:last-child {
+    @apply min-w-0 shrink truncate font-medium text-foreground/80;
+  }
+  /* The popover is portalled. Extend its surface across the positioning gutter. */
+  body:has([data-docs-toc] button[aria-expanded="true"]) [data-slot="outline-popover-content"] {
+    border-radius: 0;
+    background: var(--background);
+    box-shadow: 0 0 0 0.5rem var(--background), 0 1px 0 0.5rem var(--border);
+    padding-inline: 0.75rem;
+    max-height: calc(100dvh - 7rem);
+  }
+  [data-has-toc] :is(.scroll-mt-20, .typeset :is(h2, h3, h4)[id]) {
+    scroll-margin-top: 7rem;
   }
 }

@@ -1,28 +1,29 @@
 ---
-import { ThemeSwitch } from "@/components/site/theme-controls";
 import AccentMenu from "@/components/site/accent-menu";
 import MobileNav from "@/components/site/mobile-nav";
 import Search from "@/components/site/search";
-import { AshlarMark } from "@/components/site/logo";
+import spanMark from "../../../../assets/brand/ashlar-motion.svg?raw";
 import { GithubIcon } from "@ashlar-ui/ui/icons";
 import { COMPONENTS_HREF, REPO_URL } from "@/lib/pages";
 import { navGroups } from "@/lib/nav";
 import { searchIndex } from "@/lib/search";
-import { getItem } from "@/lib/docs";
-import { stripBase, withBase } from "@/lib/url";
+import { COMPONENT_COUNT, getGroups, getItem } from "@/lib/docs";
 import LanguageMenu from "@/components/site/language-menu";
-import { alternates, getLocale, localize, ui, unlocalize } from "@/lib/i18n";
+import ComponentsMenu, { hasMegaMenu, type MenuCategory } from "@/components/site/components-menu";
+import { alternates, fmt, getLocale, localize, ui, unlocalize } from "@/lib/i18n";
 
 const locale = getLocale(Astro.url);
 const t = ui(locale);
 const path = unlocalize(Astro.url.pathname);
-void stripBase;
 const name = path.match(/^\/docs\/([^/]+)\/$/)?.[1];
 const section =
-  path === COMPONENTS_HREF || (name && getItem(name)) ? "components" : path.startsWith("/docs/") ? "docs" : path.startsWith("/blog/") ? "blog" : "home";
+  path === COMPONENTS_HREF || (name && getItem(name)) ? "components" : path.startsWith("/docs/") ? "docs" : path === "/icons/" ? "icons" : path.startsWith("/blog/") ? "blog" : "home";
 const links = [
   { id: "docs", href: "/docs/", title: t.docs },
   { id: "components", href: COMPONENTS_HREF, title: t.components },
+  { id: "blocks", href: COMPONENTS_HREF + "#blocks", title: t.cat.Blocks },
+  { id: "charts", href: COMPONENTS_HREF + "#charts", title: t.cat.Charts },
+  { id: "icons", href: "/icons/", title: t.icons },
   { id: "blog", href: "/blog/", title: t.blog },
 ];
 /* Builds that have buyer sign-in (UAT today) set PUBLIC_ACCOUNT=on; the page at /account is served
@@ -30,6 +31,13 @@ const links = [
  * localized: only the Worker serves it. */
 const account = import.meta.env.PUBLIC_ACCOUNT === "on";
 const groups = navGroups(locale).map((g) => ({ ...g, links: g.links.map((l) => ({ ...l, href: localize(l.href, locale) })) }));
+groups[0]?.links.push(
+  { href: localize(COMPONENTS_HREF + "#blocks", locale), title: t.cat.Blocks },
+  { href: localize(COMPONENTS_HREF + "#charts", locale), title: t.cat.Charts },
+  { href: localize("/icons/", locale), title: t.icons },
+  { href: localize("/blog/", locale), title: t.blog },
+  { href: REPO_URL, title: "GitHub" },
+);
 if (account) groups.unshift({ title: t.account, links: [{ href: "/account", title: t.signIn }] });
 const entries = searchIndex().map((e) => ({
   ...e,
@@ -37,63 +45,116 @@ const entries = searchIndex().map((e) => ({
   group: e.group === "Getting started" ? t.gettingStarted : e.group === "Sections" ? t.searchSections : (t.cat[e.group] ?? e.group),
 }));
 const langs = alternates(Astro.url).map((l) => ({ code: l.code, lang: l.lang, label: l.label, href: l.href }));
+/* With the Pro checkout, Components opens a Mega Menu of live previews; without it, it stays a link. */
+const megaMenu = hasMegaMenu();
+// Choose compact demos that fit the three-row preview grid.
+const featuredForms = ["button", "segmented-control", "rating", "input", "input-otp", "switch", "checkbox", "slider", "number-input"];
+const menuCategories: MenuCategory[] = megaMenu
+  ? getGroups().slice().sort((a, b) => Number(b.category === "Forms") - Number(a.category === "Forms")).map((g) => {
+      const label = t.cat[g.category] ?? g.category;
+      const items = g.category === "Forms"
+        ? featuredForms.flatMap((name) => g.items.filter((item) => item.name === name))
+        : g.items;
+      return {
+        id: g.category.toLowerCase(),
+        label,
+        href: `${localize(COMPONENTS_HREF, locale)}#${g.category.toLowerCase()}`,
+        count: g.items.length,
+        summary: fmt(g.items.length === 1 ? t.menuSummaryOne : t.menuSummary, g.items.length, label),
+        page: g.category === "Templates" || g.category === "Blocks",
+        entries: items.slice(0, 9).map((i) => ({ name: i.name, title: i.title, href: localize(`/docs/${i.name}/`, locale), pro: i.meta?.pro })),
+      };
+    })
+  : [];
 const headerLink =
-  "flex h-7 items-center rounded-md px-2.5 text-ui font-medium text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-[current=page]:text-foreground";
+  "flex h-8 items-center whitespace-nowrap rounded-lg px-2 xl:px-3 text-ui font-medium text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-visible:text-foreground focus-visible:underline focus-visible:underline-offset-4 aria-[current=page]:text-foreground";
+const iconLink =
+  "grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-visible:bg-fill-active focus-visible:text-foreground";
 ---
 
-<header data-site-header class="sticky top-0 z-40 flex h-12 shrink-0 items-center gap-2 border-b border-transparent bg-shell/70 px-3 backdrop-blur-xl backdrop-saturate-150 transition-[border-color,background-color] duration-200 data-scrolled:border-shell-border data-scrolled:bg-shell/85 lg:px-4">
-  <MobileNav client:idle groups={groups} pathname={Astro.url.pathname} locale={locale} />
+<header data-site-header data-section={section} class="sticky top-0 z-40 flex h-14 shrink-0 items-center gap-2 bg-background ps-4 pe-2 lg:px-5">
   <a
+    aria-label="AshlarUI"
     href={localize("/", locale)}
-    class="-ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-ui-lg font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    class="ashlar-home -ms-1 flex h-8 items-center gap-2 rounded-lg ps-1 pe-2 text-base font-semibold tracking-tight outline-none focus-visible:underline focus-visible:underline-offset-4"
   >
-    <AshlarMark size={20} class="text-foreground" />
-    AshlarUI
+    <span transition:persist="span-mark" aria-hidden="true" class="-mx-1 size-8 shrink-0" set:html={spanMark} />
+    <span class="max-[320px]:sr-only">AshlarUI</span>
   </a>
-  <nav aria-label={t.docs} class="ms-4 flex items-center gap-0.5 max-md:hidden">
-    {links.map((l) => (
-      <a href={localize(l.href, locale)} aria-current={section === l.id ? "page" : undefined} class={headerLink}>
-        {l.title}
-      </a>
-    ))}
+  <nav aria-label={t.docs} class="xl:ms-4 flex items-center gap-0.5 max-lg:hidden">
+    {links.map((l) =>
+      l.id === "components" && megaMenu ? (
+        <ComponentsMenu
+          transition:persist={`components-menu-${locale}`}
+          transition:persist-props
+          client:idle
+          label={l.title}
+          current={section === l.id}
+          categories={menuCategories}
+          all={{ label: t.menuAll, href: localize(COMPONENTS_HREF, locale), count: COMPONENT_COUNT }}
+          explore={t.menuExplore}
+          proBadge={t.proBadge}
+          locale={locale}
+        />
+      ) : (
+        <a href={localize(l.href, locale)} aria-current={section === l.id ? "page" : undefined} class={headerLink}>
+          {l.title}
+        </a>
+      ),
+    )}
   </nav>
-  <div class="ms-auto flex items-center gap-1">
+  <div class="ms-auto flex items-center gap-1 max-xl:[&_button]:size-10 max-xl:[&_button>svg]:size-4.5 max-xl:[&_button]:text-foreground/85 xl:gap-1.5">
     <Search client:idle entries={entries} locale={locale} />
-    <a
-      href={REPO_URL}
-      aria-label={t.github}
-      class="ms-1 grid size-7 place-items-center rounded-md text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-    >
+    <a href={REPO_URL} aria-label={t.github} class={`${iconLink} max-lg:hidden`}>
       <GithubIcon class="size-4" />
     </a>
     <LanguageMenu client:idle value={locale} locales={langs} />
     <AccentMenu client:idle locale={locale} />
-    <ThemeSwitch client:idle class="ms-1" locale={locale} />
+    <MobileNav client:idle groups={groups} pathname={Astro.url.pathname} locale={locale} />
     {account && (
-      <a href="/account" data-account-link data-signed-in={t.account} aria-current={path === "/shell/account/" ? "page" : undefined} class={`${headerLink} ms-1 max-md:hidden`}>
+      <a href="/account" data-account-link data-signed-in={t.account} aria-current={path === "/shell/account/" ? "page" : undefined} class={`${headerLink} ms-1 max-lg:hidden`}>
         {t.signIn}
       </a>
     )}
+    {/* TODO: Point Get Pro at /pricing once that page exists. */}
+    <a
+      href={localize("/docs/pro/", locale)}
+      class="ms-2 flex h-8 whitespace-nowrap items-center rounded-lg bg-foreground px-3.5 text-ui-lg font-medium text-background outline-none transition-opacity duration-instant hover:opacity-90 focus-visible:underline focus-visible:decoration-1.5 focus-visible:underline-offset-4 max-lg:hidden"
+    >
+      {t.getPro}
+    </a>
   </div>
 </header>
 
 <script>
-  /* The header gains its hairline once the page scrolls under it. */
-  const header = document.querySelector<HTMLElement>("[data-site-header]");
-  if (header) {
-    const update = () => header.toggleAttribute("data-scrolled", scrollY > 4);
-    update();
-    addEventListener("scroll", update, { passive: true });
-  }
+  /* Runs on every page change (Astro's ClientRouter swaps the header with the page). */
+  const updateScrolled = () => document.querySelector<HTMLElement>("[data-site-header]")?.toggleAttribute("data-scrolled", scrollY > 0);
+  addEventListener("scroll", updateScrolled, { passive: true });
 
-  /* The account link reads "Account" once there is a session. */
-  const accountLink = document.querySelector<HTMLAnchorElement>("[data-account-link]");
-  if (accountLink) {
-    fetch("/api/auth/get-session", { credentials: "same-origin" })
+  let session: Promise<{ user?: unknown } | null> | undefined;
+  document.addEventListener("astro:page-load", () => {
+    updateScrolled();
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    // Replay the SVG's own timeline. A short pass over the link still finishes the motion.
+    const home = header?.querySelector<HTMLElement>(".ashlar-home");
+    const replay = () => {
+      const parts = home?.querySelector("svg")?.getAnimations({ subtree: true }) ?? [];
+      if (parts.some(part => part.playState === "running")) return;
+      for (const part of parts) part.play();
+    };
+    home?.addEventListener("pointerenter", replay);
+    home?.addEventListener("focus", () => { if (home.matches(":focus-visible")) replay(); });
+    const trigger = header?.querySelector("[data-slot=navigation-menu-trigger]");
+    if (header?.dataset.section === "components") trigger?.setAttribute("aria-current", "page");
+    else trigger?.removeAttribute("aria-current");
+    /* The account link reads "Account" once there is a session; asked once per visit. */
+    const accountLink = document.querySelector<HTMLAnchorElement>("[data-account-link]");
+    if (!accountLink) return;
+    session ??= fetch("/api/auth/get-session", { credentials: "same-origin" })
       .then((r) => (r.ok ? r.json() : null))
-      .then((s) => {
-        if (s?.user && accountLink.dataset.signedIn) accountLink.textContent = accountLink.dataset.signedIn;
-      })
-      .catch(() => {});
-  }
+      .catch(() => null);
+    session.then((s) => {
+      if (s?.user && accountLink.dataset.signedIn) accountLink.textContent = accountLink.dataset.signedIn;
+    });
+  });
 </script>

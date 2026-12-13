@@ -1,3 +1,5 @@
+import { animate } from "motion";
+
 /**
  * Motion with restraint: quick springs that settle without bounce, and a plain
  * cross-fade (or nothing) under prefers-reduced-motion. Uses motion's vanilla
@@ -37,6 +39,36 @@ export function reducedMotion(): boolean {
   } catch {
     return false;
   }
+}
+
+/** Resize once, then animate from the current visual box using only transforms. */
+export function createIndicatorMotion() {
+  let animation: ReturnType<typeof animate> | undefined;
+  return (el: HTMLElement, box: { x: number; y: number; width: number; height: number } | null, glide: boolean) => {
+    const from = glide && box && el.style.opacity === "1" ? el.getBoundingClientRect() : null;
+    animation?.stop();
+    if (!box || !box.width || !box.height) {
+      el.style.opacity = "0";
+      return;
+    }
+    const { x, y, width, height } = box;
+    const end = `translate(${x}px, ${y}px) scale(1, 1)`;
+    Object.assign(el.style, {
+      opacity: "1", transformOrigin: "0 0", transform: end, width: `${width}px`, height: `${height}px`,
+    });
+    if (!from?.width || !from.height) return;
+    if (reducedMotion()) {
+      animation = animate(el, { opacity: [0, 1] }, FADE_REDUCED);
+      return;
+    }
+    const to = el.getBoundingClientRect();
+    if (!to.width || !to.height) return;
+    // Convert viewport deltas back to local pixels, including scaled preview frames.
+    const dx = (from.left - to.left) * width / to.width;
+    const dy = (from.top - to.top) * height / to.height;
+    const start = `translate(${x + dx}px, ${y + dy}px) scale(${from.width / to.width}, ${from.height / to.height})`;
+    animation = animate(el, { transform: [start, end] }, SPRING_THUMB);
+  };
 }
 
 

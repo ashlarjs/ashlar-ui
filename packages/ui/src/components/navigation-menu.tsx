@@ -1,6 +1,6 @@
-import { NavigationMenu as KNav } from "@kobalte/core/navigation-menu";
+import { NavigationMenu as KNav, useNavigationMenuContext } from "@kobalte/core/navigation-menu";
 import type { JSX } from "@solidjs/web";
-import { omit } from "solid-js";
+import { createEffect, createSignal, omit, untrack } from "solid-js";
 import { ChevronDownIcon } from "../icons";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
@@ -20,16 +20,45 @@ import { cn, type KobalteAttrs } from "../lib/utils";
  * outside the triggers' arrow-key loop; move them into it if Kobalte adds top-level link items.
  */
 
-export function NavigationMenu(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & { orientation?: "horizontal" | "vertical" }) {
+export function NavigationMenu(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & { orientation?: "horizontal" | "vertical"; skipDelayDuration?: number }) {
   const rest = omit(props, "class", "children");
+  const [present, setPresent] = createSignal(false);
   return (
-    <KNav data-slot="navigation-menu" gutter={6} class={cn("relative flex min-w-max items-center gap-0.5", props.class)} {...rest}>
+    <KNav data-slot="navigation-menu" forceMount={present()} gutter={6} class={cn("relative flex min-w-max items-center gap-0.5", props.class)} {...rest}>
       {props.children}
-      <KNav.Viewport
-        data-slot="navigation-menu-viewport"
-        class="z-50 h-(--kb-navigation-menu-viewport-height) w-(--kb-navigation-menu-viewport-width) max-w-[calc(100vw-1rem)] origin-(--kb-menu-content-transform-origin) overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-surface outline-none transition-[width,height] duration-calm ease-ash data-expanded:animate-in data-expanded:fade-in-0 data-expanded:slide-in-from-top-1 data-expanded:duration-standard data-closed:animate-out data-closed:fade-out-0 data-closed:duration-quick data-closed:ease-exit motion-reduce:transition-none motion-reduce:slide-in-from-top-0"
-      />
+      <MenuViewport setPresent={setPresent} />
     </KNav>
+  );
+}
+
+// Kobalte releases the viewport immediately on close. Keep the real panel in place
+// through its own exit, ignoring animations from the live demos inside it.
+function MenuViewport(props: { setPresent: (value: boolean) => void }) {
+  const menu = useNavigationMenuContext();
+  const open = () => menu.dataset()["data-expanded"] !== undefined;
+  createEffect(() => ({ expanded: open(), viewport: menu.viewportRef() }), ({ expanded, viewport }) => {
+    if (expanded) {
+      props.setPresent(true);
+      return;
+    }
+    if (!viewport) return;
+    let cancelled = false;
+    const frame = requestAnimationFrame(async () => {
+      const animations = viewport.getAnimations().filter((a) => "animationName" in a);
+      await Promise.allSettled(animations.map((a) => a.finished));
+      if (!cancelled && !untrack(open)) props.setPresent(false);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+    };
+  });
+  return (
+    <KNav.Viewport
+      data-slot="navigation-menu-viewport"
+      inert={!open()}
+      class="z-50 h-(--kb-navigation-menu-viewport-height) w-(--kb-navigation-menu-viewport-width) max-w-[calc(100vw-1rem)] origin-top overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-surface outline-none transition-[width,height] duration-calm ease-ash data-expanded:animate-in data-expanded:fade-in-0 data-expanded:slide-in-from-top-1 data-expanded:duration-standard data-closed:pointer-events-none data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-top-1 data-closed:duration-quick data-closed:ease-in-out data-closed:transition-none motion-reduce:transition-none motion-reduce:animate-none!"
+    />
   );
 }
 
