@@ -38,7 +38,7 @@ export default {
         { name: "min / max / step", type: "number", default: "0 / 100 / 1" },
         { name: "minStepsBetweenThumbs", type: "number" },
         { name: "ticks", type: "boolean | number", description: "Use `true` for step positions or a count for evenly spaced marks. Thin tracks omit the end dots." },
-        { name: "showValue", type: `boolean | "always"`, description: "A value bubble over the thumb on hover, focus and drag, or always." },
+        { name: "showValue", type: `boolean | "drag" | "always"`, description: "Use true for hover, focus and drag, or `drag` when a separate readout already shows the value." },
         { name: "formatValue", type: "(value: number) => string" },
         { name: "getThumbLabel", type: "(index: number) => string" },
         { name: "thumbShape", type: `"round" | "bar"`, default: `"round"`, description: "Use a narrow grip to see the exact position over a tick." },

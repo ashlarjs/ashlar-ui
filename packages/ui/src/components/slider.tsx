@@ -39,8 +39,8 @@ export type SliderProps<V extends number | number[] = number | number[]> = {
   name?: string;
   /** Dots along the track: `true` = one per step, a number = that many evenly spaced. */
   ticks?: boolean | number;
-  /** Floating value bubble over the thumb: on hover/drag/focus, or always. */
-  showValue?: boolean | "always";
+  /** Floating value bubble over the thumb: on hover/drag/focus, during a drag only, or always. */
+  showValue?: boolean | "drag" | "always";
   /** Formats the bubble and `aria-valuetext`. */
   formatValue?: (value: number) => string;
   /** Accessible label per thumb, e.g. for a range: `(i) => (i ? "Max" : "Min")`. */
@@ -235,8 +235,11 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
                         "transition-[opacity,transform] duration-quick ease-ash motion-reduce:transition-none",
                         vertical() ? "top-1/2 left-full ml-2 origin-left -translate-y-1/2" : "bottom-full left-1/2 mb-2 origin-bottom -translate-x-1/2",
                         props.showValue !== "always" && [
-                          "opacity-0 group-hover/thumb:opacity-100 group-[:focus-visible:not([data-pointer-focus])]/thumb:opacity-100 group-data-dragging/thumb:opacity-100",
-                          "motion-safe:transform-[scale(.75)] motion-safe:group-hover/thumb:transform-none motion-safe:group-[:focus-visible:not([data-pointer-focus])]/thumb:transform-none motion-safe:group-data-dragging/thumb:transform-none",
+                          "opacity-0 group-data-dragging/thumb:opacity-100 motion-safe:transform-[scale(.75)] motion-safe:group-data-dragging/thumb:transform-none",
+                          props.showValue === true && [
+                            "group-hover/thumb:opacity-100 group-[:focus-visible:not([data-pointer-focus])]/thumb:opacity-100",
+                            "motion-safe:group-hover/thumb:transform-none motion-safe:group-[:focus-visible:not([data-pointer-focus])]/thumb:transform-none",
+                          ],
                         ],
                       )}
                     >

@@ -81,7 +81,7 @@ export default function ComponentStudio(props: StudioProps) {
               <SegmentedControl
                 ariaLabel={t.example}
                 size="sm"
-                class="flex bg-shell scroll-fade-x"
+                class="flex bg-shell scroll-fade-x @max-lg:[&_button]:px-1.5"
                 value={key()}
                 onChange={select}
                 options={examples()}
@@ -130,7 +130,7 @@ export default function ComponentStudio(props: StudioProps) {
               showHeader={false}
               lineNumbers
               copyable={false}
-              class="rounded-2xl bg-transparent shadow-none! @max-lg:[&_pre]:w-full @max-lg:[&_.line]:w-full @max-lg:[&_.line]:whitespace-pre-wrap @max-lg:[&_.line]:wrap-anywhere @max-lg:[&_.line]:ps-[calc(2rem+var(--code-gutter))] @max-lg:[&_.line]:before:-ms-[calc(1rem+var(--code-gutter))]"
+              class="rounded-2xl bg-transparent shadow-none! [&_pre]:w-full! [&_.line]:w-full [&_.line]:whitespace-pre-wrap [&_.line]:wrap-anywhere [&_.line]:ps-[calc(2rem+var(--code-gutter))] [&_.line]:before:-ms-[calc(1rem+var(--code-gutter))]"
             />
             <Show when={long()}>
               <button

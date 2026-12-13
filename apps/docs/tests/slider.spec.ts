@@ -15,12 +15,14 @@ test("a drag follows the pointer, then keyboard focus takes over", async ({ page
   const grip = volume.locator("[data-slot=slider-grip]");
   const track = (await stage.locator("[data-slot=slider-track]").boundingBox())!;
   await volume.hover();
+  await expect(volume.locator("[data-slot=slider-value]")).toHaveCSS("opacity", "0");
   await page.mouse.down();
   await page.mouse.move(track.x + track.width * 0.8, track.y, { steps: 8 });
   await expect(volume).toHaveAttribute("data-dragging", "");
   await expect(volume).toHaveAttribute("aria-valuetext", "80%");
   await expect(grip).toHaveCSS("outline-style", "none");
   await expect(volume.locator("[data-slot=slider-value]")).toHaveText("80%");
+  await expect(volume.locator("[data-slot=slider-value]")).toHaveCSS("opacity", "1");
   await page.mouse.up();
   await expect(volume).not.toHaveAttribute("data-dragging", "");
   await volume.press("ArrowLeft");
