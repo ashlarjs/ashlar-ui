@@ -3,7 +3,7 @@ import { ColorSlider as KColorSlider } from "@kobalte/core/color-slider";
 import { parseColor, tryParseColor, type Color } from "@kobalte/core/colors";
 import { Popover as KPopover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createEffect, createSignal, untrack } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
 import { createOverlayState } from "../lib/presence";
 import { cn } from "../lib/utils";
 import { pickerPopoverClass } from "./date-picker";
@@ -73,16 +73,12 @@ const checker =
   "[--checker:color-mix(in_oklab,var(--color-foreground)_12%,transparent)] bg-[conic-gradient(var(--checker)_25%,transparent_0_50%,var(--checker)_0_75%,transparent_0)] bg-size-[8px_8px]";
 
 function useColorState(props: PanelProps) {
-  const [inner, setInner] = createSignal<Color>(untrack(() => parse(props.value ?? props.defaultValue, !!props.alpha) ?? parseColor(FALLBACK).toFormat("hsba")));
-  // Follow a controlled value, keeping the hue when it maps to the same hex (greys have no hue).
-  createEffect(
-    () => props.value,
-    (v) => {
-      if (v === undefined) return;
-      const next = parse(v, !!props.alpha);
-      if (next && toHex(next, !!props.alpha) !== toHex(untrack(inner), !!props.alpha)) setInner(next);
-    },
-  );
+  // Derived from the value (or the default), so a pending async value suspends instead of being
+  // read at mount. A new value that maps to the same hex keeps the hue (greys have no hue).
+  const [inner, setInner] = createSignal<Color>((prev?: Color) => {
+    const next = parse(props.value ?? props.defaultValue, !!props.alpha) ?? prev ?? parseColor(FALLBACK).toFormat("hsba");
+    return prev && toHex(prev, !!props.alpha) === toHex(next, !!props.alpha) ? prev : next;
+  });
   const hex = () => toHex(inner(), !!props.alpha);
   const set = (c: Color) => {
     const next = props.alpha ? c.toFormat("hsba") : c.toFormat("hsba").withChannelValue("alpha", 1);

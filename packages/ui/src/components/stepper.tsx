@@ -43,7 +43,8 @@ const stepButton = (sm: boolean) =>
  */
 export function Stepper(props: StepperProps) {
   const field = useField();
-  const [current, setCurrent] = createSignal<number | undefined>(untrack(() => props.value ?? props.defaultValue));
+  // Derived from the value, so a pending async value suspends instead of being read at mount.
+  const [current, setCurrent] = createSignal<number | undefined>(() => props.value ?? props.defaultValue);
   const [direction, setDirection] = createSignal<1 | -1>(1);
   const [editing, setEditing] = createSignal(false);
   const value = () => (props.value !== undefined ? props.value : current());
@@ -56,9 +57,8 @@ export function Stepper(props: StepperProps) {
   return (
     <KNumberField
       data-slot="stepper"
-      // Starts from the value either way; later controlled changes arrive through rawValue.
-      defaultValue={untrack(() => props.value ?? props.defaultValue)}
-      rawValue={props.value}
+      // Always controlled from here: Kobalte reads a default once, in its body.
+      rawValue={value() ?? Number.NaN}
       onRawValueChange={(next: number) => {
         // Kobalte calls this from an effect callback as well as from events.
         const prev = untrack(value);

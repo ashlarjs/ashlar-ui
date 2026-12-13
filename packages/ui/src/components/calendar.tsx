@@ -105,13 +105,15 @@ export function Calendar(props: CalendarProps) {
   const count = () => props.numberOfMonths ?? 1;
   const hideOutside = () => props.showOutsideDays === false || count() > 1;
 
-  const anchor = untrack(() => {
+  const anchor = () => {
     const v = props.value !== undefined ? props.value : props.defaultValue;
     return (isRange() ? (v as DateRange | undefined)?.from : (v as Date | null | undefined)) ?? undefined;
-  });
+  };
   // The first visible month. Kobalte owns paging; this follows it so titles and onMonthChange agree.
-  const [start, setStart] = createSignal(startOfMonth(untrack(() => props.month ?? props.defaultMonth) ?? anchor ?? new Date()));
-  const [focused, setFocused] = createSignal(startOfDay(untrack(() => props.month ?? props.defaultMonth) ?? anchor ?? new Date()));
+  // Derived once from the month or the value, so a pending async value suspends instead of being
+  // read at mount; later picks do not move the page.
+  const [start, setStart] = createSignal<Date>((prev?: Date) => prev ?? startOfMonth(props.month ?? props.defaultMonth ?? anchor() ?? new Date()));
+  const [focused, setFocused] = createSignal<Date>((prev?: Date) => prev ?? startOfDay(props.month ?? props.defaultMonth ?? anchor() ?? new Date()));
   // A month set from outside that is not on screen remounts the grid there (Kobalte has no controlled page).
   const [epoch, setEpoch] = createSignal(0);
   createEffect(
@@ -143,12 +145,12 @@ export function Calendar(props: CalendarProps) {
     const r = props.value as DateRange;
     return r.from && r.to ? { start: r.from, end: r.to } : null;
   };
-  const kDefault = untrack(() => {
+  const kDefault = () => {
     if (props.defaultValue === undefined) return undefined;
     if (!isRange()) return (props.defaultValue as Date | null) ?? null;
     const r = props.defaultValue as DateRange;
     return r.from && r.to ? { start: r.from, end: r.to } : null;
-  });
+  };
   const onChange = (v: Date | { start: Date; end: Date }) => {
     if (isRange()) {
       const r = v as { start: Date; end: Date };
@@ -164,7 +166,9 @@ export function Calendar(props: CalendarProps) {
     get value() {
       return kValue();
     },
-    defaultValue: kDefault,
+    get defaultValue() {
+      return kDefault();
+    },
     onChange,
   };
 
@@ -177,74 +181,80 @@ export function Calendar(props: CalendarProps) {
     "isDateDisabled", "weekStartsOn", "locale", "showOutsideDays", "labels", "class",
   );
 
+  // Kobalte's Calendar reads the value once, in its body. Mount it once the value is there, so a
+  // pending async value suspends instead; the memo stays true after that, so it never remounts.
+  const ready = createMemo(() => (kValue(), kDefault(), true));
+
   return (
-    <For each={[epoch()]}>
-      {() => (
-        <KCalendar
-          ref={root}
-          data-slot="calendar"
-          data-mode={props.mode ?? "single"}
-          class={cn("relative flex w-fit gap-4 text-ui", props.class)}
-          // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          {...(selection as any)}
-          locale={locale()}
-          visibleDuration={{ months: count() }}
-          minValue={props.min && startOfDay(props.min)}
-          maxValue={props.max && startOfDay(props.max)}
-          isDateUnavailable={props.isDateDisabled}
-          focusedValue={focused()}
-          onFocusChange={(d: Date) => {
-            setFocused(d);
-            readStart();
-          }}
-          {...rest}
-        >
-          <KCalendar.PrevTrigger aria-label={props.labels?.previousMonth ?? "Previous month"} class={cn(navButton, "absolute start-0 top-0 z-10")}>
-            <ChevronLeftIcon class="rtl:rotate-180" />
-          </KCalendar.PrevTrigger>
-          <KCalendar.NextTrigger aria-label={props.labels?.nextMonth ?? "Next month"} class={cn(navButton, "absolute end-0 top-0 z-10")}>
-            <ChevronRightIcon class="rtl:rotate-180" />
-          </KCalendar.NextTrigger>
-          <For each={offsets()}>
-            {(i) => (
-              <div class="flex flex-col gap-1">
-                <div aria-hidden="true" class="flex h-7 items-center justify-center font-semibold">
-                  {fmt().format(addMonths(start(), i))}
+    <Show when={ready()}>
+      <For each={[epoch()]}>
+        {() => (
+          <KCalendar
+            ref={root}
+            data-slot="calendar"
+            data-mode={props.mode ?? "single"}
+            class={cn("relative flex w-fit gap-4 text-ui", props.class)}
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            {...(selection as any)}
+            locale={locale()}
+            visibleDuration={{ months: count() }}
+            minValue={props.min && startOfDay(props.min)}
+            maxValue={props.max && startOfDay(props.max)}
+            isDateUnavailable={props.isDateDisabled}
+            focusedValue={focused()}
+            onFocusChange={(d: Date) => {
+              setFocused(d);
+              readStart();
+            }}
+            {...rest}
+          >
+            <KCalendar.PrevTrigger aria-label={props.labels?.previousMonth ?? "Previous month"} class={cn(navButton, "absolute start-0 top-0 z-10")}>
+              <ChevronLeftIcon class="rtl:rotate-180" />
+            </KCalendar.PrevTrigger>
+            <KCalendar.NextTrigger aria-label={props.labels?.nextMonth ?? "Next month"} class={cn(navButton, "absolute end-0 top-0 z-10")}>
+              <ChevronRightIcon class="rtl:rotate-180" />
+            </KCalendar.NextTrigger>
+            <For each={offsets()}>
+              {(i) => (
+                <div class="flex flex-col gap-1">
+                  <div aria-hidden="true" class="flex h-7 items-center justify-center font-semibold">
+                    {fmt().format(addMonths(start(), i))}
+                  </div>
+                  <KCalendar.Grid offset={{ months: i }} weekDayFormat="narrow" class="border-separate border-spacing-y-0.5">
+                    <KCalendar.GridHeader>
+                      <KCalendar.GridHeaderRow>
+                        {(day) => <KCalendar.GridHeaderCell class="h-6 w-8 text-ui-xs font-medium text-muted-foreground">{day()}</KCalendar.GridHeaderCell>}
+                      </KCalendar.GridHeaderRow>
+                    </KCalendar.GridHeader>
+                    <KCalendar.GridBody>
+                      {(week) => (
+                        <KCalendar.GridBodyRow weekIndex={week()}>
+                          {(date) => (
+                            <Show when={date()} fallback={<td class="size-8 p-0" />}>
+                              {(d) => {
+                                // With several months (or outside days off) a neighbouring month's day is blank and inert,
+                                // so only the grid that owns the date can take focus.
+                                const hidden = () => hideOutside() && monthIndex(d()) !== monthIndex(start()) + i;
+                                return (
+                                <KCalendar.GridBodyCell date={d()} class={cn("size-8 p-0", hidden() && "invisible")}>
+                                  <KCalendar.GridBodyCellTrigger disabled={hidden() || undefined} class={cn(dayTrigger, isRange() ? rangeSelected : singleSelected)}>
+                                    {d().getDate()}
+                                  </KCalendar.GridBodyCellTrigger>
+                                </KCalendar.GridBodyCell>
+                                );
+                              }}
+                            </Show>
+                          )}
+                        </KCalendar.GridBodyRow>
+                      )}
+                    </KCalendar.GridBody>
+                  </KCalendar.Grid>
                 </div>
-                <KCalendar.Grid offset={{ months: i }} weekDayFormat="narrow" class="border-separate border-spacing-y-0.5">
-                  <KCalendar.GridHeader>
-                    <KCalendar.GridHeaderRow>
-                      {(day) => <KCalendar.GridHeaderCell class="h-6 w-8 text-ui-xs font-medium text-muted-foreground">{day()}</KCalendar.GridHeaderCell>}
-                    </KCalendar.GridHeaderRow>
-                  </KCalendar.GridHeader>
-                  <KCalendar.GridBody>
-                    {(week) => (
-                      <KCalendar.GridBodyRow weekIndex={week()}>
-                        {(date) => (
-                          <Show when={date()} fallback={<td class="size-8 p-0" />}>
-                            {(d) => {
-                              // With several months (or outside days off) a neighbouring month's day is blank and inert,
-                              // so only the grid that owns the date can take focus.
-                              const hidden = () => hideOutside() && monthIndex(d()) !== monthIndex(start()) + i;
-                              return (
-                              <KCalendar.GridBodyCell date={d()} class={cn("size-8 p-0", hidden() && "invisible")}>
-                                <KCalendar.GridBodyCellTrigger disabled={hidden() || undefined} class={cn(dayTrigger, isRange() ? rangeSelected : singleSelected)}>
-                                  {d().getDate()}
-                                </KCalendar.GridBodyCellTrigger>
-                              </KCalendar.GridBodyCell>
-                              );
-                            }}
-                          </Show>
-                        )}
-                      </KCalendar.GridBodyRow>
-                    )}
-                  </KCalendar.GridBody>
-                </KCalendar.Grid>
-              </div>
-            )}
-          </For>
-        </KCalendar>
-      )}
-    </For>
+              )}
+            </For>
+          </KCalendar>
+        )}
+      </For>
+    </Show>
   );
 }

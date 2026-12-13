@@ -35,20 +35,19 @@ export function ProgressTracker(props: ProgressTrackerProps) {
   const rest = omit(props, "title", "steps", "autoPlay", "interval", "onChange", "class");
   const title = () => props.title ?? "Getting started";
   const initialDone = () => new Set(props.steps.filter((s) => s.done).map((s) => s.id));
-  const [done, setDone] = createSignal(untrack(initialDone));
-  const [playing, setPlaying] = createSignal(untrack(() => !!props.autoPlay));
-  const seen = new Set(untrack(() => props.steps.map((s) => s.id)));
-
-  // Steps added later bring their own done state.
-  createEffect(
-    () => props.steps,
-    (steps) => {
-      const fresh = steps.filter((s) => !seen.has(s.id));
-      fresh.forEach((s) => seen.add(s.id));
-      const add = fresh.filter((s) => s.done).map((s) => s.id);
-      if (add.length) setDone((prev) => new Set([...prev, ...add]));
-    },
-  );
+  // Derived from the steps, so steps that are still loading suspend instead of being read at
+  // mount. A step brings its own done state the first time it appears; after that the toggles win.
+  const seen = new Set<string>();
+  const [done, setDone] = createSignal<Set<string>>((prev?: Set<string>) => {
+    const next = new Set(prev);
+    for (const s of props.steps) {
+      if (seen.has(s.id)) continue;
+      seen.add(s.id);
+      if (s.done) next.add(s.id);
+    }
+    return next;
+  });
+  const [playing, setPlaying] = createSignal(() => !!props.autoPlay);
 
   const total = () => props.steps.length;
   const count = () => props.steps.filter((s) => done().has(s.id)).length;

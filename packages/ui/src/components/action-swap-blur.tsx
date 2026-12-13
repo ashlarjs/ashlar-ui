@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { Show, createEffect, createMemo, createSignal, omit, onCleanup, untrack } from "solid-js";
+import { Show, createEffect, createMemo, createSignal, omit, onCleanup } from "solid-js";
 import { animate } from "motion";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -104,7 +104,7 @@ export type ActionSwapButtonProps = Omit<ButtonProps, "children" | "value" | "on
 /** Button whose label and icon swap between states, e.g. a copy button. */
 export function ActionSwapButton(props: ActionSwapButtonProps) {
   const items = createMemo(() => props.items);
-  const [internal, setInternal] = createSignal(untrack(() => props.defaultValue ?? props.items[0]?.value));
+  const [internal, setInternal] = createSignal(() => props.defaultValue ?? props.items[0]?.value);
   const current = () => props.value ?? internal();
   const index = () => Math.max(0, items().findIndex((item) => item.value === current()));
   const active = () => items()[index()];
