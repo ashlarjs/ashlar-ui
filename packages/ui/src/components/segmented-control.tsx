@@ -206,10 +206,10 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
                 aria-hidden="true"
                 inert
                 class={cn(
-                  "pointer-events-none absolute inset-0 inline-flex items-center justify-center [gap:inherit] [padding:inherit] [&_svg]:size-3.5 [&_svg]:shrink-0",
+                  "pointer-events-none absolute inset-0 inline-flex items-center justify-center [&_svg]:size-3.5 [&_svg]:shrink-0",
                   ACTIVE_TEXT[opt.tone ?? "neutral"],
                 )}
-                style={{ "clip-path": "inset(0 100% 0 0)" }}
+                style={{ gap: "inherit", padding: "inherit", "clip-path": "inset(0 100% 0 0)" }}
               />
             </button>
           );

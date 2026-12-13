@@ -71,8 +71,16 @@ export function createIndicatorMotion(
   onFrame?: () => void,
 ) {
   let animation: ReturnType<typeof animate> | undefined;
+  let raf = 0;
+  const stopRaf = () => {
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  };
   return (el: HTMLElement, box: { x: number; y: number; width: number; height: number } | null, glide: boolean) => {
     const from = glide && box && el.style.opacity === "1" ? el.getBoundingClientRect() : null;
+    stopRaf();
     animation?.stop();
     if (!box || !box.width || !box.height) {
       el.style.opacity = "0";
@@ -102,8 +110,15 @@ export function createIndicatorMotion(
     const dx = (from.left - to.left) * width / to.width;
     const dy = (from.top - to.top) * height / to.height;
     const start = `translate(${x + dx}px, ${y + dy}px) scale(${from.width / to.width}, ${from.height / to.height})`;
-    animation = animate(el, { transform: [start, end] }, { ...spring, onUpdate: onFrame, onComplete: onFrame });
-    onFrame?.();
+    animation = animate(el, { transform: [start, end] }, { ...spring, onComplete: () => { stopRaf(); onFrame?.(); } });
+    if (onFrame) {
+      const tick = () => {
+        onFrame();
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      void animation.finished.finally(() => { stopRaf(); onFrame(); });
+    }
   };
 }
 

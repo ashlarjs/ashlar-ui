@@ -277,8 +277,8 @@ export function TabsTab(props: TabsTabProps) {
           data-indicator-mask=""
           aria-hidden="true"
           inert
-          class="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-background [gap:inherit] [padding:inherit] [&_svg]:size-3.5 [&_svg]:shrink-0"
-          style={{ "clip-path": "inset(0 100% 0 0)" }}
+          class="pointer-events-none absolute inset-0 inline-flex items-center justify-center text-background [&_svg]:size-3.5 [&_svg]:shrink-0"
+          style={{ gap: "inherit", padding: "inherit", "clip-path": "inset(0 100% 0 0)" }}
         />
       </Show>
     </KTabs.Trigger>
