@@ -197,7 +197,7 @@ const en = {
     ["Tokens, not overrides", "Colour, radius, motion and type are CSS variables. Change the theme once and every part follows."],
     ["Yours to edit", "Copy the source in with the shadcn CLI. No wrapper package to fight when your design moves on."],
   ],
-  themeTitle: "Make the theme yours.",
+  themeTitle: "One set of colours for every component.",
   themeLede: "Choose an accent and a colour scheme. The calendar and the rest of the page share the same CSS variables.",
   themeLink: "How theming works",
   startTitle: "Start with the theme.",
