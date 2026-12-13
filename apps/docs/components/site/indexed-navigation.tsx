@@ -91,7 +91,12 @@ export default function IndexedNavigation(props: {
           end: () => {
             if (link.href === props.overview) return <span class="ms-auto font-[Inter_Variable,Inter,sans-serif] text-[12px] font-[480] tracking-normal tabular-nums">{props.count}</span>;
             if (link.isPro) return (
-              <span title={props.labels.pro} aria-label={props.labels.pro} class="ms-auto inline-flex shrink-0 items-center text-violet-600 transition-opacity duration-quick opacity-85 group-hover/row:opacity-100 dark:text-violet-400">
+              <span
+                title={props.labels.pro}
+                aria-label={props.labels.pro}
+                class="ms-auto inline-flex shrink-0 items-center opacity-75 transition-opacity duration-quick group-hover/row:opacity-100 [--pro:oklch(0.50_0.19_285)] dark:[--pro:oklch(0.75_0.16_290)]"
+                style={{ color: "var(--pro)" }}
+              >
                 <AshlarMark size={11} />
               </span>
             );
@@ -99,23 +104,15 @@ export default function IndexedNavigation(props: {
           },
           badge: link.isPro ? () => (
             <span
-              class="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-semibold tracking-normal [--pro-a:#0284c7] [--pro-b:#7c3aed] [--pro-c:#db2777] dark:[--pro-a:#38bdf8] dark:[--pro-b:#a78bfa] dark:[--pro-c:#f472b6]"
+              class="inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal [--pro:oklch(0.50_0.19_285)] [--pro-fg:oklch(0.45_0.19_285)] dark:[--pro:oklch(0.72_0.19_290)] dark:[--pro-fg:oklch(0.84_0.12_290)]"
               style={{
-                background: "color-mix(in oklab, var(--pro-b) 10%, transparent)",
-                "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--pro-b) 35%, transparent)",
+                color: "var(--pro-fg)",
+                background: "color-mix(in oklab, var(--pro) 11%, transparent)",
+                "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--pro) 28%, transparent)",
               }}
             >
-              <AshlarMark size={10} class="shrink-0 text-violet-600 dark:text-violet-400" />
-              <span
-                style={{
-                  "background-image": "linear-gradient(95deg, var(--pro-a), var(--pro-b) 55%, var(--pro-c))",
-                  "-webkit-background-clip": "text",
-                  "background-clip": "text",
-                  color: "transparent",
-                }}
-              >
-                {props.labels.pro}
-              </span>
+              <AshlarMark size={10} class="shrink-0" style={{ color: "var(--pro)" }} />
+              {props.labels.pro}
             </span>
           ) : link.isNew ? () => <parts.SidebarNote class="ms-0">{props.labels.new}</parts.SidebarNote> : undefined,
           previewClass: undefined,
