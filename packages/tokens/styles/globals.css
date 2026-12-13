@@ -329,19 +329,19 @@
   --tag-red-text: oklch(48.5% 0.17 25);
   --tag-red-bg: oklch(96.5% 0.0173 25);
   --tag-red-fill: oklch(93% 0.0355 25);
-  /* Shadow scale: soft ambient depth with barely-there edges. */
-  --shadow-border: inset 0 0 0 1px oklch(0% 0 0 / 0.045);
-  --shadow-default: inset 0 0 0 1px oklch(0% 0 0 / 0.04), 0 1px 2px oklch(0% 0 0 / 0.04);
-  --shadow-lg: inset 0 0 0 1px oklch(0% 0 0 / 0.045), 0 10px 24px -4px oklch(0% 0 0 / 0.07), 0 4px 8px -4px oklch(0% 0 0 / 0.04);
-  --shadow-xl: inset 0 0 0 1px oklch(0% 0 0 / 0.05), 0 24px 40px -8px oklch(0% 0 0 / 0.1), 0 8px 16px -6px oklch(0% 0 0 / 0.05);
+  /* Shadow scale: flat, non-skeuomorphic ambient depth (borderless-first). */
+  --shadow-border: none;
+  --shadow-default: 0 1px 2px oklch(0% 0 0 / 0.04);
+  --shadow-lg: 0 10px 30px -6px oklch(0% 0 0 / 0.08), 0 4px 10px -4px oklch(0% 0 0 / 0.04);
+  --shadow-xl: 0 24px 48px -12px oklch(0% 0 0 / 0.12), 0 8px 18px -6px oklch(0% 0 0 / 0.05);
   /* Named elevation (components use these), restated in .dark so they resolve per mode. */
   --skeuo-raised: var(--shadow-default);
-  --skeuo-raised-hover: inset 0 0 0 1px oklch(0% 0 0 / 0.08), 0 2px 6px oklch(0% 0 0 / 0.06);
-  --skeuo-pressed: inset 0 1px 2px oklch(0% 0 0 / 0.07), inset 0 0 0 1px oklch(0% 0 0 / 0.08);
-  --skeuo-primary: 0 1px 0 oklch(0% 0 0 / 0.08), 0 1px 2px oklch(0% 0 0 / 0.08);
-  --skeuo-well: inset 0 0 0 1px var(--input);
+  --skeuo-raised-hover: 0 4px 12px -2px oklch(0% 0 0 / 0.08);
+  --skeuo-pressed: none;
+  --skeuo-primary: none;
+  --skeuo-well: inset 0 0 0 1px oklch(10% 0 0 / 0.06);
   --skeuo-surface: var(--shadow-lg);
-  --skeuo-chip: var(--shadow-border);
+  --skeuo-chip: none;
 }
 
 .dark {
@@ -461,19 +461,19 @@
   --tag-red-text: oklch(77% 0.1357 25);
   --tag-red-bg: oklch(27% 0.03 25);
   --tag-red-fill: oklch(36% 0.085 25);
-  /* Shadow scale: flat, non-skeuomorphic ambient depth. */
-  --shadow-border: inset 0 0 0 1px oklch(100% 0 0 / 0.05);
-  --shadow-default: 0 1px 2px oklch(0% 0 0 / 0.24);
-  --shadow-lg: inset 0 0 0 1px oklch(100% 0 0 / 0.055), 0 14px 28px -6px oklch(0% 0 0 / 0.52), 0 4px 10px -4px oklch(0% 0 0 / 0.36);
-  --shadow-xl: inset 0 0 0 1px oklch(100% 0 0 / 0.06), 0 24px 48px -10px oklch(0% 0 0 / 0.62), 0 10px 20px -8px oklch(0% 0 0 / 0.42);
+  /* Shadow scale: flat, non-skeuomorphic ambient depth (borderless-first). */
+  --shadow-border: none;
+  --shadow-default: none;
+  --shadow-lg: 0 14px 32px -6px oklch(0% 0 0 / 0.55), 0 4px 12px -4px oklch(0% 0 0 / 0.38);
+  --shadow-xl: 0 24px 56px -12px oklch(0% 0 0 / 0.68), 0 10px 22px -8px oklch(0% 0 0 / 0.45);
   /* Named elevation (components use these), restated in .dark so they resolve per mode. */
-  --skeuo-raised: var(--shadow-default);
-  --skeuo-raised-hover: inset 0 0 0 1px oklch(100% 0 0 / 0.07), 0 4px 12px oklch(0% 0 0 / 0.36);
-  --skeuo-pressed: inset 0 1px 2px oklch(0% 0 0 / 0.36);
-  --skeuo-primary: 0 0 0 0 transparent;
-  --skeuo-well: inset 0 0 0 1px var(--input);
+  --skeuo-raised: none;
+  --skeuo-raised-hover: 0 6px 18px -4px oklch(0% 0 0 / 0.42);
+  --skeuo-pressed: none;
+  --skeuo-primary: none;
+  --skeuo-well: none;
   --skeuo-surface: var(--shadow-lg);
-  --skeuo-chip: var(--shadow-border);
+  --skeuo-chip: none;
 }
 /* gen-theme:tokens:end */
 
