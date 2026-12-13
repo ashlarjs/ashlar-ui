@@ -62,6 +62,25 @@ test("sidebar, interactive demo, search and Back share the same navigation histo
   expect(await nav.evaluate((el, first) => el === first, original)).toBe(true);
 });
 
+test("page arrows keep the sidebar in place", async ({ page }) => {
+  const nav = page.locator(sidebar);
+  await link(page, "switch").click();
+  await checkPage(page, "switch");
+  await link(page, "switch").evaluate((a) => a.scrollIntoView({ block: "center" }));
+  const offset = await nav.evaluate((el) => el.scrollTop);
+  expect(offset).toBeGreaterThan(0);
+  await page.locator("article header").getByRole("link", { name: /^Next: / }).click();
+  await page.locator("article header").getByRole("link", { name: "Previous: Switch" }).click();
+  await checkPage(page, "switch");
+  await expect.poll(() => nav.evaluate((el) => el.scrollTop)).toBe(offset);
+});
+
+test("copied examples use install paths", async ({ page }) => {
+  const markdown = await (await page.request.get("/docs/switch.md")).text();
+  expect(markdown).toContain("@/components/ui/switch");
+  expect(markdown).not.toContain("@ashlar-ui/ui/components/");
+});
+
 test("rapid navigation ends at the last selected component", async ({ page }) => {
   // Dispatch in one task so Playwright cannot serialize the clicks around completed navigations.
   await page.locator(sidebar).evaluate((nav) => {

@@ -3,7 +3,7 @@ import { getItem, getItems } from "@/lib/docs";
 import { docFor } from "@/lib/doc-content";
 import { guides } from "@/lib/guides";
 import { componentMarkdown, mdxToMarkdown } from "@/lib/markdown";
-import { demoPath, readSource } from "@/lib/source";
+import { demoPath, exampleSource } from "@/lib/source";
 
 /** Markdown twin of every docs page: /docs/<page>.md (the introduction is /docs/index.md). */
 
@@ -21,8 +21,8 @@ export const GET: APIRoute = ({ params }) => {
     const doc = docFor(item.name);
     // A Pro item's twin keeps the summary, API and notes but no source.
     const sources = item.meta?.pro ? [] : [
-      { title: "Default", source: readSource(demoPath(item.name)).trim() },
-      ...(doc?.examples ?? []).map((ex) => ({ title: ex.title, source: readSource(demoPath(item.name, ex.id)).trim() })),
+      { title: "Default", source: exampleSource(demoPath(item.name)) },
+      ...(doc?.examples ?? []).map((ex) => ({ title: ex.title, source: exampleSource(demoPath(item.name, ex.id)) })),
     ];
     body = componentMarkdown(item, doc, sources);
   }

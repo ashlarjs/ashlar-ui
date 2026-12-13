@@ -93,7 +93,14 @@ const badge = "ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium tra
     if (input instanceof HTMLInputElement && input.matches("[data-nav-filter]")) filterPages(input);
   });
   markCurrent("center");
+  // Moving the persisted sidebar into the new page can reset its scroll; carry it across the swap.
+  let kept = 0;
+  document.addEventListener("astro:before-swap", () => {
+    kept = document.querySelector<HTMLElement>("[data-sidebar-scroll]")?.scrollTop ?? 0;
+  });
   document.addEventListener("astro:after-swap", () => {
+    const nav = document.querySelector<HTMLElement>("[data-sidebar-scroll]");
+    if (nav) nav.scrollTop = kept;
     const input = document.querySelector<HTMLInputElement>("[data-nav-filter]");
     if (input?.value) {
       input.value = "";
