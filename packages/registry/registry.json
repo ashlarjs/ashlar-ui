@@ -89,6 +89,23 @@
    ]
   },
   {
+   "name": "picker",
+   "type": "registry:lib",
+   "title": "Picker popover",
+   "description": "The popover surface shared by the date, date range and colour pickers.",
+   "dependencies": [],
+   "registryDependencies": [
+    "motion",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/picker.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
    "name": "drawer-motion",
    "type": "registry:lib",
    "title": "Drawer motion",
@@ -4624,7 +4641,7 @@
     "field",
     "select",
     "presence",
-    "motion"
+    "picker"
    ],
    "files": [
     {
@@ -4653,7 +4670,8 @@
     "date-picker",
     "field",
     "select",
-    "presence"
+    "presence",
+    "picker"
    ],
    "files": [
     {
@@ -4669,14 +4687,14 @@
    "name": "color-picker",
    "type": "registry:ui",
    "title": "Color Picker",
-   "description": "A colour chip that opens an area, hue and opacity sliders, hex field and presets.",
+   "description": "A colour chip that opens an area, hue and opacity sliders, hex field and presets; presets can sit inline beside the chip.",
    "dependencies": [
     "@kobalte/core"
    ],
    "registryDependencies": [
     "theme",
     "utils",
-    "date-picker",
+    "picker",
     "field",
     "presence"
    ],
