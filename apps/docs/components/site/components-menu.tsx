@@ -87,7 +87,7 @@ export default function ComponentsMenu(props: {
           previewOverlay: e.pro
             ? () => <BorderBeam duration={8} length={90} width={1} color="var(--primary)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
             : e.isNew
-              ? () => <BorderBeam duration={6} length={80} width={1} color="color-mix(in oklab, var(--foreground) 55%, transparent)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
+              ? () => <BorderBeam duration={6} length={80} width={1} color="oklch(0.72 0.19 290)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
               : undefined,
           // Responsive charts measure the transformed bounds themselves. Render at 1:1.
           // The menu demo is just a trigger row, even though it lives under Blocks.
