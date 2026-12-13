@@ -698,7 +698,7 @@ function ChartSurface(props: {
         onPointerLeave={onPointerLeave}
         onKeyDown={onKeyDown}
         onBlur={() => hover.index() != null && hover.source() === "keyboard" && hover.setIndex(null)}
-        class="relative w-full touch-pan-y rounded-inner outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="relative w-full touch-pan-y rounded-inner outline-none select-none focus-key:focus-border"
         style={props.frame.height != null ? { height: `${props.frame.height}px` } : { "aspect-ratio": props.frame.aspectRatio ?? "2 / 1" }}
       >
         <Show when={ctx.innerWidth() > 0 && ctx.innerHeight() > 0}>

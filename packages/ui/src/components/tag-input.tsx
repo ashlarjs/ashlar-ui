@@ -111,7 +111,7 @@ export function TagInput(props: TagInputProps) {
             input.focus();
           }
         }}
-        class="flex min-h-8 w-full cursor-text flex-wrap items-center gap-1 frame-lg frame-inset-1 bg-background py-1 ps-1 pe-2 shadow-well transition-[box-shadow] duration-instant focus-within:ring-2 focus-within:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-invalid:ring-2 data-invalid:ring-destructive/30 dark:bg-input/32"
+        class="flex min-h-8 w-full cursor-text flex-wrap items-center gap-1 frame-lg frame-inset-1 bg-background py-1 ps-1 pe-2 shadow-well transition-[box-shadow] duration-instant focus-key-within:focus-border data-disabled:pointer-events-none data-disabled:opacity-64 data-invalid:ring-2 data-invalid:ring-destructive/30 dark:bg-input/32"
       >
         <For each={tags()}>
           {(tag, i) => (
@@ -146,7 +146,7 @@ export function TagInput(props: TagInputProps) {
                   } else if (e.key === "ArrowLeft" && i() > 0) chips[i() - 1]?.focus();
                   else if (e.key === "ArrowRight") (i() < tags().length - 1 ? chips[i() + 1] : input)?.focus();
                 }}
-                class="grid size-5 shrink-0 cursor-pointer place-items-center rounded-inner text-muted-foreground outline-none transition-colors duration-instant hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                class="grid size-5 shrink-0 cursor-pointer place-items-center rounded-inner text-muted-foreground outline-none transition-colors duration-instant hover:bg-muted hover:text-foreground focus-key:focus-border"
               >
                 <XIcon size={12} />
               </button>

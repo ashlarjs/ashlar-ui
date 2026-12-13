@@ -28,7 +28,7 @@ export default function LandingGallery(props: { locale: Locale; groups: Collecti
                 <Demo id={item.demo} />
               </div>
               <a href={localize("/docs/" + item.name + "/", props.locale)}
-                class="flex items-center justify-between gap-3 rounded-md px-1 py-3 text-sm font-medium outline-none underline-offset-4 hover:underline focus-visible:underline focus-visible:decoration-1.5">
+                class="flex items-center justify-between gap-3 rounded-md px-1 py-3 text-sm font-medium outline-none underline-offset-4 hover:underline focus-key:focus-underline">
                 <span lang="en">{item.title}</span>
                 <ArrowUpRightIcon class="size-4 text-muted-foreground transition-transform group-hover/example:translate-x-0.5 group-hover/example:-translate-y-0.5 motion-reduce:transition-none" />
               </a>

@@ -49,6 +49,10 @@
     {
      "path": "packages/ui/src/lib/utils.ts",
      "type": "registry:lib"
+    },
+    {
+     "path": "packages/ui/src/lib/focus-modality.ts",
+     "type": "registry:lib"
     }
    ],
    "registryDependencies": []

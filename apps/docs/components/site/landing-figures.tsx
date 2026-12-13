@@ -115,7 +115,7 @@ function Keyboard(props: { l: FiguresLabels["keyboard"]; figure: string }) {
                         aria-label={props.l.position.replace("{0}", String(row + 1)).replace("{1}", String((i % COLS) + 1))}
                         onClick={() => void setPos(i)}
                         class={cn(
-                          "block size-9 rounded-md border transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
+                          "block size-9 rounded-md border transition-colors duration-150 focus-key:border-focus",
                           pos() === i ? "border-transparent bg-primary" : "border-border bg-card hover:bg-fill-hover",
                         )}
                       />

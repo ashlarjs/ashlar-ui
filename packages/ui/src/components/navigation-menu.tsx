@@ -89,7 +89,7 @@ export function NavigationMenuList(props: { class?: string; children?: JSX.Eleme
 export const NavigationMenuItem = KNav.Menu;
 
 const triggerClass =
-  "inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-3 text-ui font-medium text-foreground no-underline outline-none select-none transition-colors duration-instant hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring data-expanded:bg-secondary aria-[current=page]:bg-fill-active";
+  "inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg px-3 text-ui font-medium text-foreground no-underline outline-none select-none transition-colors duration-instant hover:bg-secondary focus-key:focus-border data-expanded:bg-secondary aria-[current=page]:bg-fill-active";
 
 export function NavigationMenuTrigger(props: KobalteAttrs<JSX.ButtonHTMLAttributes<HTMLButtonElement>>) {
   const rest = omit(props, "class", "children");
@@ -124,10 +124,10 @@ export function NavigationMenuContent(props: KobalteAttrs<JSX.HTMLAttributes<HTM
 
 const linkVariants = {
   panel:
-    "flex flex-col gap-0.5 rounded-inner px-2.5 py-2 text-ui no-underline outline-none transition-colors duration-instant data-highlighted:bg-secondary hover:bg-secondary focus-visible:bg-secondary aria-[current=page]:bg-fill-active [&>span+span]:text-ui-sm [&>span+span]:text-muted-foreground [&>span:first-child]:font-medium",
+    "flex flex-col gap-0.5 rounded-inner px-2.5 py-2 text-ui no-underline outline-none transition-colors duration-instant data-highlighted:bg-secondary hover:bg-secondary focus-key:bg-focus-highlight aria-[current=page]:bg-fill-active [&>span+span]:text-ui-sm [&>span+span]:text-muted-foreground [&>span:first-child]:font-medium",
   trigger: triggerClass,
   // Section tabs in a header: full height, a 2px bar on the bottom edge under the current one.
-  tab: "relative flex h-full items-center rounded-md px-2.5 text-ui font-medium text-muted-foreground no-underline outline-none transition-colors duration-instant after:absolute after:inset-x-2.5 after:-bottom-px after:h-0.5 after:rounded-full hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=page]:text-foreground aria-[current=page]:after:bg-foreground",
+  tab: "relative flex h-full items-center rounded-md px-2.5 text-ui font-medium text-muted-foreground no-underline outline-none transition-colors duration-instant after:absolute after:inset-x-2.5 after:-bottom-px after:h-0.5 after:rounded-full hover:text-foreground focus-key:focus-border aria-[current=page]:text-foreground aria-[current=page]:after:bg-foreground",
 } as const;
 
 export type NavigationMenuLinkProps = JSX.AnchorHTMLAttributes<HTMLAnchorElement> & {

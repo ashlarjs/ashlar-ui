@@ -29,11 +29,11 @@ const wellSizes: Record<ControlSize, { well: string; text: string; button: strin
 
 /** The inset well shared by Combobox and MultiSelect. */
 export const comboboxWellClass =
-  "relative flex w-full min-w-48 items-center bg-background shadow-well transition-[box-shadow,background-color] duration-instant focus-within:ring-2 focus-within:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-invalid:ring-2 data-invalid:ring-destructive/30 dark:bg-input/32";
+  "relative flex w-full min-w-48 items-center bg-background shadow-well transition-[box-shadow,background-color] duration-instant focus-key-within:focus-border data-disabled:pointer-events-none data-disabled:opacity-64 data-invalid:ring-2 data-invalid:ring-destructive/30 dark:bg-input/32";
 
 /** Small square button inside the well (clear, open). */
 export const wellButtonClass =
-  "flex shrink-0 cursor-pointer items-center justify-center rounded-inner text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring";
+  "flex shrink-0 cursor-pointer items-center justify-center rounded-inner text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-key:focus-border";
 
 export type ComboboxProps<Option, OptGroup = never> = ComboboxRootProps<Option, OptGroup> & {
   children?: JSX.Element;

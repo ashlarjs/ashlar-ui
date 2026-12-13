@@ -404,7 +404,7 @@ export function Kanban<T extends KanbanItemBase>(props: KanbanProps<T>) {
                           data-lifted={isLifted() ? "" : undefined}
                           class={cn(
                             "relative shrink-0 cursor-grab touch-none rounded-xl bg-card p-3 text-ui text-card-foreground shadow-raised outline-none select-none",
-                            "transition-[box-shadow,transform] duration-standard ease-ash hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring",
+                            "transition-[box-shadow,transform] duration-standard ease-ash hover:shadow-raised-hover focus-key:focus-border",
                             "data-lifted:z-10 data-lifted:-rotate-1 data-lifted:shadow-surface motion-reduce:data-lifted:rotate-0",
                             "data-placeholder:bg-transparent data-placeholder:shadow-[inset_0_0_0_1.5px_var(--border)] data-placeholder:[&>*]:invisible",
                             props.disabled && "cursor-default",

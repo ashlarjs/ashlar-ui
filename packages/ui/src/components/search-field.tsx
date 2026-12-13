@@ -14,7 +14,7 @@ import { Spinner } from "./spinner";
  * opens a command palette instead, use SearchButton.
  */
 const wellVariants = cva(
-  "group/search inline-flex w-full min-w-0 items-center bg-background shadow-well transition-[box-shadow,background-color] focus-within:ring-2 focus-within:ring-ring has-[:disabled]:pointer-events-none has-[:disabled]:opacity-64 has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-destructive/30 dark:bg-input/32",
+  "group/search inline-flex w-full min-w-0 items-center bg-background shadow-well transition-[box-shadow,background-color] focus-key-within:focus-border has-[:disabled]:pointer-events-none has-[:disabled]:opacity-64 has-[[aria-invalid=true]]:ring-2 has-[[aria-invalid=true]]:ring-destructive/30 dark:bg-input/32",
   {
     variants: {
       size: {

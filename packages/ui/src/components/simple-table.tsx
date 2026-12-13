@@ -139,7 +139,7 @@ export function SimpleTable(props: SimpleTableProps) {
         data-slot="simple-table-scroll"
         data-sticky-header={props.stickyHeader ? "" : undefined}
         class={cn(
-          "relative min-h-0 w-full shrink scroll-p-1 overflow-x-auto overscroll-x-none outline-none [--fade-end:0px] [--fade-start:0px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-sticky-header:overflow-y-auto",
+          "relative min-h-0 w-full shrink scroll-p-1 overflow-x-auto overscroll-x-none outline-none [--fade-end:0px] [--fade-start:0px] focus-key:focus-border data-sticky-header:overflow-y-auto",
           framed() ? "rounded-inner" : "rounded-lg",
           props.scrollFade !== false &&
             "not-has-[[data-pinned]]:mask-[linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] data-scrolled-end:[--fade-end:calc(var(--spacing)*8)] data-scrolled-start:[--fade-start:calc(var(--spacing)*8)]",

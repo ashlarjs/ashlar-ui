@@ -75,23 +75,23 @@ export type CalendarRangeProps = CommonProps & {
 export type CalendarProps = CalendarSingleProps | CalendarRangeProps;
 
 const navButton =
-  "inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4";
+  "inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-key:bg-focus-highlight disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4";
 
 const dayTrigger = cn(
   "relative inline-flex size-8 cursor-pointer items-center justify-center rounded-lg tabular-nums outline-none transition-colors duration-instant select-none",
-  "hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring",
+  "hover:bg-secondary focus-key:bg-focus-highlight",
   "data-outside-month:text-muted-foreground/60",
   "data-today:not-data-selected:font-semibold data-today:not-data-selected:underline data-today:not-data-selected:underline-offset-4",
   "data-unavailable:cursor-not-allowed data-unavailable:text-muted-foreground/40 data-unavailable:line-through data-unavailable:hover:bg-transparent",
   "data-disabled:cursor-not-allowed data-disabled:text-muted-foreground/40 data-disabled:hover:bg-transparent",
 );
 // Single: the selected day is a filled tile. Range: days between the ends get a tint, the ends are filled.
-const singleSelected = "data-selected:animate-pop data-selected:bg-primary data-selected:font-semibold data-selected:text-primary-foreground data-selected:hover:bg-primary";
+const singleSelected = "data-selected:animate-pop data-selected:bg-primary data-selected:font-semibold data-selected:text-primary-foreground data-selected:hover:bg-primary focus-key:data-selected:bg-primary data-selected:focus-gap-primary focus-key:data-selected:focus-border-solid";
 const rangeSelected = cn(
   "data-selected:rounded-none data-selected:bg-foreground/8 data-selected:hover:bg-foreground/12",
   "data-selection-start:rounded-s-lg data-selection-end:rounded-e-lg",
-  "data-selection-start:bg-primary data-selection-start:font-semibold data-selection-start:text-primary-foreground data-selection-start:hover:bg-primary",
-  "data-selection-end:bg-primary data-selection-end:font-semibold data-selection-end:text-primary-foreground data-selection-end:hover:bg-primary",
+  "data-selection-start:bg-primary data-selection-start:font-semibold data-selection-start:text-primary-foreground data-selection-start:hover:bg-primary focus-key:data-selection-start:bg-primary data-selection-start:focus-gap-primary focus-key:data-selection-start:focus-border-solid",
+  "data-selection-end:bg-primary data-selection-end:font-semibold data-selection-end:text-primary-foreground data-selection-end:hover:bg-primary focus-key:data-selection-end:bg-primary data-selection-end:focus-gap-primary focus-key:data-selection-end:focus-border-solid",
 );
 
 export function Calendar(props: CalendarProps) {

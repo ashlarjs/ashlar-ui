@@ -82,7 +82,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
             <button
               type="button"
               role="radio"
-              data-focus={props.size === "palette" ? "inset" : undefined}
+              data-focus="self"
               aria-checked={on() ? "true" : "false"}
               aria-label={t.accents[a] ?? a}
               title={props.onPreview ? undefined : t.accents[a] ?? a}
@@ -92,8 +92,8 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
               onClick={() => pick(a)}
               class={cn(
                 "grid cursor-pointer place-items-center rounded-full outline-none",
-                props.size === "palette" ? "accent-sample h-11 min-w-0 flex-1 rounded-lg focus-visible:[&>span]:shadow-[inset_0_0_0_2px_var(--popover)]" :
-                  [props.size === "lg" ? "size-8" : "size-6", on() ? "shadow-[inset_0_0_0_1.5px_var(--foreground)]" : "hover:bg-fill-hover", "focus-visible:bg-fill-active"],
+                props.size === "palette" ? "accent-sample h-11 min-w-0 flex-1 rounded-lg [--focus-border-solid:var(--popover)] focus-key:[&>span]:focus-border-solid" :
+                  [props.size === "lg" ? "size-8" : "size-6", on() ? "shadow-[inset_0_0_0_1.5px_var(--foreground)]" : "hover:bg-fill-hover", "focus-key:bg-focus-highlight"],
               )}
             >
               {props.size === "palette" ? (

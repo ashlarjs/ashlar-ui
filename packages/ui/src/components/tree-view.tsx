@@ -238,7 +238,7 @@ export function TreeView(props: TreeViewProps) {
               data-slot="tree-view-row"
               class={cn(
                 "flex h-8 cursor-pointer items-center gap-1.5 overflow-hidden rounded-lg pe-2 text-ui select-none transition-colors duration-instant ease-ash pointer-coarse:h-10",
-                "group-focus-visible/item:ring-2 group-focus-visible/item:ring-ring group-focus-visible/item:ring-inset",
+                "group-[:focus-visible:not([data-pointer-focus])]/item:focus-border",
                 isSelected() ? "bg-accent font-medium text-foreground" : !disabled && "hover:bg-accent/60",
                 disabled && "cursor-not-allowed opacity-40",
               )}

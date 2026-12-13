@@ -142,7 +142,7 @@ export function BottomSheetHandle(props: JSX.HTMLAttributes<HTMLDivElement>) {
         role="button"
         tabindex={0}
         aria-label={(props["aria-label"] as string | undefined) ?? (multiple() ? (top() ? "Collapse sheet" : "Expand sheet") : "Close sheet")}
-        class={cn(drawerHandleClass, "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-popover")}
+        class={cn(drawerHandleClass, "outline-none focus-key:focus-border")}
         onPointerDown={(e: PointerEvent) => {
           downAt = performance.now();
           downX = e.clientX;

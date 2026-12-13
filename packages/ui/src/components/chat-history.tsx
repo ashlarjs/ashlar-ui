@@ -76,7 +76,7 @@ export function ChatHistory(props: ChatHistoryProps) {
           type="button"
           onClick={() => props.onNewChat?.()}
           disabled={props.disabled}
-          class="flex w-full items-center gap-2 rounded-control-md px-2 py-1.5 text-ui text-foreground transition-colors duration-instant outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-4 [&_svg]:text-muted-foreground"
+          class="flex w-full items-center gap-2 rounded-control-md px-2 py-1.5 text-ui text-foreground transition-colors duration-instant outline-none hover:bg-foreground/6 focus-key:bg-focus-highlight disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-4 [&_svg]:text-muted-foreground"
         >
           <PlusIcon />
           {props.labels?.newChat ?? "New chat"}
@@ -148,7 +148,7 @@ function ThreadRow(props: { thread: ChatThread; parent: ChatHistoryProps; now: n
               }
             }}
             onBlur={(e) => renaming() && commit(e.currentTarget, false)}
-            class="w-full rounded-control-md bg-foreground/6 px-2 py-1.5 text-ui text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            class="w-full rounded-control-md bg-foreground/6 px-2 py-1.5 text-ui text-foreground outline-none focus-key:focus-border"
           />
         }
       >
@@ -163,7 +163,7 @@ function ThreadRow(props: { thread: ChatThread; parent: ChatHistoryProps; now: n
             onClick={() => props.parent.onSelect(props.thread.id)}
             disabled={props.parent.disabled}
             aria-current={active() ? "page" : undefined}
-            class="flex min-w-0 flex-1 items-center gap-1.5 rounded-control-md py-1.5 ps-2 text-start outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:pointer-events-none disabled:opacity-64"
+            class="flex min-w-0 flex-1 items-center gap-1.5 rounded-control-md py-1.5 ps-2 text-start outline-none focus-key:bg-focus-highlight disabled:pointer-events-none disabled:opacity-64"
           >
             <Show when={props.thread.unread}>
               <span class="size-1.5 shrink-0 rounded-full bg-foreground">
@@ -180,7 +180,7 @@ function ThreadRow(props: { thread: ChatThread; parent: ChatHistoryProps; now: n
               aria-hidden="true"
               class={cn(
                 "text-ui-xs text-muted-foreground tabular-nums transition-opacity duration-instant",
-                hasMenu() && (menuOpen() ? "opacity-0" : "group-hover/row:opacity-0 group-has-focus-visible/slot:opacity-0"),
+                hasMenu() && (menuOpen() ? "opacity-0" : "group-hover/row:opacity-0 group-has-[:focus-visible:not([data-pointer-focus])]/slot:opacity-0"),
               )}
             >
               {props.now !== undefined ? age(ms(), props.now) : ""}
@@ -189,13 +189,13 @@ function ThreadRow(props: { thread: ChatThread; parent: ChatHistoryProps; now: n
               <span
                 class={cn(
                   "absolute inset-0 flex items-center justify-center transition-opacity duration-instant",
-                  menuOpen() ? "opacity-100" : "opacity-0 group-hover/row:opacity-100 group-has-focus-visible/slot:opacity-100",
+                  menuOpen() ? "opacity-100" : "opacity-0 group-hover/row:opacity-100 group-has-[:focus-visible:not([data-pointer-focus])]/slot:opacity-100",
                 )}
               >
                 <Menu open={menuOpen()} onOpenChange={setMenuOpen} align="end">
                   <MenuTrigger
                     aria-label={(l().actionsFor ?? ((t: string) => `More actions for ${t}`))(props.thread.title)}
-                    class="inline-flex size-6 items-center justify-center rounded-control-sm text-muted-foreground outline-none hover:bg-foreground/6 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-expanded:text-foreground [&_svg]:size-3.5"
+                    class="inline-flex size-6 items-center justify-center rounded-control-sm text-muted-foreground outline-none hover:bg-foreground/6 hover:text-foreground focus-key:focus-border aria-expanded:text-foreground [&_svg]:size-3.5"
                   >
                     <MoreHorizontalIcon />
                   </MenuTrigger>

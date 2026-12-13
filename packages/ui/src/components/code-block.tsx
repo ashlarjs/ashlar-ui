@@ -75,7 +75,7 @@ export function CodeCopyButton(props: CodeCopyButtonProps) {
         if (await copy(text)) props.onCopy?.(text);
       }}
       class={cn(
-        "relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-control text-muted-foreground transition-colors duration-quick ease-out outline-none after:absolute after:-inset-1 hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-copied:text-success-text pointer-coarse:after:-inset-2",
+        "relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-control text-muted-foreground transition-colors duration-quick ease-out outline-none after:absolute after:-inset-1 hover:bg-accent hover:text-foreground focus-key:focus-border data-copied:text-success-text pointer-coarse:after:-inset-2",
         props.class,
       )}
     >
@@ -267,7 +267,7 @@ export function CodeBlock(props: CodeBlockProps) {
     group.register({ value, label: props.title ?? props.language ?? "Code", icon: titleIcon(props.title, props.icon) ?? undefined });
     onCleanup(() => group.unregister(value));
     return (
-      <KTabs.Content value={value} class="outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset">
+      <KTabs.Content value={value} class="outline-none focus-key:focus-border">
         <div class="min-w-0 overflow-hidden rounded-inner bg-card shadow-raised">{body("rounded-inner")}</div>
       </KTabs.Content>
     );
@@ -407,7 +407,7 @@ export function CodeGroup(props: CodeGroupProps) {
               {(t) => (
                 <KTabs.Trigger
                   value={t.value}
-                  class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-inner px-3 font-mono text-ui-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-selected:bg-card data-selected:text-foreground data-selected:shadow-raised [&_svg]:size-3.5"
+                  class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-inner px-3 font-mono text-ui-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-key:focus-border data-selected:bg-card data-selected:text-foreground data-selected:shadow-raised [&_svg]:size-3.5"
                 >
                   {t.icon}
                   {t.label}

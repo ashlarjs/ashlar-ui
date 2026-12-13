@@ -105,7 +105,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hi
     setDraft(null);
   };
   const thumb =
-    "block size-4 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_3px_rgb(0_0_0/0.3)] outline-none has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-1";
+    "block size-4 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_3px_rgb(0_0_0/0.3)] outline-none focus-key-within:border-focus";
   const track = "relative h-3 w-full rounded-full shadow-well";
   return (
     <div role="group" aria-label={props["aria-label"]} data-slot="color-picker-panel" class={cn("flex w-60 flex-col gap-3", props.class)}>
@@ -149,7 +149,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hi
         <span aria-hidden="true" class={cn("relative size-8 shrink-0 overflow-hidden rounded-lg shadow-well", checker)}>
           <span class="absolute inset-0" style={{ background: s.color().toString("css") }} />
         </span>
-        <div class="flex h-8 min-w-0 flex-1 items-center gap-1 rounded-lg bg-background ps-2.5 pe-2 shadow-well focus-within:ring-2 focus-within:ring-ring dark:bg-input/32">
+        <div class="flex h-8 min-w-0 flex-1 items-center gap-1 rounded-lg bg-background ps-2.5 pe-2 shadow-well focus-key-within:focus-border dark:bg-input/32">
           <span aria-hidden="true" class="text-ui text-muted-foreground">
             #
           </span>
@@ -219,7 +219,7 @@ function Swatches(props: {
                 }
               }}
               class={cn(
-                "relative size-6 cursor-pointer overflow-hidden rounded-full outline-none ring-offset-2 transition-[box-shadow] duration-instant after:absolute after:inset-0 after:rounded-full after:ring-1 after:ring-foreground/10 after:ring-inset focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:opacity-64 aria-pressed:ring-2 aria-pressed:ring-foreground/30",
+                "relative size-6 cursor-pointer overflow-hidden rounded-full outline-none ring-offset-2 transition-[box-shadow] duration-instant after:absolute after:inset-0 after:rounded-full after:ring-1 after:ring-foreground/10 after:ring-inset focus-key:after:focus-border disabled:cursor-default disabled:opacity-64 aria-pressed:ring-2 aria-pressed:ring-foreground/30",
                 props.inline ? "ring-offset-background" : "ring-offset-popover",
                 checker,
               )}
@@ -264,7 +264,7 @@ export function ColorPicker(props: ColorPickerProps) {
         aria-label={`${label()}: ${state.hex().toUpperCase()}${opacity()}`}
         disabled={props.disabled || field?.disabled()}
         class={cn(
-          "inline-flex cursor-pointer items-center gap-2 rounded-lg bg-card text-ui font-medium text-secondary-foreground shadow-raised outline-none transition-[box-shadow,background-color] duration-instant hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 data-expanded:shadow-raised-hover",
+          "inline-flex cursor-pointer items-center gap-2 rounded-lg bg-card text-ui font-medium text-secondary-foreground shadow-raised outline-none transition-[box-shadow,background-color] duration-instant hover:shadow-raised-hover focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 data-expanded:shadow-raised-hover",
           small() ? "h-7 p-1" : "h-8 p-1",
           props.showValue !== false && (small() ? "pe-2.5" : "pe-3"),
           props.class,

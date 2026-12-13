@@ -91,7 +91,7 @@ export function HoverCardTrigger(props: HoverCardTriggerProps) {
       onBlur={ctx.closeSoon}
       class={cn(
         (props.variant ?? "link") === "link" &&
-          "rounded-2xs font-medium text-foreground underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "rounded-2xs font-medium text-foreground underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-key:focus-underline",
         props.class,
       )}
       {...rest}

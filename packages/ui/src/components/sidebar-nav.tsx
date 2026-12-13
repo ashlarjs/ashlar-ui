@@ -87,7 +87,7 @@ export function SidebarNavSearch(props: JSX.ButtonHTMLAttributes<HTMLButtonEleme
       <button
         type="button"
         class={cn(
-          "flex h-8 w-full cursor-pointer items-center gap-2 frame-lg frame-inset-2 bg-background px-2.5 text-ui text-muted-foreground shadow-well outline-none transition-colors duration-instant hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/32 [&>[data-slot=kbd]]:rounded-inner-or-2xs",
+          "flex h-8 w-full cursor-pointer items-center gap-2 frame-lg frame-inset-2 bg-background px-2.5 text-ui text-muted-foreground shadow-well outline-none transition-colors duration-instant hover:text-foreground focus-key:focus-border dark:bg-input/32 [&>[data-slot=kbd]]:rounded-inner-or-2xs",
           props.class,
         )}
         {...rest}
@@ -224,7 +224,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
       aria-current={props.active ? "page" : undefined}
       data-slot="sidebar-nav-section-link"
       class={cn(
-        "group/nav relative flex min-w-0 flex-1 items-center rounded-md outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "group/nav relative flex min-w-0 flex-1 items-center rounded-md outline-none hover:bg-secondary focus-key:bg-focus-highlight",
         currentRow,
         pad(),
         // the fold toggle sits over the chevron slot at the start
@@ -254,7 +254,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
           <Show when={collapsible()}>
             <KCollapsible.Trigger
               aria-label={toggleName()}
-              class="group/trigger absolute start-1 top-0 z-10 grid h-7 w-6 cursor-pointer place-items-center rounded-md outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              class="group/trigger absolute start-1 top-0 z-10 grid h-7 w-6 cursor-pointer place-items-center rounded-md outline-none hover:bg-foreground/6 focus-key:focus-border"
             >
               <Chevron />
             </KCollapsible.Trigger>
@@ -268,7 +268,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
           <Show when={collapsible()}>
             <KCollapsible.Trigger
               aria-label={toggleName()}
-              class="group/trigger grid h-7 w-6 shrink-0 cursor-pointer place-items-center rounded-md outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              class="group/trigger grid h-7 w-6 shrink-0 cursor-pointer place-items-center rounded-md outline-none hover:bg-secondary focus-key:focus-border"
             >
               <Chevron />
             </KCollapsible.Trigger>
@@ -280,7 +280,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
         <KCollapsible.Trigger
           data-slot="sidebar-nav-section-label"
           class={cn(
-            "group/trigger flex w-full cursor-pointer items-center rounded-md text-start outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+            "group/trigger flex w-full cursor-pointer items-center rounded-md text-start outline-none hover:bg-secondary focus-key:bg-focus-highlight",
             pad(),
             labelClass(),
           )}
@@ -379,7 +379,7 @@ export function SidebarNavLink(props: SidebarNavLinkProps) {
         class={cn(
           "group/nav relative flex h-7 min-w-0 items-center gap-2 rounded-md text-ui text-muted-foreground outline-none transition-colors duration-instant",
           icon() ? "px-2" : insetStart,
-          "hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "hover:bg-secondary hover:text-foreground focus-key:bg-focus-highlight",
           currentRow,
           "aria-[current=page]:font-medium",
           // fill indicator: taller rows, no gutter bar

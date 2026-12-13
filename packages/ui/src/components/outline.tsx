@@ -316,7 +316,7 @@ export function OutlineList(props: {
               aria-current={props.state.active() === item.id ? "location" : undefined}
               onClick={() => props.onSelect(item.id)}
               class={cn(
-                "block rounded-sm py-1 ps-3.5 text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=location]:text-foreground",
+                "block rounded-sm py-1 ps-3.5 text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-key:focus-underline aria-[current=location]:text-foreground",
                 item.depth === 3 && "ps-6.5 text-ui-sm",
                 item.depth === 4 && "ps-9.5 text-ui-sm",
               )}
@@ -360,7 +360,7 @@ function BackToTop(props: { visible: boolean; onClick: (e: MouseEvent) => void }
       inert={!props.visible}
       aria-hidden={props.visible ? undefined : "true"}
       onClick={(e) => props.onClick(e)}
-      class="flex w-fit items-center gap-1 rounded-sm text-ui-sm text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      class="flex w-fit items-center gap-1 rounded-sm text-ui-sm text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-key:focus-underline"
     >
       {locale.labels.backToTop}
       <ArrowUpIcon class="size-3" />

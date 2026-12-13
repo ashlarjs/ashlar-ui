@@ -327,7 +327,7 @@ export function FileTree(props: FileTreeProps) {
               }}
               style={{ "padding-inline-start": `${pad() + row().depth * indent() + (isFolder() ? 0 : CHEVRON)}px` }}
               class={cn(
-                "relative flex shrink-0 cursor-pointer items-center gap-2 pe-2.5 outline-none select-none transition-colors duration-instant hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+                "relative flex shrink-0 cursor-pointer items-center gap-2 pe-2.5 outline-none select-none transition-colors duration-instant hover:bg-secondary focus-key:bg-focus-highlight",
                 size() === "sm" ? "h-6" : "h-8 rounded-lg",
                 "group-data-[variant=card]/file-tree:rounded-inner",
                 // The selected row reads as selected: the neutral row-active fill.

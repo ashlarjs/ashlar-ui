@@ -188,12 +188,12 @@ function ExampleList(props: { entries: StudioEntry[]; active: string; select: (k
             <li class="flex">
               <button
                 type="button"
-                data-focus="card"
+                data-focus="self"
                 aria-pressed={props.active === item.key ? "true" : "false"}
                 onClick={() => props.select(item.key)}
-                class="group flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-xl px-3 py-2.5 text-start outline-none transition-colors duration-instant hover:bg-fill-hover focus-visible:bg-fill-hover aria-pressed:bg-fill-active pointer-coarse:py-3"
+                class="group flex w-full cursor-pointer flex-col items-start gap-0.5 rounded-xl px-3 py-2.5 text-start outline-none transition-colors duration-instant hover:bg-fill-hover focus-key:bg-focus-highlight aria-pressed:bg-fill-active pointer-coarse:py-3"
               >
-                <span class="text-ui font-medium text-muted-foreground decoration-1.5 underline-offset-4 group-hover:text-foreground group-focus-visible:text-foreground group-focus-visible:underline group-aria-pressed:text-foreground">
+                <span class="text-ui font-medium text-muted-foreground group-hover:text-foreground group-[:focus-visible:not([data-pointer-focus])]:text-foreground group-[:focus-visible:not([data-pointer-focus])]:focus-underline group-aria-pressed:text-foreground">
                   {item.title}
                 </span>
                 <Show when={item.description}>

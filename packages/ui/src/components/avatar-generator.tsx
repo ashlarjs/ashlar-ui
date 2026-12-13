@@ -149,7 +149,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                   type="button"
                   aria-label={`Use seed ${seed}`}
                   onClick={() => reseed(seed)}
-                  class="cursor-pointer rounded-full outline-none transition-opacity duration-quick ease-ash hover:opacity-80 focus-visible:ring-2 focus-visible:ring-ring"
+                  class="cursor-pointer rounded-full outline-none transition-opacity duration-quick ease-ash hover:opacity-80 focus-key:focus-border"
                 >
                   <GeneratedAvatar
                     seed={seed}

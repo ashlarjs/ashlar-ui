@@ -182,7 +182,7 @@ export function Heatmap(props: HeatmapProps) {
         onKeyDown={onKeyDown}
         onBlur={() => fromKeyboard() && setActive(null)}
         onPointerLeave={() => setActive(null)}
-        class="relative w-full rounded-inner outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="relative w-full rounded-inner outline-none select-none focus-key:focus-border"
         style={{ height: `${labelH + step() * 7}px` }}
       >
         <Show when={size.width() > 0}>

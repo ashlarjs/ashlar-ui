@@ -54,7 +54,7 @@ export function MorphSelectTrigger(props: KobalteAttrs<JSX.ButtonHTMLAttributes<
       aria-describedby={field["aria-describedby"]}
       class={cn(
         row,
-        "min-w-44 cursor-pointer rounded-xl bg-card shadow-raised outline-none select-none transition-[box-shadow,background-color] duration-instant hover:bg-accent hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64",
+        "min-w-44 cursor-pointer rounded-xl bg-card shadow-raised outline-none select-none transition-[box-shadow,background-color] duration-instant hover:bg-accent hover:shadow-raised-hover focus-key:focus-border data-disabled:pointer-events-none data-disabled:opacity-64",
         props.class,
       )}
       {...(rest as any)}

@@ -157,7 +157,7 @@ const menuItem =
   "flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-fill-hover [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 const menuDestructive = "text-destructive-text [&_svg]:text-destructive-text";
 const handleTrigger =
-  "flex cursor-pointer items-center justify-center text-muted-foreground opacity-0 outline-none transition-[opacity,background-color,box-shadow] duration-150 hover:bg-fill-hover focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring data-expanded:bg-fill-hover data-expanded:opacity-100";
+  "flex cursor-pointer items-center justify-center text-muted-foreground opacity-0 outline-none transition-[opacity,background-color,box-shadow] duration-150 hover:bg-fill-hover focus-key:opacity-100 focus-key:focus-border data-expanded:bg-fill-hover data-expanded:opacity-100";
 
 type MenuAction = { label: string; icon: JSX.Element; onSelect: () => void; destructive?: boolean; disabled?: boolean; separatorBefore?: boolean };
 
@@ -217,7 +217,7 @@ function InsertPill(props: { label: string; onClick: () => void; class?: string;
       }}
       class={cn(
         "absolute z-30 flex size-4 cursor-pointer items-center justify-center rounded-full bg-foreground text-background outline-none after:absolute after:-inset-1",
-        "scale-50 opacity-0 transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-125 focus-visible:scale-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
+        "scale-50 opacity-0 transition-[opacity,scale] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] hover:scale-125 focus-key:scale-100 focus-key:opacity-100 focus-key:focus-border motion-reduce:transition-none",
         props.class,
       )}
     >
@@ -462,7 +462,7 @@ export function EditableTable(props: EditableTableProps) {
             }}
             class={cn(
               "absolute inset-1 flex min-w-0 cursor-cell items-center rounded-inner px-2 outline-none",
-              "focus:bg-foreground/5 focus-visible:shadow-[inset_0_0_0_2px_color-mix(in_oklab,var(--foreground)_45%,transparent)]",
+              "focus-key:focus-border",
               alignEnd ? "justify-end" : "justify-start",
             )}
           >
@@ -491,7 +491,7 @@ export function EditableTable(props: EditableTableProps) {
             }
           }}
           class={cn(
-            "absolute inset-1 min-w-0 rounded-inner bg-background px-2 text-ui text-foreground shadow-well ring-2 ring-foreground/25 outline-none",
+            "absolute inset-1 min-w-0 rounded-inner bg-background px-2 text-ui text-foreground shadow-[inset_0_0_0_1px_var(--focus-border)] outline-none",
             alignEnd && "text-end tabular-nums",
           )}
         />
@@ -535,7 +535,7 @@ export function EditableTable(props: EditableTableProps) {
             if (e.key === "Enter") commitRename();
             if (e.key === "Escape") setRenaming(null);
           }}
-          class="mx-1 h-7 min-w-0 flex-1 rounded-lg bg-background px-2 text-ui-sm font-medium text-foreground shadow-well ring-2 ring-foreground/25 outline-none"
+          class="mx-1 h-7 min-w-0 flex-1 rounded-lg bg-background px-2 text-ui-sm font-medium text-foreground shadow-[inset_0_0_0_1px_var(--focus-border)] outline-none"
         />
       </Show>
     );
@@ -635,7 +635,7 @@ export function EditableTable(props: EditableTableProps) {
           <button
             type="button"
             onClick={() => insertRow(0)}
-            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-card px-2.5 text-ui-sm font-medium text-foreground shadow-raised transition-[box-shadow,background-color] duration-150 ease-out outline-none hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring"
+            class="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-card px-2.5 text-ui-sm font-medium text-foreground shadow-raised transition-[box-shadow,background-color] duration-150 ease-out outline-none hover:shadow-raised-hover focus-key:focus-border"
           >
             <PlusIcon class="size-3.5" />
             {labels().addFirstRow}
@@ -647,7 +647,7 @@ export function EditableTable(props: EditableTableProps) {
           <button
             type="button"
             onClick={() => insertRow(rows().length)}
-            class="flex size-full cursor-pointer items-center gap-2 px-3 text-ui text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-visible:bg-fill-hover focus-visible:text-foreground"
+            class="flex size-full cursor-pointer items-center gap-2 px-3 text-ui text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
           >
             <PlusIcon class="size-4" />
             {labels().newRow}

@@ -8,7 +8,7 @@ import { useFieldControl } from "./field";
 
 // Heights match Button (xs 24, sm 28, default 32, lg 36) so a field and its button line up.
 export const inputVariants = cva(
-  "w-full min-w-0 bg-background shadow-well transition-[box-shadow,background-color] outline-none placeholder:text-muted-foreground/72 file:inline-flex file:border-0 file:bg-transparent file:font-medium focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 dark:bg-input/32 aria-invalid:ring-2 aria-invalid:ring-destructive/30",
+  "w-full min-w-0 bg-background shadow-well transition-[box-shadow,background-color] outline-none placeholder:text-muted-foreground/72 file:inline-flex file:border-0 file:bg-transparent file:font-medium focus-key:border-focus disabled:pointer-events-none disabled:opacity-64 dark:bg-input/32 aria-invalid:ring-2 aria-invalid:ring-destructive/30",
   {
     variants: {
       size: {
@@ -23,7 +23,7 @@ export const inputVariants = cva(
 );
 
 const fileWrapperVariants = cva(
-  "inline-flex w-full min-w-0 items-center bg-background shadow-well transition-[box-shadow,background-color] focus-within:ring-2 focus-within:ring-ring has-[:disabled]:pointer-events-none has-[:disabled]:opacity-64 dark:bg-input/32 has-[aria-invalid=true]:ring-2 has-[aria-invalid=true]:ring-destructive/30",
+  "inline-flex w-full min-w-0 items-center bg-background shadow-well transition-[box-shadow,background-color] focus-key-within:focus-border has-[:disabled]:pointer-events-none has-[:disabled]:opacity-64 dark:bg-input/32 has-[aria-invalid=true]:ring-2 has-[aria-invalid=true]:ring-destructive/30",
   {
     variants: {
       size: {

@@ -51,7 +51,7 @@ const sizes: Record<ControlSize, { box: string; button: string; text: string }> 
 };
 
 const button =
-  "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-inner text-muted-foreground outline-none select-none transition-[background-color,color] duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40";
+  "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-inner text-muted-foreground outline-none select-none transition-[background-color,color] duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong focus-key:focus-border disabled:pointer-events-none disabled:opacity-40";
 
 export function NumberInput(props: NumberInputProps) {
   const field = useField();
@@ -88,7 +88,7 @@ export function NumberInput(props: NumberInputProps) {
       required={props.required || field?.required()}
       validationState={props.invalid || field?.invalid() ? "invalid" : undefined}
       class={cn(
-        "group/num flex w-full min-w-32 items-center bg-background shadow-well transition-[box-shadow,background-color] duration-instant focus-within:ring-2 focus-within:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-invalid:ring-2 data-invalid:ring-destructive/30 dark:bg-input/32",
+        "group/num flex w-full min-w-32 items-center bg-background shadow-well transition-[box-shadow,background-color] duration-instant focus-key-within:focus-border data-disabled:pointer-events-none data-disabled:opacity-64 data-invalid:ring-2 data-invalid:ring-destructive/30 dark:bg-input/32",
         s().box,
         props.class,
       )}

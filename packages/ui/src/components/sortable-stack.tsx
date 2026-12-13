@@ -279,7 +279,7 @@ export function SortableStackHandle(props: JSX.ButtonHTMLAttributes<HTMLButtonEl
         stack.move(item.id, m);
       }}
       class={cn(
-        "inline-flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40",
+        "inline-flex h-8 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-lg text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-key:focus-border active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-40",
         item.dragging() && "cursor-grabbing bg-muted text-foreground",
         props.class,
       )}
@@ -312,7 +312,7 @@ export function SortableStackUndo(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
         if (!e.defaultPrevented) stack.undo();
       }}
       class={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-lg bg-card px-2.5 text-ui-sm font-medium text-secondary-foreground shadow-raised outline-none hover:bg-accent hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring",
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-lg bg-card px-2.5 text-ui-sm font-medium text-secondary-foreground shadow-raised outline-none hover:bg-accent hover:shadow-raised-hover focus-key:focus-border",
         "pointer-events-none translate-y-1 opacity-0 transition-[opacity,translate,box-shadow,background-color] duration-standard ease-ash data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 motion-reduce:transition-opacity",
         props.class,
       )}

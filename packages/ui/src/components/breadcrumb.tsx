@@ -89,7 +89,7 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
       data-slot="breadcrumb-link"
       class={cn(
         breadcrumbCrumbVariants({ size: size() }),
-        "cursor-pointer hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "cursor-pointer hover:bg-muted hover:text-foreground focus-key:focus-border",
         props.class,
       )}
       {...rest}
@@ -170,7 +170,7 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
           aria-label={props.label ?? locale.labels.showHiddenBreadcrumbs}
           class={cn(
             box(),
-            "cursor-pointer transition-[background-color,color,box-shadow] duration-instant outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-expanded:bg-secondary data-expanded:text-foreground",
+            "cursor-pointer transition-[background-color,color,box-shadow] duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border data-expanded:bg-secondary data-expanded:text-foreground",
           )}
         >
           <MoreHorizontalIcon />

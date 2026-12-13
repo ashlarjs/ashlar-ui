@@ -272,7 +272,7 @@ function Choices(props: {
         {(o, i) => (
           <label
             data-checked={checked(o.value) ? "" : undefined}
-            class="group/choice relative flex cursor-pointer items-start gap-3 rounded-lg bg-fill-hover px-3 py-2.5 transition-colors duration-quick ease-ash hover:bg-fill-active has-focus-visible:ring-2 has-focus-visible:ring-ring data-checked:bg-fill-strong"
+            class="group/choice relative flex cursor-pointer items-start gap-3 rounded-lg bg-fill-hover px-3 py-2.5 transition-colors duration-quick ease-ash hover:bg-fill-active focus-key-within:focus-border data-checked:bg-fill-strong"
           >
             <input
               type={multiple() ? "checkbox" : "radio"}
@@ -316,7 +316,7 @@ function Scale(props: { question: Extract<Question, { type: "scale" }>; name: st
           {(n) => (
             <label
               data-checked={props.value === n ? "" : undefined}
-              class="flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md bg-fill-hover text-ui font-medium tabular-nums transition-colors duration-quick ease-ash hover:bg-fill-active has-focus-visible:ring-2 has-focus-visible:ring-ring data-checked:bg-foreground data-checked:text-background"
+              class="flex h-9 min-w-0 flex-1 cursor-pointer items-center justify-center rounded-md bg-fill-hover text-ui font-medium tabular-nums transition-colors duration-quick ease-ash hover:bg-fill-active focus-key-within:focus-border data-checked:bg-foreground data-checked:text-background"
             >
               <input type="radio" name={props.name} value={n} checked={props.value === n} onChange={() => props.onPick(n)} class="sr-only" />
               {n}

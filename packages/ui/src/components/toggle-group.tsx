@@ -14,7 +14,7 @@ import { cn, type KobalteAttrs } from "../lib/utils";
  * `tile` stacks a large icon over its label; put the glyph in ToggleGroupItemIcon.
  */
 export const toggleVariants = cva(
-  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control text-ui font-medium whitespace-nowrap text-muted-foreground transition-[background-color,color,box-shadow,scale] duration-instant ease-out active:scale-97 motion-reduce:active:scale-100 outline-none select-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-control text-ui font-medium whitespace-nowrap text-muted-foreground transition-[background-color,color,box-shadow,scale] duration-instant ease-out active:scale-97 motion-reduce:active:scale-100 outline-none select-none hover:text-foreground focus-key:focus-border data-disabled:pointer-events-none data-disabled:opacity-64 data-pressed:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {

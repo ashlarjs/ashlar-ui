@@ -288,7 +288,7 @@ export function CarouselDots(props: JSX.HTMLAttributes<HTMLDivElement>) {
             aria-label={`Go to slide ${i + 1}`}
             aria-current={i === state().index ? "true" : undefined}
             onClick={() => scrollTo(i)}
-            class="relative size-1.5 cursor-pointer rounded-full bg-foreground/16 transition-[background-color,width] duration-standard ease-ash outline-none after:absolute after:-inset-[9px] hover:bg-foreground/32 focus-visible:ring-2 focus-visible:ring-ring aria-current:w-4 aria-current:bg-foreground/72 motion-reduce:transition-none"
+            class="relative size-1.5 cursor-pointer rounded-full bg-foreground/16 transition-[background-color,width] duration-standard ease-ash outline-none after:absolute after:-inset-[9px] hover:bg-foreground/32 focus-key:bg-focus aria-current:w-4 aria-current:bg-foreground/72 motion-reduce:transition-none"
           />
         )}
       </For>

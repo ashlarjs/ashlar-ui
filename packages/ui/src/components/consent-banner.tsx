@@ -79,7 +79,7 @@ export function useConsent(storageKey: () => string): Accessor<ConsentValue | nu
 }
 
 const policyLink =
-  "font-medium text-foreground underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-visible:rounded-2xs focus-visible:ring-2 focus-visible:ring-ring";
+  "font-medium text-foreground underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-key:focus-underline";
 
 export type ConsentBannerProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> & {
   /** The message. Overrides `text`. */
