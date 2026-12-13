@@ -76,9 +76,13 @@ test("page arrows keep the sidebar in place", async ({ page }) => {
 });
 
 test("copied examples use install paths", async ({ page }) => {
-  const markdown = await (await page.request.get("/docs/switch.md")).text();
-  expect(markdown).toContain("@/components/ui/switch");
-  expect(markdown).not.toContain("@ashlar-ui/ui/components/");
+  for (const [slug, path] of [["switch", "switch"], ["area-chart", "charts/area-chart"]]) {
+    const response = await page.request.get(`/docs/${slug}.md`);
+    expect(response.ok()).toBe(true);
+    const markdown = await response.text();
+    expect(markdown).toContain(`@/components/ui/${path}`);
+    expect(markdown).not.toContain("@ashlar-ui/ui/components/");
+  }
 });
 
 test("rapid navigation ends at the last selected component", async ({ page }) => {

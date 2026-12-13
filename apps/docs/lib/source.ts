@@ -19,7 +19,7 @@ export const workspaceImports: [RegExp, string][] = [
   [/(["'])@ashlar-ui\/core\/control-size\1/g, '"@/lib/control-size"'],
   [/(["'])\.\.\/icons\1/g, '"@/components/ui/icons"'],
   [/(["'])@ashlar-ui\/ui\/icons\1/g, '"@/components/ui/icons"'],
-  [/(["'])@ashlar-ui\/ui\/components\/([\w-]+)\1/g, '"@/components/ui/$2"'],
+  [/(["'])@ashlar-ui\/ui\/components\/((?:[\w-]+\/)*[\w-]+)\1/g, '"@/components/ui/$2"'],
   [/(["'])@ashlar-ui\/ui\/lib\/nav-menu\1/g, '"@/components/ui/nav-menu"'],
 ];
 
