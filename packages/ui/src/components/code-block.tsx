@@ -341,7 +341,8 @@ export type CodeGroupProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange"
 /** Several CodeBlocks behind tabs in one frame; each block's `title` labels its tab and is its value. */
 export function CodeGroup(props: CodeGroupProps) {
   const rest = omit(props, "class", "value", "defaultValue", "onValueChange", "storageKey", "copyable", "children");
-  const [tabs, setTabs] = createSignal<GroupTab[]>([]);
+  // Each CodeBlock registers its tab while it renders, inside its own component scope.
+  const [tabs, setTabs] = createSignal<GroupTab[]>([], { ownedWrite: true });
   const [internal, setInternal] = createSignal<string | undefined>(props.defaultValue);
   const current = () => {
     const values = tabs().map((t) => t.value);

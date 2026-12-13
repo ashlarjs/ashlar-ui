@@ -439,24 +439,24 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
               <span class="w-10 shrink-0 text-end">Days</span>
             </div>
             <div class="relative shrink-0 border-b border-border-subtle" style={{ width: `${width()}px` }} aria-hidden="true">
-              <For each={ticks().top}>
+              <For each={ticks().top} keyed={(t) => t.x}>
                 {(t) => (
-                  <div class="absolute top-0 h-6 border-s border-border-subtle pt-1 text-ui-xs font-medium whitespace-nowrap" style={{ left: `${t.x}px`, width: `${t.w}px` }}>
+                  <div class="absolute top-0 h-6 border-s border-border-subtle pt-1 text-ui-xs font-medium whitespace-nowrap" style={{ left: `${t().x}px`, width: `${t().w}px` }}>
                     {/* Pinned just past the task list while its period is in view. */}
                     <span class="sticky inline-block max-w-full truncate px-2 align-top" style={{ "inset-inline-start": `${listW()}px` }}>
-                      {t.label}
+                      {t().label}
                     </span>
                   </div>
                 )}
               </For>
-              <For each={ticks().bottom}>
+              <For each={ticks().bottom} keyed={(t) => t.x}>
                 {(t) => (
                   <div
-                    title={t.title}
+                    title={t().title}
                     class="absolute bottom-0 flex h-6 items-center justify-center overflow-hidden border-s border-border-subtle text-ui-2xs text-muted-foreground tabular-nums"
-                    style={{ left: `${t.x}px`, width: `${t.w}px` }}
+                    style={{ left: `${t().x}px`, width: `${t().w}px` }}
                   >
-                    {t.w >= 16 ? t.label : ""}
+                    {t().w >= 16 ? t().label : ""}
                   </div>
                 )}
               </For>
@@ -520,7 +520,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
               {/* grid */}
               <div aria-hidden="true" class="pointer-events-none absolute inset-0">
                 <For each={weekends()}>{(x) => <div class="absolute inset-y-0 bg-muted/50" style={{ left: `${x}px`, width: `${px()}px` }} />}</For>
-                <For each={ticks().bottom}>{(t) => <div class="absolute inset-y-0 w-px bg-border-subtle" style={{ left: `${t.x}px` }} />}</For>
+                <For each={ticks().bottom} keyed={(t) => t.x}>{(t) => <div class="absolute inset-y-0 w-px bg-border-subtle" style={{ left: `${t().x}px` }} />}</For>
                 <For each={rows()}>
                   {(r, i) => (
                     <div

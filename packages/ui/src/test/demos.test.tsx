@@ -3,7 +3,7 @@ import type { Component } from "solid-js";
 import { describe, expect, it } from "vitest";
 import baseline from "./diagnostics-baseline.json";
 import { collectDiagnostics } from "./diagnostics";
-import { render, settle } from "./render";
+import { cleanup, render, settle } from "./render";
 
 /*
  * Mounts every docs demo (apps/docs/registry/examples) with Solid's dev diagnostics on and fails
@@ -24,9 +24,11 @@ describe("docs demos raise no new Solid diagnostics", () => {
         const mod = await load();
         render(() => <mod.default />);
         await settle(30);
+        // Unmount inside the capture, so cleanup-time diagnostics count too.
+        cleanup();
       });
       const fresh = found
-        .filter((d) => !allowed.has(d.code) && !d.code.startsWith("HOT_SCOPE")).map((d) => `${d.code}: ${d.message.split("\n")[0]}`);
+        .filter((d) => !allowed.has(d.code) && !d.code.startsWith("HOT_SCOPE")).map((d) => `${d.code}: ${d.message.split("\n")[0]}${d.where ? ` (in ${d.where})` : ""}`);
       expect(fresh).toEqual([]);
     });
   }
