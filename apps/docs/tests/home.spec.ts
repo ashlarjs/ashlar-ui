@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
 test.afterEach(async ({ page }) => {
@@ -20,13 +21,19 @@ test("showcase switches date ranges and links to the active component", async ({
   await expect(link).toHaveAttribute("href", "/docs/agent-log/");
 });
 
-test("home and sidebar totals match the full catalogue", async ({ page }) => {
+test("home, sidebar and catalogue share the registry index count", async ({ page }) => {
+  const registry = JSON.parse(readFileSync(new URL("../../../packages/registry/registry.json", import.meta.url), "utf8"));
+  const total = registry.items.filter((i: { type: string }) => i.type === "registry:ui" || i.type === "registry:block").length;
   await page.goto("/docs/components/");
-  const total = await page.locator("[data-wall] [data-card]").count();
-  expect(total).toBeGreaterThan(0);
+  // Every free card is in the index; Pro previews are listed but not counted.
+  const pro = JSON.parse(readFileSync(new URL("../content/pro-items.json", import.meta.url), "utf8")).map((i: { name: string }) => `/docs/${i.name}/`);
+  const hrefs = await page.locator("[data-wall] [data-card] > a").evaluateAll((links) => links.map((a) => a.getAttribute("href")));
+  const free = hrefs.filter((href) => !pro.includes(href)).length;
+  expect(free).toBe(total);
+  await expect(page.getByText(`${total} free components and blocks, plus Pro previews.`)).toBeVisible();
   await expect(page.locator('[data-sidebar-scroll] a[href="/docs/components/"] span')).toHaveText(String(total));
   await page.goto("/");
-  await expect(page.locator("main p").first()).toContainText(`${total} components and blocks`);
+  await expect(page.locator("main p").first()).toContainText(`${total} free components and blocks`);
   await expect(page.getByRole("link", { name: `All ${total} components` })).toBeVisible();
 });
 

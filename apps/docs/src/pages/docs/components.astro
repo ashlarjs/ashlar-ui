@@ -3,7 +3,7 @@ import Docs from "@/src/layouts/Docs.astro";
 import PageHeader from "@/components/astro/PageHeader.astro";
 import { Demo } from "@/components/docs/demo";
 import { hasDemo } from "@/components/docs/demos";
-import { getGroups, getItems } from "@/lib/docs";
+import { COMPONENT_COUNT, getGroups } from "@/lib/docs";
 import { fmt, getLocale, localize, ui } from "@/lib/i18n";
 
 /* Every component as a masonry of live previews, each card as tall as its demo. Category chips
@@ -18,7 +18,7 @@ const chip =
 
 <Docs title={t.components}>
   <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 py-8 sm:px-8 lg:px-10 lg:py-10">
-    <PageHeader title={t.components} lede={fmt(t.componentsLede, getItems().length)} />
+    <PageHeader title={t.components} lede={fmt(t.componentsLede, COMPONENT_COUNT)} />
     <div role="toolbar" aria-label={t.categories} data-filter class="sticky top-14 z-10 -mx-2 flex items-center gap-0.5 overflow-x-auto bg-background/90 px-2 py-2 backdrop-blur-xl [scrollbar-width:none]">
       <button type="button" data-category="" aria-pressed="true" class={chip}>{t.filterAll}<span class="text-ui-sm tabular-nums text-muted-foreground">{items.length}</span></button>
       {groups.map((g) => (

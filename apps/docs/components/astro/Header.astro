@@ -7,7 +7,7 @@ import { GithubIcon } from "@ashlar-ui/ui/icons";
 import { COMPONENTS_HREF, REPO_URL } from "@/lib/pages";
 import { navGroups } from "@/lib/nav";
 import { searchIndex } from "@/lib/search";
-import { getGroups, getItem, getItems } from "@/lib/docs";
+import { COMPONENT_COUNT, getGroups, getItem } from "@/lib/docs";
 import LanguageMenu from "@/components/site/language-menu";
 import ComponentsMenu, { hasMegaMenu, type MenuCategory } from "@/components/site/components-menu";
 import { alternates, fmt, getLocale, localize, ui, unlocalize } from "@/lib/i18n";
@@ -91,7 +91,7 @@ const iconLink =
           label={l.title}
           current={section === l.id}
           categories={menuCategories}
-          all={{ label: t.menuAll, href: localize(COMPONENTS_HREF, locale), count: getItems().length }}
+          all={{ label: t.menuAll, href: localize(COMPONENTS_HREF, locale), count: COMPONENT_COUNT }}
           explore={t.menuExplore}
           proBadge={t.proBadge}
           locale={locale}

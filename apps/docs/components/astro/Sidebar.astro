@@ -2,7 +2,7 @@
 import { SearchIcon } from "@ashlar-ui/ui/icons";
 import { CHANGELOG_HREF, COMPONENTS_HREF } from "@/lib/pages";
 import { sidebar } from "@/lib/nav";
-import { getItems } from "@/lib/docs";
+import { COMPONENT_COUNT } from "@/lib/docs";
 import { getLocale, localize, ui, unlocalize } from "@/lib/i18n";
 
 const locale = getLocale(Astro.url);
@@ -30,7 +30,7 @@ const badge = "ms-auto rounded-full px-1.5 text-[10px] leading-4 font-medium tra
       ))}
       <a href={withBase(CHANGELOG_HREF)} aria-current={path === CHANGELOG_HREF ? "page" : undefined} class={link}>{t.changelog}</a>
       <a href={withBase(COMPONENTS_HREF)} aria-current={path === COMPONENTS_HREF ? "page" : undefined} class={link}>
-        {t.allComponents}<span class="ms-auto text-ui-sm tabular-nums text-muted-foreground">{getItems().length}</span>
+        {t.allComponents}<span class="ms-auto text-ui-sm tabular-nums text-muted-foreground">{COMPONENT_COUNT}</span>
       </a>
     </div>
     {categories.map((c) => (
