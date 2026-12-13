@@ -302,3 +302,37 @@ test("the header mark completes a staggered assembly and replays on hover and fo
   await expect.poll(animations).toContain("running");
   await finished();
 });
+
+test("the mega menu keeps its contents through dismissal and skips motion when requested", async ({ page }) => {
+  await page.goto("/docs/switch/");
+  const trigger = page.locator("header [data-slot=navigation-menu-trigger]");
+  test.skip(!(await trigger.count()), "Optional Pro menu unavailable");
+  const viewport = page.locator("header [data-slot=navigation-menu-viewport]");
+  const menu = viewport.locator("[data-slot=mega-menu]");
+  await expect(page.locator("header astro-island:not([ssr]) [data-slot=navigation-menu-trigger]")).toBeVisible();
+  for (const action of ["escape", "leave", "outside", "reduced"]) {
+    if (action === "reduced") await page.emulateMedia({ reducedMotion: "reduce" });
+    await trigger.hover();
+    await expect(menu).toBeVisible();
+    await viewport.evaluate(async (el) => {
+      await Promise.allSettled(el.getAnimations().map((a) => a.finished));
+      delete document.body.dataset.menuExit;
+      el.addEventListener("animationstart", (event) => {
+        if (event.target === el && el.hasAttribute("data-closed") && el.hasAttribute("inert") && el.querySelector("[data-slot=mega-menu]")) {
+          document.body.dataset.menuExit = "started";
+        }
+      });
+      el.addEventListener("animationend", (event) => {
+        if (event.target === el && document.body.dataset.menuExit === "started" && el.querySelector("[data-slot=mega-menu]")) {
+          document.body.dataset.menuExit = "finished";
+        }
+      });
+    });
+    if (action === "leave") await page.mouse.move(1200, 650);
+    else if (action === "outside") await page.mouse.click(2, 20);
+    else await page.keyboard.press("Escape");
+    await expect(viewport).toHaveCount(0);
+    expect(await page.evaluate(() => document.body.dataset.menuExit), action).toBe(action === "reduced" ? undefined : "finished");
+    await page.mouse.move(1200, 650);
+  }
+});

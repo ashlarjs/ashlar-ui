@@ -89,8 +89,10 @@ export default function ComponentsMenu(props: {
     for (const entry of initial?.entries ?? []) if (hasDemo(entry.name)) void loadDemo(entry.name);
   };
   return (
-    <NavigationMenu aria-label={props.label}>
-      <NavigationMenuItem>
+    <NavigationMenu aria-label={props.label} skipDelayDuration={120}>
+      {/* This viewport has one panel. Keep previews mounted until the viewport exits,
+          even if an animation inside a demo ends during dismissal. */}
+      <NavigationMenuItem forceMount>
         <NavigationMenuTrigger
           aria-current={props.current ? "page" : undefined}
           data-pointer-focus={pointerFocus() ? "" : undefined}

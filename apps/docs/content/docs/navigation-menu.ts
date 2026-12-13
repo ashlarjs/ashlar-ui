@@ -70,7 +70,9 @@ export default {
       description: "Root plus the shared popup.",
       extends: "NavigationMenu.Root",
       extendsHref: "https://kobalte.dev/docs/core/components/navigation-menu",
-      props: [],
+      props: [
+        { name: "skipDelayDuration", type: "number", default: "300", description: "Milliseconds to wait after the pointer leaves before dismissing the panel." },
+      ],
     },
     {
       name: "NavigationMenuTrigger",
