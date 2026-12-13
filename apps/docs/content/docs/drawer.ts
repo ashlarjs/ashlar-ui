@@ -64,6 +64,10 @@ export default {
   ],
   notes: [
     {
+      title: "Vite setup",
+      body: "`@sinhong2011/solid-drawer` publishes its Solid source under the `solid` export condition. If Vite pre-bundles it, the drawer's JSX is compiled for React and every drawer fails to render. Add `optimizeDeps: { exclude: [\"@sinhong2011/solid-drawer\"] }` to `vite.config.ts` (in Astro, under `vite` in `astro.config.mjs`) so it goes through the Solid plugin instead.",
+    },
+    {
       title: "Motion",
       body: "The panel slides in from its edge on the system curve and follows the pointer while dragged, rubber-banding past open. Let go past a quarter of the way, or flick it, and it closes; otherwise it springs back. The backdrop darkens and lightens with its position. With reduced motion it cuts in and out.",
     },

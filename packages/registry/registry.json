@@ -3918,6 +3918,7 @@
    "type": "registry:ui",
    "title": "Drawer",
    "description": "A side panel over the page that slides in from an edge.",
+   "docs": "Vite: add optimizeDeps: { exclude: [\"@sinhong2011/solid-drawer\"] } to vite.config.ts (Astro: under vite in astro.config.mjs). The package publishes Solid source under the solid export condition, and Vite's dependency pre-bundler would compile it as React JSX.",
    "dependencies": [
     "@sinhong2011/solid-drawer"
    ],
@@ -3941,6 +3942,7 @@
    "type": "registry:ui",
    "title": "Bottom Sheet",
    "description": "A panel that rises from the bottom and rests at snap heights.",
+   "docs": "Vite: add optimizeDeps: { exclude: [\"@sinhong2011/solid-drawer\"] } to vite.config.ts (Astro: under vite in astro.config.mjs). The package publishes Solid source under the solid export condition, and Vite's dependency pre-bundler would compile it as React JSX.",
    "dependencies": [
     "@sinhong2011/solid-drawer"
    ],
