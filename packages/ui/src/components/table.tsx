@@ -1,9 +1,9 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, createSignal, For, onSettled, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, createUniqueId, flush, For, onSettled, Show, untrack } from "solid-js";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon, GripVerticalIcon } from "../icons";
 import { reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
-import { createVirtualizer } from "../lib/virtual";
+import { createVirtualizer, defaultRangeExtractor } from "../lib/virtual";
 import { Checkbox } from "./checkbox";
 import { Spinner } from "./spinner";
 
@@ -104,6 +104,8 @@ export type TableLabels = {
   sortingRemoved: string;
   reorderRow: (row: number) => string;
   rowMoved: (position: number, total: number) => string;
+  /** Read after a row's name when `onRowClick` is set. */
+  openRowHint: string;
 };
 
 export const TABLE_LABELS: TableLabels = {
@@ -119,6 +121,7 @@ export const TABLE_LABELS: TableLabels = {
   sortingRemoved: "Sorting removed",
   reorderRow: (n) => `Move row ${n}. Up and Down arrow keys move it.`,
   rowMoved: (position, total) => `Row moved to position ${position} of ${total}`,
+  openRowHint: "Press Enter to open",
 };
 
 export type TableProps<T> = {
@@ -185,7 +188,13 @@ export type TableProps<T> = {
   headerAccessory?: (ctx: TableHeaderContext<T>) => JSX.Element;
   /** Leading lane before the checkbox, e.g. row handles. */
   gutter?: { width: number; header?: JSX.Element; cell: (ctx: TableRowContext<T>) => JSX.Element };
-  onRowClick?: (ctx: TableRowContext<T>, event: MouseEvent) => void;
+  /**
+   * A row was clicked, or activated with Enter or Space. Setting it makes rows focusable: one row is
+   * in the Tab order, and Up, Down, Home, End, Page Up and Page Down move between rows.
+   */
+  onRowClick?(ctx: TableRowContext<T>, event: MouseEvent | KeyboardEvent): void;
+  /** Accessible name of a row, e.g. the record's title. Without it a row is named by its cells. */
+  rowLabel?: (ctx: TableRowContext<T>) => string;
   rowClass?: (ctx: TableRowContext<T>) => string | undefined;
   /** Slide rows and columns into new positions on insert, delete, sort and reorder (default true). */
   animateLayout?: boolean;
@@ -728,11 +737,42 @@ export function Table<T>(props: TableProps<T>) {
     window.addEventListener("pointercancel", onUp);
   };
 
+  /* row focus -------------------------------------------------------------- */
+  // Row elements are slots reused for whichever rows are in view (see the body), so focus is
+  // tracked by row id: the focused row stays rendered while it is scrolled away, and focus moves
+  // to whichever slot shows it after a scroll, sort or reorder (ASH-112).
+  const [focusedRowId, setFocusedRowId] = createSignal<string | null>(null);
+  /** Child-index path from the focused row element to the focused element (empty: the row itself). */
+  let focusPath: number[] = [];
+  /** The row a Tab into the table lands on, when rows are focusable. */
+  const [activeRowId, setActiveRowId] = createSignal<string | null>(null);
+  const focusedIndex = () => {
+    const id = focusedRowId();
+    return id == null ? -1 : sortedRows().findIndex((e) => e.id === id);
+  };
+
+  /** The rows in view plus the focused row. Stable, so focusing a row in view doesn't rebuild the range. */
+  const rangeExtractor = (range: Parameters<typeof defaultRangeExtractor>[0]) => {
+    const indexes = defaultRangeExtractor(range);
+    const keep = untrack(focusedIndex);
+    if (keep >= 0 && keep < range.count && !indexes.includes(keep)) {
+      indexes.push(keep);
+      indexes.sort((a, b) => a - b);
+    }
+    return indexes;
+  };
+
+  /** Bumped to rebuild the range when keyboard focus moves to a row that is not rendered. */
+  const [rangeVersion, setRangeVersion] = createSignal(0);
+
   /* virtualizer ------------------------------------------------------------ */
   const virtualizer = createVirtualizer(() => {
     const order = sortedRows();
     const rh = rowHeight();
+    rangeVersion();
     return {
+      // A new function each version: virtual-core caches the range by the extractor's identity.
+      rangeExtractor: (range: Parameters<typeof defaultRangeExtractor>[0]) => rangeExtractor(range),
       count: order.length,
       getScrollElement: () => scroller,
       estimateSize: () => rh,
@@ -1013,6 +1053,111 @@ export function Table<T>(props: TableProps<T>) {
   /** Where a row is now; the grip reads it at event time rather than from a stale context. */
   const indexOfRow = (id: string) => sortedRows().findIndex((e) => e.id === id);
 
+  /* row keyboard and focus ------------------------------------------------- */
+  const rowsFocusable = () => !!props.onRowClick;
+  const hintId = createUniqueId();
+  const rowElement = (id: string) => body?.querySelector<HTMLElement>(`[role="row"][data-row-id="${CSS.escape(id)}"]`) ?? null;
+  /** The row in the Tab order: the last one focused while it is in view, else the first in view. */
+  const tabRowId = createMemo(() => {
+    if (!rowsFocusable()) return null;
+    const items = visibleRows();
+    const active = activeRowId();
+    if (active != null && items.some((v) => v.entry.id === active)) return active;
+    return items[0]?.entry.id ?? null;
+  });
+
+  const pathTo = (root: Element, el: Element) => {
+    const path: number[] = [];
+    for (let n: Element | null = el; n && n !== root; n = n.parentElement) {
+      if (!n.parentElement) return [];
+      path.unshift(Array.prototype.indexOf.call(n.parentElement.children, n));
+    }
+    return path;
+  };
+  const resolvePath = (root: Element, path: number[]) => {
+    let n: Element | undefined = root;
+    for (const i of path) n = n?.children[i];
+    return n as HTMLElement | undefined;
+  };
+
+  const onBodyFocusIn = (e: FocusEvent) => {
+    const target = e.target as HTMLElement;
+    const row = target.closest<HTMLElement>('[role="row"][data-row-id]');
+    if (!row || !body?.contains(row)) return;
+    const id = row.dataset.rowId!;
+    focusPath = pathTo(row, target);
+    setFocusedRowId(id);
+    if (rowsFocusable()) setActiveRowId(id);
+  };
+  const onBodyFocusOut = (e: FocusEvent) => {
+    const next = e.relatedTarget as Node | null;
+    if (next && body?.contains(next)) return;
+    const target = e.target as HTMLElement;
+    // A focused element whose slot was removed also blurs; keep following its row then.
+    queueMicrotask(() => {
+      if (target.isConnected && !body?.contains(document.activeElement)) setFocusedRowId(null);
+    });
+  };
+
+  // After the slots are reassigned, put focus back on the element that now shows the focused row.
+  createEffect(visibleRows, () => {
+    const id = untrack(focusedRowId);
+    if (id == null || !body) return;
+    const active = document.activeElement;
+    if (active && active !== document.body && !body.contains(active)) return;
+    const row = rowElement(id);
+    if (!row || (active && row.contains(active))) return;
+    (resolvePath(row, focusPath) ?? row).focus({ preventScroll: true });
+  });
+
+  const focusRowAt = (index: number) => {
+    const order = sortedRows();
+    const entry = order[Math.max(0, Math.min(order.length - 1, index))];
+    if (!entry) return;
+    focusPath = [];
+    setActiveRowId(entry.id);
+    setFocusedRowId(entry.id);
+    if (!untrack(visibleRows).some((v) => v.entry.id === entry.id)) setRangeVersion((n) => n + 1);
+    virtualizer.instance.scrollToIndex(indexOfRow(entry.id), { align: "auto" });
+    flush();
+    rowElement(entry.id)?.focus({ preventScroll: true });
+  };
+
+  const onRowKeyDown = (e: KeyboardEvent, index: number, ctx: () => TableRowContext<T>) => {
+    if (!props.onRowClick || e.target !== e.currentTarget || e.altKey || e.ctrlKey || e.metaKey) return;
+    const page = Math.max(1, Math.floor((height() - headerHeight()) / rowHeight()) - 1);
+    let to: number;
+    switch (e.key) {
+      case "Enter":
+      case " ":
+        e.preventDefault();
+        if (!e.repeat) props.onRowClick(ctx(), e);
+        return;
+      case "ArrowDown":
+        to = index + 1;
+        break;
+      case "ArrowUp":
+        to = index - 1;
+        break;
+      case "Home":
+        to = 0;
+        break;
+      case "End":
+        to = sortedRows().length - 1;
+        break;
+      case "PageDown":
+        to = index + page;
+        break;
+      case "PageUp":
+        to = index - page;
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+    focusRowAt(to);
+  };
+
   const moveRowBy = (e: KeyboardEvent, id: string) => {
     const by = e.key === "ArrowUp" ? -1 : e.key === "ArrowDown" ? 1 : 0;
     if (!by || !canReorderRows()) return;
@@ -1091,6 +1236,11 @@ export function Table<T>(props: TableProps<T>) {
           <span data-slot="table-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only">
             {announcement()}
           </span>
+          <Show when={rowsFocusable()}>
+            <span id={hintId} class="sr-only">
+              {labels().openRowHint}
+            </span>
+          </Show>
 
           {/* Header ---------------------------------------------------------- */}
           <div
@@ -1264,7 +1414,7 @@ export function Table<T>(props: TableProps<T>) {
           </div>
 
           {/* Body ------------------------------------------------------------ */}
-          <div ref={body} role="rowgroup" onPointerDown={onSwipeStart} class="relative" style={{ height: px(bodyHeight()) }}>
+          <div ref={body} role="rowgroup" onPointerDown={onSwipeStart} onFocusIn={onBodyFocusIn} onFocusOut={onBodyFocusOut} class="relative" style={{ height: px(bodyHeight()) }}>
             <Show
               when={!showSkeleton()}
               fallback={
@@ -1316,7 +1466,11 @@ export function Table<T>(props: TableProps<T>) {
                         data-row-id={entry().id}
                         data-selected={isSelected() ? "" : undefined}
                         data-row-dragging={rowDrag()?.id === entry().id ? "" : undefined}
+                        tabindex={rowsFocusable() ? (entry().id === tabRowId() ? 0 : -1) : undefined}
+                        aria-label={props.rowLabel?.(ctx())}
+                        aria-describedby={rowsFocusable() ? hintId : undefined}
                         onClick={(e) => props.onRowClick?.(ctx(), e)}
+                        onKeyDown={(e) => onRowKeyDown(e, item().index, ctx)}
                         class={cn(
                           "group/row absolute inset-x-0 top-0 bg-(--table-bg) focus-within:z-10 hover:z-10 hover:bg-(--table-hover)",
                           hasPinned() && "flex",
@@ -1326,6 +1480,8 @@ export function Table<T>(props: TableProps<T>) {
                           // animates while a row is dragged; otherwise scrolling would slide them around.
                           animate() && (rowDrag() ? "transition-[transform,background-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" : "transition-[background-color] duration-150"),
                           props.onRowClick && "cursor-pointer",
+                          // The ring is drawn over the cells, which have their own backgrounds when pinned.
+                          "outline-none focus-visible:after:pointer-events-none focus-visible:after:absolute focus-visible:after:inset-0 focus-visible:after:z-30 focus-visible:after:ring-2 focus-visible:after:ring-ring focus-visible:after:ring-inset focus-visible:after:content-['']",
                           "data-row-dragging:z-20 data-row-dragging:shadow-surface data-row-dragging:transition-none",
                           props.rowClass?.(ctx()),
                         )}
