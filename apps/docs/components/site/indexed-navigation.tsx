@@ -6,6 +6,7 @@ import {
   PlayIcon, SparklesIcon, TableIcon, ChartIcon, BotIcon, FolderIcon, FileTextIcon,
 } from "@ashlar-ui/ui/icons";
 import { hasDemo, loadedDemo, loadDemo } from "@/components/docs/demos";
+import { AshlarMark } from "@/components/site/logo";
 import type { NavCategory } from "@/lib/nav";
 
 const pro = import.meta.glob<{
@@ -89,8 +90,8 @@ export default function IndexedNavigation(props: {
           end: () => {
             if (link.href === props.overview) return <span class="ms-auto font-[Inter_Variable,Inter,sans-serif] text-[12px] font-[480] tracking-normal tabular-nums">{props.count}</span>;
             if (link.isPro) return (
-              <span class="ms-auto inline-flex h-4 shrink-0 items-center gap-1 rounded-[3px] px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[9.5px] leading-none font-medium tracking-[0.1em] text-foreground/80 uppercase shadow-[inset_0_0_0_1px_var(--border-strong)]">
-                <span aria-hidden="true" class="size-[3px] shrink-0 bg-foreground/60" />
+              <span class="ms-auto inline-flex h-4.5 shrink-0 items-center gap-1 rounded-control-sm bg-secondary/70 px-1.5 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-medium tracking-normal text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]">
+                <AshlarMark size={10} class="shrink-0 opacity-85" />
                 {props.labels.pro}
               </span>
             );
