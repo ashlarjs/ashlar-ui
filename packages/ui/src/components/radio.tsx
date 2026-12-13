@@ -100,7 +100,9 @@ export function Radio(props: RadioProps) {
           radioVariants({ size: size() }),
           "group/radio relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full bg-background shadow-[inset_0_0_0_1px_var(--border-control)] outline-none after:absolute after:-inset-1 dark:bg-input/32",
           "transition-[background-color,box-shadow,scale] duration-instant active:scale-92 data-disabled:active:scale-100 motion-reduce:active:scale-100 data-checked:shadow-[inset_0_0_0_1px_var(--primary)]",
-          "peer-focus-visible:ring-2 peer-focus-visible:ring-ring data-invalid:shadow-[inset_0_0_0_1px_var(--destructive)] data-disabled:cursor-not-allowed data-disabled:opacity-64",
+          // Checked, the edge is already strong, so focus adds a line 2px inside it in the focus colour.
+          "data-checked:focus-gap-background data-checked:[--focus-border-solid:var(--focus-border)] peer-focus-key:data-checked:focus-border-solid",
+          "peer-focus-key:focus-border data-invalid:shadow-[inset_0_0_0_1px_var(--destructive)] data-disabled:cursor-not-allowed data-disabled:opacity-64",
           props.class,
         )}
       >

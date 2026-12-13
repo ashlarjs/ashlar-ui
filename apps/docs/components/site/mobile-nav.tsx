@@ -68,7 +68,7 @@ export default function MobileNav(props: { groups: NavGroup[]; pathname: string;
                   <XIcon />
                 </Dialog.CloseButton>
               </div>
-              <label class="flex h-8 items-center gap-2 rounded-lg bg-secondary px-2.5 text-muted-foreground focus-within:bg-fill-active focus-within:text-foreground">
+              <label class="flex h-8 items-center gap-2 rounded-lg bg-secondary px-2.5 text-muted-foreground focus-key-within:bg-focus-highlight focus-key-within:text-foreground">
                 <SearchIcon class="size-3.5 shrink-0" />
                 <input
                   type="search"

@@ -22,7 +22,7 @@ import { useField, useFieldControl } from "./field";
 
 // Trigger heights match Button (xs 24, sm 28, default 32, lg 36).
 export const selectTriggerVariants = cva(
-  "inline-flex w-full min-w-36 cursor-pointer items-center gap-2 bg-card text-start shadow-raised transition-[box-shadow,background-color] duration-instant ease-out outline-none select-none hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-expanded:shadow-raised-hover data-invalid:ring-2 data-invalid:ring-destructive/30 [&_svg]:shrink-0",
+  "inline-flex w-full min-w-36 cursor-pointer items-center gap-2 bg-card text-start shadow-raised transition-[box-shadow,background-color] duration-instant ease-out outline-none select-none hover:shadow-raised-hover focus-key:focus-border data-disabled:pointer-events-none data-disabled:opacity-64 data-expanded:shadow-raised-hover data-invalid:ring-2 data-invalid:ring-destructive/30 [&_svg]:shrink-0",
   {
     variants: {
       size: {

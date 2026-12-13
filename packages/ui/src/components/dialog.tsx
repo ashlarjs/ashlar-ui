@@ -72,7 +72,7 @@ export function DialogContent(props: DialogContentProps) {
               <KDialog.CloseButton
                 data-slot="dialog-close"
                 aria-label={props.closeLabel ?? "Close"}
-                class="-me-1.5 -mt-1.5 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-popover text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                class="-me-1.5 -mt-1.5 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-popover text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-key:focus-border"
               >
                 <XIcon size={16} />
               </KDialog.CloseButton>

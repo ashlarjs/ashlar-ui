@@ -206,7 +206,7 @@ export function FloatingOutline(props: FloatingOutlineProps) {
           }
         }}
         class={cn(
-          "flex cursor-pointer flex-col rounded-control px-2 py-3 outline-none transition-opacity duration-standard ease-ash focus-visible:ring-2 focus-visible:ring-ring",
+          "flex cursor-pointer flex-col rounded-control px-2 py-3 outline-none transition-opacity duration-standard ease-ash focus-key:focus-border",
           side() === "end" ? "items-end" : "items-start",
           props.items.length > 24 ? "gap-1" : "gap-[7px]",
           open() && "opacity-40",

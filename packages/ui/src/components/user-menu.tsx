@@ -127,7 +127,7 @@ export function UserMenu(props: UserMenuProps) {
         data-slot="user-menu"
         aria-label={props["aria-label"] ?? locale.labels.accountMenu(props.name)}
         class={cn(
-          "flex min-w-0 cursor-pointer items-center rounded-inner text-start text-ui outline-none transition-colors duration-instant hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring data-expanded:bg-secondary",
+          "flex min-w-0 cursor-pointer items-center rounded-inner text-start text-ui outline-none transition-colors duration-instant hover:bg-secondary focus-key:focus-border data-expanded:bg-secondary",
           compact() ? (variant() === "compact" ? "size-8 justify-center" : "h-10 w-full justify-center") : "h-11 w-full gap-2.5 px-2",
           props.class,
         )}

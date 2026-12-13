@@ -369,7 +369,7 @@ function SchemaRow(props: { name: string; schema: SchemaNode; depth: number; pat
               onClick={() => setOpen((o) => !o)}
               class={cn(
                 "relative -ms-5 inline-flex cursor-pointer items-center rounded-sm ps-5 pe-1 outline-none transition-colors duration-150",
-                "after:absolute after:-inset-y-1 after:inset-x-0 hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring",
+                "after:absolute after:-inset-y-1 after:inset-x-0 hover:bg-secondary focus-key:bg-focus-highlight",
               )}
             >
               <ChevronDownIcon
@@ -505,7 +505,7 @@ function SchemaOptions(props: { kind: "oneOf" | "anyOf"; options: readonly Schem
                 <KTabs.Trigger
                   value={String(i())}
                   dir="ltr"
-                  class="relative h-7 cursor-pointer font-mono text-ui-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-selected:text-foreground"
+                  class="relative h-7 cursor-pointer font-mono text-ui-sm text-muted-foreground outline-none transition-colors duration-150 hover:text-foreground focus-key:focus-border data-selected:text-foreground"
                 >
                   {label}
                 </KTabs.Trigger>
@@ -520,7 +520,7 @@ function SchemaOptions(props: { kind: "oneOf" | "anyOf"; options: readonly Schem
           <KTabs.Content
             value={String(i())}
             data-slot="schema-tree-option"
-            class="flex flex-col outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset @lg/schema-tree:col-span-full @lg/schema-tree:grid @lg/schema-tree:grid-cols-subgrid"
+            class="flex flex-col outline-none focus-key:focus-border @lg/schema-tree:col-span-full @lg/schema-tree:grid @lg/schema-tree:grid-cols-subgrid"
           >
             <SchemaOption option={option} depth={props.depth} path={props.path} />
           </KTabs.Content>

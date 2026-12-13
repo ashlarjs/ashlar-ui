@@ -17,7 +17,7 @@ import { cn } from "../lib/utils";
  */
 
 const mediaButton =
-  "relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-inner text-foreground outline-none transition-colors duration-instant hover:bg-secondary active:bg-accent focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 pointer-coarse:size-9 [&_svg]:size-4";
+  "relative inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-inner text-foreground outline-none transition-colors duration-instant hover:bg-secondary active:bg-accent focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 pointer-coarse:size-9 [&_svg]:size-4";
 
 export type MediaBarProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Playing or paused. */

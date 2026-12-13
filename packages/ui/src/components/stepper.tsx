@@ -31,7 +31,7 @@ const stepButton = (sm: boolean) =>
   cn(
     "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-inner bg-transparent text-muted-foreground outline-none select-none",
     "transition-[background-color,color,opacity] duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong",
-    "focus-visible:ring-2 focus-visible:ring-ring",
+    "focus-key:focus-border",
     "disabled:pointer-events-none disabled:opacity-40",
     sm ? "size-6 [&_svg]:size-3.5" : "size-8 [&_svg]:size-4",
   );
@@ -77,7 +77,7 @@ export function Stepper(props: StepperProps) {
       <div
         data-slot="stepper-group"
         class={cn(
-          "group/stepper inline-flex w-full items-center gap-1 frame-control frame-p-1 bg-muted shadow-well transition-[box-shadow,background-color] duration-instant focus-within:ring-2 focus-within:ring-ring has-disabled:opacity-50",
+          "group/stepper inline-flex w-full items-center gap-1 frame-control frame-p-1 bg-muted shadow-well transition-[box-shadow,background-color] duration-instant focus-key-within:focus-border has-disabled:opacity-50",
           sm() ? "h-8 min-w-36" : "h-10 min-w-44",
         )}
       >

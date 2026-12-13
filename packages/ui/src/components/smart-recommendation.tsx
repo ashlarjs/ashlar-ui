@@ -89,7 +89,7 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
           {...rest}
         >
           <KCollapsible open={open()} onOpenChange={setOpen} forceMount={exiting()} class="rounded-inner bg-card shadow-raised">
-            <KCollapsible.Trigger class="group/head flex w-full cursor-pointer items-center gap-2 rounded-inner px-4 py-3 text-start text-ui font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring">
+            <KCollapsible.Trigger class="group/head flex w-full cursor-pointer items-center gap-2 rounded-inner px-4 py-3 text-start text-ui font-medium outline-none focus-key:focus-border">
               <span class="text-muted-foreground">
                 <SparkIcon />
               </span>

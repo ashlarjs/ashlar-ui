@@ -122,7 +122,7 @@ export function ProgressTracker(props: ProgressTrackerProps) {
                     role="checkbox"
                     aria-checked={checked() ? "true" : "false"}
                     onClick={() => toggle(step.id)}
-                    class="group/step flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 text-start text-ui outline-none transition-colors duration-instant hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+                    class="group/step flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 text-start text-ui outline-none transition-colors duration-instant hover:bg-muted/60 focus-key:bg-focus-highlight"
                   >
                     <span
                       aria-hidden="true"

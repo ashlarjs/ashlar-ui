@@ -24,7 +24,7 @@ export default function HighlightDemo() {
               value={p.id}
               aria-current={page() === p.id ? "page" : undefined}
               onClick={() => setPage(p.id)}
-              class="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-ui text-muted-foreground outline-none data-highlighted:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              class="flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 text-start text-ui text-muted-foreground outline-none data-highlighted:text-foreground aria-[current=page]:font-medium aria-[current=page]:text-foreground focus-key:focus-border"
             >
               <p.icon class="size-4 shrink-0" />
               <span class="flex-1 truncate">{p.title}</span>

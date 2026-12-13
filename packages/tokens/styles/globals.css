@@ -121,6 +121,9 @@
   --color-shell: var(--shell);
   --color-shell-border: var(--shell-border);
   /* gen-theme:inline:end */
+  /* Keyboard focus (see "Keyboard focus" below): border-focus, bg-focus-highlight. */
+  --color-focus: var(--focus-border);
+  --color-focus-highlight: var(--focus-highlight);
 
   /* Onest for interface text (system UI faces, with CJK, behind it), Maple Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
   --font-sans:
@@ -603,9 +606,80 @@ html[data-accent="violet"].dark {
   --selection: oklch(71.4% 0.1889 305.5 / 0.4);
 }
 /* gen-theme:accents:end */
+
+/*
+ * Keyboard focus. No rings, outlines, glows or offset shadows, and nothing for mouse or touch:
+ * components use the focus-key: variant (and focus-key-within:, peer-focus-key:), which need
+ * :focus-visible and skip focus a pointer caused, including triggers that call focus() on hover
+ * (lib/focus-modality.ts marks those). Each kind of part gets one cue, all set by the tokens below:
+ *   bordered parts    the part's own border turns --focus-border: border-focus on a CSS border,
+ *                     focus-border on the 1px hairline most parts draw as an inset shadow. Borderless
+ *                     controls (ghost buttons, tabs) have that hairline transparent at rest.
+ *   solid buttons     focus-border-solid: a 1px inner border in --focus-border-solid, a tone that
+ *                     contrasts with the fill. focus-gap-<colour> (the part's fill) sets it 2px in
+ *                     from the edge, so it reads on a solid part whose own edge meets the page.
+ *   list items        bg-focus-highlight: the same --focus-highlight fill the item shows on hover.
+ *   text links        focus-underline, in --focus-underline.
+ * Restyle focus everywhere by changing these tokens.
+ */
+:root {
+  --focus-border: color-mix(in oklab, var(--foreground) 62%, transparent);
+  /* currentColor is the label colour on the fill, so the inner border contrasts with any solid. */
+  --focus-border-solid: color-mix(in oklab, currentColor 80%, transparent);
+  --focus-highlight: var(--accent);
+  --focus-underline: currentColor;
+}
+
+@custom-variant focus-key (&:focus-visible:not([data-pointer-focus]));
+@custom-variant focus-key-within (&:has(:focus-visible:not([data-pointer-focus])));
+@custom-variant peer-focus-key (:where(.peer):focus-visible:not([data-pointer-focus]) ~ &);
+
+/* The 1px hairline in the focus colour, over the part's own shadows so its elevation stays. */
+@utility focus-border {
+  box-shadow: inset 0 0 0 1px var(--focus-border), var(--tw-inset-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+}
+@utility focus-border-solid {
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000),
+    inset 0 0 0 var(--focus-solid-inset, 0px) var(--focus-solid-gap, #0000),
+    inset 0 0 0 calc(var(--focus-solid-inset, 0px) + 1px) var(--focus-border-solid);
+}
+/* The fill between a solid part's edge and its focus border: the part's own background colour. */
+@utility focus-gap-* {
+  --focus-solid-gap: --value(--color-*);
+  --focus-solid-inset: 2px;
+}
+@utility focus-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--focus-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 @layer base {
+  /* No browser focus outline anywhere: components show keyboard focus with the focus tokens. */
+  :focus-visible {
+    outline: none;
+  }
+  /*
+   * Plain controls with no focus style of their own still show keyboard focus: a link gets the
+   * underline, a button the hairline. Anything with a focus-key class draws its own and opts out.
+   */
+  :where(a[href]):focus-visible:not([data-pointer-focus], [class*="focus-key"]) {
+    text-decoration-line: underline;
+    text-decoration-color: var(--focus-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  :where(button, summary, [role="button"], [tabindex="0"]:not(input, textarea, select, a)):focus-visible:not([data-pointer-focus], [class*="focus-key"]) {
+    box-shadow: inset 0 0 0 1px var(--focus-border);
+  }
+  /* Scroll regions the browser makes focusable on its own (no tabindex) get the same hairline. */
+  :focus-visible:not([tabindex], [role], [contenteditable], [data-pointer-focus], [class*="focus-key"], a, button, input, textarea, select, summary, iframe) {
+    box-shadow: inset 0 0 0 1px var(--focus-border);
+  }
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   /* Paint the document canvas too, so overscroll and rubber-banding never show white behind a dark page. */
   html {

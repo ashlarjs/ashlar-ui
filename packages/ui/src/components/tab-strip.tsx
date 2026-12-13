@@ -288,7 +288,7 @@ export function TabStripItem(props: TabStripItemProps) {
         }
       }}
       class={cn(
-        "group/tab relative flex h-7 max-w-44 min-w-0 shrink-0 cursor-default items-center gap-1.5 frame-inner frame-inset-1 px-2 text-ui text-muted-foreground transition-colors duration-instant select-none pointer-coarse:h-8 hover:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-selected:text-foreground data-drag-over:ring-1 data-drag-over:ring-border",
+        "group/tab relative flex h-7 max-w-44 min-w-0 shrink-0 cursor-default items-center gap-1.5 frame-inner frame-inset-1 px-2 text-ui text-muted-foreground transition-colors duration-instant select-none pointer-coarse:h-8 hover:text-foreground focus-key-within:focus-border data-disabled:pointer-events-none data-disabled:opacity-64 data-selected:text-foreground data-drag-over:ring-1 data-drag-over:ring-border",
         ctx.variant === "default" ? "hover:not-data-selected:bg-foreground/5" : "hover:not-data-selected:bg-secondary",
         props.class,
       )}

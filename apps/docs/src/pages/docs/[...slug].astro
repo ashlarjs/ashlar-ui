@@ -58,7 +58,7 @@ const RTL_CATEGORIES = new Set(["Forms", "Navigation", "Overlays", "Data"]);
 const showRtl = !!doc && (doc.rtl ?? RTL_CATEGORIES.has(category));
 const nav = docNav(`/docs/${item?.name}/`);
 const arrow =
-  "grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-visible:bg-fill-active focus-visible:text-foreground";
+  "grid size-8 place-items-center rounded-full text-muted-foreground outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground focus-key:bg-focus-highlight focus-key:text-foreground";
 const toc = doc
   ? [
       { depth: 2, slug: "preview", text: t.preview },

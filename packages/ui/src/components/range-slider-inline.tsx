@@ -111,7 +111,7 @@ export function RangeSliderInline(props: RangeSliderInlineProps) {
     >
       <div
         data-slot="range-slider-inline-control"
-        class="relative flex h-11 w-full cursor-pointer items-center frame-2xl frame-inset-1 bg-muted px-2.5 shadow-well outline-none has-focus-visible:ring-2 has-focus-visible:ring-ring group-data-disabled/ris:cursor-not-allowed"
+        class="relative flex h-11 w-full cursor-pointer items-center frame-2xl frame-inset-1 bg-muted px-2.5 shadow-well outline-none focus-key-within:focus-border group-data-disabled/ris:cursor-not-allowed"
       >
         {/* Fill, stops and text share the same 4px-inset box. */}
         <div ref={box} aria-hidden="true" class="pointer-events-none absolute inset-1">

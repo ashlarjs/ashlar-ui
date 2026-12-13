@@ -224,12 +224,12 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
                       ref={grip}
                       data-slot="slider-grip"
                       class={cn(
-                        "pointer-events-none rounded-full outline-offset-3 outline-ring group-[:focus-visible:not([data-pointer-focus])]/thumb:outline-2",
+                        "pointer-events-none rounded-full",
                         "motion-safe:transition-transform motion-safe:duration-quick motion-safe:ease-ash motion-safe:group-hover/thumb:scale-105",
                         bar()
-                          ? cn("bg-foreground shadow-[0_0_0_2.5px_var(--background)]", dims().bar[axis()],
+                          ? cn("bg-foreground shadow-[0_0_0_2.5px_var(--background)] [--focus-border-solid:var(--background)] group-[:focus-visible:not([data-pointer-focus])]/thumb:focus-border-solid", dims().bar[axis()],
                             vertical() ? "motion-safe:group-data-dragging/thumb:scale-x-125" : "motion-safe:group-data-dragging/thumb:scale-y-125")
-                          : cn("bg-card shadow-surface dark:bg-foreground", contained() ? "size-full motion-safe:group-data-dragging/thumb:scale-90" : cn(dims().thumb, "motion-safe:group-data-dragging/thumb:scale-115")),
+                          : cn("bg-card shadow-surface dark:bg-foreground dark:[--focus-border:var(--background)] group-[:focus-visible:not([data-pointer-focus])]/thumb:focus-border", contained() ? "size-full motion-safe:group-data-dragging/thumb:scale-90" : cn(dims().thumb, "motion-safe:group-data-dragging/thumb:scale-115")),
                       )}
                     />
                     <Show when={props.showValue}>

@@ -60,7 +60,7 @@ export function SwatchPicker(props: SwatchPickerProps) {
               <KRadioGroup.ItemControl
                 data-slot="swatch-picker-item"
                 class={cn(
-                  "inline-flex size-6 cursor-pointer items-center justify-center outline-none peer-focus-visible:ring-2 peer-focus-visible:ring-ring data-disabled:cursor-not-allowed data-disabled:opacity-64",
+                  "inline-flex size-6 cursor-pointer items-center justify-center outline-none peer-focus-key:focus-border data-disabled:cursor-not-allowed data-disabled:opacity-64",
                   variant() === "letter" ? "frame-lg frame-inset-0.5" : "rounded-full",
                 )}
               >

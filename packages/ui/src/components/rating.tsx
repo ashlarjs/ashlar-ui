@@ -119,7 +119,7 @@ function Stars(props: RatingStarsProps) {
                   set(null);
                 }
               }}
-              class="cursor-pointer rounded-sm p-0.5 outline-none focus-visible:ring-2 focus-visible:ring-ring data-disabled:cursor-not-allowed data-disabled:opacity-50"
+              class="cursor-pointer rounded-sm p-0.5 outline-none focus-key:focus-border data-disabled:cursor-not-allowed data-disabled:opacity-50"
             >
               <KRating.ItemControl class="inline-flex">
                 {(state) => (
@@ -153,7 +153,7 @@ function Thumbs(props: RatingThumbsProps) {
       aria-label={v === "up" ? (props.labels?.up ?? "Good response") : (props.labels?.down ?? "Bad response")}
       title={v === "up" ? (props.labels?.up ?? "Good response") : (props.labels?.down ?? "Bad response")}
       class={cn(
-        "inline-flex cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong focus-visible:ring-2 focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-50 data-pressed:bg-secondary data-pressed:text-foreground",
+        "inline-flex cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong focus-key:focus-border data-disabled:pointer-events-none data-disabled:opacity-50 data-pressed:bg-secondary data-pressed:text-foreground",
         thumbSize[size()],
       )}
     >

@@ -202,7 +202,7 @@ export function ScrollArea(props: ScrollAreaProps) {
         tabindex={overflowing() ? 0 : undefined}
         onScroll={onScroll}
         class={cn(
-          "size-full rounded-[inherit] overscroll-contain scrollbar-none outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "size-full rounded-[inherit] overscroll-contain scrollbar-none outline-none focus-key:focus-border",
           orientation() === "vertical" ? "overflow-x-hidden overflow-y-auto" : orientation() === "horizontal" ? "overflow-x-auto overflow-y-hidden" : "overflow-auto",
           props.viewportClass,
         )}

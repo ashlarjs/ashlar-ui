@@ -47,7 +47,7 @@ export function MenubarTrigger(props: KobalteAttrs<JSX.ButtonHTMLAttributes<HTML
     <KMenubar.Trigger
       data-slot="menubar-trigger"
       class={cn(
-        "inline-flex h-7 cursor-default items-center rounded-inner px-2.5 text-ui font-medium outline-none select-none transition-colors duration-instant hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring data-expanded:bg-fill-active",
+        "inline-flex h-7 cursor-default items-center rounded-inner px-2.5 text-ui font-medium outline-none select-none transition-colors duration-instant hover:bg-secondary focus-key:focus-border data-expanded:bg-fill-active",
         props.class,
       )}
       {...(rest as object)}

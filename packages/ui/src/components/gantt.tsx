@@ -484,7 +484,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                         type="button"
                         aria-expanded={collapsed().has(row().task.id) ? "false" : "true"}
                         aria-label={`${collapsed().has(row().task.id) ? "Expand" : "Collapse"} ${row().task.name}`}
-                        class="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                        class="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-key:focus-border"
                         onClick={() => void toggle(row().task.id)}
                       >
                         <ChevronRightIcon class={cn("size-3.5 transition-transform duration-quick rtl:-scale-x-100", !collapsed().has(row().task.id) && "rotate-90")} />
@@ -504,7 +504,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                 aria-valuemin={MIN_LIST}
                 aria-valuemax={MAX_LIST}
                 tabindex={0}
-                class="absolute inset-y-0 -end-1 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:start-1/2 after:w-px after:bg-transparent hover:after:bg-border focus-visible:after:w-0.5 focus-visible:after:bg-ring"
+                class="absolute inset-y-0 -end-1 z-10 w-2 cursor-col-resize touch-none outline-none after:absolute after:inset-y-0 after:start-1/2 after:w-px after:bg-transparent hover:after:bg-border focus-key:after:w-0.5 focus-key:after:bg-focus"
                 style={{ height: `${Math.max(bodyH(), (scroller?.clientHeight ?? 0) - HEADER)}px` }}
                 onPointerDown={resizeList}
                 onKeyDown={(e) => {
@@ -595,7 +595,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                             data-slot="gantt-milestone"
                             data-dragging={dragging() ? "" : undefined}
                             aria-describedby={editable() ? instructions : undefined}
-                            class="absolute z-20 size-3.5 rotate-45 cursor-pointer rounded-[3px] bg-foreground outline-none select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card data-dragging:shadow-surface"
+                            class="absolute z-20 size-3.5 rotate-45 cursor-pointer rounded-[3px] bg-foreground outline-none select-none [--focus-border-solid:var(--background)] focus-key:focus-border-solid data-dragging:shadow-surface"
                             style={{ left: `${x() - 7}px`, top: `${top() + rowH() / 2 - 7}px`, "touch-action": "pan-y" }}
                             onPointerDown={(e) => drag(row().task, e, "move")}
                             onClick={(e) => !suppressClick && props.onTaskClick?.(row().task, e.currentTarget)}
@@ -622,7 +622,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                           }}
                           class={cn(
                             "group/bar absolute z-20 flex cursor-pointer items-center overflow-hidden rounded-md text-start text-ui-xs font-medium whitespace-nowrap text-foreground outline-none select-none",
-                            "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--event)_45%,transparent)] focus-visible:ring-2 focus-visible:ring-ring data-dragging:shadow-surface",
+                            "shadow-[inset_0_0_0_1px_color-mix(in_oklab,var(--event)_45%,transparent)] focus-key:focus-border data-dragging:shadow-surface",
                             editable() && "cursor-grab",
                           )}
                           onPointerDown={(e) => drag(row().task, e, "move")}

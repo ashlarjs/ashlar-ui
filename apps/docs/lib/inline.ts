@@ -7,7 +7,7 @@ export function inline(text: string | undefined, locale: Locale = "en"): string 
     .replace(/`([^`]+)`|\[([^\]\n]+)\]\(\/docs\/([a-z0-9-]+)\/?\)/g, (_, code, label, slug) => {
       if (code) return `<code class="rounded-sm bg-fill-hover px-1 py-px font-mono text-[0.92em]">${code}</code>`;
       const href = localize(`/docs/${slug}/`, locale);
-      return `<a href="${href}" class="font-medium text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-current outline-none focus-visible:decoration-current focus-visible:decoration-2">${label}</a>`;
+      return `<a href="${href}" class="font-medium text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-current outline-none focus-key:decoration-current focus-key:decoration-2" data-focus="self">${label}</a>`;
     });
 }
 

@@ -77,9 +77,9 @@ export function InputOTPGroup(props: JSX.HTMLAttributes<HTMLDivElement>) {
   return <div data-slot="input-otp-group" class={cn("flex items-center gap-1.5", props.class)} {...rest} />;
 }
 
-// Square slots on the control height scale (xs 24 … lg 36), same well and focus ring as Input.
+// Square slots on the control height scale (xs 24 … lg 36), same well and keyboard focus border as Input.
 const slotVariants = cva(
-  "relative flex items-center justify-center bg-background font-medium tabular-nums shadow-well transition-[box-shadow,background-color] duration-instant dark:bg-input/32 data-active:ring-2 data-active:ring-ring data-filled:bg-card group-data-invalid/otp:ring-2 group-data-invalid/otp:ring-destructive/30",
+  "relative flex items-center justify-center bg-background font-medium tabular-nums shadow-well transition-[box-shadow,background-color] duration-instant dark:bg-input/32 group-has-[input:focus-visible:not([data-pointer-focus])]/otp:data-active:focus-border data-filled:bg-card group-data-invalid/otp:shadow-[inset_0_0_0_1px_var(--destructive)]",
   {
     variants: {
       size: {

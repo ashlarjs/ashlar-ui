@@ -16,7 +16,7 @@ export default function HighlightGrid() {
     <Highlight highlightClass="rounded-xl bg-muted" class="grid w-[30rem] max-w-full grid-cols-3 gap-1 rounded-2xl bg-card p-1.5 shadow-raised">
       <For each={metrics}>
         {(m) => (
-          <a data-highlight-item href="#" class="flex flex-col gap-1 rounded-xl p-3 outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={(e) => e.preventDefault()}>
+          <a data-highlight-item href="#" class="flex flex-col gap-1 rounded-xl p-3 outline-none focus-key:focus-border" onClick={(e) => e.preventDefault()}>
             <span class="text-ui-xs text-muted-foreground">{m.label}</span>
             <span class="text-ui-lg font-semibold tabular-nums">{m.value}</span>
             <span class="text-ui-xs text-muted-foreground tabular-nums">{m.delta}</span>

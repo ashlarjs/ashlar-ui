@@ -102,7 +102,7 @@ export default function ComponentsMenu(props: {
             preload();
           }}
           onFocus={preload}
-          class="h-8 gap-1 rounded-lg px-3 text-ui text-muted-foreground hover:bg-transparent hover:text-foreground focus-visible:ring-0 focus-visible:underline focus-visible:underline-offset-4 data-pointer-focus:focus-visible:no-underline data-expanded:bg-secondary data-expanded:text-foreground aria-[current=page]:bg-transparent aria-[current=page]:data-expanded:bg-secondary aria-[current=page]:text-foreground"
+          class="h-8 gap-1 rounded-lg px-3 text-ui text-muted-foreground hover:bg-transparent hover:text-foreground focus-key:focus-underline data-expanded:bg-secondary data-expanded:text-foreground aria-[current=page]:bg-transparent aria-[current=page]:data-expanded:bg-secondary aria-[current=page]:text-foreground"
         >
           {props.label}
         </NavigationMenuTrigger>

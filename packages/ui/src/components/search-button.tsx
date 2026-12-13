@@ -11,7 +11,7 @@ import { useLocale } from "./locale-provider";
  * Square icon button on phones; from `sm` up, a 256px field with its label and key cap.
  */
 export const searchButtonVariants = cva(
-  "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-2 frame-control frame-inset-2 bg-background text-ui text-muted-foreground shadow-well outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground active:bg-fill-active focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 sm:w-64 sm:justify-start sm:px-2.5 [&_[data-slot=kbd]]:rounded-inner-or-2xs",
+  "inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center gap-2 frame-control frame-inset-2 bg-background text-ui text-muted-foreground shadow-well outline-none transition-colors duration-instant hover:bg-secondary hover:text-foreground active:bg-fill-active focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 sm:w-64 sm:justify-start sm:px-2.5 [&_[data-slot=kbd]]:rounded-inner-or-2xs",
 );
 
 export type SearchButtonProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {

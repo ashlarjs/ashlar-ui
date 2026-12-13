@@ -149,7 +149,7 @@ export function TimelineTitle(props: TimelineTitleProps) {
           href={`#${anchorId()}`}
           aria-label={`Link to ${text() || anchorId()}`}
           data-slot="timeline-anchor"
-          class="ms-1 inline-flex size-6 items-center justify-center rounded-md align-middle text-muted-foreground opacity-0 outline-none transition-[opacity,color,background-color] duration-quick group-hover/timeline-title:opacity-100 hover:bg-muted hover:text-foreground focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:opacity-48 [&_svg]:size-4"
+          class="ms-1 inline-flex size-6 items-center justify-center rounded-md align-middle text-muted-foreground opacity-0 outline-none transition-[opacity,color,background-color] duration-quick group-hover/timeline-title:opacity-100 hover:bg-muted hover:text-foreground focus-key:opacity-100 focus-key:focus-border pointer-coarse:opacity-48 [&_svg]:size-4"
         >
           <LinkIcon />
         </a>
