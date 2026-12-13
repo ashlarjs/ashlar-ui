@@ -241,7 +241,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                   step={1}
                   value={state().hue ?? resolved().hue}
                   onInput={(e) => update({ hue: e.currentTarget.valueAsNumber })}
-                  class="min-w-0 flex-1 cursor-pointer accent-foreground"
+                  class="min-w-0 flex-1 cursor-pointer rounded-sm accent-foreground focus-key:focus-border"
                 />
                 <span class="w-8 shrink-0 text-end text-ui-xs text-muted-foreground tabular-nums">{resolved().hue}°</span>
                 <Button variant="ghost" size="icon-xs" disabled={state().hue === undefined} onClick={() => update({ hue: undefined })} aria-label="Reset hue">

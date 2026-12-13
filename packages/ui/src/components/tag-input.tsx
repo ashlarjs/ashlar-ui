@@ -118,7 +118,7 @@ export function TagInput(props: TagInputProps) {
             <span
               data-slot="tag-input-chip"
               data-marked={marked() === i() ? "" : undefined}
-              class={"flex h-6 max-w-48 animate-pop items-center gap-1 frame-inner frame-inset-0.5 bg-card ps-2 pe-0.5 text-ui-sm font-medium shadow-raised transition-[box-shadow] duration-instant data-marked:ring-2 data-marked:ring-ring " + itemExitMotion}
+              class={"flex h-6 max-w-48 animate-pop items-center gap-1 frame-inner frame-inset-0.5 bg-card ps-2 pe-0.5 text-ui-sm font-medium shadow-raised transition-[box-shadow] duration-instant data-marked:shadow-[inset_0_0_0_1px_var(--focus-border)] " + itemExitMotion}
             >
               <Show when={props.avatar}>
                 <span aria-hidden="true" class="-ms-1 grid size-4.5 shrink-0 place-items-center rounded-full bg-secondary text-ui-xs font-semibold uppercase">

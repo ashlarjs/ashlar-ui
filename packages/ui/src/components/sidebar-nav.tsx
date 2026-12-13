@@ -41,7 +41,7 @@ const insetStart = "ps-[calc(0.5rem+var(--sidebar-nav-inset,0px))] pe-2";
 const badgeRadius =
   "[&>[data-slot=badge]]:rounded-[var(--control-radius-sm,min(var(--radius-control-sm),max(calc(var(--radius-md)-0.25rem),0.25rem)))]";
 // The current row: the neutral active fill and foreground text, never an accent tint.
-const currentRow = "aria-[current=page]:bg-fill-active aria-[current=page]:text-foreground";
+const currentRow = "aria-[current=page]:bg-fill-active aria-[current=page]:text-foreground focus-key:aria-[current=page]:bg-fill-strong";
 
 function TrailingBadge(props: { badge?: JSX.Element }) {
   const badge = createMemo(() => props.badge);

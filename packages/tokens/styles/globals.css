@@ -674,6 +674,10 @@ html[data-accent="violet"].dark {
   :where(button, summary, [role="button"], [tabindex="0"]:not(input, textarea, select, a)):focus-visible:not([data-pointer-focus], [class*="focus-key"]) {
     box-shadow: inset 0 0 0 1px var(--focus-border);
   }
+  /* Scroll regions the browser makes focusable on its own (no tabindex) get the same hairline. */
+  :focus-visible:not([tabindex], [role], [contenteditable], [data-pointer-focus], [class*="focus-key"], a, button, input, textarea, select, summary, iframe) {
+    box-shadow: inset 0 0 0 1px var(--focus-border);
+  }
   * {
     @apply border-border;
   }

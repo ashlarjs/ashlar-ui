@@ -331,7 +331,7 @@ export function FileTree(props: FileTreeProps) {
                 size() === "sm" ? "h-6" : "h-8 rounded-lg",
                 "group-data-[variant=card]/file-tree:rounded-inner",
                 // The selected row reads as selected: the neutral row-active fill.
-                "data-selected:bg-fill-active data-selected:text-foreground",
+                "data-selected:bg-fill-active data-selected:text-foreground focus-key:data-selected:bg-fill-strong",
                 node().disabled && "cursor-not-allowed opacity-45 hover:bg-transparent",
                 node().class,
               )}

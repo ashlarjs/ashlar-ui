@@ -684,8 +684,8 @@ export function AppShellSidebarItem(props: AppShellSidebarItemProps) {
 
   const activeFill = () =>
     props.variant === "outline"
-      ? "bg-fill-active font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)]"
-      : "bg-fill-active font-medium text-foreground";
+      ? "bg-fill-active font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] focus-key:data-active:bg-fill-strong"
+      : "bg-fill-active font-medium text-foreground focus-key:data-active:bg-fill-strong";
   const inactiveFill = () =>
     props.variant === "outline"
       ? "bg-secondary/80 font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border)] hover:bg-fill-hover"

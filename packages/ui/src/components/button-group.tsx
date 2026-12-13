@@ -13,7 +13,7 @@ export const buttonGroupVariants = cva(
     "has-[>[data-variant=outline]]:relative has-[>[data-variant=outline]]:rounded-control has-[>[data-variant=outline]]:bg-card has-[>[data-variant=outline]]:shadow-raised " +
     "has-[>[data-size=sm]]:rounded-control-md has-[>[data-size=xs]]:rounded-control-sm has-[>[data-size=icon-sm]]:rounded-control-md has-[>[data-size=icon-xs]]:rounded-control-sm " +
     "has-[>[data-variant=outline]]:after:pointer-events-none has-[>[data-variant=outline]]:after:absolute has-[>[data-variant=outline]]:after:inset-0 has-[>[data-variant=outline]]:after:rounded-[inherit] has-[>[data-variant=outline]]:after:shadow-border " +
-    "has-[>[data-variant=outline]]:[&>[data-variant=outline]]:bg-transparent has-[>[data-variant=outline]]:[&>[data-variant=outline]]:shadow-none has-[>[data-variant=outline]]:[&>[data-variant=outline]]:hover:bg-secondary has-[>[data-variant=outline]]:[&>[data-variant=outline]]:aria-expanded:bg-secondary " +
+    "has-[>[data-variant=outline]]:[&>[data-variant=outline]]:bg-transparent has-[>[data-variant=outline]]:[&>[data-variant=outline]]:shadow-none has-[>[data-variant=outline]]:[&>[data-variant=outline]]:focus-key:focus-border has-[>[data-variant=outline]]:[&>[data-variant=outline]]:hover:bg-secondary has-[>[data-variant=outline]]:[&>[data-variant=outline]]:aria-expanded:bg-secondary " +
     "has-[>[data-variant=outline]]:[&>[data-slot=input]]:bg-transparent has-[>[data-variant=outline]]:[&>[data-slot=input]]:shadow-none",
   {
     variants: {
