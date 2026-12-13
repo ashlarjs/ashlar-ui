@@ -409,3 +409,54 @@ test("static code and FAQ panels work before hydration", async ({ browser }) => 
     await page.close();
   }
 });
+
+test("hero install bar, SolidJS 2 reactivity figure, and Pro pack links work", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("main [data-slot=command-copy]").first()).toContainText(
+    "pnpm dlx shadcn@latest add https://ashlarui.com/r/theme.json",
+  );
+  const why = page.locator("section[aria-labelledby=why]");
+  await why.scrollIntoViewIfNeeded();
+  const island = why.locator("astro-island:not([ssr])");
+  await expect(island.getByText("Tree renders: 1")).toBeVisible();
+  await expect(island.getByText("Nodes patched: 0")).toBeVisible();
+  await island.getByRole("button", { name: "Update 1 signal" }).click();
+  await expect(island.getByText("Tree renders: 1")).toBeVisible();
+  await expect(island.getByText("Nodes patched: 1")).toBeVisible();
+  await island.getByRole("button", { name: "Update 1 signal" }).click();
+  await expect(island.getByText("Tree renders: 1")).toBeVisible();
+  await expect(island.getByText("Nodes patched: 2")).toBeVisible();
+
+  const pro = page.locator("section[aria-labelledby=pro]");
+  await expect(pro.getByRole("heading", { name: "Core Pro Blocks" })).toBeVisible();
+  await expect(pro.getByRole("heading", { name: "Trading & Fintech Pack" })).toBeVisible();
+  for (const [label, href] of [
+    ["Data Grid", "/docs/data-grid/"],
+    ["Query Builder", "/docs/query-builder/"],
+    ["Admin Dashboard", "/docs/admin-dashboard/"],
+    ["Mega Menu", "/docs/mega-menu/"],
+    ["P&L Calendar", "/docs/pnl-calendar/"],
+    ["Trade Entry", "/docs/trade-entry/"],
+    ["Performance Analytics", "/docs/performance-analytics/"],
+    ["Trade Import", "/docs/trade-import/"],
+  ]) {
+    await expect(pro.locator(`a[href="${href}"]`)).toContainText(label);
+  }
+  await expect(pro.getByText("Sidebar Index")).toBeVisible();
+});
+
+test("CJK display headings drop tight Latin negative tracking", async ({ page }) => {
+  await page.goto("/");
+  const enTracking = await page.locator("main h1").first().evaluate((el) => parseFloat(getComputedStyle(el).letterSpacing));
+  expect(enTracking).toBeLessThan(0);
+
+  for (const path of ["/zh-hant/", "/ja/"]) {
+    await page.setViewportSize({ width: 360, height: 780 });
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    const tracking = await page.locator("main h1, main h2").evaluateAll((nodes) =>
+      nodes.map((el) => getComputedStyle(el).letterSpacing),
+    );
+    expect(tracking.every((v) => v === "normal" || parseFloat(v) === 0)).toBe(true);
+  }
+});

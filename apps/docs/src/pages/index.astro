@@ -8,9 +8,23 @@ import LandingFigures from "@/components/site/landing-figures";
 import PmCommand from "@/components/site/pm-command";
 import { AccentPicker, ThemeSwitch } from "@/components/site/theme-controls";
 import { AshlarMark } from "@/components/site/logo";
-import { ArrowRightIcon } from "@ashlar-ui/ui/icons";
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  CalendarDaysIcon,
+  ChartIcon,
+  CodeIcon,
+  FilterIcon,
+  GridIcon,
+  MenuIcon,
+  SidebarIcon,
+  SlidersIcon,
+  TableIcon,
+  UploadIcon,
+} from "@ashlar-ui/ui/icons";
 import { Badge } from "@ashlar-ui/ui/components/badge";
 import { buttonVariants } from "@ashlar-ui/ui/components/button";
+import { CommandCopy } from "@ashlar-ui/ui/components/command-copy";
 import { COMPONENT_COUNT, getGroups, getItem } from "@/lib/docs";
 import { CHANGELOG_HREF, COMPONENTS_HREF, REPO_URL } from "@/lib/pages";
 import { SITE } from "@/lib/site";
@@ -21,6 +35,7 @@ const t = ui(locale);
 const withBase = (href: string) => localize(href, locale);
 const count = COMPONENT_COUNT;
 const categories = getGroups().length;
+const installCommand = "pnpm dlx shadcn@latest add https://ashlarui.com/r/theme.json";
 
 // Only the initial three demos need to be ready for hydration.
 const collections = [
@@ -29,14 +44,53 @@ const collections = [
   { value: "charts", label: t.cat.Charts, demos: ["gauge", "heatmap", "candlestick-chart"] },
   { value: "agents", label: t.cat.Agents, demos: ["thinking-loader", "agent-log", "glow-border"] },
 ].map(({ value, label, demos }) => ({
-  value, label,
+  value,
+  label,
   examples: demos.map((demo) => {
     const name = demo.split("/")[0];
     return { demo, name, title: getItem(name)!.title, id: value === "featured" ? demo : undefined };
   }),
 }));
+
+const coreProBlocks = [
+  { slug: "data-grid", fallbackTitle: "Data Grid", icon: TableIcon, description: t.proSection.core.items["data-grid"] },
+  { slug: "query-builder", fallbackTitle: "Query Builder", icon: FilterIcon, description: t.proSection.core.items["query-builder"] },
+  { slug: "sidebar-index", fallbackTitle: "Sidebar Index", icon: SidebarIcon, description: t.proSection.core.items["sidebar-index"] },
+  { slug: "admin-dashboard", fallbackTitle: "Admin Dashboard", icon: GridIcon, description: t.proSection.core.items["admin-dashboard"] },
+  { slug: "mega-menu", fallbackTitle: "Mega Menu", icon: MenuIcon, description: t.proSection.core.items["mega-menu"] },
+].map((item) => {
+  const entry = getItem(item.slug);
+  return {
+    ...item,
+    title: entry?.title ?? item.fallbackTitle,
+    href: withBase(entry ? `/docs/${item.slug}/` : "/docs/pro/"),
+    hasPage: Boolean(entry),
+  };
+});
+
+const tradingProBlocks = [
+  { slug: "pnl-calendar", fallbackTitle: "P&L Calendar", icon: CalendarDaysIcon, description: t.proSection.trading.items["pnl-calendar"] },
+  { slug: "trade-entry", fallbackTitle: "Trade Entry", icon: SlidersIcon, description: t.proSection.trading.items["trade-entry"] },
+  { slug: "performance-analytics", fallbackTitle: "Performance Analytics", icon: ChartIcon, description: t.proSection.trading.items["performance-analytics"] },
+  { slug: "trade-import", fallbackTitle: "Trade Import", icon: UploadIcon, description: t.proSection.trading.items["trade-import"] },
+].map((item) => {
+  const entry = getItem(item.slug);
+  return {
+    ...item,
+    title: entry?.title ?? item.fallbackTitle,
+    href: withBase(entry ? `/docs/${item.slug}/` : "/docs/pro/"),
+    hasPage: Boolean(entry),
+  };
+});
+
+const isCjk = locale === "zh-hant" || locale === "ja";
 const section = "mx-auto mt-20 max-w-7xl px-5 sm:px-8 lg:mt-28 lg:px-12";
-const heading = "text-3xl font-semibold leading-[1.12] tracking-[-0.04em] text-balance sm:text-4xl lg:text-[2.625rem]";
+const heroHeading = isCjk
+  ? "text-[clamp(1.875rem,4.1vw,3.5rem)] leading-[1.2] font-semibold tracking-normal text-balance"
+  : "text-[clamp(2rem,4.8vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.045em] text-balance";
+const heading = isCjk
+  ? "text-3xl font-semibold leading-[1.24] tracking-normal text-balance sm:text-4xl lg:text-[2.5rem]"
+  : "text-3xl font-semibold leading-[1.12] tracking-[-0.04em] text-balance sm:text-4xl lg:text-[2.625rem]";
 const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
 ---
 
@@ -63,32 +117,47 @@ const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
   <Header />
   <main class="relative overflow-x-clip">
     <section class="mx-auto max-w-7xl px-5 pt-10 sm:px-8 lg:px-12 lg:pt-16">
-      <a href={withBase(CHANGELOG_HREF)} class="group inline-flex items-center gap-2 text-ui font-medium text-muted-foreground hover:text-foreground">
+      <a
+        href={withBase(CHANGELOG_HREF)}
+        class="group inline-flex max-w-full items-center gap-2 rounded-full border border-border bg-shell/70 py-1 ps-1.5 pe-3 text-ui font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+      >
         <Badge size="sm" live class="rounded-full">{t.newBadge}</Badge>
-        {t.heroBadge}
-        <ArrowRightIcon class="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+        <span class="truncate">{t.heroBadge}</span>
+        <ArrowRightIcon class="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
       </a>
-      <div class="mt-5 grid items-end gap-6 lg:grid-cols-[1.65fr_1fr] lg:gap-10">
-        <h1 class="text-[clamp(2rem,5vw,4.5rem)] leading-[1.04] font-semibold tracking-[-0.045em] text-balance">
+      <div class="mt-6 grid items-end gap-7 lg:grid-cols-[1.25fr_1fr] lg:gap-10">
+        <h1 class={heroHeading}>
           {t.heroTitle}
           <span class="block text-muted-foreground">{t.heroSecond}</span>
         </h1>
-        <div class="flex max-w-md flex-col gap-5 lg:pb-1">
+        <div class="flex min-w-0 max-w-xl flex-col gap-4 lg:pb-1">
           <p class="text-base leading-relaxed text-pretty text-muted-foreground">{fmt(t.heroLede, count)}</p>
           <div class="flex flex-wrap items-center gap-2">
             <a href={withBase("/docs/installation/")} class={buttonVariants({ size: "lg" })}>
               {t.getStarted} <ArrowRightIcon data-icon="inline-end" />
             </a>
-            <a href={withBase(COMPONENTS_HREF)} class={buttonVariants({ variant: "outline", size: "lg" })}>{t.browseComponents}</a>
+            <a href={withBase(COMPONENTS_HREF)} class={buttonVariants({ variant: "outline", size: "lg" })}>
+              {t.browseComponents}
+            </a>
+          </div>
+          <div class="min-w-0 pt-0.5">
+            <CommandCopy
+              client:load
+              command={installCommand}
+              label={t.copyInstall}
+              class="h-9 rounded-lg bg-shell text-ui-xs shadow-none ring-1 ring-border"
+            />
           </div>
         </div>
       </div>
       <Showcase client:load locale={locale} />
-      <div class="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 pb-6 text-ui text-muted-foreground">
-        <ul aria-label={t.builtWith} class="flex flex-wrap gap-x-5 gap-y-1">
+      <div class="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 border-t border-border/70 pt-5 pb-6 text-ui text-muted-foreground">
+        <ul aria-label={t.builtWith} class="flex flex-wrap items-center gap-x-5 gap-y-1.5">
           {stack.map((s) => <li class="font-medium">{s}</li>)}
         </ul>
-        <a href={withBase(COMPONENTS_HREF)} class="hover:text-foreground">{categories} {t.statCategories}</a>
+        <a href={withBase(COMPONENTS_HREF)} class="transition-colors hover:text-foreground">
+          {categories} {t.statCategories}
+        </a>
       </div>
     </section>
 
@@ -105,6 +174,16 @@ const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
       <LandingGallery client:visible={{ rootMargin: "480px" }} locale={locale} groups={collections} />
     </section>
 
+    <section aria-labelledby="why" class={section}>
+      <div class="max-w-2xl">
+        <h2 id="why" class={heading}>{t.whyTitle}</h2>
+        <p class="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">{t.whyLede}</p>
+      </div>
+      <div class="mt-9">
+        <LandingFigures client:visible={{ rootMargin: "480px" }} labels={t.figures} />
+      </div>
+    </section>
+
     <section aria-labelledby="theme" class={section}>
       <div class="grid items-center gap-8 lg:grid-cols-[1fr_1.25fr] lg:gap-16">
         <div class="max-w-lg">
@@ -115,22 +194,26 @@ const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
               <span class="text-sm font-medium">{t.accent}</span>
               <AccentPicker client:idle size="lg" locale={locale} />
             </div>
-            <div class="flex flex-wrap items-center justify-between gap-2 pt-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border/70 pt-4">
               <span class="text-sm font-medium">{t.theme}</span>
               <ThemeSwitch client:idle locale={locale} />
             </div>
           </div>
-          <a href={withBase("/docs/theming/")} class="mt-8 inline-flex items-center gap-2 text-sm font-medium hover:underline">
-            {t.themeLink} <ArrowRightIcon class="size-4" />
+          <a href={withBase("/docs/theming/")} class="group mt-8 inline-flex items-center gap-2 text-sm font-medium hover:underline">
+            {t.themeLink} <ArrowRightIcon class="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
           </a>
         </div>
-        <div class="relative isolate flex min-h-[24rem] items-center justify-center overflow-hidden rounded-3xl bg-primary/10 py-8 sm:min-h-[28rem]">
-          <svg aria-hidden="true" class="absolute inset-0 -z-10 size-full text-primary" viewBox="0 0 640 448" preserveAspectRatio="xMidYMid slice">
-            {Array.from({ length: 52 }, (_, i) => (
-              <path d={`M-20 ${55+i*8} C150 ${-120+i*12} 385 ${650-i*13} 670 ${370-i*6}`}
-                fill="none" stroke="currentColor" stroke-width="1" stroke-opacity=".28" />
-            ))}
-          </svg>
+        <div class="relative isolate flex min-h-[24rem] items-center justify-center overflow-hidden rounded-3xl border border-border bg-shell py-8 sm:min-h-[28rem]">
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 -z-10"
+            style="background-image: linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px); background-size: 28px 28px; mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 25%, transparent 90%); opacity: 0.7;"
+          />
+          <div
+            aria-hidden="true"
+            class="pointer-events-none absolute inset-0 -z-10"
+            style="background: radial-gradient(ellipse 65% 65% at 50% 50%, color-mix(in oklab, var(--primary) 12%, transparent), transparent 72%);"
+          />
           <div class="rounded-2xl bg-background p-4 shadow-xl ring-1 ring-foreground/10 sm:p-5">
             <Demo client:only="solid-js" id="calendar" options={{ locale, labels: t.calendar }}>
               <div slot="fallback" class="h-72 w-56" aria-hidden="true"></div>
@@ -140,13 +223,113 @@ const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
       </div>
     </section>
 
-    <section aria-labelledby="why" class={section}>
-      <h2 id="why" class={heading}>{t.whyTitle}</h2>
-      <div class="mt-9"><LandingFigures client:visible={{ rootMargin: "480px" }} labels={t.figures} /></div>
+    <section aria-labelledby="pro" class={section}>
+      <div class="flex flex-col items-start justify-between gap-5 sm:flex-row sm:items-end">
+        <div class="max-w-2xl">
+          <div class="mb-3 flex flex-wrap items-center gap-2 text-ui-xs font-medium text-muted-foreground">
+            <Badge variant="outline" size="sm">{t.proBadge}</Badge>
+            <span class="font-mono">{t.proSection.eyebrow}</span>
+          </div>
+          <h2 id="pro" class={heading}>{t.proSection.title}</h2>
+          <p class="mt-3 text-base leading-relaxed text-pretty text-muted-foreground">{t.proSection.lede}</p>
+        </div>
+        <a href={withBase("/docs/pro/")} class="group inline-flex shrink-0 items-center gap-2 text-sm font-medium hover:underline">
+          {t.proSection.explore} <ArrowRightIcon class="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+        </a>
+      </div>
+
+      <div class="mt-9 grid gap-5 lg:grid-cols-2">
+        <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <div class="flex items-start justify-between gap-3 border-b border-border bg-shell/60 px-5 py-4">
+            <div class="min-w-0">
+              <h3 class="text-base font-semibold tracking-tight text-foreground">{t.proSection.core.title}</h3>
+              <p class="mt-1 text-ui text-pretty text-muted-foreground">{t.proSection.core.description}</p>
+            </div>
+            <span class="shrink-0 rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-ui-xs text-muted-foreground tabular-nums">
+              {fmt(t.proSection.blocksCount, coreProBlocks.length)}
+            </span>
+          </div>
+          <ul class="divide-y divide-border">
+            {coreProBlocks.map((block) => (
+              <li>
+                <a
+                  href={block.href}
+                  data-focus="fill"
+                  class="group flex items-start gap-3.5 px-5 py-4 transition-colors hover:bg-fill-hover outline-none"
+                >
+                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors group-hover:border-border-strong group-hover:text-foreground">
+                    <block.icon class="size-4" />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span class="flex flex-wrap items-center gap-2">
+                      <span lang="en" class="text-sm font-medium text-foreground">{block.title}</span>
+                      {!block.hasPage && (
+                        <span class="rounded border border-border bg-shell px-1.5 py-0.5 font-mono text-[11px] leading-none text-muted-foreground">
+                          {t.proSection.previewSoon}
+                        </span>
+                      )}
+                    </span>
+                    <span class="mt-1 block text-ui leading-relaxed text-pretty text-muted-foreground">{block.description}</span>
+                  </span>
+                  <ArrowUpRightIcon class="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="mt-auto border-t border-border bg-shell/40 px-5 py-3 font-mono text-ui-xs text-muted-foreground">
+            {t.proSection.core.footer}
+          </div>
+        </div>
+
+        <div class="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
+          <div class="flex items-start justify-between gap-3 border-b border-border bg-shell/60 px-5 py-4">
+            <div class="min-w-0">
+              <h3 class="text-base font-semibold tracking-tight text-foreground">{t.proSection.trading.title}</h3>
+              <p class="mt-1 text-ui text-pretty text-muted-foreground">{t.proSection.trading.description}</p>
+            </div>
+            <span class="shrink-0 rounded-full border border-border bg-background px-2.5 py-0.5 font-mono text-ui-xs text-muted-foreground tabular-nums">
+              {fmt(t.proSection.blocksCount, tradingProBlocks.length)}
+            </span>
+          </div>
+          <ul class="divide-y divide-border">
+            {tradingProBlocks.map((block) => (
+              <li>
+                <a
+                  href={block.href}
+                  data-focus="fill"
+                  class="group flex items-start gap-3.5 px-5 py-4 transition-colors hover:bg-fill-hover outline-none"
+                >
+                  <span class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors group-hover:border-border-strong group-hover:text-foreground">
+                    <block.icon class="size-4" />
+                  </span>
+                  <span class="min-w-0 flex-1">
+                    <span lang="en" class="block text-sm font-medium text-foreground">{block.title}</span>
+                    <span class="mt-1 block text-ui leading-relaxed text-pretty text-muted-foreground">{block.description}</span>
+                  </span>
+                  <ArrowUpRightIcon class="mt-1 size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground motion-reduce:transition-none" />
+                </a>
+              </li>
+            ))}
+          </ul>
+          <div class="mt-auto border-t border-border bg-shell/40 px-5 py-3 font-mono text-ui-xs text-muted-foreground">
+            {t.proSection.trading.footer}
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-shell/60 px-5 py-3.5 text-ui text-muted-foreground">
+        <span class="flex items-center gap-2.5">
+          <CodeIcon class="size-4 shrink-0 text-foreground" />
+          <span>{t.proSection.ownership}</span>
+        </span>
+        <a href={withBase("/docs/pro/")} class="font-medium text-foreground hover:underline">
+          {t.getPro}
+        </a>
+      </div>
     </section>
 
     <section aria-labelledby="start" class={section + " mb-20 lg:mb-28"}>
-      <div class="grid items-center gap-8 pt-14 lg:grid-cols-2 lg:gap-16">
+      <div class="grid items-center gap-8 border-t border-border pt-14 lg:grid-cols-2 lg:gap-16">
         <div>
           <AshlarMark size={38} class="mb-5 text-foreground" />
           <h2 id="start" class={heading}>{t.startTitle}</h2>
@@ -154,7 +337,7 @@ const stack = ["SolidJS 2", "Tailwind CSS 4", "Kobalte", "shadcn CLI"];
         </div>
         <div class="flex min-w-0 flex-col items-start gap-5">
           <div class="w-full">
-            <PmCommand client:visible command="pnpm dlx shadcn@latest add https://ashlarui.com/r/theme.json" />
+            <PmCommand client:visible command={installCommand} />
           </div>
           <a href={withBase("/docs/installation/")} class={buttonVariants({ size: "lg" })}>
             {t.startLink} <ArrowRightIcon data-icon="inline-end" />
