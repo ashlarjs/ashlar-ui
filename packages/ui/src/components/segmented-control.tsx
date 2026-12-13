@@ -73,13 +73,13 @@ const item = cva(
 
 const THUMB = {
   neutral:
-    "bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-card dark:shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]",
+    "bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-foreground dark:shadow-[0_1px_4px_rgba(0,0,0,0.4)]",
   success: "bg-success-subtle",
   destructive: "bg-destructive-subtle",
 } as const;
 
 const ACTIVE_TEXT = {
-  neutral: "text-foreground",
+  neutral: "text-foreground dark:text-background",
   success: "text-success-text",
   destructive: "text-destructive-text",
 } as const;

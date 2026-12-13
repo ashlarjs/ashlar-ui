@@ -52,8 +52,8 @@ export const tabsTabVariants = cva(
   {
     variants: {
       variant: {
-        default: "",
-        pill: "rounded-full",
+        default: "dark:data-selected:text-background",
+        pill: "rounded-full dark:data-selected:text-background",
         underline: "rounded-md focus-key:focus-border",
         ghost: "rounded-inner focus-key:focus-border",
       },
@@ -96,9 +96,9 @@ const TabsListContext = createContext<{ readonly size: TabsSize; readonly varian
 const INDICATOR: Record<TabsVariant, string> = {
   ghost: "rounded-lg bg-secondary",
   default:
-    "rounded-lg bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-card dark:shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]",
+    "rounded-lg bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-foreground dark:shadow-[0_1px_4px_rgba(0,0,0,0.4)]",
   pill:
-    "rounded-full bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-card dark:shadow-[0_1px_3px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)]",
+    "rounded-full bg-background shadow-[0_1px_3px_rgba(0,0,0,0.08),0_1px_1px_rgba(0,0,0,0.04)] dark:bg-foreground dark:shadow-[0_1px_4px_rgba(0,0,0,0.4)]",
   underline: "rounded-full bg-foreground",
 };
 
