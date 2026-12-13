@@ -119,13 +119,22 @@ export default function ComponentStudio(props: StudioProps) {
             </div>
           </div>
           <TabsPanel value="preview" class="min-w-0 rounded-2xl">
-            <div class={cn("studio-stage flex justify-center overflow-auto rounded-2xl p-3", props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72")}>
+            <div class={cn("studio-stage flex justify-center overflow-auto rounded-2xl p-3 sm:p-4", props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72")}>
               <div
-                class="flex w-full items-center justify-center rounded-xl data-[framed]:bg-background"
+                class="flex w-full flex-col overflow-hidden rounded-2xl transition-[max-width] duration-300 ease-ash data-[framed]:bg-background data-[framed]:shadow-lg"
                 data-framed={viewport() === "fit" ? undefined : ""}
                 style={{ "max-width": VIEWPORTS[viewport()] }}
               >
-                <div class="flex w-full min-w-0 items-center justify-center px-2 py-10 @lg:px-5 @2xl:px-8">
+                <Show when={viewport() !== "fit"}>
+                  <div class="flex items-center justify-between bg-secondary/45 px-3.5 py-1.5 font-mono text-ui-2xs text-muted-foreground select-none">
+                    <span class="flex items-center gap-1.5">
+                      <span aria-hidden="true" class="size-1.5 rounded-full bg-foreground/25" />
+                      <span class="capitalize">{viewport()}</span>
+                    </span>
+                    <span class="tabular-nums">{VIEWPORTS[viewport()]}</span>
+                  </div>
+                </Show>
+                <div class="flex flex-1 w-full min-w-0 items-center justify-center px-3 py-10 @lg:px-5 @2xl:px-8">
                   <Demo id={entry().key} pro={props.pro} options={tooltip() ? { side: side(), delay: delay(), preview: true } : undefined} />
                 </div>
               </div>

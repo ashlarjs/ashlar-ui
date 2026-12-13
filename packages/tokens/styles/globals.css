@@ -1023,7 +1023,7 @@ html[data-accent="violet"].dark {
   background-color: color-mix(in oklab, var(--secondary) 65%, transparent);
   color: var(--foreground);
   &:where(.dark, .dark *) {
-    background-color: color-mix(in oklab, var(--background) 60%, transparent);
+    background-color: color-mix(in oklab, var(--card) 55%, var(--background));
   }
 }
 

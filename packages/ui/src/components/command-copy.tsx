@@ -17,7 +17,7 @@ export const commandCopyVariants = cva("flex h-10 w-full min-w-0 items-center ga
   variants: {
     variant: {
       // The button sits 6px from the bar's edge, so its corners follow the bar's.
-      default: "frame-xl frame-inset-1.5 bg-code shadow-raised",
+      default: "frame-xl frame-inset-1.5 bg-secondary/75 dark:bg-card",
       floating: "frame-xl frame-inset-1.5 bg-card/80 shadow-xl backdrop-blur-xl",
       /** Inside your own frame: the row is just the command line. */
       plain: "bg-transparent",
@@ -146,7 +146,7 @@ export function CommandGroup(props: CommandGroupProps) {
         data-slot="command-group"
         data-storage-key={props.storageKey}
         data-hydrated={hydrated() ? "" : undefined}
-        class={cn("frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-card-foreground shadow-border", props.class)}
+        class={cn("frame-xl frame-p-1.5 overflow-hidden surface-tray text-ui", props.class)}
         {...rest}
       >
         <Tabs value={current()} onChange={select} class="flex flex-col gap-1.5">
@@ -170,7 +170,7 @@ export function CommandGroup(props: CommandGroupProps) {
             {(item) => (
               // Every panel is in the page, so the head script can show the remembered one before hydration.
               <TabsPanel forceMount value={item.value} data-value={item.value} class="hidden outline-none focus-key:focus-border data-selected:block">
-                <div class="flex min-h-11 items-center rounded-inner bg-card px-3.5 py-2 shadow-raised">
+                <div class="flex min-h-11 items-center surface-panel px-3.5 py-2">
                   <Command command={item.command} prompt={props.prompt} />
                 </div>
               </TabsPanel>
@@ -199,12 +199,12 @@ export function PromptCopy(props: PromptCopyProps) {
   return (
     <div
       data-slot="prompt-copy"
-      class={cn("flex flex-col gap-1.5 frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-card-foreground shadow-border", props.class)}
+      class={cn("flex flex-col gap-1.5 frame-xl frame-p-1.5 overflow-hidden surface-tray text-ui", props.class)}
       {...rest}
     >
       <div data-slot="prompt-copy-header" class="flex h-7 items-center justify-between gap-2">
         <Show when={props.title} fallback={<span />}>
-          <div data-slot="prompt-copy-title" class="inline-flex h-7 min-w-0 items-center rounded-inner bg-card px-3 text-ui-sm font-medium text-foreground shadow-raised">
+          <div data-slot="prompt-copy-title" class="inline-flex h-7 min-w-0 items-center surface-panel px-3 text-ui-sm font-medium text-foreground">
             <span class="truncate">{props.title}</span>
           </div>
         </Show>
@@ -212,7 +212,7 @@ export function PromptCopy(props: PromptCopyProps) {
       </div>
       <div
         data-slot="prompt-copy-text"
-        class="rounded-inner bg-card px-3.5 py-2.5 text-start leading-relaxed text-pretty break-words whitespace-pre-wrap shadow-raised"
+        class="surface-panel px-3.5 py-2.5 text-start leading-relaxed text-pretty break-words whitespace-pre-wrap"
       >
         {props.text}
       </div>
