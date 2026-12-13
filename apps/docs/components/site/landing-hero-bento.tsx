@@ -140,7 +140,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
         {/* Right rail: two tactile play-in-place borderless Bento modules (4 cols) */}
         <div class="grid gap-3.5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
           {/* Cell 01: Live Token & Accent Studio */}
-          <div data-demo class="flex flex-col justify-between rounded-2xl bg-card/85 p-5">
+          <div data-demo class="flex flex-col justify-between rounded-2xl bg-shell p-5 dark:bg-card/85">
             <div class="flex items-center justify-between font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
               <span>01 / {t.accent}</span>
               <ThemeSwitch locale={props.locale} />
@@ -159,7 +159,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
           </div>
 
           {/* Cell 02: Live Agent & Motion Telemetry */}
-          <div data-demo class="flex flex-col justify-between rounded-2xl bg-card/85 p-5">
+          <div data-demo class="flex flex-col justify-between rounded-2xl bg-shell p-5 dark:bg-card/85">
             <div class="flex items-center justify-between font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
               <span>02 / AGENT STATE</span>
               <span class="tabular-nums text-foreground/80">60fps</span>

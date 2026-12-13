@@ -24,7 +24,7 @@ export const cardVariants = cva(
         muted: "bg-secondary/75",
         outline: "bg-background border border-border",
         ghost: "bg-transparent",
-        inset: "frame-2xl frame-inset-1 gap-0 rounded-2xl bg-secondary/65 p-1",
+        inset: "frame-2xl frame-inset-1 gap-0 rounded-2xl bg-secondary/65 p-1 dark:bg-background/60",
       },
       size: {
         sm: "[--card-spacing:--spacing(3.5)]",

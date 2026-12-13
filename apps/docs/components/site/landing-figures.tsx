@@ -37,7 +37,7 @@ const ROWS = ["Overview", "Reports", "Playbooks", "Members", "Billing", "Setting
 
 function Frame(props: { n: number; label: string; text: FigureText; children: any }) {
   return (
-    <figure data-demo class="flex flex-col overflow-hidden rounded-2xl bg-card/85">
+    <figure data-demo class="flex flex-col overflow-hidden rounded-2xl bg-shell dark:bg-card/85">
       <div class="flex items-center justify-between px-4 py-2.5 font-mono text-ui-xs tracking-wide text-muted-foreground uppercase">
         <span>
           {props.label} {String(props.n).padStart(2, "0")}

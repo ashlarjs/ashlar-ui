@@ -37,7 +37,7 @@
 /* The docs canvas is slightly warm. Preserve a visible step for borderless previews. */
 :root.dark {
   --background: #0e0e0d;
-  --shell: color-mix(in srgb, var(--background) 96%, var(--foreground));
+  --shell: #131312;
 }
 
 /* Highlighted code: Shiki emits both themes as CSS variables; pick one per mode. */

@@ -347,7 +347,7 @@
 .dark {
   /* Surfaces: pure white light canvas and deep achromatic dark canvas, elevated container (card) and modal (popover), opaque. */
   --background: oklch(14.5% 0 0);
-  --card: oklch(20.5% 0 0);
+  --card: oklch(22.5% 0 0);
   /* Floating surfaces (menus, popovers, dialogs, drawers, the command palette): #121212, a step above
      the page and below cards, so overlays read as one dark layer held apart by their hairline edge. */
   --popover: oklch(18.22% 0 0);
