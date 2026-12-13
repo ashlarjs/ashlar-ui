@@ -90,18 +90,18 @@ export default function IndexedNavigation(props: {
             if (link.href === props.overview) return <span class="ms-auto font-[Inter_Variable,Inter,sans-serif] text-[12px] font-[480] tracking-normal tabular-nums">{props.count}</span>;
             if (link.isPro) return (
               <span
-                class="ms-auto inline-flex h-4 shrink-0 items-center gap-1 rounded-control-sm px-1.5 text-[10px] leading-none font-semibold tracking-[0.03em] [--pro-a:#b45309] [--pro-b:#d97706] [--pro-c:#92400e] dark:[--pro-a:#fde68a] dark:[--pro-b:#f59e0b] dark:[--pro-c:#fbbf24]"
+                class="ms-auto inline-flex h-4 shrink-0 items-center gap-1 rounded-control-sm px-1.5 text-[10px] leading-none font-semibold tracking-[0.04em] [--pro-a:#0f172a] [--pro-b:#475569] [--pro-c:#1e293b] [--pro-bg:rgba(15,23,42,0.05)] [--pro-ring:rgba(15,23,42,0.22)] dark:[--pro-a:#ffffff] dark:[--pro-b:#cbd5e1] dark:[--pro-c:#94a3b8] dark:[--pro-bg:rgba(255,255,255,0.07)] dark:[--pro-ring:rgba(255,255,255,0.22)]"
                 style={{
-                  background: "color-mix(in oklab, var(--pro-b) 9%, transparent)",
-                  "box-shadow": "inset 0 0 0 1px color-mix(in oklab, var(--pro-b) 34%, transparent)",
+                  background: "linear-gradient(135deg, var(--pro-bg), transparent)",
+                  "box-shadow": "inset 0 0 0 1px var(--pro-ring)",
                 }}
               >
-                <svg aria-hidden="true" viewBox="0 0 10 10" class="size-2 shrink-0" style={{ fill: "var(--pro-b)" }}>
+                <svg aria-hidden="true" viewBox="0 0 10 10" class="size-2 shrink-0" style={{ fill: "var(--pro-a)" }}>
                   <path d="M5 0.5 L6.2 3.8 L9.5 5 L6.2 6.2 L5 9.5 L3.8 6.2 L0.5 5 L3.8 3.8 Z" />
                 </svg>
                 <span
                   style={{
-                    "background-image": "linear-gradient(100deg, var(--pro-a), var(--pro-b) 55%, var(--pro-c))",
+                    "background-image": "linear-gradient(110deg, var(--pro-a), var(--pro-b) 55%, var(--pro-c))",
                     "-webkit-background-clip": "text",
                     "background-clip": "text",
                     color: "transparent",
