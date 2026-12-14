@@ -852,6 +852,26 @@
    }
   },
   {
+   "name": "fluted-glass",
+   "type": "registry:ui",
+   "title": "Fluted Glass",
+   "description": "A drifting four-colour mesh behind reeded glass flutes, with chromatic refraction, specular ridges and pointer ripples.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/fluted-glass.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
    "name": "spotlight",
    "type": "registry:ui",
    "title": "Spotlight",

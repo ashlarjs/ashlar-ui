@@ -1,5 +1,5 @@
 /**
- * Shader field: the WebGL 1 plumbing shared by the full-bleed shader backgrounds (Halo, Dusk).
+ * Shader field: the WebGL 1 plumbing shared by the full-bleed shader backgrounds (Halo, Dusk, FlutedGlass).
  *
  * One full-screen triangle and one fragment shader. It renders at most ~1.2 megapixels at 30fps,
  * only while the element is near the viewport and the tab is visible, holds one still frame under
