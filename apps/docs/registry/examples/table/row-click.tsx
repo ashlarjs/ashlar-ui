@@ -40,10 +40,11 @@ export default function TableRowClick() {
         height={260}
         defaultSort={{ key: "name", direction: "asc" }}
         onRowClick={({ row }) => setOpen(row)}
+        rowLabel={({ row }) => row.name}
         rowClass={({ row }) => (row.suspended ? "text-muted-foreground" : undefined)}
       />
       <p class="px-1 text-ui-xs text-muted-foreground">
-        <Show when={open()} fallback="Click a row to open the member.">
+        <Show when={open()} fallback="Click a row, or focus it and press Enter, to open the member.">
           {(member) => (
             <>
               Opened <span class="font-medium text-foreground">{member().name}</span>

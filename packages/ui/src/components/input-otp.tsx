@@ -38,7 +38,7 @@ export type InputOTPProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange">
 export function InputOTP(props: InputOTPProps) {
   const field = useField();
   const size = useControlSize(() => props.size);
-  const rest = omit(props, "class", "size", "children", "pattern", "invalid", "autofocus", "maxLength", "value", "defaultValue", "onChange", "onComplete", "name", "disabled", "required");
+  const rest = omit(props, "class", "size", "children", "pattern", "invalid", "autofocus", "maxLength", "value", "defaultValue", "onChange", "onComplete", "name", "disabled", "required", "aria-label", "aria-labelledby", "aria-describedby");
   const invalid = () => props.invalid || field?.invalid();
   return (
     <ControlSizeContext value={size()}>
@@ -60,7 +60,9 @@ export function InputOTP(props: InputOTPProps) {
         {props.children}
         <OTPField.Input
           id={field?.controlId}
-          aria-labelledby={field?.labelId}
+          aria-label={props["aria-label"]}
+          aria-labelledby={props["aria-labelledby"] ?? field?.labelId}
+          aria-describedby={props["aria-describedby"]}
           autofocus={props.autofocus}
           pattern={props.pattern ?? "^\\d+$"}
           class="disabled:cursor-not-allowed"
@@ -75,9 +77,9 @@ export function InputOTPGroup(props: JSX.HTMLAttributes<HTMLDivElement>) {
   return <div data-slot="input-otp-group" class={cn("flex items-center gap-1.5", props.class)} {...rest} />;
 }
 
-// Square slots on the control height scale (xs 24 … lg 36), same well and focus ring as Input.
+// Square slots on the control height scale (xs 24 … lg 36), same well and keyboard focus border as Input.
 const slotVariants = cva(
-  "relative flex items-center justify-center bg-background font-medium tabular-nums shadow-well transition-[box-shadow,background-color] duration-instant dark:bg-input/32 data-active:ring-2 data-active:ring-ring data-filled:bg-card group-data-invalid/otp:ring-2 group-data-invalid/otp:ring-destructive/30",
+  "relative flex items-center justify-center bg-background font-medium tabular-nums shadow-well transition-[box-shadow,background-color] duration-instant dark:bg-input/32 group-has-[input:focus-visible:not([data-pointer-focus])]/otp:data-active:focus-border data-filled:bg-card group-data-invalid/otp:shadow-[inset_0_0_0_1px_var(--destructive)]",
   {
     variants: {
       size: {

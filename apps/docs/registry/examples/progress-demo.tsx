@@ -8,10 +8,8 @@ export default function ProgressDemo() {
   return (
     <div class="flex w-full max-w-sm flex-col gap-6">
       <Progress value={value()}>
-        <div class="flex justify-between">
-          <ProgressLabel>Uploading</ProgressLabel>
-          <ProgressValue />
-        </div>
+        <ProgressLabel>Uploading</ProgressLabel>
+        <ProgressValue />
       </Progress>
       <Progress value={null} aria-label="Preparing" />
       <Progress value={100} tone="success" size="sm" aria-label="Done" />

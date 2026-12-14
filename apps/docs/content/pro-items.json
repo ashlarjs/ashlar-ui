@@ -5,27 +5,97 @@
     "title": "Admin Dashboard",
     "description": "A store back office: KPIs, revenue, top products, orders and customers in an app shell.",
     "meta": {
-      "category": "Templates",
+      "category": "Blocks",
       "pro": true
     }
   },
   {
     "name": "query-builder",
-    "type": "registry:ui",
+    "type": "registry:block",
     "title": "Query Builder",
     "description": "Builds filters from rules and nested all or any groups.",
     "meta": {
-      "category": "Data",
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "data-grid",
+    "type": "registry:block",
+    "title": "Data Grid",
+    "description": "A dense grid with grouping and totals, Query Builder filters, column views, a detail panel, CSV export and saved views.",
+    "meta": {
+      "category": "Blocks",
       "pro": true
     }
   },
   {
     "name": "pnl-calendar",
-    "type": "registry:ui",
+    "type": "registry:block",
     "title": "P&L Calendar",
     "description": "Daily trading results as a month heatmap with week totals, and a year of mini heatmaps.",
     "meta": {
-      "category": "Data",
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "mega-menu",
+    "type": "registry:block",
+    "title": "Mega Menu",
+    "description": "A header panel for a catalogue: categories with counts, live preview cards and a footer link.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "trade-entry",
+    "type": "registry:block",
+    "title": "Trade Entry",
+    "description": "A drawer form to log or edit a trade, with the P&L, R multiple, risk and hold time worked out as you type.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "performance-analytics",
+    "type": "registry:block",
+    "title": "Performance Analytics",
+    "description": "Trading performance from closed trades: equity with an underwater drawdown, results by setup, symbol, tag, weekday, hour or side, and the R-multiple distribution.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "trade-import",
+    "type": "registry:block",
+    "title": "Trade Import",
+    "description": "Import closed trades from a broker's CSV in three steps: choose the file, match its columns, and check a preview with bad rows and duplicates marked.",
+    "meta": {
+      "category": "Blocks",
+      "pro": true
+    }
+  },
+  {
+    "name": "sidebar-index",
+    "type": "registry:ui",
+    "title": "Sidebar Index",
+    "description": "A searchable navigation tree with a floating section index for long sidebars.",
+    "meta": {
+      "category": "Navigation",
+      "pro": true
+    }
+  },
+  {
+    "name": "glance",
+    "type": "registry:ui",
+    "title": "Glance",
+    "description": "A Zen Browser-inspired quick-peek window that opens links or live views over the current page with a floating action rail.",
+    "meta": {
+      "category": "Overlays",
       "pro": true
     }
   }

@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { XIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
+import { PopupGlide } from "../lib/glide";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
@@ -96,6 +97,7 @@ export function PopoverContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivEle
         )}
         {...rest}
       >
+        <PopupGlide />
         {props.children}
       </KPopover.Content>
     </KPopover.Portal>
@@ -133,7 +135,7 @@ export function PopoverCloseButton(props: KobalteAttrs<JSX.ButtonHTMLAttributes<
       data-slot="popover-close-button"
       aria-label={(props["aria-label"] as string | undefined) ?? "Close"}
       class={cn(
-        "absolute end-2 top-2 inline-flex size-6 cursor-pointer items-center justify-center rounded-inner-or-xs text-muted-foreground transition-colors duration-instant outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "absolute end-2 top-2 inline-flex size-6 cursor-pointer items-center justify-center rounded-inner-or-xs text-muted-foreground transition-colors duration-instant outline-none hover:bg-secondary hover:text-foreground focus-key:focus-border",
         props.class,
       )}
       {...rest}

@@ -57,7 +57,7 @@ export function TipsPanel(props: TipsPanelProps) {
     <section
       data-slot="tips-panel"
       aria-label={title()}
-      class={cn("@container flex w-full max-w-200 flex-col frame-2xl frame-p-1.5 bg-muted text-foreground shadow-border dark:bg-surface-sunken", props.class)}
+      class={cn("@container flex w-full max-w-200 flex-col frame-2xl frame-p-1.5 surface-tray", props.class)}
       {...rest}
     >
       <header class="flex items-center justify-between gap-3 px-3.5 pt-2 pb-2.5">
@@ -68,7 +68,7 @@ export function TipsPanel(props: TipsPanelProps) {
           {count.format(doneCount())}/{count.format(props.tips.length)} done
         </span>
       </header>
-      <div class="max-h-105 overflow-y-auto rounded-inner bg-card shadow-raised">
+      <div class="max-h-105 overflow-y-auto surface-panel">
         <ul class="m-0 grid list-none grid-cols-1 gap-px bg-border/60 p-0 @sm:grid-cols-2 @xl:grid-cols-3">
           <For each={keyed()}>
             {({ tip, key }, i) => {

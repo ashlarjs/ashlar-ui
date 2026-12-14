@@ -1,33 +1,54 @@
-import { createMemo, Show } from "solid-js";
-import { hasDemo, loadDemo, loadedDemo, preloadPageDemos } from "./demos";
+import { Dynamic } from "@solidjs/web";
+import { lazy, Loading, Show, type Component } from "solid-js";
 
-// Islands hydrate synchronously against the server's HTML, so this page's demos load before any island
-// that renders a Demo runs. Later keys load on demand.
-if (!import.meta.env.SSR) await preloadPageDemos();
+// oxlint-disable-next-line typescript/no-explicit-any -- demos take their own props
+type DemoComponent = Component<any>;
+/** Loads one demo module; each is its own chunk. */
+export type DemoLoader = () => Promise<{ default: DemoComponent }>;
+
+const components = new Map<string, DemoComponent>();
 
 /**
- * Renders one demo by key ("button" or "button/sizes"); remounts when the key's component changes.
- * A Pro item's demo exists only when the private Pro checkout was there at build time; without it,
- * `pro` shows a short placeholder instead of the "No demo" note.
+ * Renders one demo ("button" or "button/sizes") from its loader; remounts when the key changes.
+ * Pages pass their own loaders (generated component pages), so a page ships only its demos;
+ * pages that pick from all of them use demoLoader() from ./demos.
  */
-export function Demo(props: { id: string; pro?: boolean }) {
-  const component = createMemo(() => {
-    const c = loadedDemo(props.id);
-    if (!c && hasDemo(props.id)) void loadDemo(props.id);
+export function Demo(props: {
+  id: string;
+  load: DemoLoader | undefined;
+  options?: object;
+  framed?: boolean;
+  dir?: "rtl";
+}) {
+  const component = () => {
+    const load = props.load;
+    if (!load) return undefined;
+    let c = components.get(props.id);
+    if (!c) components.set(props.id, (c = lazy(load)));
     return c;
-  });
-  const fallback = () =>
-    hasDemo(props.id) ? null : props.pro ? (
-      <div class="flex max-w-xs flex-col items-center gap-1.5 text-center">
-        <span class="rounded-full px-2 py-0.5 text-ui-sm font-medium shadow-[inset_0_0_0_1px_var(--border-strong)]">Pro</span>
-        <p class="text-ui-sm text-muted-foreground">This Pro demo isn't part of this build. It runs on the hosted docs.</p>
-      </div>
-    ) : (
-      <p class="text-ui-sm text-muted-foreground">No demo for {props.id}</p>
-    );
+  };
   return (
-    <Show when={component()} keyed fallback={fallback()}>
-      {(C) => <C />}
-    </Show>
+    // data-demo: the component keeps its own focus ring here.
+    <div
+      data-demo
+      dir={props.dir}
+      class={
+        props.framed
+          ? "flex min-h-40 items-center justify-center overflow-auto rounded-xl bg-shell p-5 sm:p-8"
+          : "contents"
+      }
+    >
+      <Show
+        when={component()}
+        keyed
+        fallback={<p class="text-ui-sm text-muted-foreground">No demo for {props.id}</p>}
+      >
+        {(C) => (
+          <Loading>
+            <Dynamic component={C} {...props.options} />
+          </Loading>
+        )}
+      </Show>
+    </div>
   );
 }

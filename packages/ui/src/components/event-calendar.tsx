@@ -509,7 +509,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
         style={eventColorStyle(p.event.color)}
         class={cn(
           "flex h-5 w-full min-w-0 shrink-0 cursor-pointer items-center gap-1.5 rounded-md px-1.5 text-start text-ui-xs text-foreground outline-none select-none",
-          "shadow-[inset_2px_0_0_var(--event)] focus-visible:ring-2 focus-visible:ring-ring data-dragging:opacity-70 data-dragging:shadow-surface rtl:shadow-[inset_-2px_0_0_var(--event)]",
+          "shadow-[inset_2px_0_0_var(--event)] focus-key:focus-border data-dragging:opacity-70 data-dragging:shadow-surface rtl:shadow-[inset_-2px_0_0_var(--event)]",
           editable() && "touch-pan-y",
         )}
         onPointerDown={(e) => dragDays(p.event, e, dayKey(p.day))}
@@ -568,7 +568,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                           type="button"
                           aria-label={`Open ${dayLabel(day)}`}
                           data-today={today() ? "" : undefined}
-                          class="mb-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center self-start rounded-full text-ui-xs font-medium tabular-nums outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring data-today:bg-foreground data-today:text-background in-data-outside:text-muted-foreground"
+                          class="mb-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center self-start rounded-full text-ui-xs font-medium tabular-nums outline-none hover:bg-muted focus-key:bg-focus-highlight data-today:bg-foreground data-today:text-background in-data-outside:text-muted-foreground"
                           onClick={() => openDay(day)}
                         >
                           {day.getDate()}
@@ -577,7 +577,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                         <Show when={list().length > max()}>
                           <button
                             type="button"
-                            class="h-5 shrink-0 cursor-pointer self-start rounded-md px-1.5 text-ui-xs font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                            class="h-5 shrink-0 cursor-pointer self-start rounded-md px-1.5 text-ui-xs font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-key:focus-border"
                             onClick={() => openDay(day)}
                           >
                             +{list().length - max() + 1} more
@@ -640,7 +640,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                   aria-label={`Open ${dayLabel(d)}`}
                   disabled={view() === "day"}
                   data-today={today() ? "" : undefined}
-                  class="group/day flex min-w-0 flex-1 cursor-pointer items-baseline justify-center gap-1.5 py-1.5 text-ui-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:cursor-default"
+                  class="group/day flex min-w-0 flex-1 cursor-pointer items-baseline justify-center gap-1.5 py-1.5 text-ui-sm text-muted-foreground outline-none hover:text-foreground focus-key:focus-border disabled:cursor-default"
                   onClick={() => openDay(d)}
                 >
                   <span>{fmt({ weekday: "short" }).format(d)}</span>
@@ -717,7 +717,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                           class={cn(
                             "group/event absolute flex cursor-pointer flex-col overflow-hidden rounded-lg px-1.5 py-1 text-start text-ui-xs leading-tight text-foreground outline-none select-none",
                             "shadow-[inset_2px_0_0_var(--event),0_0_0_1px_var(--background)] rtl:shadow-[inset_-2px_0_0_var(--event),0_0_0_1px_var(--background)]",
-                            "focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring data-dragging:z-20 data-dragging:opacity-90 data-dragging:shadow-surface",
+                            "focus-visible:z-10 focus-key:focus-border data-dragging:z-20 data-dragging:opacity-90 data-dragging:shadow-surface",
                             editable() && "touch-pan-y",
                             p.startsBefore && "rounded-t-none",
                             p.endsAfter && "rounded-b-none",
@@ -799,7 +799,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                     type="button"
                     aria-label={`Open ${dayLabel(d)}`}
                     data-today={mounted() && sameDay(d, now()) ? "" : undefined}
-                    class="group/day flex w-24 shrink-0 cursor-pointer items-baseline gap-1.5 whitespace-nowrap self-start rounded-md text-start outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    class="group/day flex w-24 shrink-0 cursor-pointer items-baseline gap-1.5 whitespace-nowrap self-start rounded-md text-start outline-none focus-key:focus-border"
                     onClick={() => openDay(d)}
                   >
                     <span class="inline-flex size-7 items-center justify-center rounded-full text-ui-lg font-medium tabular-nums group-data-today/day:bg-foreground group-data-today/day:text-background">
@@ -816,7 +816,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                             data-event-id={event.id}
                             data-slot="event-calendar-event"
                             style={{ "--event": tintStyle(event.color)["--event" as keyof JSX.CSSProperties] } as JSX.CSSProperties}
-                            class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-start text-ui outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring"
+                            class="flex w-full min-w-0 cursor-pointer items-center gap-3 rounded-lg px-2 py-1.5 text-start text-ui outline-none hover:bg-muted focus-key:bg-focus-highlight"
                             onClick={(e) => click(event, e)}
                           >
                             <span class="w-28 shrink-0 text-ui-sm text-muted-foreground tabular-nums">{range(event)}</span>

@@ -1,9 +1,9 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, For, Show, untrack } from "solid-js";
+import { createEffect, createMemo, For, onCleanup, Show, untrack } from "solid-js";
 import { animate } from "motion";
 import type { ScaleBand } from "d3-scale";
 import { cn } from "../../lib/utils";
-import { SPRING_PANEL } from "../../lib/motion";
+import { SPRING_THUMB } from "../../lib/motion";
 import { chartVars, isFiniteNumber, num, useChart, useChartHover, type ResolvedSeries, type Row } from "./chart";
 
 export interface TooltipRow {
@@ -52,16 +52,17 @@ export function TooltipContent(props: { title?: string; rows: TooltipRow[]; chil
       </Show>
       <Show when={props.rows.length > 0 || props.children}>
         <div class="flex flex-col gap-1.5 px-3 py-2.5">
-          <For each={props.rows}>
+          {/* Keyed by label: moving to the next point updates the text in place instead of rebuilding rows. */}
+          <For each={props.rows} keyed={(r) => r.label}>
             {(r) => (
               <div class="flex items-center justify-between gap-6">
                 <div class="flex min-w-0 items-center gap-2">
-                  <Show when={r.color}>
-                    <span class="size-2 shrink-0 rounded-full" style={{ "background-color": r.color }} />
+                  <Show when={r().color}>
+                    <span class="size-2 shrink-0 rounded-full" style={{ "background-color": r().color }} />
                   </Show>
-                  <span class="truncate text-ui-sm text-muted-foreground">{r.label}</span>
+                  <span class="truncate text-ui-sm text-muted-foreground">{r().label}</span>
                 </div>
-                <span class="text-right text-ui-sm font-medium text-popover-foreground tabular-nums">{r.value}</span>
+                <span class="text-right text-ui-sm font-medium text-popover-foreground tabular-nums">{r().value}</span>
               </div>
             )}
           </For>
@@ -113,9 +114,18 @@ export function ChartCrosshair(props: { stroke?: string; strokeDasharray?: strin
   );
 }
 
+interface Pose {
+  x: number;
+  ys: Record<string, number>;
+  left: number;
+}
+
 /**
  * Follows the pointer (or arrow keys) across the plot: a crosshair, dots on each line, a date pill
  * and a panel listing every series at that point.
+ *
+ * Every moving part lives in the HTML overlay and moves by `transform` alone, so a hover never
+ * repaints the SVG. One spring drives them all, so the crosshair, dots, pill and panel glide together.
  */
 export function ChartTooltip(props: ChartTooltipProps) {
   const chart = useChart();
@@ -143,36 +153,79 @@ export function ChartTooltip(props: ChartTooltipProps) {
       });
   });
 
-  // HTML layer: the panel and the date pill.
-  let box: HTMLDivElement | undefined;
-  let shown = false;
-  const place = createMemo(() => {
-    const a = active();
-    if (!a) return null;
-    const m = chart.margin();
-    return { x: m.left + a.x, top: m.top };
-  });
+  const step = () => (chart.xKind === "band" ? (chart.xScale() as ScaleBand<string>).step() : chart.bandwidth());
 
-  createEffect(place, (p) => {
-    if (!box) return;
-    if (!p) {
-      shown = false;
-      return;
+  let box: HTMLDivElement | undefined;
+  let crosshair: HTMLDivElement | undefined;
+  let pill: HTMLDivElement | undefined;
+  const dotEls = new Map<string, HTMLDivElement>();
+
+  // Writes a pose straight to the DOM: no reactive work per frame.
+  const apply = (p: Pose) => {
+    const m = chart.margin();
+    const x = m.left + p.x;
+    if (crosshair) {
+      const offset = chart.xKind === "band" ? step() / 2 : 0.5;
+      crosshair.style.transform = `translate3d(${x - offset}px, ${m.top}px, 0)`;
     }
-    const w = box.offsetWidth;
-    const gap = chart.xKind === "band" ? chart.bandwidth() / 2 + 12 : 16;
-    let left = p.x + gap;
-    if (left + w > chart.width()) left = p.x - gap - w;
-    if (left < 0) left = Math.max(0, Math.min(chart.width() - w, p.x - w / 2));
-    const top = p.top;
-    if (!shown || !untrack(chart.animated)) {
-      box.style.transform = `translate(${left}px, ${top}px)`;
-      shown = true;
-      return;
+    for (const [key, el] of dotEls) {
+      const y = p.ys[key];
+      if (y != null) el.style.transform = `translate3d(${x - 5}px, ${m.top + y - 5}px, 0)`;
     }
-    const controls = animate(box, { x: left, y: top }, SPRING_PANEL);
-    return () => controls.stop();
-  });
+    if (pill) pill.style.transform = `translate3d(${x}px, ${m.top + chart.innerHeight() + 20}px, 0) translate(-50%, -50%)`;
+    if (box) box.style.transform = `translate3d(${p.left}px, ${m.top}px, 0)`;
+  };
+
+  let pose: Pose | null = null;
+  let width = 0;
+  let measuredFor = -1;
+
+  createEffect(
+    () => {
+      const a = active();
+      if (!a) return null;
+      const ys: Record<string, number> = {};
+      for (const d of dots()) ys[d.key] = d.y;
+      return { index: a.index, x: a.x, ys, chartWidth: chart.width(), left: chart.margin().left };
+    },
+    (t) => {
+      if (!t) {
+        pose = null;
+        return;
+      }
+      // Measure the panel once per point, never per frame.
+      if (box && (measuredFor !== t.index || !width)) {
+        width = box.offsetWidth;
+        measuredFor = t.index;
+      }
+      const px = t.left + t.x;
+      const gap = chart.xKind === "band" ? chart.bandwidth() / 2 + 12 : 16;
+      let left = px + gap;
+      if (left + width > t.chartWidth) left = px - gap - width;
+      if (left < 0) left = Math.max(0, Math.min(t.chartWidth - width, px - width / 2));
+      const to: Pose = { x: t.x, ys: t.ys, left };
+
+      const from = pose;
+      if (!from || !untrack(chart.animated)) {
+        pose = to;
+        apply(to);
+        return;
+      }
+      const controls = animate(0, 1, {
+        ...SPRING_THUMB,
+        onUpdate: (k) => {
+          const ys: Record<string, number> = {};
+          for (const key in to.ys) {
+            const a = from.ys[key] ?? to.ys[key]!;
+            ys[key] = a + (to.ys[key]! - a) * k;
+          }
+          pose = { x: from.x + (to.x - from.x) * k, ys, left: from.left + (to.left - from.left) * k };
+          apply(pose);
+        },
+      });
+      return () => controls.stop();
+    },
+  );
 
   const title = () => {
     const a = active();
@@ -185,16 +238,41 @@ export function ChartTooltip(props: ChartTooltipProps) {
     return props.rows ? props.rows(a.row, a.index) : defaultTooltipRows(chart.visibleSeries(), a.row, a.index, chart.formatValue);
   };
 
+  const fade = "transition-opacity duration-quick ease-ash motion-reduce:transition-none";
+
   chart.registerSlot("overlay", () => (
     <>
+      <div data-slot="chart-tooltip-marks" aria-hidden="true" class={cn("absolute inset-0", fade, active() ? "opacity-100" : "opacity-0")}>
+        <Show when={props.showCrosshair !== false}>
+          <div
+            ref={crosshair}
+            class={cn("absolute top-0 left-0 will-change-transform", chart.xKind === "band" ? "rounded-[4px] bg-fill-hover" : "")}
+            style={{
+              width: chart.xKind === "band" ? `${step()}px` : "1px",
+              height: `${chart.innerHeight()}px`,
+              "background-color": chart.xKind === "band" ? undefined : chartVars.crosshair,
+            }}
+          />
+        </Show>
+        <For each={dots()} keyed={(d) => d.key}>
+          {(d) => (
+            <div
+              ref={(el) => {
+                dotEls.set(d().key, el);
+                onCleanup(() => dotEls.delete(d().key));
+              }}
+              class="absolute top-0 left-0 size-2.5 rounded-full will-change-transform"
+              style={{ "background-color": d().color, "box-shadow": `inset 0 0 0 2px ${chartVars.surface}` }}
+            />
+          )}
+        </For>
+      </div>
       <Show when={props.showDatePill !== false && chart.xKind === "time" && active()}>
         {(a) => (
           <div
+            ref={pill}
             data-slot="chart-date-pill"
-            class="absolute top-0 left-0 rounded-full bg-popover px-2 py-0.5 text-ui-2xs font-medium whitespace-nowrap text-popover-foreground tabular-nums shadow-surface"
-            style={{
-              transform: `translate(calc(${chart.margin().left + a().x}px - 50%), calc(${chart.margin().top + chart.innerHeight() + 20}px - 50%))`,
-            }}
+            class="absolute top-0 left-0 rounded-full bg-popover px-2 py-0.5 text-ui-2xs font-medium whitespace-nowrap text-popover-foreground tabular-nums shadow-surface will-change-transform"
           >
             {chart.formatXShort(chart.xValue(a().row))}
           </div>
@@ -204,11 +282,7 @@ export function ChartTooltip(props: ChartTooltipProps) {
         ref={box}
         data-slot="chart-tooltip"
         aria-hidden="true"
-        class={cn(
-          "absolute top-0 left-0 z-10 overflow-hidden frame-md bg-popover shadow-surface transition-opacity duration-quick ease-ash motion-reduce:transition-none",
-          active() ? "opacity-100" : "opacity-0",
-          props.class,
-        )}
+        class={cn("absolute top-0 left-0 z-10 overflow-hidden frame-md bg-popover shadow-surface will-change-transform", fade, active() ? "opacity-100" : "opacity-0", props.class)}
       >
         <Show when={active()}>
           {(a) => (props.content ? props.content(a().row, a().index) : <TooltipContent title={title()} rows={rows()} />)}
@@ -217,20 +291,5 @@ export function ChartTooltip(props: ChartTooltipProps) {
     </>
   ));
 
-  return (
-    <g data-slot="chart-tooltip-marks" pointer-events="none">
-      <Show when={props.showCrosshair !== false}>
-        <ChartCrosshair />
-      </Show>
-      <Show when={active()}>
-        {(a) => (
-          <For each={dots()} keyed={(d) => d.key}>
-            {(d) => (
-              <circle cx={a().x} cy={d().y} r={4} fill={d().color} stroke={chartVars.surface} stroke-width={2} />
-            )}
-          </For>
-        )}
-      </Show>
-    </g>
-  );
+  return null;
 }

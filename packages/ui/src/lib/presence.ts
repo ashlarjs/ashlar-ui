@@ -1,4 +1,4 @@
-import { createEffect, createSignal, flush } from "solid-js";
+import { createEffect, createMemo, createSignal, flush, latest } from "solid-js";
 import { reducedMotion } from "./motion";
 
 /*
@@ -32,6 +32,8 @@ export function exitsSettled(): Promise<void> {
       requestAnimationFrame(() => {
         const leaving = document.getAnimations().filter((a) => {
           const t = (a.effect as KeyframeEffect | null)?.target;
+          // CSS transitions are state changes (a trigger's hover fill, a press dip), not exits.
+          if (typeof CSSTransition !== "undefined" && a instanceof CSSTransition) return false;
           return t instanceof Element && t.closest("[data-closed],[data-closing]") !== null && a.playState !== "finished";
         });
         Promise.all(leaving.map((a) => a.finished.catch(() => undefined))).then(() => {
@@ -63,31 +65,42 @@ export type OverlayState = {
   exiting: () => boolean;
 };
 
-/** True from the moment `open` turns false until the exit animations it started have finished. */
+/**
+ * True from the moment `open` turns false until the exit animations it started have finished.
+ *
+ * Derived in the same flush as `open` (a memo, not an effect writing a signal), so the frame that
+ * closes the overlay already keeps it mounted: Kobalte never sees `open` false with the hold off.
+ * Only the end of the exit is written later, when the animations report back.
+ */
 export function createExitHold(open: () => boolean): () => boolean {
-  const [exiting, setExiting] = createSignal(false, { ownedWrite: true });
-  let run = 0;
-
-  createEffect(open, (isOpen, wasOpen) => {
-    if (isOpen) {
-      run++;
-      setExiting(false);
-      return;
-    }
-    if (!wasOpen) return;
-    const id = ++run;
-    setExiting(true);
-    void exitsSettled().then(() => {
-      if (id === run) setExiting(false);
-    });
+  // Each close gets an id; `finished` is the newest close whose exit has played out.
+  const phase = createMemo<{ open: boolean; close: number }>((prev) => {
+    const isOpen = open();
+    const close = prev?.close ?? 0;
+    if (isOpen) return prev?.open ? prev : { open: true, close };
+    if (prev?.open) return { open: false, close: close + 1 };
+    return prev ?? { open: false, close: 0 };
   });
-  return exiting;
+  const [finished, setFinished] = createSignal(0, { ownedWrite: true });
+
+  createEffect(phase, ({ open: isOpen, close }) => {
+    if (isOpen || close === 0) return;
+    void exitsSettled().then(() => setFinished((n) => Math.max(n, close)));
+  });
+
+  return () => {
+    const { open: isOpen, close } = phase();
+    return !isOpen && close > finished();
+  };
 }
 
 /** Open state for an overlay root, with its content held mounted through the exit animation. */
 export function createOverlayState(props: OverlayStateProps): OverlayState {
   const [own, setOwn] = createSignal(props.defaultOpen ?? false, { ownedWrite: true });
-  const open = () => props.open ?? own();
+  // `latest`: when the event that opens or closes the overlay also starts async work (a link
+  // click that loads a lazy route), that work holds every write of the event, this one included.
+  // The overlay answers the click at once instead of waiting for the app's data (SILENT_HOLD).
+  const open = () => props.open ?? latest(own);
   const exiting = createExitHold(open);
 
   return {

@@ -1,5 +1,5 @@
-import { Combobox as KCombobox } from "@kobalte/core/combobox";
-import { Show, createMemo, createSignal, untrack } from "solid-js";
+import { Combobox as KCombobox, useComboboxContext } from "@kobalte/core/combobox";
+import { Show, createMemo, createSignal, flush } from "solid-js";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { ClockIcon, ChevronsUpDownIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
@@ -48,11 +48,15 @@ const toHHMM = (mins: number) => `${String(Math.floor(mins / 60)).padStart(2, "0
 
 /** Reads "9", "930", "0930", "9:30", "9.30 pm", "21h30" and the locale's AM/PM words. */
 export function parseTime(input: string, dayPeriods: { am: string; pm: string } = { am: "am", pm: "pm" }): string | null {
-  const s = input.trim().toLowerCase();
-  if (!s) return null;
-  const pm = s.includes(dayPeriods.pm.toLowerCase()) || /\dp\.?m?\.?$|\sp\.?m?\.?$/.test(s);
-  const am = s.includes(dayPeriods.am.toLowerCase()) || /\da\.?m?\.?$|\sa\.?m?\.?$/.test(s);
-  const digits = s.replace(/[^\d:.h]/g, "");
+  // A day period may precede or follow the time. Reject other text instead of
+  // silently turning any digits it contains into a time.
+  const parts = input.trim().toLowerCase().match(/^(\D*?)(\d[\d:.h]*)(\D*)$/);
+  if (!parts || (parts[1] && parts[3])) return null;
+  const period = (parts[1] || parts[3] || "").trim();
+  const pm = period === dayPeriods.pm.toLowerCase() || /^p\.?m?\.?$/.test(period);
+  const am = period === dayPeriods.am.toLowerCase() || /^a\.?m?\.?$/.test(period);
+  if (period && !pm && !am) return null;
+  const digits = parts[2]!;
   let h: number;
   let m = 0;
   const sep = digits.match(/^(\d{1,2})[:.h](\d{1,2})?$/);
@@ -66,6 +70,7 @@ export function parseTime(input: string, dayPeriods: { am: string; pm: string } 
       m = Number(digits.slice(-2));
     }
   } else return null;
+  if ((am || pm) && (h < 1 || h > 12)) return null;
   if (pm && h < 12) h += 12;
   if (am && h === 12) h = 0;
   if (h > 23 || m > 59) return null;
@@ -77,7 +82,7 @@ export function TimePicker(props: TimePickerProps) {
   const control = useFieldControl();
   const size = useControlSize(() => props.size);
   const locale = useStableLocale(() => props.locale);
-  const [inner, setInner] = createSignal<string | null>(untrack(() => props.value ?? props.defaultValue ?? null));
+  const [inner, setInner] = createSignal<string | null>(() => props.value ?? props.defaultValue ?? null);
   const value = () => (props.value !== undefined ? props.value : inner());
   const set = (v: string | null) => {
     setInner(v);
@@ -102,26 +107,18 @@ export function TimePicker(props: TimePickerProps) {
   };
   const inRange = (hhmm: string) => toMinutes(hhmm) >= lo() && toMinutes(hhmm) <= hi();
 
-  // The listed slots, plus a typed time that falls between them so it can be selected.
-  const options = createMemo(() => {
+  // The listed slots, plus a typed time that falls between them so it can be selected. A plain
+  // function: Kobalte memoizes it, and an own memo would still be settling when Kobalte first reads.
+  const options = () => {
     const step = Math.max(1, props.step ?? 15);
     const out: string[] = [];
     for (let t = lo(); t <= hi(); t += step) out.push(toHHMM(t));
     const v = value();
     if (v && !out.includes(v)) out.push(v), out.sort();
     return out;
-  });
-
-  const [typed, setTyped] = createSignal("");
-  const commitTyped = (input: HTMLInputElement) => {
-    const t = typed();
-    setTyped("");
-    if (!t.trim()) return;
-    const parsed = parseTime(t, dayPeriods());
-    if (parsed && inRange(parsed)) set(parsed);
-    // Show the chosen time again (also puts back text that wasn't a time).
-    input.value = value() ? label(value()!) : "";
   };
+
+  let typed: string | undefined;
   const filter = (option: string, input: string) => {
     const q = input.trim().toLowerCase().replace(/\s+/g, "");
     if (!q) return true;
@@ -132,39 +129,26 @@ export function TimePicker(props: TimePickerProps) {
   const s = () => size();
   const state = createOverlayState({});
 
-  return (
-    <KCombobox<string>
-      open={state.open()}
-      onOpenChange={state.setOpen}
-      forceMount={state.forceMount()}
-      data-slot="time-picker"
-      options={options()}
-      optionValue={(o: string) => o}
-      optionTextValue={(o: string) => label(o)}
-      optionLabel={(o: string) => label(o)}
-      value={value()}
-      onChange={(v: string | null) => {
-        setTyped("");
-        set(v);
-      }}
-      defaultFilter={filter}
-      placeholder={props.placeholder ?? label("09:00")}
-      triggerMode="input"
-      // We read typed times on blur ourselves before the field shows the chosen one again.
-      noResetInputOnBlur
-      gutter={6}
-      sameWidth
-      disabled={props.disabled || field?.disabled()}
-      required={props.required || field?.required()}
-      validationState={props.invalid || field?.invalid() ? "invalid" : undefined}
-      name={props.name}
-      itemComponent={(p) => <ComboboxItem item={p.item}>{label(p.item.rawValue)}</ComboboxItem>}
-      class={cn("min-w-36", props.class)}
-    >
+  function TimeControl() {
+    const combo = useComboboxContext();
+    let navigating = false;
+
+    // Keep the displayed text and the hidden select's filtered options in sync.
+    const finish = (cancel = false) => {
+      if (typed === undefined) return;
+      const parsed = cancel ? null : parseTime(typed, dayPeriods());
+      typed = undefined;
+      if (parsed && inRange(parsed)) set(parsed);
+      const chosen = value();
+      combo.setInputValue(chosen ? label(chosen) : "");
+    };
+
+    return (
       <KCombobox.Control
         onFocusOut={(e: FocusEvent) => {
-          const el = (e.currentTarget as HTMLElement).querySelector("input");
-          if (el && !(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) commitTyped(el);
+          if ((e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) return;
+          combo.close();
+          finish();
         }}
         class={cn(
           comboboxWellClass,
@@ -178,9 +162,25 @@ export function TimePicker(props: TimePickerProps) {
           aria-describedby={control["aria-describedby"]}
           aria-label={props["aria-label"]}
           // Only what the person types: the primitive also rewrites the text when it closes.
-          onInput={(e: InputEvent) => setTyped((e.currentTarget as HTMLInputElement).value)}
+          onInput={(e: InputEvent) => {
+            navigating = false;
+            typed = (e.currentTarget as HTMLInputElement).value;
+          }}
           onKeyDown={(e: KeyboardEvent) => {
-            if ((e.key === "Enter" || e.key === "Tab") && typed()) commitTyped(e.currentTarget as HTMLInputElement);
+            if (e.isComposing || typed === undefined) return;
+            if (e.key === "Escape") {
+              finish(true);
+            } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+              navigating = true;
+            } else if (e.key === "Enter" && !navigating) {
+              // Opening the list can highlight the previous selection even after a paste.
+              e.preventDefault();
+              combo.close();
+              flush();
+              finish();
+            } else if (e.key === "Tab") {
+              finish();
+            }
           }}
           class={cn("h-full min-w-0 flex-1 bg-transparent tabular-nums outline-none placeholder:text-muted-foreground/72", s() === "xs" ? "text-ui-xs" : s() === "lg" ? "text-ui-lg" : "text-ui")}
         />
@@ -188,14 +188,53 @@ export function TimePicker(props: TimePickerProps) {
           <ChevronsUpDownIcon size={s() === "xs" ? 14 : 16} />
         </KCombobox.Trigger>
       </KCombobox.Control>
-      <Show when={props.name}>
-        <KCombobox.HiddenSelect />
-      </Show>
-      <KCombobox.Portal>
-        <KCombobox.Content class={cn(listboxContentClass(s()), "origin-(--kb-combobox-content-transform-origin)")}>
-          <KCombobox.Listbox class="max-h-60 overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" />
-        </KCombobox.Content>
-      </KCombobox.Portal>
-    </KCombobox>
+    );
+  }
+
+  // Kobalte's Combobox reads its options (which carry the value) once, in its body. Mount it once
+  // the value is there, so a pending async value suspends instead; the memo stays true after that.
+  const ready = createMemo(() => (value(), true));
+
+  return (
+    <Show when={ready()}>
+      <KCombobox<string>
+        open={state.open()}
+        onOpenChange={state.setOpen}
+        forceMount={state.forceMount()}
+        data-slot="time-picker"
+        options={options()}
+        optionValue={(o: string) => o}
+        optionTextValue={(o: string) => label(o)}
+        optionLabel={(o: string) => label(o)}
+        value={value()}
+        onChange={(v: string | null) => {
+          typed = undefined;
+          set(v);
+        }}
+        defaultFilter={filter}
+        placeholder={props.placeholder ?? label("09:00")}
+        triggerMode="input"
+        // We read typed times on blur ourselves before the field shows the chosen one again.
+        noResetInputOnBlur
+        gutter={6}
+        sameWidth
+        disabled={props.disabled || field?.disabled()}
+        required={props.required || field?.required()}
+        validationState={props.invalid || field?.invalid() ? "invalid" : undefined}
+        name={props.name}
+        itemComponent={(p) => <ComboboxItem item={p.item}>{label(p.item.rawValue)}</ComboboxItem>}
+        class={cn("min-w-36", props.class)}
+      >
+        <TimeControl />
+        <Show when={props.name}>
+          <KCombobox.HiddenSelect />
+        </Show>
+        <KCombobox.Portal>
+          <KCombobox.Content class={cn(listboxContentClass(s()), "origin-(--kb-combobox-content-transform-origin)")}>
+            <KCombobox.Listbox class="max-h-60 overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" />
+          </KCombobox.Content>
+        </KCombobox.Portal>
+      </KCombobox>
+    </Show>
   );
 }

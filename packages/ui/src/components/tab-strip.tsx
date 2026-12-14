@@ -217,8 +217,8 @@ export function TabStrip(props: TabStripProps) {
               aria-hidden="true"
               data-slot="tab-strip-chip"
               class={cn(
-                "pointer-events-none absolute left-0 -z-10 frame-inner frame-inset-1 opacity-0",
-                variant() === "default" ? "bg-card shadow-raised" : "bg-foreground/6",
+                "pointer-events-none absolute left-0 -z-10 opacity-0",
+                variant() === "default" ? "frame-inner frame-inset-1 bg-card" : "rounded-full bg-foreground",
               )}
             />
             {props.children}
@@ -288,8 +288,10 @@ export function TabStripItem(props: TabStripItemProps) {
         }
       }}
       class={cn(
-        "group/tab relative flex h-7 max-w-44 min-w-0 shrink-0 cursor-default items-center gap-1.5 frame-inner frame-inset-1 px-2 text-ui text-muted-foreground transition-colors duration-instant select-none pointer-coarse:h-8 hover:text-foreground has-focus-visible:ring-2 has-focus-visible:ring-ring data-disabled:pointer-events-none data-disabled:opacity-64 data-selected:text-foreground data-drag-over:ring-1 data-drag-over:ring-border",
-        ctx.variant === "default" ? "hover:not-data-selected:bg-foreground/5" : "hover:not-data-selected:bg-secondary",
+        "group/tab relative flex h-7.5 max-w-44 min-w-0 shrink-0 cursor-default items-center gap-1.5 px-2.5 text-ui text-muted-foreground transition-colors duration-instant select-none pointer-coarse:h-8 hover:text-foreground focus-key-within:focus-border data-disabled:pointer-events-none data-disabled:opacity-64 data-drag-over:ring-1 data-drag-over:ring-border",
+        ctx.variant === "default"
+          ? "frame-inner frame-inset-1 data-selected:text-foreground hover:not-data-selected:bg-foreground/5"
+          : "rounded-full data-selected:text-background hover:not-data-selected:bg-secondary",
         props.class,
       )}
       {...rest}
@@ -313,7 +315,7 @@ export function TabStripItem(props: TabStripItemProps) {
         }}
       >
         <Show when={props.icon}>
-          <span class="flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-3.5">{props.icon}</span>
+          <span class="flex size-4 shrink-0 items-center justify-center opacity-70 group-data-selected/tab:opacity-100 [&_svg]:size-3.5">{props.icon}</span>
         </Show>
         <span
           ref={label}

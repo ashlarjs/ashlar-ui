@@ -22,7 +22,7 @@ export const bannerVariants = cva(
     variants: {
       tone: {
         primary: "bg-primary text-primary-foreground",
-        neutral: "border-b border-shell-border bg-shell text-foreground",
+        neutral: "bg-card text-foreground",
         warning: "bg-warning text-warning-foreground",
       },
     },
@@ -31,13 +31,13 @@ export const bannerVariants = cva(
 );
 
 const dismissVariants = cva(
-  "absolute end-2 top-1/2 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors duration-quick outline-none after:absolute after:-inset-1 focus-visible:ring-2 pointer-coarse:after:-inset-2.5",
+  "absolute end-2 top-1/2 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full transition-colors duration-quick outline-none after:absolute after:-inset-1 pointer-coarse:after:-inset-2.5",
   {
     variants: {
       tone: {
-        primary: "text-primary-foreground/80 hover:bg-primary-foreground/12 hover:text-primary-foreground focus-visible:ring-primary-foreground/70",
-        neutral: "text-muted-foreground hover:bg-secondary hover:text-foreground focus-visible:ring-ring",
-        warning: "text-warning-foreground/80 hover:bg-warning-foreground/12 hover:text-warning-foreground focus-visible:ring-warning-foreground/70",
+        primary: "text-primary-foreground/80 hover:bg-primary-foreground/12 hover:text-primary-foreground focus-key:focus-border-solid",
+        neutral: "text-muted-foreground hover:bg-secondary hover:text-foreground focus-key:focus-border",
+        warning: "text-warning-foreground/80 hover:bg-warning-foreground/12 hover:text-warning-foreground focus-key:focus-border-solid",
       },
     },
     defaultVariants: { tone: "primary" },
@@ -158,7 +158,7 @@ export function Banner(props: BannerProps) {
                 href={props.href}
                 {...props.linkProps}
                 class={cn(
-                  "inline-flex items-center gap-1.5 underline-offset-2 outline-none after:absolute after:inset-0 hover:underline focus-visible:after:ring-2 focus-visible:after:ring-current/60 focus-visible:after:ring-inset",
+                  "inline-flex items-center gap-1.5 underline-offset-2 outline-none after:absolute after:inset-0 hover:underline focus-key:focus-underline",
                   props.linkProps?.class,
                 )}
               >

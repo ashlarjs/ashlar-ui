@@ -1,0 +1,102 @@
+{
+  "$comment": "Solid diagnostics the docs demos raise today. demos.test.tsx fails on any code not listed for a demo; remove entries as they are fixed, never add to hide a new one.",
+  "known": {
+    "app-shell-demo.tsx": [
+      "STRICT_READ_UNTRACKED"
+    ],
+    "app-shell/collapsed.tsx": [
+      "STRICT_READ_UNTRACKED"
+    ],
+    "color-picker/inline.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "command-copy-demo.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "input-otp/controlled.tsx": [
+      "STRICT_READ_UNTRACKED"
+    ],
+    "range-slider-inline-demo.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "range-slider-inline/snap.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "schema-tree/options.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "slider-demo.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "slider/contained.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "slider/range.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "slider/sizes.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "slider/ticks.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "slider/vertical.tsx": [
+      "EFFECT_RELAY_TEAR",
+      "EFFECT_WRITES_OWN_SOURCE",
+      "STRICT_READ_UNTRACKED"
+    ],
+    "tabs-demo.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "tabs/controlled.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "tabs/disabled.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "tabs/full-width.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "tabs/ghost.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "tabs/icon-only.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "tabs/sizes.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "tabs/underline.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "tabs/vertical.tsx": [
+      "EFFECT_RELAY_TEAR"
+    ],
+    "time-picker-demo.tsx": [
+      "STRICT_READ_UNTRACKED"
+    ],
+    "time-picker/hour-cycle.tsx": [
+      "STRICT_READ_UNTRACKED"
+    ],
+    "time-picker/limits.tsx": [
+      "STRICT_READ_UNTRACKED"
+    ]
+  },
+  "skip": {}
+}

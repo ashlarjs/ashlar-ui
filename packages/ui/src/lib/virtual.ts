@@ -1,4 +1,4 @@
-import { createMemo, createSignal, onSettled, untrack } from "solid-js";
+import { createMemo, createSignal, flush, onSettled } from "solid-js";
 import {
   Virtualizer,
   elementScroll,
@@ -9,6 +9,7 @@ import {
 } from "@tanstack/virtual-core";
 
 export type { VirtualItem };
+export { defaultRangeExtractor } from "@tanstack/virtual-core";
 
 export type ElementVirtualizerOptions = Omit<
   VirtualizerOptions<HTMLElement, HTMLElement>,
@@ -41,9 +42,11 @@ export function createVirtualizer(options: () => ElementVirtualizerOptions) {
     },
   });
 
-  const instance = new Virtualizer<HTMLElement, HTMLElement>(resolve(untrack(options)));
+  // Built empty: `options` is only read in the memo below, so a count that waits on async rows
+  // suspends the readers of `items()` instead of throwing in the component body.
+  const instance = new Virtualizer<HTMLElement, HTMLElement>(resolve({ count: 0, estimateSize: () => 0, getScrollElement: () => null }));
 
-  // Hand new options to the instance whenever an option signal changes.
+  // Hand the options to the instance, and again whenever an option signal changes.
   const synced = createMemo(() => {
     instance.setOptions(resolve(options()));
     return {};
@@ -53,7 +56,16 @@ export function createVirtualizer(options: () => ElementVirtualizerOptions) {
     instance._willUpdate();
     const cleanup = instance._didMount();
     bump();
-    return cleanup;
+    // Solid applies updates on a later tick, after the browser has painted the scrolled frame, so
+    // rows past the overscan showed up blank while scrolling fast. Flushing in the scroll event
+    // (after virtual-core's own listener has moved the range) renders them before that paint.
+    const el = instance.scrollElement;
+    const onScroll = () => flush();
+    el?.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      el?.removeEventListener("scroll", onScroll);
+      cleanup();
+    };
   });
 
   const items = createMemo(() => {

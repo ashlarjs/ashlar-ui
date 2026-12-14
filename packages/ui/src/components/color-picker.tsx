@@ -3,10 +3,10 @@ import { ColorSlider as KColorSlider } from "@kobalte/core/color-slider";
 import { parseColor, tryParseColor, type Color } from "@kobalte/core/colors";
 import { Popover as KPopover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createEffect, createSignal, untrack } from "solid-js";
+import { For, Show, createSignal } from "solid-js";
 import { createOverlayState } from "../lib/presence";
 import { cn } from "../lib/utils";
-import { pickerPopoverClass } from "./date-picker";
+import { pickerPopoverClass } from "../lib/picker";
 import { useField, useFieldControl } from "./field";
 
 /*
@@ -45,6 +45,8 @@ export type ColorPickerProps = PanelProps & {
   defaultOpen?: boolean;
   /** Submits the hex through a hidden input. */
   name?: string;
+  /** Shows the presets in a row beside the chip instead of in the panel. */
+  inlinePresets?: boolean;
   class?: string;
 };
 
@@ -73,16 +75,12 @@ const checker =
   "[--checker:color-mix(in_oklab,var(--color-foreground)_12%,transparent)] bg-[conic-gradient(var(--checker)_25%,transparent_0_50%,var(--checker)_0_75%,transparent_0)] bg-size-[8px_8px]";
 
 function useColorState(props: PanelProps) {
-  const [inner, setInner] = createSignal<Color>(untrack(() => parse(props.value ?? props.defaultValue, !!props.alpha) ?? parseColor(FALLBACK).toFormat("hsba")));
-  // Follow a controlled value, keeping the hue when it maps to the same hex (greys have no hue).
-  createEffect(
-    () => props.value,
-    (v) => {
-      if (v === undefined) return;
-      const next = parse(v, !!props.alpha);
-      if (next && toHex(next, !!props.alpha) !== toHex(untrack(inner), !!props.alpha)) setInner(next);
-    },
-  );
+  // Derived from the value (or the default), so a pending async value suspends instead of being
+  // read at mount. A new value that maps to the same hex keeps the hue (greys have no hue).
+  const [inner, setInner] = createSignal<Color>((prev?: Color) => {
+    const next = parse(props.value ?? props.defaultValue, !!props.alpha) ?? prev ?? parseColor(FALLBACK).toFormat("hsba");
+    return prev && toHex(prev, !!props.alpha) === toHex(next, !!props.alpha) ? prev : next;
+  });
   const hex = () => toHex(inner(), !!props.alpha);
   const set = (c: Color) => {
     const next = props.alpha ? c.toFormat("hsba") : c.toFormat("hsba").withChannelValue("alpha", 1);
@@ -93,7 +91,7 @@ function useColorState(props: PanelProps) {
   return { color: inner, hex, set, end };
 }
 
-function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; class?: string; "aria-label"?: string }) {
+function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hidePresets?: boolean; class?: string; "aria-label"?: string }) {
   const s = props.state;
   const [draft, setDraft] = createSignal<string | null>(null);
   const commitDraft = () => {
@@ -107,7 +105,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; cl
     setDraft(null);
   };
   const thumb =
-    "block size-4 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_3px_rgb(0_0_0/0.3)] outline-none has-focus-visible:ring-2 has-focus-visible:ring-ring has-focus-visible:ring-offset-1";
+    "block size-4 rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.25),0_1px_3px_rgb(0_0_0/0.3)] outline-none focus-key-within:border-focus";
   const track = "relative h-3 w-full rounded-full shadow-well";
   return (
     <div role="group" aria-label={props["aria-label"]} data-slot="color-picker-panel" class={cn("flex w-60 flex-col gap-3", props.class)}>
@@ -151,7 +149,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; cl
         <span aria-hidden="true" class={cn("relative size-8 shrink-0 overflow-hidden rounded-lg shadow-well", checker)}>
           <span class="absolute inset-0" style={{ background: s.color().toString("css") }} />
         </span>
-        <div class="flex h-8 min-w-0 flex-1 items-center gap-1 rounded-lg bg-background ps-2.5 pe-2 shadow-well focus-within:ring-2 focus-within:ring-ring dark:bg-input/32">
+        <div class="flex h-8 min-w-0 flex-1 items-center gap-1 rounded-lg bg-background ps-2.5 pe-2 shadow-well focus-key-within:focus-border dark:bg-input/32">
           <span aria-hidden="true" class="text-ui text-muted-foreground">
             #
           </span>
@@ -179,37 +177,58 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; cl
           </Show>
         </div>
       </div>
-      <Show when={props.presets?.length}>
-        <div role="group" aria-label={props.labels?.presets ?? "Presets"} class="flex flex-wrap gap-1.5">
-          <For each={props.presets}>
-            {(p) => {
-              const active = () => parse(presetValue(p), !!props.alpha) && toHex(parse(presetValue(p), !!props.alpha)!, !!props.alpha) === s.hex();
-              return (
-                <button
-                  type="button"
-                  title={presetLabel(p)}
-                  aria-label={presetLabel(p)}
-                  aria-pressed={active() ? "true" : "false"}
-                  disabled={props.disabled}
-                  onClick={() => {
-                    const c = parse(presetValue(p), !!props.alpha);
-                    if (c) {
-                      s.set(c);
-                      s.end();
-                    }
-                  }}
-                  class={cn(
-                    "relative size-6 cursor-pointer overflow-hidden rounded-full outline-none ring-offset-2 ring-offset-popover transition-[box-shadow] duration-instant after:absolute after:inset-0 after:rounded-full after:ring-1 after:ring-foreground/10 after:ring-inset focus-visible:ring-2 focus-visible:ring-ring aria-pressed:ring-2 aria-pressed:ring-foreground/30",
-                    checker,
-                  )}
-                >
-                  <span class="absolute inset-0" style={{ background: presetValue(p) }} />
-                </button>
-              );
-            }}
-          </For>
-        </div>
+      <Show when={props.presets?.length && !props.hidePresets}>
+        <Swatches presets={props.presets!} state={s} alpha={props.alpha} disabled={props.disabled} label={props.labels?.presets} />
       </Show>
+    </div>
+  );
+}
+
+/** The preset swatches: in the panel, or in a row beside the chip (`inlinePresets`). */
+function Swatches(props: {
+  presets: ColorPreset[];
+  state: ReturnType<typeof useColorState>;
+  alpha?: boolean;
+  disabled?: boolean;
+  label?: string;
+  inline?: boolean;
+}) {
+  const s = props.state;
+  return (
+    <div
+      role="group"
+      data-slot="color-picker-presets"
+      aria-label={props.label ?? "Presets"}
+      class={cn("flex gap-1.5", props.inline ? "items-center" : "flex-wrap")}
+    >
+      <For each={props.presets}>
+        {(p) => {
+          const active = () => parse(presetValue(p), !!props.alpha) && toHex(parse(presetValue(p), !!props.alpha)!, !!props.alpha) === s.hex();
+          return (
+            <button
+              type="button"
+              title={presetLabel(p)}
+              aria-label={presetLabel(p)}
+              aria-pressed={active() ? "true" : "false"}
+              disabled={props.disabled}
+              onClick={() => {
+                const c = parse(presetValue(p), !!props.alpha);
+                if (c) {
+                  s.set(c);
+                  s.end();
+                }
+              }}
+              class={cn(
+                "relative size-6 cursor-pointer overflow-hidden rounded-full outline-none ring-offset-2 transition-[box-shadow] duration-instant after:absolute after:inset-0 after:rounded-full after:ring-1 after:ring-foreground/10 after:ring-inset focus-key:after:focus-border disabled:cursor-default disabled:opacity-64 aria-pressed:ring-2 aria-pressed:ring-foreground/30",
+                props.inline ? "ring-offset-background" : "ring-offset-popover",
+                checker,
+              )}
+            >
+              <span class="absolute inset-0" style={{ background: presetValue(p) }} />
+            </button>
+          );
+        }}
+      </For>
     </div>
   );
 }
@@ -236,7 +255,7 @@ export function ColorPicker(props: ColorPickerProps) {
     </span>
   );
   const overlay = createOverlayState({ defaultOpen: props.defaultOpen });
-  return (
+  const picker = (
     <KPopover open={overlay.open()} onOpenChange={overlay.setOpen} forceMount={overlay.forceMount()} gutter={8} placement="bottom-start">
       <KPopover.Trigger
         data-slot="color-picker-trigger"
@@ -245,7 +264,7 @@ export function ColorPicker(props: ColorPickerProps) {
         aria-label={`${label()}: ${state.hex().toUpperCase()}${opacity()}`}
         disabled={props.disabled || field?.disabled()}
         class={cn(
-          "inline-flex cursor-pointer items-center gap-2 rounded-lg bg-card text-ui font-medium text-secondary-foreground shadow-raised outline-none transition-[box-shadow,background-color] duration-instant hover:shadow-raised-hover focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 data-expanded:shadow-raised-hover",
+          "inline-flex cursor-pointer items-center gap-2 rounded-lg bg-card text-ui font-medium text-secondary-foreground shadow-raised outline-none transition-[box-shadow,background-color] duration-instant hover:shadow-raised-hover focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 data-expanded:shadow-raised-hover",
           small() ? "h-7 p-1" : "h-8 p-1",
           props.showValue !== false && (small() ? "pe-2.5" : "pe-3"),
           props.class,
@@ -261,9 +280,24 @@ export function ColorPicker(props: ColorPickerProps) {
       </Show>
       <KPopover.Portal>
         <KPopover.Content data-slot="color-picker-content" class={cn(pickerPopoverClass, "p-3")}>
-          <Panel {...props} state={state} aria-label={label()} />
+          <Panel {...props} state={state} hidePresets={props.inlinePresets} aria-label={label()} />
         </KPopover.Content>
       </KPopover.Portal>
     </KPopover>
+  );
+  return (
+    <Show when={props.inlinePresets && props.presets?.length} fallback={picker}>
+      <div data-slot="color-picker" class="inline-flex flex-wrap items-center gap-3">
+        {picker}
+        <Swatches
+          presets={props.presets!}
+          state={state}
+          alpha={props.alpha}
+          disabled={props.disabled || field?.disabled()}
+          label={props.labels?.presets ?? `${label()} presets`}
+          inline
+        />
+      </div>
+    </Show>
   );
 }

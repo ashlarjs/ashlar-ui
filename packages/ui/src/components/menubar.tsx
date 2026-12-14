@@ -1,4 +1,4 @@
-import { Menubar as KMenubar } from "@kobalte/core/menubar";
+import { Menubar as KMenubar, useMenubarContext } from "@kobalte/core/menubar";
 import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { CheckIcon, ChevronRightIcon } from "../icons";
@@ -14,9 +14,33 @@ import { cn, type KobalteAttrs } from "../lib/utils";
 
 type Div = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>;
 
+/**
+ * Kobalte 2.1's menus register/unregister and seed `lastValue` by writing signals synchronously
+ * during render and cleanup, which triggers SERVER_WRITE on SSR and REACTIVE_WRITE_IN_OWNED_SCOPE
+ * on client unmount in Solid 2. Render inside the root: no-op those writes on the server and defer
+ * unregister to a microtask on the client.
+ */
+function DeferMenuUnregister() {
+  const ctx = useMenubarContext();
+  if (typeof window === "undefined") {
+    ctx.registerMenu = () => {};
+    ctx.unregisterMenu = () => {};
+    ctx.setLastValue = () => {};
+    return null;
+  }
+  const unregister = ctx.unregisterMenu;
+  ctx.unregisterMenu = (value: string) => queueMicrotask(() => unregister(value));
+  return null;
+}
+
 export function Menubar(props: Div) {
-  const rest = omit(props, "class");
-  return <KMenubar data-slot="menubar" class={cn("frame-xl frame-p-1 flex h-9 w-fit items-center gap-0.5 bg-card shadow-raised", props.class)} {...rest} />;
+  const rest = omit(props, "class", "children");
+  return (
+    <KMenubar data-slot="menubar" class={cn("frame-xl frame-p-1 flex h-9 w-fit items-center gap-0.5 bg-card shadow-raised", props.class)} {...rest}>
+      <DeferMenuUnregister />
+      {props.children}
+    </KMenubar>
+  );
 }
 
 export const MenubarMenu = KMenubar.Menu;
@@ -30,7 +54,7 @@ export function MenubarTrigger(props: KobalteAttrs<JSX.ButtonHTMLAttributes<HTML
     <KMenubar.Trigger
       data-slot="menubar-trigger"
       class={cn(
-        "inline-flex h-7 cursor-default items-center rounded-inner px-2.5 text-ui font-medium outline-none select-none transition-colors duration-instant hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring data-expanded:bg-fill-active",
+        "inline-flex h-7 cursor-default items-center rounded-inner px-2.5 text-ui font-medium outline-none select-none transition-colors duration-instant hover:bg-secondary focus-key:focus-border data-expanded:bg-fill-active",
         props.class,
       )}
       {...(rest as object)}

@@ -116,7 +116,7 @@ export function ChatMessageAction(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
       aria-label={props.label}
       title={props.label}
       class={cn(
-        "inline-flex size-7 items-center justify-center rounded-control-md text-muted-foreground transition-colors duration-instant outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5",
+        "inline-flex size-7 items-center justify-center rounded-control-md text-muted-foreground transition-colors duration-instant outline-none hover:bg-secondary hover:text-foreground focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5",
         props.class,
       )}
       {...rest}

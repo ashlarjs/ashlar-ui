@@ -16,8 +16,8 @@ import {
   startOfDay,
   type DateRange,
 } from "./calendar";
+import { pickerPopoverClass } from "../lib/picker";
 import {
-  pickerPopoverClass,
   plainSpaces,
   useFocusDayOnOpen,
   useStableLocale,
@@ -216,7 +216,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
                         type="button"
                         data-slot="date-range-picker-preset"
                         aria-pressed={active() ? "true" : "false"}
-                        class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-start text-ui-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-instant hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-raised"
+                        class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-start text-ui-sm font-medium whitespace-nowrap text-muted-foreground outline-none transition-[background-color,color,box-shadow] duration-instant hover:bg-muted hover:text-foreground focus-key:focus-border aria-pressed:bg-card aria-pressed:text-foreground aria-pressed:shadow-raised"
                         onClick={() => {
                           const r = resolve(p);
                           set(r);
@@ -264,11 +264,11 @@ export function DateRangePicker(props: DateRangePickerProps) {
                     type="button"
                     disabled={!range().from}
                     onClick={() => set({})}
-                    class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-ui-sm font-medium text-muted-foreground outline-none transition-colors duration-instant hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                    class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-ui-sm font-medium text-muted-foreground outline-none transition-colors duration-instant hover:bg-muted hover:text-foreground focus-key:focus-border disabled:pointer-events-none disabled:opacity-50"
                   >
                     {props.labels?.clear ?? "Clear"}
                   </button>
-                  <KPopover.CloseButton class="inline-flex h-8 cursor-pointer items-center rounded-lg bg-primary px-3 text-ui-sm font-medium text-primary-foreground outline-none transition-colors duration-instant hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring">
+                  <KPopover.CloseButton class="inline-flex h-8 cursor-pointer items-center rounded-lg bg-primary px-3 text-ui-sm font-medium text-primary-foreground outline-none transition-colors duration-instant hover:bg-primary/90 focus-gap-primary focus-key:focus-border-solid">
                     {props.labels?.done ?? "Done"}
                   </KPopover.CloseButton>
                 </div>

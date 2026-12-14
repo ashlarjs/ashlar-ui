@@ -1,10 +1,10 @@
 import { Popover as KPopover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
-import { type Accessor, createEffect, createMemo, createSignal, For, omit, onCleanup, onSettled, Show } from "solid-js";
+import { type Accessor, createEffect, createMemo, createSignal, For, omit, onCleanup, onSettled, Show, untrack } from "solid-js";
 import { animate } from "motion";
 import { ArrowUpIcon, ChevronDownIcon } from "../icons";
 import { cn } from "../lib/utils";
-import { reducedMotion, SPRING_PANEL } from "../lib/motion";
+import { DURATION, EASE_DRAWER, EASE_IN_OUT, reducedMotion, SPRING_PANEL } from "../lib/motion";
 import { buttonVariants } from "./button";
 import { useLocale } from "./locale-provider";
 
@@ -40,7 +40,7 @@ const SETTLE_MS = 150;
 /** `progress` chases the scroll position, so it gets a softer spring than the section steps. */
 const SPRING_PROGRESS = { type: "spring", stiffness: 160, damping: 30, mass: 0.5 } as const;
 
-type HeadingState = {
+export type HeadingState = {
   active: Accessor<string | undefined>;
   /** The last heading still on screen (the `range` variant). */
   lastVisible: Accessor<string | undefined>;
@@ -50,9 +50,19 @@ type HeadingState = {
   select: (id: string) => void;
 };
 
-function createHeadingState(ids: Accessor<readonly string[]>, line: Accessor<number>, trackPosition: Accessor<boolean>): HeadingState {
-  const [active, setActive] = createSignal<string | undefined>(ids()[0]);
-  const [lastVisible, setLastVisible] = createSignal<string | undefined>(ids()[0]);
+/**
+ * Tracks the section being read in the window, or in `root` when given (a scroll container). Shared
+ * with FloatingOutline.
+ */
+export function createHeadingState(
+  ids: Accessor<readonly string[]>,
+  line: Accessor<number>,
+  trackPosition: Accessor<boolean>,
+  root: Accessor<HTMLElement | undefined> = () => undefined,
+): HeadingState {
+  // Derived writable signals: they start at the first heading, and restart there when the headings change.
+  const [active, setActive] = createSignal<string | undefined>(() => ids()[0]);
+  const [lastVisible, setLastVisible] = createSignal<string | undefined>(() => ids()[0]);
   const [position, setPosition] = createSignal(0);
   // A clicked entry holds while its jump or smooth scroll runs, so the track doesn't march
   // through every section in between (or land on a neighbour the page can't scroll past).
@@ -69,8 +79,8 @@ function createHeadingState(ids: Accessor<readonly string[]>, line: Accessor<num
   onCleanup(() => clearTimeout(settle));
 
   createEffect(
-    () => ({ key: ids().join("\u0000"), line: line(), track: trackPosition() }),
-    ({ key, line: at0, track }) => {
+    () => ({ key: ids().join("\u0000"), line: line(), track: trackPosition(), box: root() }),
+    ({ key, line: at0, track, box }) => {
       const els = key
         .split("\u0000")
         .map((id) => (id ? document.getElementById(id) : null))
@@ -78,27 +88,29 @@ function createHeadingState(ids: Accessor<readonly string[]>, line: Accessor<num
       let frame = 0;
       const update = () => {
         frame = 0;
-        const root = document.documentElement;
+        const doc = box ?? document.documentElement;
         // clientHeight stays put while a phone's toolbar slides; the clamp ignores overscroll.
-        const view = root.clientHeight;
-        const maxScroll = Math.max(0, root.scrollHeight - view);
+        const view = doc.clientHeight;
+        const maxScroll = Math.max(0, doc.scrollHeight - view);
+        const scrolled = box ? box.scrollTop : window.scrollY;
+        const offset = box ? box.getBoundingClientRect().top : 0;
         // The page position doesn't depend on the headings, so it updates even before they exist.
         if (track) {
-          const fraction = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+          const fraction = maxScroll > 0 ? Math.min(1, Math.max(0, scrolled / maxScroll)) : 0;
           setPosition(Math.round(fraction * 1000) / 1000);
         }
         if (!els.length) return;
-        const remaining = maxScroll - Math.min(Math.max(window.scrollY, 0), maxScroll);
+        const remaining = maxScroll - Math.min(Math.max(scrolled, 0), maxScroll);
         // Over the last screen of scroll the line slides down to the bottom edge, so the short
         // sections at the end take their turn in order instead of the last one jumping in.
         const range = Math.min(view, maxScroll);
         const progress = range > 0 && remaining < range ? 1 - remaining / range : 0;
         const at = at0 + Math.max(0, view - at0) * progress;
-        const tops = els.map((el) => el.getBoundingClientRect().top);
+        const tops = els.map((el) => el.getBoundingClientRect().top - offset);
         const indexAt = (y: number) => tops.reduce((found, top, i) => (top < y ? i : found), 0);
         let next = indexAt(at);
         // Keep the current section until a heading is clearly past the line.
-        const current = els.findIndex((el) => el.id === active());
+        const current = els.findIndex((el) => el.id === untrack(active));
         if (current >= 0 && next !== current && indexAt(at - HYSTERESIS) <= current && current <= indexAt(at + HYSTERESIS)) next = current;
         setActive(els[next]!.id);
         let shown = next;
@@ -106,20 +118,22 @@ function createHeadingState(ids: Accessor<readonly string[]>, line: Accessor<num
         setLastVisible(els[Math.max(shown, next)]!.id);
       };
       afterSettle = () => {
-        const id = active();
-        const top = id ? document.getElementById(id)?.getBoundingClientRect().top : undefined;
-        if (top === undefined || top < 0 || top > document.documentElement.clientHeight) update();
+        const id = untrack(active);
+        const el = id ? document.getElementById(id) : null;
+        const top = el ? el.getBoundingClientRect().top - (box ? box.getBoundingClientRect().top : 0) : undefined;
+        if (top === undefined || top < 0 || top > (box ?? document.documentElement).clientHeight) update();
       };
       const onScroll = () => {
         if (locked) return unlockSoon();
         if (!frame) frame = requestAnimationFrame(update);
       };
       frame = requestAnimationFrame(update);
-      window.addEventListener("scroll", onScroll, { passive: true });
+      const target: HTMLElement | Window = box ?? window;
+      target.addEventListener("scroll", onScroll, { passive: true });
       window.addEventListener("resize", onScroll);
       return () => {
         cancelAnimationFrame(frame);
-        window.removeEventListener("scroll", onScroll);
+        target.removeEventListener("scroll", onScroll);
         window.removeEventListener("resize", onScroll);
       };
     },
@@ -207,7 +221,8 @@ function buildTrack(
   return { ...base, active };
 }
 
-function OutlineList(props: {
+/** The list with its track. Shared with FloatingOutline. */
+export function OutlineList(props: {
   items: readonly OutlineItem[];
   mode: OutlineVariant;
   shape: OutlineTrack;
@@ -228,19 +243,21 @@ function OutlineList(props: {
     if (indicator) indicator.style.clipPath = `inset(${edges.top}px -2px ${Math.max(0, height - edges.bottom)}px -2px)`;
   };
 
-  const place = () => setTrack(buildTrack(list, props.mode, props.shape, props.state.active(), props.state.lastVisible(), props.state.position()));
+  const inputs = () => [props.mode, props.shape, props.state.active(), props.state.lastVisible(), props.state.position()] as const;
+  /** Rebuilds the track; the effect passes what it tracked, layout callbacks read the inputs now. */
+  const place = (v: ReturnType<typeof inputs> = untrack(inputs)) => setTrack(buildTrack(list, ...v));
 
   onSettled(() => {
     place();
-    const ro = new ResizeObserver(place);
+    const ro = new ResizeObserver(() => place());
     ro.observe(list);
     return () => ro.disconnect();
   });
 
   createEffect(
-    () => [props.mode, props.shape, props.state.active(), props.state.lastVisible(), props.state.position(), props.items] as const,
-    () => {
-      if (list) place();
+    () => (props.items, inputs()),
+    (v) => {
+      if (list) place(v);
     },
   );
 
@@ -255,7 +272,7 @@ function OutlineList(props: {
       clip(t.height);
       return;
     }
-    anim = animate(edges, { top: to.top, bottom: to.bottom }, { ...(props.mode === "progress" ? SPRING_PROGRESS : SPRING_PANEL), onUpdate: () => clip(t.height) });
+    anim = animate(edges, { top: to.top, bottom: to.bottom }, { ...(untrack(() => props.mode) === "progress" ? SPRING_PROGRESS : SPRING_PANEL), onUpdate: () => clip(t.height) });
   });
 
   return (
@@ -299,7 +316,7 @@ function OutlineList(props: {
               aria-current={props.state.active() === item.id ? "location" : undefined}
               onClick={() => props.onSelect(item.id)}
               class={cn(
-                "block rounded-sm py-1 ps-3.5 text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset aria-[current=location]:text-foreground",
+                "block rounded-sm py-1 ps-3.5 text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-key:focus-underline aria-[current=location]:text-foreground",
                 item.depth === 3 && "ps-6.5 text-ui-sm",
                 item.depth === 4 && "ps-9.5 text-ui-sm",
               )}
@@ -314,17 +331,19 @@ function OutlineList(props: {
 }
 
 /** Keeps the current entry inside the scroll box, moving it only as far as needed and without animation. */
-function keepInView(box: Accessor<HTMLElement | undefined>, list: Accessor<HTMLElement | undefined>, active: Accessor<string | undefined>) {
-  createEffect(active, (id) => {
-    const vp = box();
-    const link = list()?.querySelector<HTMLElement>(`[data-outline-id="${CSS.escape(id ?? "")}"]`);
-    if (!vp || !link) return;
-    const pad = 24;
-    const top = link.offsetTop;
-    const bottom = top + link.offsetHeight;
-    if (top - pad < vp.scrollTop) vp.scrollTop = Math.max(0, top - pad);
-    else if (bottom + pad > vp.scrollTop + vp.clientHeight) vp.scrollTop = bottom + pad - vp.clientHeight;
-  });
+export function keepInView(box: Accessor<HTMLElement | undefined>, list: Accessor<HTMLElement | undefined>, active: Accessor<string | undefined>) {
+  createEffect(
+    () => [active(), box(), list()] as const,
+    ([id, vp, el]) => {
+      const link = el?.querySelector<HTMLElement>(`[data-outline-id="${CSS.escape(id ?? "")}"]`);
+      if (!vp || !link) return;
+      const pad = 24;
+      const top = link.offsetTop;
+      const bottom = top + link.offsetHeight;
+      if (top - pad < vp.scrollTop) vp.scrollTop = Math.max(0, top - pad);
+      else if (bottom + pad > vp.scrollTop + vp.clientHeight) vp.scrollTop = bottom + pad - vp.clientHeight;
+    },
+  );
 }
 
 function scrollToTop(e: MouseEvent) {
@@ -341,7 +360,7 @@ function BackToTop(props: { visible: boolean; onClick: (e: MouseEvent) => void }
       inert={!props.visible}
       aria-hidden={props.visible ? undefined : "true"}
       onClick={(e) => props.onClick(e)}
-      class="flex w-fit items-center gap-1 rounded-sm text-ui-sm text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+      class="flex w-fit items-center gap-1 rounded-sm text-ui-sm text-muted-foreground transition-colors duration-instant outline-none hover:text-foreground focus-key:focus-underline"
     >
       {locale.labels.backToTop}
       <ArrowUpIcon class="size-3" />
@@ -413,7 +432,10 @@ export function Outline(props: OutlineProps) {
   );
 }
 
-export type OutlinePopoverProps = Omit<OutlineProps, "maxHeight" | "style">;
+export type OutlinePopoverProps = Omit<OutlineProps, "maxHeight" | "style"> & {
+  /** Attach to a header or float below a compact trigger. Both stay anchored during page scroll. */
+  presentation?: "header" | "floating";
+};
 
 /**
  * The outline folded into one button for narrow screens: the title plus the current section once
@@ -421,10 +443,11 @@ export type OutlinePopoverProps = Omit<OutlineProps, "maxHeight" | "style">;
  */
 export function OutlinePopover(props: OutlinePopoverProps) {
   const locale = useLocale();
-  const rest = omit(props, "items", "title", "activeLine", "backToTop", "variant", "track", "class", "aria-label");
+  const rest = omit(props, "items", "title", "activeLine", "backToTop", "presentation", "variant", "track", "class", "aria-label");
   const title = () => (props.title === undefined ? locale.labels.onThisPage : props.title);
   const variant = () => props.variant ?? "section";
   const ids = createMemo(() => props.items.map((i) => i.id));
+  let trigger: HTMLButtonElement | undefined;
   // Always tracks the scroll position: the trigger shows it as a ring.
   const state = createHeadingState(ids, () => props.activeLine ?? DEFAULT_LINE, () => true);
   const [open, setOpen] = createSignal(false);
@@ -434,14 +457,60 @@ export function OutlinePopover(props: OutlinePopoverProps) {
   keepInView(box, list, state.active);
   const current = createMemo(() => props.items.find((i) => i.id === state.active()));
 
+  // Keep the top edge attached to the header. A single reveal value lets a
+  // second press reverse in place without resizing the scroll viewport.
+  const [exiting, setExiting] = createSignal(false);
+  let panel: HTMLElement | undefined;
+  let reveal = 0;
+  let animation: { stop(): void } | undefined;
+  function extend(expanded: boolean) {
+    animation?.stop();
+    const target = expanded ? 1 : 0;
+    const paint = (value: number) => {
+      reveal = value;
+      panel?.style.setProperty("--outline-reveal", String(value));
+    };
+    if (reducedMotion() || reveal === target) {
+      paint(target);
+      setExiting(false);
+      return;
+    }
+    animation = animate(reveal, target, {
+      duration: (expanded ? DURATION.calm : DURATION.standard) * Math.sqrt(Math.abs(target - reveal)),
+      ease: expanded ? EASE_DRAWER : EASE_IN_OUT,
+      onUpdate: paint,
+      onComplete: () => {
+        paint(target);
+        setExiting(false);
+      },
+    });
+  }
+  function changeOpen(next: boolean) {
+    if (props.presentation === "header" && next !== open()) {
+      setExiting(!next);
+      if (panel?.isConnected) extend(next);
+    }
+    setOpen(next);
+  }
+  onCleanup(() => animation?.stop());
+
   return (
     <nav data-slot="outline-popover" aria-label={props["aria-label"] ?? title() ?? locale.labels.onThisPage} class={props.class} {...rest}>
-      <KPopover open={open()} onOpenChange={setOpen} placement="bottom-start" gutter={6} sameWidth>
-        <KPopover.Trigger class={cn(buttonVariants({ variant: "secondary" }), "group/trigger w-full")}>
+      <KPopover
+        open={open()}
+        forceMount={exiting()}
+        onOpenChange={changeOpen}
+        placement="bottom-start"
+        gutter={props.presentation === "header" ? 0 : 6}
+        overflowPadding={props.presentation === "header" ? 0 : 8}
+        flip={!props.presentation}
+        sameWidth={props.presentation !== "floating"}
+      >
+        <KPopover.Trigger ref={trigger} class={cn(buttonVariants({ variant: "secondary" }), "group/trigger w-full")}>
           <span class="flex min-w-0 flex-1 items-center gap-2 text-start">
             <ProgressRing value={state.position()} />
             <span class="shrink-0 text-foreground">{title() ?? locale.labels.onThisPage}</span>
-            <Show when={scrolled() && current()}>
+            <Show when={(props.presentation || scrolled()) && current()}>
               {(c) => (
                 <>
                   <span aria-hidden="true" class="shrink-0 text-muted-foreground">
@@ -458,35 +527,62 @@ export function OutlinePopover(props: OutlinePopoverProps) {
           />
         </KPopover.Trigger>
         <KPopover.Portal>
-          <KPopover.Content
-            data-slot="outline-popover-content"
-            class="z-50 flex origin-(--kb-popover-content-transform-origin) flex-col gap-2 frame-lg frame-p-2 bg-popover text-popover-foreground shadow-surface outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-quick data-closed:ease-exit motion-reduce:zoom-in-100 motion-reduce:zoom-out-100"
-          >
-            <div ref={setBox} class="max-h-[min(24rem,60svh)] overflow-y-auto overscroll-contain ps-1 pe-3 text-ui scrollbar-thin scroll-fade-y">
-              <OutlineList
-                items={props.items}
-                mode={variant()}
-                shape={props.track ?? "stepped"}
-                state={state}
-                ref={setList}
-                onSelect={(id) => {
-                  state.select(id);
-                  setOpen(false);
-                }}
-              />
-            </div>
-            <Show when={(props.backToTop ?? true) && scrolled()}>
-              <div class="border-t border-border px-1 pt-2">
-                <BackToTop
-                  visible
-                  onClick={(e) => {
-                    setOpen(false);
-                    scrollToTop(e);
+          {/* Give the absolute popper a viewport-relative offset parent so compositor
+              scrolling never moves the panel between positioning updates. */}
+          <div class={props.presentation ? "pointer-events-none fixed inset-0 z-50" : "contents"}>
+            <KPopover.Content
+              ref={(el: HTMLElement) => {
+                panel = el;
+                if (props.presentation === "header" && open()) extend(true);
+              }}
+              inert={exiting()}
+              data-slot="outline-popover-content"
+              data-presentation={props.presentation}
+              style={props.presentation ? {
+                "max-height": "min(24rem, 46dvh, var(--kb-popper-content-available-height))",
+                animation: props.presentation === "header" ? "none" : undefined,
+                transition: props.presentation === "header" ? "none" : undefined,
+                "clip-path": props.presentation === "header"
+                  ? "inset(0 0 calc(100% - (100% + 1rem) * var(--outline-reveal, 0)) 0)"
+                  : undefined,
+                width: props.presentation === "floating" ? "min(24rem, calc(100vw - 2rem))" : undefined,
+              } : undefined}
+              onEscapeKeyDown={() => requestAnimationFrame(() => trigger?.focus({ preventScroll: true }))}
+              class="pointer-events-auto z-50 flex origin-(--kb-popover-content-transform-origin) flex-col gap-2 frame-lg frame-p-2 bg-popover text-popover-foreground shadow-surface outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-quick data-closed:ease-exit motion-reduce:zoom-in-100 motion-reduce:zoom-out-100"
+            >
+              <div
+                ref={setBox}
+                data-slot="outline-viewport"
+                class={cn(
+                  "min-h-0 overflow-y-auto overscroll-contain ps-1 pe-3 text-ui scrollbar-thin scroll-fade-y",
+                  !props.presentation && "max-h-[min(24rem,60svh)]",
+                )}
+              >
+                <OutlineList
+                  items={props.items}
+                  mode={variant()}
+                  shape={props.track ?? "stepped"}
+                  state={state}
+                  ref={setList}
+                  onSelect={(id) => {
+                    state.select(id);
+                    changeOpen(false);
                   }}
                 />
               </div>
-            </Show>
-          </KPopover.Content>
+              <Show when={(props.backToTop ?? true) && scrolled()}>
+                <div class="shrink-0 border-t border-border px-1 pt-2">
+                  <BackToTop
+                    visible
+                    onClick={(e) => {
+                      changeOpen(false);
+                      scrollToTop(e);
+                    }}
+                  />
+                </div>
+              </Show>
+            </KPopover.Content>
+          </div>
         </KPopover.Portal>
       </KPopover>
     </nav>

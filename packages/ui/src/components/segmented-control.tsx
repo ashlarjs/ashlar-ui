@@ -1,10 +1,9 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, For, onSettled } from "solid-js";
-import { animate } from "motion";
+import { createEffect, createMemo, createSignal, For, onSettled, untrack } from "solid-js";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { cn } from "../lib/utils";
-import { FADE_REDUCED, reducedMotion, SPRING_THUMB } from "../lib/motion";
+import { createIndicatorMotion, SPRING_TABS, syncIndicatorClips } from "../lib/motion";
 
 /*
  * Pick one of a few options in place: billing cycle, chart type, light / dark, date range.
@@ -40,12 +39,14 @@ export interface SegmentedControlProps<V extends string> {
   size?: ControlSize;
   /** Stretch equal-width segments across the container (forms). */
   block?: boolean;
+  /** Rounded full pill track and thumb (HeroUI-style). Default true. */
+  pill?: boolean;
   /** Clicking the selected segment clears it (onChange receives ""). */
   allowDeselect?: boolean;
   class?: string;
 }
 
-const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-auto bg-muted scrollbar-none", {
+const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-auto bg-secondary/80 scrollbar-none", {
   variants: {
     size: {
       xs: "frame-control-sm frame-p-0.5",
@@ -57,7 +58,7 @@ const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-a
 });
 
 const item = cva(
-  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-inner font-medium whitespace-nowrap outline-none select-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-inner font-medium whitespace-nowrap outline-none select-none transition-[color,transform] duration-instant focus-key:focus-border motion-safe:active:scale-[0.97] disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       size: {
@@ -71,13 +72,13 @@ const item = cva(
 );
 
 const THUMB = {
-  neutral: "bg-background shadow-raised dark:bg-fill-active dark:shadow-none",
+  neutral: "bg-foreground",
   success: "bg-success-subtle",
   destructive: "bg-destructive-subtle",
 } as const;
 
 const ACTIVE_TEXT = {
-  neutral: "text-foreground",
+  neutral: "text-background",
   success: "text-success-text",
   destructive: "text-destructive-text",
 } as const;
@@ -86,9 +87,10 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   let root!: HTMLDivElement;
   let thumb!: HTMLSpanElement;
   const buttons: HTMLButtonElement[] = [];
-  let placed = false;
+  const move = createIndicatorMotion(SPRING_TABS, () => syncIndicatorClips(root, thumb));
 
   const size = useControlSize(() => props.size);
+  const pill = () => props.pill ?? true;
   // Read `options` once per change, in an owned computation. An inline options array with JSX labels
   // compiles to a getter that builds new elements on every read; reading it from effect callbacks,
   // ResizeObserver or event handlers would create components with no owner.
@@ -96,34 +98,19 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   const index = createMemo(() => options().findIndex((o) => o.value === props.value));
   const tone = () => options()[index()]?.tone ?? "neutral";
 
-  /** Move the thumb under the active segment: spring after first paint, fade when motion is reduced. */
-  function place(animated: boolean) {
-    const b = buttons[index()];
-    if (!thumb) return;
-    if (!b) {
-      thumb.style.opacity = "0";
-      return;
-    }
-    const to = { x: b.offsetLeft, top: b.offsetTop, width: b.offsetWidth, height: b.offsetHeight };
-    thumb.style.top = `${to.top}px`;
-    thumb.style.height = `${to.height}px`;
-    if (!animated || !placed) {
-      thumb.style.transform = `translateX(${to.x}px)`;
-      thumb.style.width = `${to.width}px`;
-      thumb.style.opacity = "1";
-    } else if (reducedMotion()) {
-      thumb.style.transform = `translateX(${to.x}px)`;
-      thumb.style.width = `${to.width}px`;
-      void animate(thumb, { opacity: [0, 1] }, FADE_REDUCED);
-    } else {
-      thumb.style.opacity = "1";
-      void animate(thumb, { x: to.x, width: `${to.width}px` }, SPRING_THUMB);
-    }
-    placed = true;
+  /** Moves the thumb to segment `i`; the effect passes the index it tracked, layout callbacks read it now. */
+  function place(animated: boolean, i = untrack(index)) {
+    const b = buttons[i];
+    if (thumb) move(thumb, b ? { x: b.offsetLeft, y: b.offsetTop, width: b.offsetWidth, height: b.offsetHeight } : null, animated);
   }
+
+  // Until the thumb has measured its segment (it can't before hydration), the selected segment
+  // paints the thumb's look itself, so the page never shows the control with nothing selected.
+  const [ready, setReady] = createSignal(false, { ownedWrite: true });
 
   onSettled(() => {
     place(false);
+    setReady(true);
     // Layout shifts (resize, fonts, container width) snap rather than spring.
     const ro = new ResizeObserver(() => place(false));
     ro.observe(root);
@@ -131,8 +118,8 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
     return () => ro.disconnect();
   });
 
-  createEffect(index, () => {
-    place(true);
+  createEffect(index, (i) => {
+    place(true, i);
   });
 
   function select(i: number) {
@@ -148,14 +135,17 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
   function onKeyDown(e: KeyboardEvent) {
     const n = options().length;
     const from = Math.max(index(), 0);
+    const rtl = getComputedStyle(root).direction === "rtl";
+    const previous = e.key === (rtl ? "ArrowRight" : "ArrowLeft") || e.key === "ArrowUp";
+    const next = e.key === (rtl ? "ArrowLeft" : "ArrowRight") || e.key === "ArrowDown";
     let to = -1;
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") to = (from + 1) % n;
-    else if (e.key === "ArrowLeft" || e.key === "ArrowUp") to = (from - 1 + n) % n;
+    if (next) to = (from + 1) % n;
+    else if (previous) to = (from - 1 + n) % n;
     else if (e.key === "Home") to = 0;
     else if (e.key === "End") to = n - 1;
     if (to < 0) return;
     e.preventDefault();
-    const step = e.key === "ArrowLeft" || e.key === "ArrowUp" || e.key === "End" ? -1 : 1;
+    const step = previous || e.key === "End" ? -1 : 1;
     for (let k = 0; k < n && options()[to]?.disabled; k++) to = (to + step + n) % n;
     select(to);
     buttons[to]?.focus();
@@ -169,13 +159,15 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
       data-slot="segmented-control"
       data-size={size()}
       onKeyDown={onKeyDown}
-      class={cn(track({ size: size() }), props.block ? "flex w-full" : "inline-flex w-fit", props.class)}
+      class={cn(track({ size: size() }), pill() && "rounded-full", props.block ? "flex w-full" : "inline-flex w-fit", props.class)}
     >
       <span
         ref={thumb}
+        data-slot="segmented-control-indicator"
         aria-hidden="true"
         class={cn(
-          "pointer-events-none absolute left-0 -z-10 rounded-inner opacity-0 transition-[background-color,box-shadow] duration-150",
+          "pointer-events-none absolute top-0 left-0 -z-10 opacity-0",
+          pill() ? "rounded-full" : "rounded-inner",
           THUMB[tone()],
         )}
       />
@@ -184,7 +176,19 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
           const on = () => opt.value === props.value;
           return (
             <button
-              ref={(el) => (buttons[i()] = el)}
+              ref={(el) => {
+                buttons[i()] = el;
+                queueMicrotask(() => {
+                  const mask = el.querySelector<HTMLElement>("[data-indicator-mask]");
+                  if (!mask) return;
+                  mask.replaceChildren(
+                    ...Array.from(el.childNodes)
+                      .filter((n) => n !== mask)
+                      .map((n) => n.cloneNode(true)),
+                  );
+                  syncIndicatorClips(root, thumb);
+                });
+              }}
               type="button"
               role="radio"
               data-slot="segmented-control-item"
@@ -196,11 +200,23 @@ export function SegmentedControl<V extends string>(props: SegmentedControlProps<
               onClick={() => select(i())}
               class={cn(
                 item({ size: size() }),
+                pill() && "rounded-full",
                 props.block && "min-w-0 flex-1",
-                on() ? ACTIVE_TEXT[opt.tone ?? "neutral"] : "text-muted-foreground hover:text-foreground",
+                "text-muted-foreground hover:text-foreground",
+                !ready() && on() && [THUMB[opt.tone ?? "neutral"], ACTIVE_TEXT[opt.tone ?? "neutral"]],
               )}
             >
               {opt.label}
+              <span
+                data-indicator-mask=""
+                aria-hidden="true"
+                inert
+                class={cn(
+                  "pointer-events-none absolute inset-0 inline-flex items-center justify-center [&_svg]:size-3.5 [&_svg]:shrink-0",
+                  ACTIVE_TEXT[opt.tone ?? "neutral"],
+                )}
+                style={{ gap: "inherit", padding: "inherit", "clip-path": "inset(0 100% 0 0)" }}
+              />
             </button>
           );
         }}

@@ -1,5 +1,5 @@
 import type { JSX, ValidComponent } from "@solidjs/web";
-import { dynamic } from "@solidjs/web";
+import { dynamic, isServer } from "@solidjs/web";
 import { createContext, createEffect, createMemo, createSignal, For, Show, omit, onSettled, useContext } from "solid-js";
 import { cva } from "class-variance-authority";
 import { ChevronRightIcon, MoreHorizontalIcon } from "../icons";
@@ -59,14 +59,19 @@ export function BreadcrumbList(props: JSX.HTMLAttributes<HTMLOListElement> & { s
   );
 }
 
-/** Each crumb fades and slides in softly when it mounts (e.g. navigating deeper). */
+/**
+ * Each crumb fades and slides in softly when it mounts (e.g. navigating deeper). Crumbs in the
+ * served HTML are already there: @starting-style would fade them in on every page load.
+ */
 export function BreadcrumbItem(props: JSX.LiHTMLAttributes<HTMLLIElement>) {
   const rest = omit(props, "class");
   return (
     <li
       data-slot="breadcrumb-item"
       class={cn(
-        "inline-flex min-w-0 items-center gap-0.5 transition-[opacity,translate] duration-calm ease-ash starting:-translate-x-1 starting:opacity-0 motion-reduce:transition-none",
+        "inline-flex min-w-0 items-center gap-0.5",
+        !isServer &&
+          "transition-[opacity,translate] duration-calm ease-ash starting:-translate-x-1 starting:opacity-0 motion-reduce:transition-none",
         props.class,
       )}
       {...rest}
@@ -89,7 +94,7 @@ export function BreadcrumbLink(props: BreadcrumbLinkProps) {
       data-slot="breadcrumb-link"
       class={cn(
         breadcrumbCrumbVariants({ size: size() }),
-        "cursor-pointer hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+        "cursor-pointer hover:bg-muted hover:text-foreground focus-key:focus-border",
         props.class,
       )}
       {...rest}
@@ -170,7 +175,7 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
           aria-label={props.label ?? locale.labels.showHiddenBreadcrumbs}
           class={cn(
             box(),
-            "cursor-pointer transition-[background-color,color,box-shadow] duration-instant outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-expanded:bg-secondary data-expanded:text-foreground",
+            "cursor-pointer transition-[background-color,color,box-shadow] duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border data-expanded:bg-secondary data-expanded:text-foreground",
           )}
         >
           <MoreHorizontalIcon />
@@ -285,7 +290,9 @@ export function BreadcrumbTrail(props: BreadcrumbTrailProps) {
     return s;
   };
 
-  const crumb = (item: BreadcrumbTrailItem, current: boolean) => {
+  // `current` is an accessor: the trail recomputes its layout whenever `items` changes, and a
+  // plain boolean read here would rebuild every crumb (replaying its enter transition) each time.
+  const crumb = (item: BreadcrumbTrailItem, current: () => boolean) => {
     const label = (
       <>
         {item.icon}
@@ -302,7 +309,7 @@ export function BreadcrumbTrail(props: BreadcrumbTrailProps) {
     };
     return (
       <BreadcrumbItem>
-        {current ? (
+        {current() ? (
           <BreadcrumbPage onPointerEnter={title}>{label}</BreadcrumbPage>
         ) : item.href ? (
           <BreadcrumbLink href={item.href} onClick={item.onClick} onPointerEnter={title}>
@@ -334,7 +341,7 @@ export function BreadcrumbTrail(props: BreadcrumbTrailProps) {
               <Show when={i() > 0}>
                 <BreadcrumbSeparator>{separator()}</BreadcrumbSeparator>
               </Show>
-              {crumb(item, !layout().hidden.length && i() === items().length - 1)}
+              {crumb(item, () => !layout().hidden.length && i() === items().length - 1)}
             </>
           )}
         </For>
@@ -347,7 +354,7 @@ export function BreadcrumbTrail(props: BreadcrumbTrailProps) {
             {(item, i) => (
               <>
                 <BreadcrumbSeparator>{separator()}</BreadcrumbSeparator>
-                {crumb(item, layout().tailStart + i() === items().length - 1)}
+                {crumb(item, () => layout().tailStart + i() === items().length - 1)}
               </>
             )}
           </For>

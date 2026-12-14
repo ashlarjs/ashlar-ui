@@ -1,10 +1,11 @@
-/* AshlarUI design tokens. Neutral accent by default; switch with data-accent. */
+/* AshlarUI design tokens. Neutral by default; switch the accent with data-accent, the whole theme with data-palette. */
 @import "tailwindcss";
 @import "./strict-tokens.css";
 @import "tw-animate-css";
 @import "./typeset.css";
 @import "./motion.css";
 @import "./theme-accents.css";
+@import "./theme-palettes.css";
 
 /* The desktop example has its own install; never scan it for classes. */
 @source not "../apps";
@@ -121,15 +122,18 @@
   --color-shell: var(--shell);
   --color-shell-border: var(--shell-border);
   /* gen-theme:inline:end */
+  /* Keyboard focus (see "Keyboard focus" below): border-focus, bg-focus-highlight. */
+  --color-focus: var(--focus-border);
+  --color-focus-highlight: var(--focus-highlight);
 
-  /* Geist for interface text (system UI faces, with CJK, behind it), Maple Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
+  /* Inter for interface text (system UI faces, with CJK, behind it), Geist Mono for code, Newsreader for reading (with Noto Serif SC); mono and serif fall back to system faces when the font files are not installed. */
   --font-sans:
-    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
+    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang TC", "PingFang SC",
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Microsoft JhengHei", "Microsoft YaHei", "Meiryo", sans-serif,
     "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
-  --font-sans--font-feature-settings: normal;
+  --font-sans--font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   --font-mono:
-    "Maple Mono", ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
+    "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas,
     "Liberation Mono", "PingFang SC", "Microsoft YaHei", monospace;
   --font-mono--font-feature-settings: normal;
   --font-serif:
@@ -139,9 +143,9 @@
   --font-heading:
     var(
       --heading-font,
-      -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif
+      "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "PingFang SC", "Microsoft YaHei", sans-serif
     );
-  --font-heading--font-feature-settings: var(--heading-font-features, normal);
+  --font-heading--font-feature-settings: var(--heading-font-features, "cv02", "cv03", "cv04", "cv11");
 
   /*
    * Every radius is a multiple of --radius (0.625rem circular / 1rem squircle):
@@ -260,7 +264,7 @@
   --success-foreground: oklch(100% 0 0);
   --success-subtle: oklch(54.5% 0.1191 162.48 / 0.1);
   --success-border: oklch(54.5% 0.1191 162.48 / 0.3);
-  --success-text: oklch(50.8% 0.1064 165.61);
+  --success-text: oklch(49% 0.1064 165.61);
   --warning: oklch(76.9% 0.1668 70.08);
   --warning-hover: oklch(80.4% 0.1589 70.08);
   --warning-foreground: oklch(14.5% 0 0);
@@ -273,12 +277,12 @@
   --info-subtle: oklch(54.61% 0.2152 262.88 / 0.1);
   --info-border: oklch(54.61% 0.2152 262.88 / 0.3);
   --info-text: oklch(49% 0.215 262.88);
-  /* Borders: translucent hairlines for dividers, cards, outline buttons, focusable edges and field rings. */
-  --border: oklch(10% 0 0 / 0.08);
-  --border-subtle: oklch(10% 0 0 / 0.05);
-  --border-strong: oklch(10% 0 0 / 0.16);
-  --border-control: oklch(10% 0 0 / 0.44);
-  --input: oklch(10% 0 0 / 0.12);
+  /* Borders: whisper-quiet translucent hairlines (beUI / HeroUI borderless-first elevation). */
+  --border: oklch(10% 0 0 / 0.05);
+  --border-subtle: oklch(10% 0 0 / 0.03);
+  --border-strong: oklch(10% 0 0 / 0.1);
+  --border-control: oklch(10% 0 0 / 0.36);
+  --input: oklch(10% 0 0 / 0.07);
   /* Charts: chart-1…8, each ≥ 3:1 on the page and card. Never follow the accent. */
   --chart-1: oklch(64.6% 0.1988 41.12);
   --chart-2: oklch(60% 0.1062 184.7);
@@ -294,7 +298,7 @@
   --scrollbar-hover: oklch(10% 0 0 / 0.28);
   /* Shell band (sidebar chrome, rail, tile wells) and its hairline border. */
   --shell: oklch(97.6% 0 0);
-  --shell-border: oklch(10% 0 0 / 0.06);
+  --shell-border: oklch(10% 0 0 / 0.035);
   /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
   --tag-default-text: oklch(10% 0 0);
   --tag-default-bg: transparent;
@@ -326,25 +330,25 @@
   --tag-red-text: oklch(48.5% 0.17 25);
   --tag-red-bg: oklch(96.5% 0.0173 25);
   --tag-red-fill: oklch(93% 0.0355 25);
-  /* Shadow scale: inset hairline ring plus subtle bottom drop depth. */
-  --shadow-border: inset 0 0 0 1px oklch(0% 0 0 / 0.07);
-  --shadow-default: inset 0 0 0 1px oklch(0% 0 0 / 0.07), 0 1px 0 oklch(0% 0 0 / 0.03), 0 1px 2px oklch(0% 0 0 / 0.04);
-  --shadow-lg: inset 0 0 0 1px oklch(0% 0 0 / 0.07), 0 1px 0 oklch(0% 0 0 / 0.03), 0 10px 15px -3px oklch(0% 0 0 / 0.05), 0 4px 6px -4px oklch(0% 0 0 / 0.04);
-  --shadow-xl: inset 0 0 0 1px oklch(0% 0 0 / 0.07), 0 1px 0 oklch(0% 0 0 / 0.03), 0 20px 25px -5px oklch(0% 0 0 / 0.07), 0 8px 10px -6px oklch(0% 0 0 / 0.05);
+  /* Shadow scale: flat, non-skeuomorphic ambient depth (borderless-first). */
+  --shadow-border: none;
+  --shadow-default: 0 1px 2px oklch(0% 0 0 / 0.04);
+  --shadow-lg: 0 10px 30px -6px oklch(0% 0 0 / 0.08), 0 4px 10px -4px oklch(0% 0 0 / 0.04);
+  --shadow-xl: 0 24px 48px -12px oklch(0% 0 0 / 0.12), 0 8px 18px -6px oklch(0% 0 0 / 0.05);
   /* Named elevation (components use these), restated in .dark so they resolve per mode. */
   --skeuo-raised: var(--shadow-default);
-  --skeuo-raised-hover: inset 0 0 0 1px oklch(0% 0 0 / 0.13), 0 1px 0 oklch(0% 0 0 / 0.04), 0 2px 4px oklch(0% 0 0 / 0.05);
-  --skeuo-pressed: inset 0 1px 2px oklch(0% 0 0 / 0.09), inset 0 0 0 1px oklch(0% 0 0 / 0.11);
-  --skeuo-primary: 0 1px 0 oklch(0% 0 0 / 0.08), 0 1px 2px oklch(0% 0 0 / 0.08);
-  --skeuo-well: inset 0 0 0 1px var(--input);
+  --skeuo-raised-hover: 0 4px 12px -2px oklch(0% 0 0 / 0.08);
+  --skeuo-pressed: none;
+  --skeuo-primary: none;
+  --skeuo-well: inset 0 0 0 1px oklch(10% 0 0 / 0.06);
   --skeuo-surface: var(--shadow-lg);
-  --skeuo-chip: var(--shadow-border);
+  --skeuo-chip: none;
 }
 
 .dark {
   /* Surfaces: pure white light canvas and deep achromatic dark canvas, elevated container (card) and modal (popover), opaque. */
   --background: oklch(14.5% 0 0);
-  --card: oklch(20.5% 0 0);
+  --card: oklch(22.5% 0 0);
   /* Floating surfaces (menus, popovers, dialogs, drawers, the command palette): #121212, a step above
      the page and below cards, so overlays read as one dark layer held apart by their hairline edge. */
   --popover: oklch(18.22% 0 0);
@@ -386,7 +390,7 @@
   --destructive-foreground: oklch(14.5% 0 0);
   --destructive-subtle: oklch(65.51% 0.2212 23.35 / 0.16);
   --destructive-border: oklch(65.51% 0.2212 23.35 / 0.4);
-  --destructive-text: oklch(70.4% 0.1878 22.22);
+  --destructive-text: oklch(73.5% 0.1878 22.22);
   --success: oklch(69.6% 0.1518 162.48);
   --success-hover: oklch(73.1% 0.1518 162.48);
   --success-foreground: oklch(14.5% 0 0);
@@ -405,12 +409,12 @@
   --info-subtle: oklch(69% 0.1626 262.88 / 0.16);
   --info-border: oklch(69% 0.1626 262.88 / 0.4);
   --info-text: oklch(69% 0.155 262.88);
-  /* Borders: translucent hairlines for dividers, cards, outline buttons, focusable edges and field rings. */
-  --border: oklch(98.5% 0 0 / 0.1);
-  --border-subtle: oklch(98.5% 0 0 / 0.06);
-  --border-strong: oklch(98.5% 0 0 / 0.18);
-  --border-control: oklch(98.5% 0 0 / 0.36);
-  --input: oklch(98.5% 0 0 / 0.14);
+  /* Borders: whisper-quiet translucent hairlines (beUI / HeroUI borderless-first elevation). */
+  --border: oklch(98.5% 0 0 / 0.055);
+  --border-subtle: oklch(98.5% 0 0 / 0.03);
+  --border-strong: oklch(98.5% 0 0 / 0.11);
+  --border-control: oklch(98.5% 0 0 / 0.3);
+  --input: oklch(98.5% 0 0 / 0.07);
   /* Charts: chart-1…8, each ≥ 3:1 on the page and card. Never follow the accent. */
   --chart-1: oklch(62.3% 0.2039 259.82);
   --chart-2: oklch(69.6% 0.1518 162.48);
@@ -426,7 +430,7 @@
   --scrollbar-hover: oklch(98.5% 0 0 / 0.28);
   /* Shell band (sidebar chrome, rail, tile wells) and its hairline border. */
   --shell: oklch(18% 0 0);
-  --shell-border: oklch(98.5% 0 0 / 0.08);
+  --shell-border: oklch(98.5% 0 0 / 0.04);
   /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
   --tag-default-text: oklch(98.5% 0 0);
   --tag-default-bg: transparent;
@@ -458,19 +462,19 @@
   --tag-red-text: oklch(77% 0.1357 25);
   --tag-red-bg: oklch(27% 0.03 25);
   --tag-red-fill: oklch(36% 0.085 25);
-  /* Shadow scale: inset hairline ring plus subtle bottom drop depth and crisp top highlight. */
-  --shadow-border: inset 0 0 0 1px oklch(100% 0 0 / 0.09);
-  --shadow-default: inset 0 0.5px 0 oklch(100% 0 0 / 0.08), inset 0 0 0 1px oklch(100% 0 0 / 0.08), 0 1px 2px oklch(0% 0 0 / 0.36);
-  --shadow-lg: inset 0 0.5px 0 oklch(100% 0 0 / 0.09), inset 0 0 0 1px oklch(100% 0 0 / 0.1), 0 10px 15px -3px oklch(0% 0 0 / 0.5), 0 4px 6px -4px oklch(0% 0 0 / 0.38);
-  --shadow-xl: inset 0 0.5px 0 oklch(100% 0 0 / 0.09), inset 0 0 0 1px oklch(100% 0 0 / 0.1), 0 20px 25px -5px oklch(0% 0 0 / 0.6), 0 8px 10px -6px oklch(0% 0 0 / 0.45);
+  /* Shadow scale: flat, non-skeuomorphic ambient depth (borderless-first). */
+  --shadow-border: none;
+  --shadow-default: none;
+  --shadow-lg: 0 14px 32px -6px oklch(0% 0 0 / 0.55), 0 4px 12px -4px oklch(0% 0 0 / 0.38);
+  --shadow-xl: 0 24px 56px -12px oklch(0% 0 0 / 0.68), 0 10px 22px -8px oklch(0% 0 0 / 0.45);
   /* Named elevation (components use these), restated in .dark so they resolve per mode. */
-  --skeuo-raised: var(--shadow-default);
-  --skeuo-raised-hover: inset 0 0.5px 0 oklch(100% 0 0 / 0.12), inset 0 0 0 1px oklch(100% 0 0 / 0.14), 0 1px 3px oklch(0% 0 0 / 0.42);
-  --skeuo-pressed: inset 0 1px 2px oklch(0% 0 0 / 0.5), inset 0 0 0 1px oklch(100% 0 0 / 0.1);
-  --skeuo-primary: 0 0 0 0 transparent;
-  --skeuo-well: inset 0 0 0 1px var(--input);
+  --skeuo-raised: none;
+  --skeuo-raised-hover: 0 6px 18px -4px oklch(0% 0 0 / 0.42);
+  --skeuo-pressed: none;
+  --skeuo-primary: none;
+  --skeuo-well: none;
   --skeuo-surface: var(--shadow-lg);
-  --skeuo-chip: var(--shadow-border);
+  --skeuo-chip: none;
 }
 /* gen-theme:tokens:end */
 
@@ -603,9 +607,80 @@ html[data-accent="violet"].dark {
   --selection: oklch(71.4% 0.1889 305.5 / 0.4);
 }
 /* gen-theme:accents:end */
+
+/*
+ * Keyboard focus. No rings, outlines, glows or offset shadows, and nothing for mouse or touch:
+ * components use the focus-key: variant (and focus-key-within:, peer-focus-key:), which need
+ * :focus-visible and skip focus a pointer caused, including triggers that call focus() on hover
+ * (lib/focus-modality.ts marks those). Each kind of part gets one cue, all set by the tokens below:
+ *   bordered parts    the part's own border turns --focus-border: border-focus on a CSS border,
+ *                     focus-border on the 1px hairline most parts draw as an inset shadow. Borderless
+ *                     controls (ghost buttons, tabs) have that hairline transparent at rest.
+ *   solid buttons     focus-border-solid: a 1px inner border in --focus-border-solid, a tone that
+ *                     contrasts with the fill. focus-gap-<colour> (the part's fill) sets it 2px in
+ *                     from the edge, so it reads on a solid part whose own edge meets the page.
+ *   list items        bg-focus-highlight: the same --focus-highlight fill the item shows on hover.
+ *   text links        focus-underline, in --focus-underline.
+ * Restyle focus everywhere by changing these tokens.
+ */
+:root {
+  --focus-border: color-mix(in oklab, var(--foreground) 62%, transparent);
+  /* currentColor is the label colour on the fill, so the inner border contrasts with any solid. */
+  --focus-border-solid: color-mix(in oklab, currentColor 80%, transparent);
+  --focus-highlight: var(--accent);
+  --focus-underline: currentColor;
+}
+
+@custom-variant focus-key (&:focus-visible:not([data-pointer-focus]));
+@custom-variant focus-key-within (&:has(:focus-visible:not([data-pointer-focus])));
+@custom-variant peer-focus-key (:where(.peer):focus-visible:not([data-pointer-focus]) ~ &);
+
+/* The 1px hairline in the focus colour, over the part's own shadows so its elevation stays. */
+@utility focus-border {
+  box-shadow: inset 0 0 0 1px var(--focus-border), var(--tw-inset-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);
+}
+@utility focus-border-solid {
+  box-shadow:
+    var(--tw-inset-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000),
+    inset 0 0 0 var(--focus-solid-inset, 0px) var(--focus-solid-gap, #0000),
+    inset 0 0 0 calc(var(--focus-solid-inset, 0px) + 1px) var(--focus-border-solid);
+}
+/* The fill between a solid part's edge and its focus border: the part's own background colour. */
+@utility focus-gap-* {
+  --focus-solid-gap: --value(--color-*);
+  --focus-solid-inset: 2px;
+}
+@utility focus-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--focus-underline);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
 @layer base {
+  /* No browser focus outline anywhere: components show keyboard focus with the focus tokens. */
+  :focus-visible {
+    outline: none;
+  }
+  /*
+   * Plain controls with no focus style of their own still show keyboard focus: a link gets the
+   * underline, a button the hairline. Anything with a focus-key class draws its own and opts out.
+   */
+  :where(a[href]):focus-visible:not([data-pointer-focus], [class*="focus-key"]) {
+    text-decoration-line: underline;
+    text-decoration-color: var(--focus-underline);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 3px;
+  }
+  :where(button, summary, [role="button"], [tabindex="0"]:not(input, textarea, select, a)):focus-visible:not([data-pointer-focus], [class*="focus-key"]) {
+    box-shadow: inset 0 0 0 1px var(--focus-border);
+  }
+  /* Scroll regions the browser makes focusable on its own (no tabindex) get the same hairline. */
+  :focus-visible:not([tabindex], [role], [contenteditable], [data-pointer-focus], [class*="focus-key"], a, button, input, textarea, select, summary, iframe) {
+    box-shadow: inset 0 0 0 1px var(--focus-border);
+  }
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
   /* Paint the document canvas too, so overscroll and rubber-banding never show white behind a dark page. */
   html {
@@ -938,6 +1013,33 @@ html[data-accent="violet"].dark {
   --frame-inner-2: max(calc(var(--frame-r) - var(--frame-p) - var(--frame-b)), 0px);
 }
 
+/* ───────────── Semantic surfaces: borderless-first single source of truth ───────────── */
+@utility surface-card {
+  border-radius: var(--radius-2xl);
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+@utility surface-tray {
+  background-color: color-mix(in oklab, var(--secondary) 65%, transparent);
+  color: var(--foreground);
+  &:where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--card) 55%, var(--background));
+  }
+}
+
+@utility surface-panel {
+  border-radius: var(--frame-inner-1, var(--radius-xl));
+  background-color: var(--card);
+  color: var(--card-foreground);
+}
+
+@utility surface-kbd {
+  border-radius: var(--radius-md);
+  background-color: var(--secondary);
+  color: var(--foreground);
+}
+
 /* Dual-theme syntax highlighting (defaultColor: false). */
 .shiki,
 .shiki span {
@@ -968,6 +1070,6 @@ html[data-accent="violet"].dark {
 /* Japanese text takes Japanese CJK faces first, so shared kanji get Japanese glyph shapes. */
 :lang(ja) {
   --font-sans:
-    "Geist Variable", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Hiragino Sans",
+    "Inter Variable", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, "Hiragino Sans",
     "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji";
 }

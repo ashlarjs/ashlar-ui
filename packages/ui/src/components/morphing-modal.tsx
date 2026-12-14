@@ -1,4 +1,6 @@
-import { Dialog as KDialog } from "@kobalte/core/dialog";
+// Namespace import: `Dialog.Content` on the merged root is replaced by AlertDialogContent once
+// @kobalte/core/alert-dialog loads (it Object.assigns onto the same function), the named exports are not.
+import * as KDialog from "@kobalte/core/dialog";
 import type { JSX } from "@solidjs/web";
 import { Show, createContext, createSignal, omit, onSettled, useContext, type Accessor } from "solid-js";
 import { animate } from "motion";
@@ -88,7 +90,7 @@ export function MorphingModal(props: MorphingModalProps) {
     <MorphingModalContext
       value={{ view, direction, canGoBack: () => stack().length > 1, push, back, reset, navigated: () => navigated }}
     >
-      <KDialog
+      <KDialog.Root
         open={state.open()}
         forceMount={state.forceMount()}
         translations={{ dismiss: "" }}
@@ -99,7 +101,7 @@ export function MorphingModal(props: MorphingModalProps) {
         }}
       >
         {props.children}
-      </KDialog>
+      </KDialog.Root>
     </MorphingModalContext>
   );
 }
@@ -155,7 +157,7 @@ export function MorphingModalContent(props: MorphingModalContentProps) {
             <KDialog.CloseButton
               data-slot="morphing-modal-close"
               aria-label={props.closeLabel ?? "Close"}
-              class="absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              class="absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border"
             >
               <XIcon size={16} />
             </KDialog.CloseButton>
@@ -241,7 +243,7 @@ export function MorphingModalBack(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
           if (!e.defaultPrevented) ctx.back();
         }}
         class={cn(
-          "inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border",
           props.class,
         )}
         {...rest}
@@ -265,7 +267,7 @@ export function MorphingModalLink(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
         if (!e.defaultPrevented) ctx.push(props.to);
       }}
       class={cn(
-        "flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-start text-ui font-medium transition-[background-color,box-shadow] duration-instant outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4 [&_svg]:shrink-0",
+        "flex w-full cursor-pointer items-center gap-3 rounded-2xl px-3 py-2.5 text-start text-ui font-medium transition-[background-color,box-shadow] duration-instant outline-none hover:bg-secondary focus-key:focus-border [&_svg]:size-4 [&_svg]:shrink-0",
         props.class,
       )}
       {...rest}

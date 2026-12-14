@@ -1,4 +1,6 @@
-import { Dialog as KDialog } from "@kobalte/core/dialog";
+// Namespace import: `Dialog.Content` on the merged root is replaced by AlertDialogContent once
+// @kobalte/core/alert-dialog loads (it Object.assigns onto the same function), the named exports are not.
+import * as KDialog from "@kobalte/core/dialog";
 import type { JSX } from "@solidjs/web";
 import { Show, createEffect, createSignal, untrack, createUniqueId, onSettled, omit } from "solid-js";
 import { animate } from "motion";
@@ -223,7 +225,7 @@ export function ZoomPan(props: ZoomPanProps) {
       role="group"
       tabindex={0}
       class={cn(
-        "relative cursor-zoom-in touch-none outline-none select-none focus-visible:ring-2 focus-visible:ring-ring data-gesture:cursor-grabbing data-zoomed:cursor-grab",
+        "relative cursor-zoom-in touch-none outline-none select-none focus-key:focus-border data-gesture:cursor-grabbing data-zoomed:cursor-grab",
         props.class,
       )}
       onPointerDown={onPointerDown}
@@ -451,7 +453,7 @@ export function ImageZoom(props: ImageZoomProps) {
       data-viewing={viewing() ? "" : undefined}
       aria-label={label()}
       class={cn(
-        "relative block max-w-full cursor-zoom-in rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background data-viewing:opacity-0",
+        "relative block max-w-full cursor-zoom-in rounded-lg outline-none focus-key:focus-border data-viewing:opacity-0",
         props.caption == null && props.rootClass,
       )}
     >
@@ -470,7 +472,7 @@ export function ImageZoom(props: ImageZoomProps) {
   );
 
   return (
-    <KDialog open={mounted()} onOpenChange={setOpen}>
+    <KDialog.Root open={mounted()} onOpenChange={setOpen}>
       <Show when={props.caption != null} fallback={<Trigger />}>
         <figure data-slot="image-zoom" class={cn("inline-flex max-w-full flex-col gap-2", props.rootClass)}>
           <Trigger />
@@ -537,6 +539,6 @@ export function ImageZoom(props: ImageZoomProps) {
           )}
         </Show>
       </KDialog.Portal>
-    </KDialog>
+    </KDialog.Root>
   );
 }

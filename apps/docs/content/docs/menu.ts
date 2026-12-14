@@ -161,7 +161,7 @@ export default {
         {
           name: "inset",
           type: "boolean",
-          description: "Indent to line up with checkbox and radio items.",
+          description: "Indent to line up with items that start with an icon.",
         },
         {
           name: "onSelect",

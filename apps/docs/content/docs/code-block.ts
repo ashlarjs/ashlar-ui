@@ -49,6 +49,12 @@ export default {
             "The code. Highlighted with shiki in the browser for `language`; copied exactly as given.",
         },
         {
+          name: "showHeader",
+          type: "boolean",
+          default: "true",
+          description: "Set to false to keep highlighting without a title bar.",
+        },
+        {
           name: "language",
           type: "string",
           description:

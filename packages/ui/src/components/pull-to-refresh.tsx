@@ -4,8 +4,8 @@ import { animate, type AnimationPlaybackControls } from "motion";
 import { RefreshIcon } from "../icons";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
-import { Loader } from "./loader";
 import { ScrollArea, type ScrollAreaProps } from "./scroll-area";
+import { Spinner } from "./spinner";
 
 /*
  * A scroll container with pull-to-refresh: drag down from the top against resistance, the arrow
@@ -224,7 +224,7 @@ export function PullToRefresh(props: PullToRefreshProps) {
           >
             <Show
               when={!busy()}
-              fallback={<Loader variant="ring" size="sm" label="Refreshing" />}
+              fallback={<Spinner size={16} label="Refreshing" />}
             >
               <svg viewBox="0 0 36 36" class="absolute inset-0 size-full -rotate-90">
                 <circle

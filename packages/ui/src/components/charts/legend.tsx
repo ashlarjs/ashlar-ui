@@ -65,7 +65,7 @@ export function Legend(props: LegendProps) {
                 <button
                   type="button"
                   aria-pressed={item().inactive ? "false" : "true"}
-                  class="-mx-1 flex items-center gap-1.5 rounded-control-sm px-1 py-0.5 outline-none hover:bg-fill-hover focus-visible:ring-2 focus-visible:ring-ring"
+                  class="-mx-1 flex items-center gap-1.5 rounded-control-sm px-1 py-0.5 outline-none hover:bg-fill-hover focus-key:focus-border"
                   onClick={() => props.onToggle?.(item().key)}
                   onPointerEnter={() => props.onFocusItem?.(item().key)}
                   onPointerLeave={() => props.onFocusItem?.(null)}

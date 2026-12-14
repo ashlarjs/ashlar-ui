@@ -10,7 +10,7 @@ const workspaces = [
 export default function WorkspaceSwitcherDemo() {
   const [value, setValue] = createSignal("northwind");
   return (
-    <div class="w-60 frame-3xl frame-p-2 bg-shell">
+    <div class="w-64 frame-2xl frame-p-2 surface-card">
       <WorkspaceSwitcher workspaces={workspaces} value={value()} onValueChange={setValue} onCreate={() => {}} />
     </div>
   );

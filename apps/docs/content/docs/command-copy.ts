@@ -19,7 +19,7 @@ export default {
       props: [
         {
           name: "variant",
-          type: '"default" | "floating" | "frame" | "plain"',
+          type: '"default" | "floating" | "plain"',
           default: '"default"',
         },
         {

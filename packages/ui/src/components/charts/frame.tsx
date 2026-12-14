@@ -100,7 +100,7 @@ export function ItemChartFrame(props: ItemChartFrameProps) {
         onKeyDown={onKeyDown}
         onPointerLeave={() => props.hover.setActive(null)}
         onBlur={() => props.hover.source() === "keyboard" && props.hover.setActive(null)}
-        class="relative w-full rounded-inner outline-none select-none focus-visible:ring-2 focus-visible:ring-ring"
+        class="relative w-full rounded-inner outline-none select-none focus-key:focus-border"
         style={props.height != null ? { height: `${props.height}px` } : { "aspect-ratio": props.aspectRatio ?? "1 / 1" }}
       >
         <Show when={size.width() > 0 && size.height() > 0}>{props.children(size)}</Show>

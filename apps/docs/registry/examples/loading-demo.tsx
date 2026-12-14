@@ -35,6 +35,7 @@ import {
   Steps,
   Swirl,
   Trace,
+  Typing,
   Wave,
 } from "@ashlar-ui/ui/components/loading";
 
@@ -74,6 +75,7 @@ const ALL = [
   ["Steps", Steps],
   ["Swirl", Swirl],
   ["Trace", Trace],
+  ["Typing", Typing],
   ["Wave", Wave],
 ] as const;
 

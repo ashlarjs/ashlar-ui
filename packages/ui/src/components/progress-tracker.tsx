@@ -35,20 +35,19 @@ export function ProgressTracker(props: ProgressTrackerProps) {
   const rest = omit(props, "title", "steps", "autoPlay", "interval", "onChange", "class");
   const title = () => props.title ?? "Getting started";
   const initialDone = () => new Set(props.steps.filter((s) => s.done).map((s) => s.id));
-  const [done, setDone] = createSignal(untrack(initialDone));
-  const [playing, setPlaying] = createSignal(untrack(() => !!props.autoPlay));
-  const seen = new Set(untrack(() => props.steps.map((s) => s.id)));
-
-  // Steps added later bring their own done state.
-  createEffect(
-    () => props.steps,
-    (steps) => {
-      const fresh = steps.filter((s) => !seen.has(s.id));
-      fresh.forEach((s) => seen.add(s.id));
-      const add = fresh.filter((s) => s.done).map((s) => s.id);
-      if (add.length) setDone((prev) => new Set([...prev, ...add]));
-    },
-  );
+  // Derived from the steps, so steps that are still loading suspend instead of being read at
+  // mount. A step brings its own done state the first time it appears; after that the toggles win.
+  const seen = new Set<string>();
+  const [done, setDone] = createSignal<Set<string>>((prev?: Set<string>) => {
+    const next = new Set(prev);
+    for (const s of props.steps) {
+      if (seen.has(s.id)) continue;
+      seen.add(s.id);
+      if (s.done) next.add(s.id);
+    }
+    return next;
+  });
+  const [playing, setPlaying] = createSignal(() => !!props.autoPlay);
 
   const total = () => props.steps.length;
   const count = () => props.steps.filter((s) => done().has(s.id)).length;
@@ -78,7 +77,7 @@ export function ProgressTracker(props: ProgressTrackerProps) {
       data-complete={count() === total() ? "" : undefined}
       onPointerDown={() => setPlaying(false)}
       onKeyDown={() => setPlaying(false)}
-      class={cn("w-full max-w-90 frame-2xl frame-p-1.5 bg-muted text-foreground shadow-border dark:bg-surface-sunken", props.class)}
+      class={cn("w-full max-w-90 frame-2xl frame-p-1.5 surface-tray", props.class)}
       {...rest}
     >
       <div class="flex items-baseline justify-between gap-3 px-3 pt-2 pb-2.5">
@@ -92,7 +91,7 @@ export function ProgressTracker(props: ProgressTrackerProps) {
           /{num.format(total())}
         </span>
       </div>
-      <div class="rounded-inner bg-card p-1.5 shadow-raised">
+      <div class="surface-panel p-1.5">
         <div
           role="progressbar"
           aria-label={title()}
@@ -123,7 +122,7 @@ export function ProgressTracker(props: ProgressTrackerProps) {
                     role="checkbox"
                     aria-checked={checked() ? "true" : "false"}
                     onClick={() => toggle(step.id)}
-                    class="group/step flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 text-start text-ui outline-none transition-colors duration-instant hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring"
+                    class="group/step flex min-h-10 w-full cursor-pointer items-center gap-3 rounded-lg px-2.5 text-start text-ui outline-none transition-colors duration-instant hover:bg-muted/60 focus-key:bg-focus-highlight"
                   >
                     <span
                       aria-hidden="true"

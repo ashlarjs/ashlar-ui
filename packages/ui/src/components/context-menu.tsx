@@ -3,7 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { createOverlayState } from "../lib/presence";
 import { cn, type KobalteAttrs } from "../lib/utils";
-import { menuPopupClass } from "./menu";
+import { MenuGlide, menuPopupClass } from "./menu";
 
 export {
   MenuCheckboxItem as ContextMenuCheckboxItem,
@@ -38,10 +38,13 @@ export function ContextMenuTrigger(props: KobalteAttrs<Omit<JSX.HTMLAttributes<H
 }
 
 export function ContextMenuContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
-  const rest = omit(props, "class");
+  const rest = omit(props, "class", "children");
   return (
     <KContextMenu.Portal>
-      <KContextMenu.Content data-slot="context-menu-content" class={cn(menuPopupClass, props.class)} {...rest} />
+      <KContextMenu.Content data-slot="context-menu-content" class={cn(menuPopupClass, props.class)} {...rest}>
+        <MenuGlide />
+        {props.children}
+      </KContextMenu.Content>
     </KContextMenu.Portal>
   );
 }

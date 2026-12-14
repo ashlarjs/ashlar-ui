@@ -40,7 +40,7 @@ export type ChatComposerProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onSubm
 };
 
 const circle =
-  "inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-[background-color,color,opacity] duration-instant outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4";
+  "inline-flex size-9 shrink-0 items-center justify-center rounded-full transition-[background-color,color,opacity] duration-instant outline-none focus-key:focus-border disabled:pointer-events-none disabled:opacity-40 [&_svg]:size-4";
 
 /** A round control for the composer's `start` or `end` slot. */
 export function ChatComposerAction(props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {

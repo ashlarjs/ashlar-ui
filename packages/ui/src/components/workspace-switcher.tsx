@@ -75,7 +75,7 @@ export function WorkspaceSwitcher(props: WorkspaceSwitcherProps) {
             disabled={props.disabled}
             aria-label={props["aria-label"] ?? locale.labels.workspaceSwitch(cur().name)}
             class={cn(
-              "frame-inner frame-inset-2 flex h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 px-2 text-start text-ui outline-none transition-colors duration-instant hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring data-expanded:bg-secondary",
+              "frame-inner frame-inset-2 flex h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 px-2 text-start text-ui outline-none transition-colors duration-instant hover:bg-secondary focus-key:focus-border data-expanded:bg-secondary",
               props.collapsed && "justify-center gap-0 px-0",
               props.class,
             )}

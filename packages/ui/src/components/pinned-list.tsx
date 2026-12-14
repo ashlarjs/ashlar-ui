@@ -150,7 +150,7 @@ export function PinnedList<T extends { id: string }>(props: PinnedListProps<T>) 
           <Show when={props.pinnedTitle !== null}>{title("title:pinned", `${uid}-pinned`, props.pinnedTitle ?? "Pinned")}</Show>
           <ul class="flex flex-col">
             <For each={pinnedItems()} keyed={(i) => i.id}>
-              {(item) => row(item())}
+              {(item) => <>{row(item())}</>}
             </For>
           </ul>
           <Show when={pinnedItems().length === 0}>
@@ -166,7 +166,7 @@ export function PinnedList<T extends { id: string }>(props: PinnedListProps<T>) 
         </Show>
         <ul class="flex flex-col">
           <For each={restItems()} keyed={(i) => i.id}>
-            {(item) => row(item())}
+            {(item) => <>{row(item())}</>}
           </For>
         </ul>
       </section>
@@ -200,10 +200,10 @@ export function PinToggle(props: PinToggleProps) {
       aria-label={props.label ? `Pin ${props.label}` : "Pin"}
       {...rest}
       class={cn(
-        "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-[color,background-color,opacity] duration-quick ease-ash hover:bg-fill-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-pinned:text-foreground",
+        "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-[color,background-color,opacity] duration-quick ease-ash hover:bg-fill-hover hover:text-foreground focus-key:focus-border data-pinned:text-foreground",
         props.reveal === "always"
           ? "text-muted-foreground/60"
-          : "pointer-fine:opacity-0 pointer-fine:group-hover/pin:opacity-100 focus-visible:opacity-100 data-pinned:opacity-100",
+          : "pointer-fine:opacity-0 pointer-fine:group-hover/pin:opacity-100 focus-key:opacity-100 data-pinned:opacity-100",
         props.class,
       )}
     >

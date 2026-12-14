@@ -1,4 +1,5 @@
-import { AlertDialog as KAlertDialog } from "@kobalte/core/alert-dialog";
+// Namespace import, like dialog.tsx: the merged Kobalte roots share one function object.
+import * as KAlertDialog from "@kobalte/core/alert-dialog";
 import type { JSX } from "@solidjs/web";
 import { omit } from "solid-js";
 import { Button, type ButtonProps } from "./button";
@@ -13,9 +14,18 @@ import { cn, type KobalteAttrs } from "../lib/utils";
 function AlertDialogRoot(props: { children: JSX.Element; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; forceMount?: boolean }) {
   const state = createOverlayState(props);
   // Cancel and the action take their names from their text, not a generic "Dismiss".
-  return <KAlertDialog translations={{ dismiss: "" }} open={state.open()} onOpenChange={state.setOpen} forceMount={state.forceMount()}>{props.children}</KAlertDialog>;
+  return <KAlertDialog.Root translations={{ dismiss: "" }} open={state.open()} onOpenChange={state.setOpen} forceMount={state.forceMount()}>{props.children}</KAlertDialog.Root>;
 }
-export const AlertDialog = Object.assign(AlertDialogRoot, KAlertDialog);
+export const AlertDialog = Object.assign(AlertDialogRoot, {
+  Root: KAlertDialog.Root,
+  Trigger: KAlertDialog.Trigger,
+  Portal: KAlertDialog.Portal,
+  Overlay: KAlertDialog.Overlay,
+  Content: KAlertDialog.Content,
+  CloseButton: KAlertDialog.CloseButton,
+  Title: KAlertDialog.Title,
+  Description: KAlertDialog.Description,
+});
 export const AlertDialogTrigger = KAlertDialog.Trigger;
 
 export type AlertDialogContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & {

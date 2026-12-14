@@ -31,7 +31,7 @@ const stepButton = (sm: boolean) =>
   cn(
     "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-inner bg-transparent text-muted-foreground outline-none select-none",
     "transition-[background-color,color,opacity] duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong",
-    "focus-visible:ring-2 focus-visible:ring-ring",
+    "focus-key:focus-border",
     "disabled:pointer-events-none disabled:opacity-40",
     sm ? "size-6 [&_svg]:size-3.5" : "size-8 [&_svg]:size-4",
   );
@@ -43,7 +43,8 @@ const stepButton = (sm: boolean) =>
  */
 export function Stepper(props: StepperProps) {
   const field = useField();
-  const [current, setCurrent] = createSignal<number | undefined>(untrack(() => props.value ?? props.defaultValue));
+  // Derived from the value, so a pending async value suspends instead of being read at mount.
+  const [current, setCurrent] = createSignal<number | undefined>(() => props.value ?? props.defaultValue);
   const [direction, setDirection] = createSignal<1 | -1>(1);
   const [editing, setEditing] = createSignal(false);
   const value = () => (props.value !== undefined ? props.value : current());
@@ -56,11 +57,11 @@ export function Stepper(props: StepperProps) {
   return (
     <KNumberField
       data-slot="stepper"
-      // Starts from the value either way; later controlled changes arrive through rawValue.
-      defaultValue={untrack(() => props.value ?? props.defaultValue)}
-      rawValue={props.value}
+      // Always controlled from here: Kobalte reads a default once, in its body.
+      rawValue={value() ?? Number.NaN}
       onRawValueChange={(next: number) => {
-        const prev = value();
+        // Kobalte calls this from an effect callback as well as from events.
+        const prev = untrack(value);
         if (prev != null && !Number.isNaN(next) && next !== prev) setDirection(next > prev ? 1 : -1);
         setCurrent(next);
         if (!Number.isNaN(next)) props.onChange?.(next);
@@ -76,7 +77,7 @@ export function Stepper(props: StepperProps) {
       <div
         data-slot="stepper-group"
         class={cn(
-          "group/stepper inline-flex w-full items-center gap-1 frame-control frame-p-1 bg-muted shadow-well transition-[box-shadow,background-color] duration-instant focus-within:ring-2 focus-within:ring-ring has-disabled:opacity-50",
+          "group/stepper inline-flex w-full items-center gap-1 frame-control frame-p-1 bg-muted shadow-well transition-[box-shadow,background-color] duration-instant focus-key-within:focus-border has-disabled:opacity-50",
           sm() ? "h-8 min-w-36" : "h-10 min-w-44",
         )}
       >

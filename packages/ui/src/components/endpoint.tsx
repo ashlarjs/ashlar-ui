@@ -83,15 +83,17 @@ export function EndpointPath(props: Omit<JSX.HTMLAttributes<HTMLSpanElement>, "c
   return (
     <span data-slot="endpoint-path" dir="ltr" {...rest}>
       <For each={props.path.split(/(\{[^}]+\}|:[A-Za-z_]\w*)/g)}>
-        {(part, i) =>
-          i() % 2 === 1 ? (
-            <span data-slot="endpoint-param" class="font-medium text-foreground underline decoration-foreground/30 decoration-dotted underline-offset-3">
-              {part}
-            </span>
-          ) : (
-            part
-          )
-        }
+        {(part, i) => (
+          <>
+            {i() % 2 === 1 ? (
+              <span data-slot="endpoint-param" class="font-medium text-foreground underline decoration-foreground/30 decoration-dotted underline-offset-3">
+                {part}
+              </span>
+            ) : (
+              part
+            )}
+          </>
+        )}
       </For>
     </span>
   );

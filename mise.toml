@@ -1,0 +1,23 @@
+[tools]
+node = "24"
+pnpm = "12.7.0"
+
+[tasks.dev]
+description = "Start the AshlarUI docs dev server"
+run = "pnpm dev"
+
+[tasks.build]
+description = "Build the AshlarUI docs site"
+run = "pnpm build"
+
+[tasks.typecheck]
+description = "Typecheck all workspace packages"
+run = "pnpm typecheck"
+
+[tasks.test]
+description = "Run unit tests across workspace packages"
+run = "pnpm test"
+
+[tasks.verify]
+description = "Typecheck and build AshlarUI"
+depends = ["typecheck", "build"]

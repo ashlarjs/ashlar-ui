@@ -16,7 +16,9 @@ export const switchVariants = cva(
     "bg-foreground/20 dark:bg-foreground/25 transition-[background-color,box-shadow] duration-200 ease-out",
     "[--switch-dir:1] [--switch-stretch:0px] [--switch-x:0px] rtl:[--switch-dir:-1]",
     "after:absolute after:-inset-1.5 pointer-coarse:after:-inset-3",
-    "peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+    "peer-focus-key:focus-border",
+    // On, the track is a solid fill, so focus is an inner border 2px in, in the thumb colour.
+    "[--focus-border-solid:var(--primary-foreground)] data-checked:focus-gap-primary peer-focus-key:data-checked:focus-border-solid",
     "data-invalid:ring-2 data-invalid:ring-destructive/30",
     "data-dragging:[--switch-x:var(--switch-drag)]",
     "data-[drag=off]:bg-foreground/20 dark:data-[drag=off]:bg-foreground/25",
@@ -198,6 +200,10 @@ export function Switch(props: SwitchProps) {
       <KSwitch.Control
         ref={(el: HTMLDivElement) => (control = el)}
         data-slot="switch"
+        // Kobalte toggles on click. A wrapping label would also activate the input.
+        onClick={(event) => {
+          if (event.currentTarget.closest("label")) event.preventDefault();
+        }}
         data-size={size()}
         data-pending={pending() ? "" : undefined}
         class={cn(switchVariants({ size: size() }), props.class)}

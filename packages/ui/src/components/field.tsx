@@ -181,13 +181,16 @@ export type FieldErrorProps = Omit<JSX.HTMLAttributes<HTMLParagraphElement>, "ch
   children?: JSX.Element;
 };
 
-/** Rises in while it has a message; the field links it to the control only while `invalid`. */
+/** Rises in while the field is `invalid` and it has a message; the field links it to the control then. */
 export function FieldError(props: FieldErrorProps) {
   const field = useField();
   const message = createMemo(() => props.children);
+  // Inside a Field it shows only while the field is invalid, the same state that points the
+  // control's aria-describedby at it. On its own it shows whenever it has a message.
+  const shown = () => (field ? field.invalid() : true) && message();
   const rest = omit(props, "class", "children");
   return (
-    <Show when={message()}>
+    <Show when={shown()}>
       <p
         data-slot="field-error"
         id={field?.errorId}

@@ -124,7 +124,7 @@ export function TabBarItem(props: TabBarItemProps) {
     >
       <span
         data-slot="tab-bar-icon"
-        class="relative flex h-7 w-12 items-center justify-center rounded-full transition-[box-shadow,background-color] duration-instant group-hover/tab:bg-secondary group-focus-visible/tab:ring-2 group-focus-visible/tab:ring-ring group-active/tab:bg-fill-active [&_svg]:size-5 [&_svg]:shrink-0"
+        class="relative flex h-7 w-12 items-center justify-center rounded-full transition-[box-shadow,background-color] duration-instant group-hover/tab:bg-secondary group-[:focus-visible:not([data-pointer-focus])]/tab:focus-border group-active/tab:bg-fill-active [&_svg]:size-5 [&_svg]:shrink-0"
       >
         {props.active && activeIcon() ? activeIcon() : icon()}
         <Show when={showBadge()}>

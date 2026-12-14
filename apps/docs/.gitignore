@@ -1,0 +1,4 @@
+# Written by AshlarJS on every dev and build run.
+.ashlar/
+# Written by scripts/generate.ts on every dev and build run.
+src/routes/docs/(components)/

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="ashlar-span" data-ashlar-mark="" viewBox="-6 -6 44 44" width="32" height="32" fill="currentColor" role="img" aria-label="AshlarUI">
+  <style>
+    :root.ashlar-span { color: #0e0e0d }
+    @media (prefers-color-scheme: dark) {
+      :root.ashlar-span { color: #fafafa }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .ashlar-span > path {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: ashlar-assemble 1180ms cubic-bezier(.36, 0, .22, 1) both;
+      }
+      .ashlar-span > path:nth-of-type(1) { --lift: translate(0, -6px) rotate(10deg); --kick: translateY(-2px) rotate(-4deg); animation-delay: 180ms }
+      .ashlar-span > path:nth-of-type(2) { --lift: translate(-5px, -2px) rotate(-18deg); --kick: translate(-1.8px, 0) rotate(5deg); animation-delay: 60ms }
+      .ashlar-span > path:nth-of-type(3) { --lift: translate(5px, -2px) rotate(18deg); --kick: translate(1.8px, 0) rotate(-5deg); animation-delay: 120ms }
+      .ashlar-span > path:nth-of-type(4) { --lift: translateY(4px) scaleX(1.08); --kick: translateY(1px) scaleX(1.03) }
+      @keyframes ashlar-assemble {
+        0%, 100% { transform: none }
+        13% { transform: translateY(.8px) scale(1.05, .9); animation-timing-function: cubic-bezier(.16, .74, .28, 1) }
+        36% { transform: var(--lift); animation-timing-function: cubic-bezier(.5, 0, .68, .35) }
+        59% { transform: translateY(.65px) scale(1.04, .94) }
+        74% { transform: var(--kick) }
+        89% { transform: translateY(.22px) }
+      }
+    }
+  </style>
+  <path d="M10.75 2h10.5l3 8H7.75Z" />
+  <path d="M7 12h8.5l-3 8H4Z" />
+  <path d="M18 12h7l3 8H15Z" />
+  <path d="M3.25 22h25.5l3 8h-9.5l-1.125-3H10.875L9.75 30H.25Z" />
+</svg>

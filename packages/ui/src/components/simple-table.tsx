@@ -139,7 +139,7 @@ export function SimpleTable(props: SimpleTableProps) {
         data-slot="simple-table-scroll"
         data-sticky-header={props.stickyHeader ? "" : undefined}
         class={cn(
-          "relative min-h-0 w-full shrink scroll-p-1 overflow-x-auto overscroll-x-none outline-none [--fade-end:0px] [--fade-start:0px] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset data-sticky-header:overflow-y-auto",
+          "relative min-h-0 w-full shrink scroll-p-1 overflow-x-auto overscroll-x-none outline-none [--fade-end:0px] [--fade-start:0px] focus-key:focus-border data-sticky-header:overflow-y-auto",
           framed() ? "rounded-inner" : "rounded-lg",
           props.scrollFade !== false &&
             "not-has-[[data-pinned]]:mask-[linear-gradient(to_right,transparent,black_var(--fade-start),black_calc(100%-var(--fade-end)),transparent)] data-scrolled-end:[--fade-end:calc(var(--spacing)*8)] data-scrolled-start:[--fade-start:calc(var(--spacing)*8)]",
@@ -231,7 +231,7 @@ const cellPinned =
   "data-pinned:sticky data-pinned:z-10 data-pinned:has-[:focus-visible]:z-30 data-pinned:bg-(--table-bg) group-hover/table-row:data-pinned:bg-(--table-hover) group-data-[state=selected]/table-row:data-pinned:bg-(--table-selected) data-[pinned=start]:start-(--pin-offset,0px) data-[pinned=end]:end-(--pin-offset,0px)";
 
 const cellPinnedEdge =
-  "data-pinned-edge:after:pointer-events-none data-pinned-edge:after:absolute data-pinned-edge:after:inset-y-0 data-pinned-edge:after:hidden data-pinned-edge:after:w-4 data-[pinned=start]:data-pinned-edge:after:-end-4 data-[pinned=start]:data-pinned-edge:after:bg-linear-to-r data-[pinned=start]:data-pinned-edge:after:from-foreground/6 data-[pinned=start]:data-pinned-edge:after:to-transparent data-[pinned=end]:data-pinned-edge:after:-start-4 data-[pinned=end]:data-pinned-edge:after:bg-linear-to-l data-[pinned=end]:data-pinned-edge:after:from-foreground/6 data-[pinned=end]:data-pinned-edge:after:to-transparent in-data-scrolled-start:data-[pinned=start]:data-pinned-edge:after:block in-data-scrolled-end:data-[pinned=end]:data-pinned-edge:after:block";
+  "in-data-scrolled-start:data-[pinned=start]:shadow-[inset_-1px_0_0_var(--border)] rtl:in-data-scrolled-start:data-[pinned=start]:shadow-[inset_1px_0_0_var(--border)] in-data-scrolled-end:data-[pinned=end]:shadow-[inset_1px_0_0_var(--border)] rtl:in-data-scrolled-end:data-[pinned=end]:shadow-[inset_-1px_0_0_var(--border)]";
 
 const pinnedClasses = (pinned: "start" | "end" | undefined, edge: boolean | undefined) =>
   cn(pinned && cellPinned, pinned && edge && cellPinnedEdge);

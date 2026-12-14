@@ -114,7 +114,7 @@ export function FileUpload(props: FileUploadProps) {
         aria-describedby={field["aria-describedby"]}
         data-dragging={dragging() ? "" : undefined}
         class={cn(
-          "flex cursor-pointer items-center rounded-xl border border-dashed border-border bg-background text-center outline-none transition-colors duration-instant hover:border-foreground/24 hover:bg-secondary/50 focus-visible:ring-2 focus-visible:ring-ring data-dragging:border-foreground/40 data-dragging:bg-secondary aria-disabled:pointer-events-none aria-disabled:opacity-64",
+          "flex cursor-pointer items-center rounded-xl border border-dashed border-border bg-background text-center outline-none transition-colors duration-instant hover:border-foreground/24 hover:bg-secondary/50 focus-key:border-focus data-dragging:border-foreground/40 data-dragging:bg-secondary aria-disabled:pointer-events-none aria-disabled:opacity-64",
           props.compact ? "gap-3 px-3 py-2.5 text-start" : "flex-col justify-center gap-2 px-6 py-8",
         )}
         onClick={browse}

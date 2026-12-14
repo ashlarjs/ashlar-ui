@@ -2,7 +2,7 @@ import { Collapsible as KCollapsible } from "@kobalte/core/collapsible";
 import type { JSX, ValidComponent } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import { createMemo, createSignal, Show, omit, onSettled } from "solid-js";
-import { CollapsibleExitHold } from "./collapsible";
+import { CollapsibleExitHold, useCollapsibleAnimated } from "./collapsible";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ChevronRightIcon, SearchIcon } from "../icons";
 import { cn } from "../lib/utils";
@@ -41,7 +41,7 @@ const insetStart = "ps-[calc(0.5rem+var(--sidebar-nav-inset,0px))] pe-2";
 const badgeRadius =
   "[&>[data-slot=badge]]:rounded-[var(--control-radius-sm,min(var(--radius-control-sm),max(calc(var(--radius-md)-0.25rem),0.25rem)))]";
 // The current row: the neutral active fill and foreground text, never an accent tint.
-const currentRow = "aria-[current=page]:bg-fill-active aria-[current=page]:text-foreground";
+const currentRow = "aria-[current=page]:bg-fill-active aria-[current=page]:text-foreground focus-key:aria-[current=page]:bg-fill-strong";
 
 function TrailingBadge(props: { badge?: JSX.Element }) {
   const badge = createMemo(() => props.badge);
@@ -87,7 +87,7 @@ export function SidebarNavSearch(props: JSX.ButtonHTMLAttributes<HTMLButtonEleme
       <button
         type="button"
         class={cn(
-          "flex h-8 w-full cursor-pointer items-center gap-2 frame-lg frame-inset-2 bg-background px-2.5 text-ui text-muted-foreground shadow-well outline-none transition-colors duration-instant hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring dark:bg-input/32 [&>[data-slot=kbd]]:rounded-inner-or-2xs",
+          "flex h-8 w-full cursor-pointer items-center gap-2 frame-lg frame-inset-2 bg-background px-2.5 text-ui text-muted-foreground shadow-well outline-none transition-colors duration-instant hover:text-foreground focus-key:focus-border dark:bg-input/32 [&>[data-slot=kbd]]:rounded-inner-or-2xs",
           props.class,
         )}
         {...rest}
@@ -224,7 +224,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
       aria-current={props.active ? "page" : undefined}
       data-slot="sidebar-nav-section-link"
       class={cn(
-        "group/nav relative flex min-w-0 flex-1 items-center rounded-md outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+        "group/nav relative flex min-w-0 flex-1 items-center rounded-md outline-none hover:bg-secondary focus-key:bg-focus-highlight",
         currentRow,
         pad(),
         // the fold toggle sits over the chevron slot at the start
@@ -254,7 +254,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
           <Show when={collapsible()}>
             <KCollapsible.Trigger
               aria-label={toggleName()}
-              class="group/trigger absolute start-1 top-0 z-10 grid h-7 w-6 cursor-pointer place-items-center rounded-md outline-none hover:bg-foreground/6 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              class="group/trigger absolute start-1 top-0 z-10 grid h-7 w-6 cursor-pointer place-items-center rounded-md outline-none hover:bg-foreground/6 focus-key:focus-border"
             >
               <Chevron />
             </KCollapsible.Trigger>
@@ -268,7 +268,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
           <Show when={collapsible()}>
             <KCollapsible.Trigger
               aria-label={toggleName()}
-              class="group/trigger grid h-7 w-6 shrink-0 cursor-pointer place-items-center rounded-md outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+              class="group/trigger grid h-7 w-6 shrink-0 cursor-pointer place-items-center rounded-md outline-none hover:bg-secondary focus-key:focus-border"
             >
               <Chevron />
             </KCollapsible.Trigger>
@@ -280,7 +280,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
         <KCollapsible.Trigger
           data-slot="sidebar-nav-section-label"
           class={cn(
-            "group/trigger flex w-full cursor-pointer items-center rounded-md text-start outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+            "group/trigger flex w-full cursor-pointer items-center rounded-md text-start outline-none hover:bg-secondary focus-key:bg-focus-highlight",
             pad(),
             labelClass(),
           )}
@@ -326,25 +326,36 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
       forceMount={exiting()}
       class={cn("flex flex-col gap-px", props.class)}
     >
-      <CollapsibleExitHold onExiting={setExiting} />
-      {heading()}
-      <KCollapsible.Content
-        data-slot="sidebar-nav-section-panel"
-        class={cn(
-          // height folds; the panel reaches into the gutter so the current-row bar is not clipped
-          "overflow-hidden data-expanded:animate-collapsible-down data-closed:animate-collapsible-up data-expanded:duration-standard data-expanded:ease-ash data-closed:duration-quick data-closed:ease-exit data-closed:fill-mode-forwards motion-reduce:animate-none",
-          isGroup()
-            ? cn("relative ms-4 ps-1.5 [--sidebar-nav-bar:-0.375rem]", icon() ? "[--sidebar-nav-inset:1.375rem]" : "[--sidebar-nav-inset:0px]")
-            : "-ms-2 ps-2",
-        )}
-      >
-        <Show when={isGroup()}>
-          {/* the guide: runs down from the chevron's centre beside the group's own rows */}
-          <span aria-hidden="true" data-slot="sidebar-nav-guide" class="pointer-events-none absolute inset-y-0.5 start-0 w-px bg-border" />
-        </Show>
-        <div class={cn("flex flex-col gap-px [--sidebar-nav-caption-space:0.5rem]", iconInsetScope)}>{props.children}</div>
-      </KCollapsible.Content>
+      <CollapsibleExitHold onExiting={setExiting}>
+        {heading()}
+        <SidebarNavSectionPanel isGroup={isGroup()} icon={Boolean(icon())}>
+          {props.children}
+        </SidebarNavSectionPanel>
+      </CollapsibleExitHold>
     </KCollapsible>
+  );
+}
+
+function SidebarNavSectionPanel(props: { isGroup: boolean; icon: boolean; children?: JSX.Element }) {
+  const animated = useCollapsibleAnimated();
+  return (
+    <KCollapsible.Content
+      data-slot="sidebar-nav-section-panel"
+      class={cn(
+        // height folds; the panel reaches into the gutter so the current-row bar is not clipped
+        "overflow-hidden data-closed:animate-collapsible-up data-closed:duration-quick data-closed:ease-exit data-closed:fill-mode-forwards motion-reduce:animate-none",
+        animated() && "data-expanded:animate-collapsible-down data-expanded:duration-standard data-expanded:ease-ash",
+        props.isGroup
+          ? cn("relative ms-4 ps-1.5 [--sidebar-nav-bar:-0.375rem]", props.icon ? "[--sidebar-nav-inset:1.375rem]" : "[--sidebar-nav-inset:0px]")
+          : "-ms-2 ps-2",
+      )}
+    >
+      <Show when={props.isGroup}>
+        {/* the guide: runs down from the chevron's centre beside the group's own rows */}
+        <span aria-hidden="true" data-slot="sidebar-nav-guide" class="pointer-events-none absolute inset-y-0.5 start-0 w-px bg-border" />
+      </Show>
+      <div class={cn("flex flex-col gap-px [--sidebar-nav-caption-space:0.5rem]", iconInsetScope)}>{props.children}</div>
+    </KCollapsible.Content>
   );
 }
 
@@ -379,7 +390,7 @@ export function SidebarNavLink(props: SidebarNavLinkProps) {
         class={cn(
           "group/nav relative flex h-7 min-w-0 items-center gap-2 rounded-md text-ui text-muted-foreground outline-none transition-colors duration-instant",
           icon() ? "px-2" : insetStart,
-          "hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+          "hover:bg-secondary hover:text-foreground focus-key:bg-focus-highlight",
           currentRow,
           "aria-[current=page]:font-medium",
           // fill indicator: taller rows, no gutter bar

@@ -1,13 +1,13 @@
 {
  "$schema": "https://ui.shadcn.com/schema/registry.json",
  "name": "ashlar-ui",
- "homepage": "https://github.com/ashlarui/ashlar-ui",
+ "homepage": "https://github.com/ashlarjs/ashlar-ui",
  "items": [
   {
    "name": "theme",
    "type": "registry:style",
    "title": "Theme",
-   "description": "Shared design tokens for every component: neutral surfaces, translucent fills, ten accent roles, status colours, chart palette, shadows and concentric radii.",
+   "description": "Shared design tokens for every component: neutral surfaces, translucent fills, ten accent roles, whole-theme palettes, status colours, chart palette, shadows and concentric radii.",
    "dependencies": [
     "tw-animate-css"
    ],
@@ -21,6 +21,11 @@
      "path": "packages/tokens/styles/theme-accents.css",
      "type": "registry:file",
      "target": "src/styles/ashlar/theme-accents.css"
+    },
+    {
+     "path": "packages/tokens/styles/theme-palettes.css",
+     "type": "registry:file",
+     "target": "src/styles/ashlar/theme-palettes.css"
     },
     {
      "path": "packages/tokens/styles/typeset.css",
@@ -49,6 +54,10 @@
     {
      "path": "packages/ui/src/lib/utils.ts",
      "type": "registry:lib"
+    },
+    {
+     "path": "packages/ui/src/lib/focus-modality.ts",
+     "type": "registry:lib"
     }
    ],
    "registryDependencies": []
@@ -64,9 +73,27 @@
     {
      "path": "packages/ui/src/lib/motion.ts",
      "type": "registry:lib"
+    },
+    {
+     "path": "packages/ui/src/lib/glide.tsx",
+     "type": "registry:lib"
     }
    ],
    "registryDependencies": []
+  },
+  {
+   "name": "shader-field",
+   "type": "registry:lib",
+   "title": "Shader field",
+   "description": "WebGL plumbing shared by the shader backgrounds: one full-screen triangle, 30fps cap, visibility, reduced motion and an eased pointer.",
+   "dependencies": [],
+   "registryDependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/shader-field.ts",
+     "type": "registry:lib"
+    }
+   ]
   },
   {
    "name": "presence",
@@ -80,6 +107,23 @@
    "files": [
     {
      "path": "packages/ui/src/lib/presence.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "picker",
+   "type": "registry:lib",
+   "title": "Picker popover",
+   "description": "The popover surface shared by the date, date range and colour pickers.",
+   "dependencies": [],
+   "registryDependencies": [
+    "motion",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/picker.ts",
      "type": "registry:lib"
     }
    ]
@@ -160,6 +204,21 @@
      "path": "packages/ui/src/icons/index.tsx",
      "type": "registry:lib",
      "target": "components/ui/icons.tsx"
+    }
+   ]
+  },
+  {
+   "name": "prism-icon",
+   "type": "registry:lib",
+   "title": "Prism icons",
+   "description": "Layered SVG icons for SolidJS with independent colour and size.",
+   "dependencies": [],
+   "registryDependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/icons/prism.tsx",
+     "type": "registry:lib",
+     "target": "components/ui/prism-icon.tsx"
     }
    ]
   },
@@ -319,7 +378,7 @@
    "name": "loading",
    "type": "registry:ui",
    "title": "Loading",
-   "description": "36 loading indicators: rings, dots, bars, grids and orbits, sized, coloured and timed with props.",
+   "description": "37 loading indicators: rings, dots, bars, grids, typing pills and orbits, sized, coloured and timed with props.",
    "dependencies": [],
    "registryDependencies": [
     "theme",
@@ -510,6 +569,11 @@
      "path": "packages/ui/src/components/loading/trace.tsx",
      "type": "registry:ui",
      "target": "components/ui/loading/trace.tsx"
+    },
+    {
+     "path": "packages/ui/src/components/loading/typing.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/loading/typing.tsx"
     },
     {
      "path": "packages/ui/src/components/loading/wave.tsx",
@@ -738,6 +802,144 @@
    }
   },
   {
+   "name": "aurora",
+   "type": "registry:ui",
+   "title": "Aurora",
+   "description": "Soft blurred colour clouds that drift behind a hero or sign-in panel.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/aurora.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "halo",
+   "type": "registry:ui",
+   "title": "Halo",
+   "description": "A field of colour that swirls into a wide arc of light, with a fine grain, behind a hero.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/halo.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "dusk",
+   "type": "registry:ui",
+   "title": "Dusk",
+   "description": "A night sky with light rising from the horizon, melting through a four-colour palette.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/dusk.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "fluted-glass",
+   "type": "registry:ui",
+   "title": "Fluted Glass",
+   "description": "A drifting four-colour mesh behind reeded glass flutes, with chromatic refraction, specular ridges and pointer ripples.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/fluted-glass.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "spotlight",
+   "type": "registry:ui",
+   "title": "Spotlight",
+   "description": "A soft light that follows the pointer across a card and brightens its border.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/spotlight.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "border-beam",
+   "type": "registry:ui",
+   "title": "Border Beam",
+   "description": "A streak of light that travels around a card's border to mark it live or featured.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/border-beam.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "value-flash",
+   "type": "registry:ui",
+   "title": "Value Flash",
+   "description": "Flashes green or red behind a value when it rises or falls, like a ticking price.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/value-flash.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
    "name": "simple-table",
    "type": "registry:ui",
    "title": "Simple Table",
@@ -890,7 +1092,8 @@
     "utils",
     "icons",
     "table",
-    "button"
+    "button",
+    "progress"
    ],
    "files": [
     {
@@ -1930,27 +2133,6 @@
    }
   },
   {
-   "name": "loader",
-   "type": "registry:ui",
-   "title": "Loader",
-   "description": "A loading indicator in eight styles.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "utils",
-    "motion"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/loader.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Display"
-   }
-  },
-  {
    "name": "aspect-ratio",
    "type": "registry:ui",
    "title": "Aspect Ratio",
@@ -2295,7 +2477,8 @@
    "description": "A determinate or indeterminate progress bar.",
    "dependencies": [
     "@kobalte/core",
-    "class-variance-authority"
+    "class-variance-authority",
+    "motion"
    ],
    "registryDependencies": [
     "theme",
@@ -2359,12 +2542,15 @@
    "name": "tree-view",
    "type": "registry:ui",
    "title": "Tree View",
-   "description": "A nested list of folders and files following the tree pattern.",
-   "dependencies": [],
+   "description": "A nested hierarchy with smooth branch folding, gliding indicators and WAI-ARIA tree keyboard navigation.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
    "registryDependencies": [
     "theme",
     "utils",
-    "icons"
+    "icons",
+    "motion"
    ],
    "files": [
     {
@@ -2598,6 +2784,86 @@
    }
   },
   {
+   "name": "generative-ui",
+   "type": "registry:ui",
+   "title": "Generative UI",
+   "description": "OpenUI Lang streaming parser, schema-typed component catalog, prompt compiler, and fine-grained Solid 2 renderer for live agent-generated interfaces.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "accordion",
+    "alert",
+    "badge",
+    "button",
+    "card",
+    "code-block",
+    "empty-state",
+    "field",
+    "input",
+    "native-select",
+    "progress",
+    "separator",
+    "simple-table",
+    "switch",
+    "tabs",
+    "bar-chart",
+    "line-chart",
+    "area-chart",
+    "pie-chart",
+    "gauge",
+    "sparkline",
+    "chat-message",
+    "chat-composer",
+    "loading"
+   ],
+   "files": [
+    {
+     "path": "packages/genui/src/index.ts",
+     "type": "registry:ui",
+     "target": "components/ui/genui/index.ts"
+    },
+    {
+     "path": "packages/genui/src/schema.ts",
+     "type": "registry:ui",
+     "target": "components/ui/genui/schema.ts"
+    },
+    {
+     "path": "packages/genui/src/library.ts",
+     "type": "registry:ui",
+     "target": "components/ui/genui/library.ts"
+    },
+    {
+     "path": "packages/genui/src/parser.ts",
+     "type": "registry:ui",
+     "target": "components/ui/genui/parser.ts"
+    },
+    {
+     "path": "packages/genui/src/stream.ts",
+     "type": "registry:ui",
+     "target": "components/ui/genui/stream.ts"
+    },
+    {
+     "path": "packages/genui/src/renderer.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/genui/renderer.tsx"
+    },
+    {
+     "path": "packages/genui/src/chat.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/genui/chat.tsx"
+    },
+    {
+     "path": "packages/genui/src/ashlar.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/genui/ashlar.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
    "name": "grid-background",
    "type": "registry:ui",
    "title": "Grid Background",
@@ -2615,7 +2881,7 @@
     }
    ],
    "meta": {
-    "category": "Display"
+    "category": "Effects"
    }
   },
   {
@@ -2632,7 +2898,8 @@
     "utils",
     "icons",
     "motion",
-    "scroll-area"
+    "scroll-area",
+    "tabs"
    ],
    "files": [
     {
@@ -2650,13 +2917,15 @@
    "title": "Command Copy",
    "description": "A shell command or prompt with a copy button, with tabs.",
    "dependencies": [
-    "@kobalte/core",
-    "class-variance-authority"
+    "class-variance-authority",
+    "motion"
    ],
    "registryDependencies": [
     "theme",
     "utils",
-    "code-block"
+    "motion",
+    "code-block",
+    "tabs"
    ],
    "files": [
     {
@@ -3037,7 +3306,7 @@
     "utils",
     "icons",
     "motion",
-    "loader",
+    "spinner",
     "scroll-area"
    ],
    "files": [
@@ -3550,18 +3819,43 @@
    }
   },
   {
-   "name": "file-tree",
+   "name": "floating-outline",
    "type": "registry:ui",
-   "title": "File Tree",
-   "description": "Files and folders like an editor's explorer, with guides, typeahead and tree keyboard navigation.",
+   "title": "Floating Outline",
+   "description": "The page outline folded into a rail of lines at the screen edge that opens into the full list and track.",
    "dependencies": [
-    "class-variance-authority"
+    "@kobalte/core",
+    "motion"
    ],
    "registryDependencies": [
     "theme",
     "utils",
+    "locale-provider",
+    "motion",
+    "outline"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/floating-outline.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "file-tree",
+   "type": "registry:ui",
+   "title": "File Tree",
+   "description": "Files and folders like an editor's explorer, built on TreeView with declarative JSX and file-type icon tints.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
     "icons",
-    "locale-provider"
+    "locale-provider",
+    "tree-view"
    ],
    "files": [
     {
@@ -3810,6 +4104,7 @@
    "type": "registry:ui",
    "title": "Drawer",
    "description": "A side panel over the page that slides in from an edge.",
+   "docs": "Vite: add optimizeDeps: { exclude: [\"@sinhong2011/solid-drawer\"] } to vite.config.ts (Astro: under vite in astro.config.mjs). The package publishes Solid source under the solid export condition, and Vite's dependency pre-bundler would compile it as React JSX.",
    "dependencies": [
     "@sinhong2011/solid-drawer"
    ],
@@ -3833,6 +4128,7 @@
    "type": "registry:ui",
    "title": "Bottom Sheet",
    "description": "A panel that rises from the bottom and rests at snap heights.",
+   "docs": "Vite: add optimizeDeps: { exclude: [\"@sinhong2011/solid-drawer\"] } to vite.config.ts (Astro: under vite in astro.config.mjs). The package publishes Solid source under the solid export condition, and Vite's dependency pre-bundler would compile it as React JSX.",
    "dependencies": [
     "@sinhong2011/solid-drawer"
    ],
@@ -4336,6 +4632,29 @@
    }
   },
   {
+   "name": "palette-picker",
+   "type": "registry:ui",
+   "title": "Palette Picker",
+   "description": "Switch the app's whole-theme palette.",
+   "dependencies": [
+    "@kobalte/core"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/palette-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
    "name": "stepper",
    "type": "registry:ui",
    "title": "Stepper",
@@ -4499,7 +4818,7 @@
     "field",
     "select",
     "presence",
-    "motion"
+    "picker"
    ],
    "files": [
     {
@@ -4528,7 +4847,8 @@
     "date-picker",
     "field",
     "select",
-    "presence"
+    "presence",
+    "picker"
    ],
    "files": [
     {
@@ -4544,14 +4864,14 @@
    "name": "color-picker",
    "type": "registry:ui",
    "title": "Color Picker",
-   "description": "A colour chip that opens an area, hue and opacity sliders, hex field and presets.",
+   "description": "A colour chip that opens an area, hue and opacity sliders, hex field and presets; presets can sit inline beside the chip.",
    "dependencies": [
     "@kobalte/core"
    ],
    "registryDependencies": [
     "theme",
     "utils",
-    "date-picker",
+    "picker",
     "field",
     "presence"
    ],

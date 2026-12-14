@@ -70,7 +70,7 @@ export function AnimatedNumber(props: AnimatedNumberProps) {
     () => (inView() ? props.value : null),
     (value) => {
       if (value === null || value === last) return;
-      const from = current();
+      const from = untrack(current);
       setStart(last ?? initial);
       last = value;
       if (reducedMotion()) return void setCurrent(value);

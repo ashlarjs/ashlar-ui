@@ -1,26 +1,14 @@
-/**
- * The AshlarUI mark: three courses of dressed stone in running bond, on a pixel-aligned 32-unit grid.
- * Stones use currentColor; the capstone (top right, the stone still being set) is dimmed in the
- * neutral theme and takes the primary colour once an accent is picked.
- * Source of truth: assets/brand/ashlar-mark.svg.
- */
-export function AshlarMark(props: { size?: number; class?: string }) {
-  const s = () => props.size ?? 20;
+import type { JSX } from "@solidjs/web";
+
+/** Span. The four independent paths also form assets/brand/ashlar-mark.svg. */
+export function AshlarMark(props: { size?: number; class?: string; style?: JSX.CSSProperties }) {
+  const size = () => props.size ?? 20;
   return (
-    <svg width={s()} height={s()} viewBox="0 0 32 32" aria-hidden="true" fill="currentColor" class={props.class}>
-      <rect x="2" y="22" width="16" height="8" rx="1.25" />
-      <rect x="20" y="22" width="10" height="8" rx="1.25" />
-      <rect x="2" y="12" width="8" height="8" rx="1.25" />
-      <rect x="12" y="12" width="18" height="8" rx="1.25" />
-      <rect x="2" y="2" width="16" height="8" rx="1.25" />
-      <rect
-        x="20"
-        y="2"
-        width="10"
-        height="8"
-        rx="1.25"
-        class="opacity-38 transition-[fill,opacity] duration-200 [html[data-accent]:not([data-accent=neutral])_&]:fill-primary [html[data-accent]:not([data-accent=neutral])_&]:opacity-100"
-      />
+    <svg width={size()} height={size()} viewBox="0 0 32 32" aria-hidden="true" fill="currentColor" data-ashlar-mark class={props.class} style={props.style}>
+      <path d="M10.75 2h10.5l3 8H7.75Z" />
+      <path d="M7 12h8.5l-3 8H4Z" />
+      <path d="M18 12h7l3 8H15Z" />
+      <path d="M3.25 22h25.5l3 8h-9.5l-1.125-3H10.875L9.75 30H.25Z" />
     </svg>
   );
 }

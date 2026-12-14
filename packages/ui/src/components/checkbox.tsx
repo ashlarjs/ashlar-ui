@@ -66,14 +66,19 @@ export function Checkbox(props: CheckboxProps) {
       />
       <KCheckbox.Control
         data-slot="checkbox"
+        // Kobalte toggles on click. A wrapping label would also activate the input.
+        onClick={(event) => {
+          if (event.currentTarget.closest("label")) event.preventDefault();
+        }}
         data-size={size()}
         class={cn(
           checkboxVariants({ size: size() }),
           "group/checkbox relative inline-flex shrink-0 cursor-pointer items-center justify-center bg-background text-primary-foreground shadow-[inset_0_0_0_1px_var(--border-control)] outline-none after:absolute after:-inset-1",
           // The dark well only applies while unchecked, so no variant order can paint it over the checked fill.
           "dark:not-data-checked:not-data-indeterminate:bg-input/32",
-          "transition-[background-color,box-shadow] duration-150 ease-out motion-reduce:transition-none",
-          "peer-focus-visible:ring-2 peer-focus-visible:ring-ring",
+          "transition-[background-color,box-shadow,scale] duration-150 ease-out active:scale-92 data-disabled:active:scale-100 data-readonly:active:scale-100 motion-reduce:transition-none motion-reduce:active:scale-100",
+          // Checked, the fill meets the page, so focus is an inner border 2px in, in the label colour.
+          "peer-focus-key:focus-border data-checked:focus-gap-primary data-indeterminate:focus-gap-primary peer-focus-key:data-checked:focus-border-solid peer-focus-key:data-indeterminate:focus-border-solid",
           "data-checked:bg-primary data-checked:shadow-primary data-indeterminate:bg-primary data-indeterminate:shadow-primary",
           "data-invalid:shadow-[inset_0_0_0_1px_var(--destructive)] data-disabled:cursor-not-allowed data-disabled:opacity-64 data-readonly:cursor-default",
           props.class,

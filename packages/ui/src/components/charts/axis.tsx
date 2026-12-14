@@ -15,6 +15,20 @@ export interface XAxisProps {
 
 type Tick = { key: string; x: number; label: string };
 
+/**
+ * d3 rounds the tick count to a "nice" interval, so on a narrow plot a 30-day range can come back
+ * with one monthly tick. Ask for more until there are at least two, then thin them so labels sit at
+ * least `minGap` px apart. Used only when the caller did not set `numTicks`.
+ */
+function readableTicks<T>(ticks: (count: number) => T[], count: number, width: number, minGap = 56): T[] {
+  let out = ticks(count);
+  for (let c = count + 1; out.length < 2 && c <= count + 10; c++) out = ticks(c);
+  const fit = Math.max(2, Math.floor(width / minGap));
+  if (out.length <= fit) return out;
+  const step = Math.ceil(out.length / fit);
+  return out.filter((_, i) => i % step === 0);
+}
+
 /** Labels along the bottom of the plot. */
 export function XAxis(props: XAxisProps) {
   const chart = useChart();
@@ -33,10 +47,10 @@ export function XAxis(props: XAxisProps) {
     }
     if (chart.xKind === "linear") {
       const s = scale as ScaleLinear<number, number>;
-      return s.ticks(count).map((t) => ({ key: String(t), x: s(t), label: props.formatTick ? props.formatTick(t) : formatCompact(t) }));
+      return (props.numTicks != null ? s.ticks(count) : readableTicks((c) => s.ticks(c), count, width)).map((t) => ({ key: String(t), x: s(t), label: props.formatTick ? props.formatTick(t) : formatCompact(t) }));
     }
     const s = scale as ScaleTime<number, number>;
-    return s.ticks(count).map((t) => ({ key: String(+t), x: s(t), label: props.formatTick ? props.formatTick(t) : formatShortDate(t) }));
+    return (props.numTicks != null ? s.ticks(count) : readableTicks((c) => s.ticks(c), count, width)).map((t) => ({ key: String(+t), x: s(t), label: props.formatTick ? props.formatTick(t) : formatShortDate(t) }));
   });
   const hoverX = createMemo(() => {
     if (props.hoverFade === false || chart.xKind === "band") return null;

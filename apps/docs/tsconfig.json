@@ -1,11 +1,27 @@
 {
-  "extends": "astro/tsconfigs/strict",
   "compilerOptions": {
+    "target": "ESNext",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "jsx": "preserve",
     "jsxImportSource": "@solidjs/web",
-    "baseUrl": ".",
-    "paths": { "@/*": ["./*"] }
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "types": ["vite-plus/client", "node"],
+    "paths": {
+      "@/*": ["./*"]
+    }
   },
-  "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "node_modules"]
+  "include": [
+    "src",
+    "components",
+    "lib",
+    "content",
+    "registry",
+    "scripts",
+    "file-routes.d.ts",
+    "*.config.ts"
+  ]
 }

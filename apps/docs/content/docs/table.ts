@@ -17,6 +17,8 @@ export default {
     'Row checkboxes are named "Select row n"; Shift-click selects a range',
     "Resize handles are focusable separators with `aria-valuenow`: ← / → resize, Shift for bigger steps. With `reorderable`, Alt + ← / → moves the focused column",
     "Selected rows darken with a neutral fill, so selection never depends on an accent colour",
+    "With `onRowClick`, rows are focusable with one in the Tab order: ↑ / ↓, Home / End and Page Up / Page Down move between rows, and Enter or Space opens the focused row. Each row is described as \"Press Enter to open\" and named by `rowLabel` (or by its cells)",
+    "Rows are reused while scrolling, but focus stays with its row: a focused row stays rendered when it scrolls away, and focus follows it to its new element",
   ],
   usage: {
     imports: `import { Table, type TableColumn } from "@/components/ui/table"`,
@@ -178,6 +180,12 @@ export default {
           description: "Called when a header cycles the sort.",
         },
         {
+          name: "manualSorting",
+          type: "boolean",
+          default: "false",
+          description: "Keep rows in the order given. Headers still cycle and report the sort, so you sort on the server or in your own grouping.",
+        },
+        {
           name: "resizable",
           type: "boolean",
           default: "false",
@@ -305,8 +313,13 @@ export default {
         },
         {
           name: "onRowClick",
-          type: "(ctx: TableRowContext<T>, event: MouseEvent) => void",
-          description: "Called when a row is clicked.",
+          type: "(ctx: TableRowContext<T>, event: MouseEvent | KeyboardEvent) => void",
+          description: "Called when a row is clicked, or activated with Enter or Space. Setting it makes rows focusable.",
+        },
+        {
+          name: "rowLabel",
+          type: "(ctx: TableRowContext<T>) => string",
+          description: "Accessible name of a row, e.g. the record's title. Without it a row is named by its cells.",
         },
         {
           name: "rowClass",

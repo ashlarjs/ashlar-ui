@@ -2,6 +2,7 @@ import { Popover as KPopover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
 import { createContext, createSignal, omit, onCleanup, useContext } from "solid-js";
 import { createExitHold } from "../lib/presence";
+import { PopupGlide } from "../lib/glide";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
@@ -90,7 +91,7 @@ export function HoverCardTrigger(props: HoverCardTriggerProps) {
       onBlur={ctx.closeSoon}
       class={cn(
         (props.variant ?? "link") === "link" &&
-          "rounded-2xs font-medium text-foreground underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-visible:ring-2 focus-visible:ring-ring",
+          "rounded-2xs font-medium text-foreground underline decoration-border underline-offset-4 outline-none hover:decoration-foreground focus-key:focus-underline",
         props.class,
       )}
       {...rest}
@@ -116,6 +117,7 @@ export function HoverCardContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivE
         )}
         {...rest}
       >
+        <PopupGlide />
         {props.children}
       </KPopover.Content>
     </KPopover.Portal>

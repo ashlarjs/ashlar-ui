@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import { omit, onSettled } from "solid-js";
-import { reducedMotion } from "../lib/motion";
+import { pauseOffscreen, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /*
@@ -51,12 +51,16 @@ export function TextShimmer(props: TextShimmerProps) {
         { maskPosition: "0% 0", webkitMaskPosition: "0% 0" },
       ],
       {
-      duration: (props.duration ?? 2.2) * 1000,
+        duration: (props.duration ?? 2.2) * 1000,
         easing: "cubic-bezier(0.4, 0.1, 0.6, 0.9)",
         iterations: Infinity,
       },
     );
-    return () => sweep.cancel();
+    const stop = pauseOffscreen(el, () => [sweep]);
+    return () => {
+      stop();
+      sweep.cancel();
+    };
   });
 
   return (

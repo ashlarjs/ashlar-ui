@@ -1,0 +1,36 @@
+{
+  "name": "@ashlar-ui/genui",
+  "version": "0.0.0",
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./schema": "./src/schema.ts",
+    "./parser": "./src/parser.ts",
+    "./stream": "./src/stream.ts",
+    "./library": "./src/library.ts",
+    "./renderer": "./src/renderer.tsx",
+    "./chat": "./src/chat.tsx",
+    "./ashlar": "./src/ashlar.tsx"
+  },
+  "scripts": {
+    "typecheck": "tsc -p .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ashlar-ui/ui": "workspace:*"
+  },
+  "peerDependencies": {
+    "@solidjs/web": "^2.0.5",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.5",
+    "jsdom": "^31.2.0",
+    "solid-js": "^2.0.5",
+    "typescript": "^5.8.0",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}

@@ -30,6 +30,37 @@ This is Solid, not React. There are no hooks, no `useState`, no `useEffect`, no 
 - Animate with `motion`'s vanilla `animate()` on refs, never a React binding.
 - Text that depends on the browser's locale prints `en-US` until mounted (`onSettled`), so server and first client render match.
 
+## Build for Solid 2.0, not a React port
+
+AshlarUI exists because it is built for Solid 2.0. Before writing a component, ask what Solid 2's reactive graph already does for it. A component that copies a React library's `useState` / `useEffect` state machine into `createSignal` / `createEffect` is the wrong design, even if it works.
+
+| The component needs | Use | Not |
+| --- | --- | --- |
+| Data from a server | An async `createMemo(async () => …)` / `createProjection`, or an accessor the caller passes in | An effect that fetches and writes a signal |
+| To drop stale responses | Nothing: the graph discards the result of a computation that has re-run | Generation counters, "latest request" flags |
+| To show a refresh | The held previous value plus `isPending(() => x())`: dim it, show a thin progress line | Clearing to a skeleton, an `isFetching` prop |
+| Input that reacts before data lands | `latest(() => x())` | A second signal kept in sync by hand |
+| A value that resets when its input changes | A derived writable signal: `createSignal(() => (input(), initial))` | An effect that calls the setter |
+| A first load or a failure | `<Loading fallback on={key()}>`, `<Errored fallback={(err, reset) => …}>`, or an error value the memo returns | `status: "loading" \| "idle" \| "error"` signals |
+| A mutation | `action(function* () { … })` with `createOptimistic` / `createOptimisticStore`, then `refresh(source)`; `affects(source)` to mark it pending | Hand-written rollback; `state="loading"` as the main API |
+| To cancel a request | An `AbortController` aborted in `onCleanup` of the computation that started it (the graph drops stale results but does not cancel the network) | Controllers kept in closure state |
+
+- A public API that shows server data accepts the **source** (an accessor or async memo). A manual state prop may stay as a fallback for callers without one. Never add `isLoading` / `isFetching` / `isError` props.
+- Expose the async states as attributes for styling (`data-pending`, `data-stale`, `data-optimistic`, `data-error`); they can be set together, so don't fold them into one `data-state`.
+- If no primitive fits, write `shortcut: <why>` at that line.
+- Solid 2 is newer than most training data. Read the signatures and doc comments in `node_modules/@solidjs/signals/dist/types` (`verdict.d.ts` for `isPending`/`latest`, `core/action.d.ts`, `affects.d.ts`, `store/index.d.ts`) and `solid-js/types/client/flow.d.ts` (`Loading`, `Errored`) instead of guessing from Solid 1 or React.
+
+### Solid 2 async pitfalls
+
+Each of these cost a debugging session on `table-async`; check them before calling an async component done.
+
+- **A new async memo is *loading*, not *pending*.** It has no value yet, so reading it suspends to the nearest `<Loading>` and holds everything under it; `isPending` cannot show the wait. For "load more", "next page" or any request that follows the first, keep one long-lived async memo that already holds a value and change its input, then fold each answer into the list with a memo.
+- **Give synchronous children `latest(() => x())`, not the held value.** A sync component (Table, a list, a chart) that re-reads a held async value in the frame where `isPending` flips holds that whole frame, so the loading band and dimming never paint.
+- **A value that is not there yet throws in a component body** (`PENDING_ASYNC_UNTRACKED_READ`), it does not suspend. Gate a sync child that reads its props while it sets up with `<Show when={x()}>` inside `<Loading>`.
+- **Effects never compare.** When an effect's compute re-runs, the effect runs, even if the value is equal. Read the value through a `createMemo` (it compares with `===`) when the effect must fire only on a real change.
+- **A write that starts async work holds every other write in its frame.** When the request is triggered from an effect callback or a handler that also writes other state (scroll, selection), wrap it in `onFlush(() => …)`.
+- Solid ships agent guides in `node_modules/solid-js/skills/` (`solid-2.0`, `solid-2.0-cheatsheet`, `reactivity-diagnostics`). Every dev diagnostic code has a section there; read it before changing code to silence one.
+
 ## Public prop contracts
 
 Every component follows these, so they read the same across the library.
@@ -99,7 +130,8 @@ Rules:
 
 - Springs settle without bounce for panels and thumbs (`SPRING_THUMB`, `SPRING_PANEL`).
 - Exits are faster than enters.
-- Buttons don't scale on press.
+- A press dips the control: buttons `active:scale-97`, icon buttons `active:scale-94`, checkboxes and radios `active:scale-92`; never when disabled or under reduced motion.
+- Every component has motion fitted to what it does, listed per component in `skills/ashlar-design/references/motion.md` (Motion map).
 - Under `prefers-reduced-motion`, cross-fade instead of moving: add `motion-reduce:transition-none` / `motion-reduce:animate-none`, or check `reducedMotion()` before `animate()`. The `rise` and `pop` utilities already fall back to a fade.
 
 ## Accessibility checklist
