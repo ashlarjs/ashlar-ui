@@ -2,7 +2,7 @@ import { Accordion as KAccordion } from "@kobalte/core/accordion";
 import type { JSX } from "@solidjs/web";
 import { Show, createContext, createSignal, omit, useContext } from "solid-js";
 import { ChevronDownIcon } from "../icons";
-import { CollapsibleExitHold } from "./collapsible";
+import { CollapsibleExitHold, useCollapsibleAnimated } from "./collapsible";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
 /*
@@ -68,8 +68,7 @@ export function AccordionItem(props: AccordionItemProps) {
       )}
       {...rest}
     >
-      <CollapsibleExitHold onExiting={setExiting} />
-      {props.children}
+      <CollapsibleExitHold onExiting={setExiting}>{props.children}</CollapsibleExitHold>
     </KAccordion.Item>
   );
 }
@@ -124,11 +123,13 @@ export type AccordionPanelProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement
 /** Panel with a height reveal on ease-ash while its content drops in and sharpens from a blur; it closes a step faster than it opens. */
 export function AccordionPanel(props: AccordionPanelProps) {
   const rest = omit(props, "class", "children", "typeset");
+  const animated = useCollapsibleAnimated();
   return (
     <KAccordion.Content
       data-slot="accordion-panel"
       class={cn(
-        "group/accordion-panel overflow-hidden data-expanded:animate-accordion-down data-expanded:duration-calm data-expanded:ease-ash data-closed:animate-accordion-up data-closed:duration-standard data-closed:ease-exit data-closed:fill-mode-forwards motion-reduce:animate-none",
+        "group/accordion-panel overflow-hidden data-closed:animate-accordion-up data-closed:duration-standard data-closed:ease-exit data-closed:fill-mode-forwards motion-reduce:animate-none",
+        animated() && "data-expanded:animate-accordion-down data-expanded:duration-calm data-expanded:ease-ash",
         props.class,
       )}
       {...rest}
@@ -138,7 +139,8 @@ export function AccordionPanel(props: AccordionPanelProps) {
         data-typeset={props.typeset === true ? "" : props.typeset || undefined}
         class={cn(
           !props.typeset && "text-ui-sm leading-5 text-muted-foreground",
-          "px-3 pb-3 group-data-expanded/accordion-panel:animate-reveal group-data-closed/accordion-panel:duration-standard group-data-closed/accordion-panel:animate-out group-data-closed/accordion-panel:fade-out-0 group-data-closed/accordion-panel:slide-out-to-top-1.5 group-data-closed/accordion-panel:fill-mode-forwards motion-reduce:animate-none",
+          "px-3 pb-3 group-data-closed/accordion-panel:duration-standard group-data-closed/accordion-panel:animate-out group-data-closed/accordion-panel:fade-out-0 group-data-closed/accordion-panel:slide-out-to-top-1.5 group-data-closed/accordion-panel:fill-mode-forwards motion-reduce:animate-none",
+          animated() && "group-data-expanded/accordion-panel:animate-reveal",
           "group-has-data-[slot=accordion-icon]/accordion-item:ps-9.5",
           props.class,
         )}

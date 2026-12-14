@@ -18,7 +18,7 @@ export default function TabStripDemo() {
     if (active() === id && rest[0]) setActive(rest[0].id);
   };
   return (
-    <div class="w-full max-w-xl frame-3xl frame-inset-1.75 bg-shell p-1.5">
+    <div class="w-full max-w-xl frame-2xl frame-inset-1.5 surface-tray p-1.5">
       <TabStrip
         value={active()}
         onValueChange={setActive}

@@ -3,20 +3,21 @@ import { FileIcon, FileTextIcon, FolderIcon, FolderOpenIcon, ImageIcon } from "@
 import { Button } from "@ashlar-ui/ui/components/button";
 import { TreeView, type TreeNode } from "@ashlar-ui/ui/components/tree-view";
 
-const folder = { icon: <FolderIcon />, openIcon: <FolderOpenIcon /> };
-const ITEMS: TreeNode[] = [
-  { id: "app", label: "app", ...folder, children: [
-    { id: "routes", label: "routes", ...folder, children: [
-      { id: "index", label: "index.tsx", icon: <FileIcon /> },
-      { id: "settings", label: "settings.tsx", icon: <FileIcon /> },
-    ] },
-    { id: "entry", label: "entry.tsx", icon: <FileIcon /> },
-  ] },
-  { id: "public", label: "public", ...folder, children: [{ id: "favicon", label: "favicon.svg", icon: <ImageIcon /> }] },
-  { id: "pkg", label: "package.json", icon: <FileTextIcon /> },
-];
+// A function, not one shared object: a JSX node can only be in one place.
+const folder = () => ({ icon: <FolderIcon />, openIcon: <FolderOpenIcon /> });
 
 export default function TreeViewControlled() {
+  const ITEMS: TreeNode[] = [
+    { id: "app", label: "app", ...folder(), children: [
+      { id: "routes", label: "routes", ...folder(), children: [
+        { id: "index", label: "index.tsx", icon: <FileIcon /> },
+        { id: "settings", label: "settings.tsx", icon: <FileIcon /> },
+      ] },
+      { id: "entry", label: "entry.tsx", icon: <FileIcon /> },
+    ] },
+    { id: "public", label: "public", ...folder(), children: [{ id: "favicon", label: "favicon.svg", icon: <ImageIcon /> }] },
+    { id: "pkg", label: "package.json", icon: <FileTextIcon /> },
+  ];
   const [expanded, setExpanded] = createSignal<string[]>(["app"]);
   const [selected, setSelected] = createSignal<string | null>("entry");
   return (

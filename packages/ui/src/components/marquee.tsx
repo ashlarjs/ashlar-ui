@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { For, createMemo, omit, onSettled } from "solid-js";
-import { reducedMotion } from "../lib/motion";
+import { reducedMotion, watchVisible } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /*
@@ -8,7 +8,8 @@ import { cn } from "../lib/utils";
  *
  *   <Marquee><Logo /><Logo /><Logo /></Marquee>
  *
- * It pauses while hovered or while something inside has focus, and stays still under reduced motion.
+ * It pauses while hovered, while something inside has focus and while off screen, and stays still
+ * under reduced motion.
  */
 
 export type MarqueeProps = JSX.HTMLAttributes<HTMLDivElement> & {
@@ -46,8 +47,9 @@ export function Marquee(props: MarqueeProps) {
     );
     let hovered = false;
     let focused = false;
+    let onScreen = true;
     const sync = () => {
-      const pause = props.pauseOnHover !== false && (hovered || focused);
+      const pause = !onScreen || (props.pauseOnHover !== false && (hovered || focused));
       for (const r of runs) pause ? r.pause() : r.play();
     };
     const enter = () => ((hovered = true), sync());
@@ -58,7 +60,9 @@ export function Marquee(props: MarqueeProps) {
     root.addEventListener("pointerleave", leave);
     root.addEventListener("focusin", focusIn);
     root.addEventListener("focusout", focusOut);
+    const unwatch = watchVisible(root, (v) => ((onScreen = v), sync()));
     return () => {
+      unwatch();
       for (const r of runs) r.cancel();
       root.removeEventListener("pointerenter", enter);
       root.removeEventListener("pointerleave", leave);

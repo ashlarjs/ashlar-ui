@@ -1,6 +1,5 @@
 import registry from "../../../packages/registry/registry.json";
 import proItems from "../content/pro-items.json";
-import { guides } from "./guides";
 
 /** Category order in the sidebar and the components gallery. */
 export const CATEGORIES = [
@@ -65,22 +64,6 @@ export function getGroups() {
   return [...CATEGORIES, ...extra]
     .map((category) => ({ category, items: all.filter((i) => categoryOf(i) === category) }))
     .filter((g) => g.items.length > 0);
-}
-
-export type NavLink = { href: string; title: string; section: string };
-
-/** Every docs page in sidebar order, for prev/next links. */
-export function allPages(): NavLink[] {
-  return [
-    ...guides.filter((g) => g.slug !== "changelog").map((g) => ({ href: g.href, title: g.frontmatter.title, section: "Getting started" })),
-    ...getGroups().flatMap((g) => g.items.map((i) => ({ href: `/docs/${i.name}/`, title: i.title, section: g.category }))),
-  ];
-}
-
-export function docNav(href: string): { prev?: NavLink; next?: NavLink } {
-  const pages = allPages();
-  const i = pages.findIndex((p) => p.href === href);
-  return { prev: i > 0 ? pages[i - 1] : undefined, next: i >= 0 ? pages[i + 1] : undefined };
 }
 
 /** The shadcn CLI command that installs an item from the hosted registry. */

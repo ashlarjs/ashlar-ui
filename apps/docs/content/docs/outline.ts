@@ -155,6 +155,11 @@ useActiveHeading     the id of the section being read`,
           default: "true",
           description: "Back to top in the popover once the page has scrolled.",
         },
+        {
+          name: "presentation",
+          type: '"header" | "floating"',
+          description: "Attach below a full-width header or open a wider list below a small trigger. Both stay anchored while the page scrolls.",
+        },
       ],
     },
     {

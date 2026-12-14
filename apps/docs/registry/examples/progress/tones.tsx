@@ -12,10 +12,8 @@ export default function ProgressTones() {
     <div class="flex w-full max-w-sm flex-col gap-4">
       {ROWS.map((r) => (
         <Progress value={r.value} tone={r.tone}>
-          <div class="flex justify-between">
-            <ProgressLabel>{r.label}</ProgressLabel>
-            <ProgressValue />
-          </div>
+          <ProgressLabel>{r.label}</ProgressLabel>
+          <ProgressValue />
         </Progress>
       ))}
     </div>

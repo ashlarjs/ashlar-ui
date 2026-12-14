@@ -4,7 +4,7 @@ import { Collapsible as KCollapsible } from "@kobalte/core/collapsible";
 import * as KDialog from "@kobalte/core/dialog";
 import { dynamic, type JSX } from "@solidjs/web";
 import { createExitHold } from "../lib/presence";
-import { children as resolveChildren, createContext, createSignal, createUniqueId, omit, onSettled, Show, untrack, useContext } from "solid-js";
+import { children as resolveChildren, createContext, createMemo, createSignal, createUniqueId, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import { ChevronDownIcon, ChevronRightIcon, MenuIcon, SidebarIcon, XIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useLocale } from "./locale-provider";
@@ -778,13 +778,18 @@ export function AppShellSidebarItem(props: AppShellSidebarItemProps) {
   );
 
   const subExiting = createExitHold(subOpen);
+  const initialSubOpen = untrack(subOpen);
+  const subAnimated = createMemo<boolean>((prev) => Boolean(prev) || subOpen() !== initialSubOpen);
   return (
     <Show when={disclosure()} fallback={row}>
       <KCollapsible open={subOpen()} onOpenChange={setSubOpen} forceMount={subExiting()}>
         {row}
         <KCollapsible.Content
           id={subId}
-          class="overflow-hidden data-expanded:animate-collapsible-down data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-collapsible-up data-closed:duration-quick data-closed:ease-exit data-closed:fill-mode-forwards motion-reduce:animate-none"
+          class={cn(
+            "overflow-hidden data-closed:animate-collapsible-up data-closed:duration-quick data-closed:ease-exit data-closed:fill-mode-forwards motion-reduce:animate-none",
+            subAnimated() && "data-expanded:animate-collapsible-down data-expanded:duration-standard data-expanded:ease-ash",
+          )}
         >
           <AppShellSidebarSub>{kids()}</AppShellSidebarSub>
         </KCollapsible.Content>

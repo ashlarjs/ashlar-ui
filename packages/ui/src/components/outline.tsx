@@ -4,7 +4,7 @@ import { type Accessor, createEffect, createMemo, createSignal, For, omit, onCle
 import { animate } from "motion";
 import { ArrowUpIcon, ChevronDownIcon } from "../icons";
 import { cn } from "../lib/utils";
-import { reducedMotion, SPRING_PANEL } from "../lib/motion";
+import { DURATION, EASE_DRAWER, EASE_IN_OUT, reducedMotion, SPRING_PANEL } from "../lib/motion";
 import { buttonVariants } from "./button";
 import { useLocale } from "./locale-provider";
 
@@ -432,7 +432,10 @@ export function Outline(props: OutlineProps) {
   );
 }
 
-export type OutlinePopoverProps = Omit<OutlineProps, "maxHeight" | "style">;
+export type OutlinePopoverProps = Omit<OutlineProps, "maxHeight" | "style"> & {
+  /** Attach to a header or float below a compact trigger. Both stay anchored during page scroll. */
+  presentation?: "header" | "floating";
+};
 
 /**
  * The outline folded into one button for narrow screens: the title plus the current section once
@@ -440,7 +443,7 @@ export type OutlinePopoverProps = Omit<OutlineProps, "maxHeight" | "style">;
  */
 export function OutlinePopover(props: OutlinePopoverProps) {
   const locale = useLocale();
-  const rest = omit(props, "items", "title", "activeLine", "backToTop", "variant", "track", "class", "aria-label");
+  const rest = omit(props, "items", "title", "activeLine", "backToTop", "presentation", "variant", "track", "class", "aria-label");
   const title = () => (props.title === undefined ? locale.labels.onThisPage : props.title);
   const variant = () => props.variant ?? "section";
   const ids = createMemo(() => props.items.map((i) => i.id));
@@ -454,14 +457,60 @@ export function OutlinePopover(props: OutlinePopoverProps) {
   keepInView(box, list, state.active);
   const current = createMemo(() => props.items.find((i) => i.id === state.active()));
 
+  // Keep the top edge attached to the header. A single reveal value lets a
+  // second press reverse in place without resizing the scroll viewport.
+  const [exiting, setExiting] = createSignal(false);
+  let panel: HTMLElement | undefined;
+  let reveal = 0;
+  let animation: { stop(): void } | undefined;
+  function extend(expanded: boolean) {
+    animation?.stop();
+    const target = expanded ? 1 : 0;
+    const paint = (value: number) => {
+      reveal = value;
+      panel?.style.setProperty("--outline-reveal", String(value));
+    };
+    if (reducedMotion() || reveal === target) {
+      paint(target);
+      setExiting(false);
+      return;
+    }
+    animation = animate(reveal, target, {
+      duration: (expanded ? DURATION.calm : DURATION.standard) * Math.sqrt(Math.abs(target - reveal)),
+      ease: expanded ? EASE_DRAWER : EASE_IN_OUT,
+      onUpdate: paint,
+      onComplete: () => {
+        paint(target);
+        setExiting(false);
+      },
+    });
+  }
+  function changeOpen(next: boolean) {
+    if (props.presentation === "header" && next !== open()) {
+      setExiting(!next);
+      if (panel?.isConnected) extend(next);
+    }
+    setOpen(next);
+  }
+  onCleanup(() => animation?.stop());
+
   return (
     <nav data-slot="outline-popover" aria-label={props["aria-label"] ?? title() ?? locale.labels.onThisPage} class={props.class} {...rest}>
-      <KPopover open={open()} onOpenChange={setOpen} placement="bottom-start" gutter={6} sameWidth>
+      <KPopover
+        open={open()}
+        forceMount={exiting()}
+        onOpenChange={changeOpen}
+        placement="bottom-start"
+        gutter={props.presentation === "header" ? 0 : 6}
+        overflowPadding={props.presentation === "header" ? 0 : 8}
+        flip={!props.presentation}
+        sameWidth={props.presentation !== "floating"}
+      >
         <KPopover.Trigger ref={trigger} class={cn(buttonVariants({ variant: "secondary" }), "group/trigger w-full")}>
           <span class="flex min-w-0 flex-1 items-center gap-2 text-start">
             <ProgressRing value={state.position()} />
             <span class="shrink-0 text-foreground">{title() ?? locale.labels.onThisPage}</span>
-            <Show when={scrolled() && current()}>
+            <Show when={(props.presentation || scrolled()) && current()}>
               {(c) => (
                 <>
                   <span aria-hidden="true" class="shrink-0 text-muted-foreground">
@@ -478,36 +527,62 @@ export function OutlinePopover(props: OutlinePopoverProps) {
           />
         </KPopover.Trigger>
         <KPopover.Portal>
-          <KPopover.Content
-            data-slot="outline-popover-content"
-            onEscapeKeyDown={() => requestAnimationFrame(() => trigger?.focus({ preventScroll: true }))}
-            class="z-50 flex origin-(--kb-popover-content-transform-origin) flex-col gap-2 frame-lg frame-p-2 bg-popover text-popover-foreground shadow-surface outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-quick data-closed:ease-exit motion-reduce:zoom-in-100 motion-reduce:zoom-out-100"
-          >
-            <div ref={setBox} class="max-h-[min(24rem,60svh)] overflow-y-auto overscroll-contain ps-1 pe-3 text-ui scrollbar-thin scroll-fade-y">
-              <OutlineList
-                items={props.items}
-                mode={variant()}
-                shape={props.track ?? "stepped"}
-                state={state}
-                ref={setList}
-                onSelect={(id) => {
-                  state.select(id);
-                  setOpen(false);
-                }}
-              />
-            </div>
-            <Show when={(props.backToTop ?? true) && scrolled()}>
-              <div class="border-t border-border px-1 pt-2">
-                <BackToTop
-                  visible
-                  onClick={(e) => {
-                    setOpen(false);
-                    scrollToTop(e);
+          {/* Give the absolute popper a viewport-relative offset parent so compositor
+              scrolling never moves the panel between positioning updates. */}
+          <div class={props.presentation ? "pointer-events-none fixed inset-0 z-50" : "contents"}>
+            <KPopover.Content
+              ref={(el: HTMLElement) => {
+                panel = el;
+                if (props.presentation === "header" && open()) extend(true);
+              }}
+              inert={exiting()}
+              data-slot="outline-popover-content"
+              data-presentation={props.presentation}
+              style={props.presentation ? {
+                "max-height": "min(24rem, 46dvh, var(--kb-popper-content-available-height))",
+                animation: props.presentation === "header" ? "none" : undefined,
+                transition: props.presentation === "header" ? "none" : undefined,
+                "clip-path": props.presentation === "header"
+                  ? "inset(0 0 calc(100% - (100% + 1rem) * var(--outline-reveal, 0)) 0)"
+                  : undefined,
+                width: props.presentation === "floating" ? "min(24rem, calc(100vw - 2rem))" : undefined,
+              } : undefined}
+              onEscapeKeyDown={() => requestAnimationFrame(() => trigger?.focus({ preventScroll: true }))}
+              class="pointer-events-auto z-50 flex origin-(--kb-popover-content-transform-origin) flex-col gap-2 frame-lg frame-p-2 bg-popover text-popover-foreground shadow-surface outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-standard data-expanded:ease-ash data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-quick data-closed:ease-exit motion-reduce:zoom-in-100 motion-reduce:zoom-out-100"
+            >
+              <div
+                ref={setBox}
+                data-slot="outline-viewport"
+                class={cn(
+                  "min-h-0 overflow-y-auto overscroll-contain ps-1 pe-3 text-ui scrollbar-thin scroll-fade-y",
+                  !props.presentation && "max-h-[min(24rem,60svh)]",
+                )}
+              >
+                <OutlineList
+                  items={props.items}
+                  mode={variant()}
+                  shape={props.track ?? "stepped"}
+                  state={state}
+                  ref={setList}
+                  onSelect={(id) => {
+                    state.select(id);
+                    changeOpen(false);
                   }}
                 />
               </div>
-            </Show>
-          </KPopover.Content>
+              <Show when={(props.backToTop ?? true) && scrolled()}>
+                <div class="shrink-0 border-t border-border px-1 pt-2">
+                  <BackToTop
+                    visible
+                    onClick={(e) => {
+                      changeOpen(false);
+                      scrollToTop(e);
+                    }}
+                  />
+                </div>
+              </Show>
+            </KPopover.Content>
+          </div>
         </KPopover.Portal>
       </KPopover>
     </nav>

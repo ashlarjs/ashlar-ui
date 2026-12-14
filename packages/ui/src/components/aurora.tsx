@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { For, omit, onSettled } from "solid-js";
-import { reducedMotion } from "../lib/motion";
+import { pauseOffscreen, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /*
@@ -50,14 +50,9 @@ export function Aurora(props: AuroraProps) {
         { duration: duration * (1 + i * 0.17), iterations: Infinity, easing: "ease-in-out" },
       );
     });
-    if (typeof IntersectionObserver === "undefined") return () => runs.forEach((r) => r.cancel());
-    const io = new IntersectionObserver((entries) => {
-      const visible = entries.some((e) => e.isIntersecting);
-      runs.forEach((r) => (visible ? r.play() : r.pause()));
-    });
-    io.observe(root);
+    const stop = pauseOffscreen(root, () => runs);
     return () => {
-      io.disconnect();
+      stop();
       runs.forEach((r) => r.cancel());
     };
   });
@@ -74,7 +69,7 @@ export function Aurora(props: AuroraProps) {
         ref={field}
         aria-hidden="true"
         class="pointer-events-none absolute inset-0 z-0"
-        style={{ filter: `blur(${props.blur ?? 48}px)`, opacity: props.intensity ?? 0.6 }}
+        style={{ opacity: props.intensity ?? 0.6 }}
       >
         <For each={colors()}>
           {(color, i) => {
@@ -82,7 +77,9 @@ export function Aurora(props: AuroraProps) {
             return (
               <div
                 class="absolute rounded-full will-change-transform"
-                style={{ left: `${at()[0]}%`, top: `${at()[1]}%`, width: "65%", height: "90%", background: `radial-gradient(closest-side, ${color}, transparent)` }}
+                // Each cloud blurs itself, so the blur is drawn once and the drift only moves the
+                // layer. A blur on the moving group would be redrawn every frame.
+                style={{ left: `${at()[0]}%`, top: `${at()[1]}%`, width: "65%", height: "90%", background: `radial-gradient(closest-side, ${color}, transparent)`, filter: `blur(${props.blur ?? 48}px)` }}
               />
             );
           }}

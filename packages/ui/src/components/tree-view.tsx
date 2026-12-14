@@ -1,16 +1,21 @@
 import type { JSX } from "@solidjs/web";
-import { For, Show, createEffect, createMemo, createSignal, createUniqueId, untrack } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, createUniqueId, omit, onCleanup, onSettled, untrack } from "solid-js";
+import { cva } from "class-variance-authority";
+import { animate } from "motion";
 import { ChevronRightIcon } from "../icons";
+import { createIndicatorMotion, DURATION, reducedMotion, SPRING_THUMB } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /*
- * A nested list of folders and files, or any hierarchy. A chevron opens and closes a branch, which
- * grows and shrinks in height; thin guides show which level a row is on. One row can be selected.
+ * A nested hierarchy of branches and leaves. Each branch folds from a single physical height
+ * clock (like SidebarIndex): distance-scaled duration, asymmetric easing, chevron scrubbed in
+ * lockstep, child rows peeling in and out as the curtain passes, and mid-flight reversal without
+ * resetting visible rows. A spring-driven hover pill and active selection pill glide across rows.
  *
  * Follows the WAI-ARIA tree pattern: one tab stop, ↑ ↓ move, → opens or goes to the first child,
  * ← closes or goes to the parent, Home / End, * opens every sibling, and typing a name jumps to it.
  *
- *   <TreeView aria-label="Files" items={files} defaultExpanded={["src"]} onSelect={(id) => open(id)} />
+ *   <TreeView aria-label="Workspace" items={items} defaultExpanded={["src"]} onSelect={(id) => open(id)} />
  */
 
 export type TreeNode = {
@@ -22,14 +27,33 @@ export type TreeNode = {
   icon?: JSX.Element;
   /** A glyph for while the branch is open, e.g. an open folder. Falls back to `icon`. */
   openIcon?: JSX.Element;
+  /** Optional class applied to the icon container (e.g. file-type colour). */
+  iconClass?: string;
   /** Quiet text at the end of the row, e.g. a count or a size. */
   meta?: JSX.Element;
   disabled?: boolean;
+  class?: string;
+  /** Optional node kind exposed as `data-type` on the item (e.g. `"file"` | `"folder"`). */
+  dataType?: string;
   /** Any list (even an empty one) makes the node a branch that opens and closes. */
   children?: TreeNode[];
 };
 
-export type TreeViewProps = {
+export type TreeViewVariant = "default" | "ghost" | "card";
+export type TreeViewSize = "default" | "sm";
+
+export const treeViewVariants = cva(
+  "group/tree-view relative block min-w-0 text-foreground [&_ul[role=group]]:before:start-(--guide-x)",
+  {
+    variants: {
+      variant: { default: "", ghost: "", card: "frame-2xl frame-p-2.5 bg-card shadow-raised" },
+      size: { default: "text-ui", sm: "text-ui" },
+    },
+    defaultVariants: { variant: "default", size: "default" },
+  },
+);
+
+export type TreeViewProps = Omit<JSX.HTMLAttributes<HTMLUListElement>, "children" | "onSelect"> & {
   items: TreeNode[];
   /** Controlled: the ids of the open branches. */
   expanded?: string[];
@@ -44,11 +68,15 @@ export type TreeViewProps = {
   onSelect?: (id: string, node: TreeNode) => void;
   /** Thin vertical lines that show each level. Default true. */
   guides?: boolean;
-  /** Shown inside an open branch without children. Default "Empty". */
-  emptyText?: string;
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
-  class?: string;
+  /** Shown inside an open branch without children. Default `"Empty"`. Pass `null` to omit. */
+  emptyText?: string | null;
+  /** Indent per level in px (default 18, or 14 at `size="sm"`). */
+  indent?: number;
+  variant?: TreeViewVariant;
+  /** Row density: `default` 32px rows, `sm` 28px compact rows. */
+  size?: TreeViewSize;
+  /** Custom `data-slot` on the root (default `"tree-view"`). */
+  "data-slot"?: string;
 };
 
 /** A node with what the tree works out about it: its level, parent and place among its siblings. */
@@ -74,13 +102,31 @@ function normalize(items: TreeNode[]) {
   return { roots: walk(items, 0, null), byId };
 }
 
-/** Indent per level, capped so deep trees keep room for names. */
-const indent = (depth: number) => `calc(0.5rem + min(${depth} * 1.125rem, 45%))`;
+/** Smoothstep [0, 1] across a physical height window `[start, end]`. */
+function phase(height: number, start: number, end: number) {
+  if (end <= start) return height >= end ? 1 : 0;
+  const t = Math.max(0, Math.min(1, (height - start) / (end - start)));
+  return t * t * (3 - 2 * t);
+}
 
 export function TreeView(props: TreeViewProps) {
+  const rest = omit(
+    props,
+    "items", "expanded", "defaultExpanded", "onExpandedChange", "selected", "defaultSelected",
+    "onSelect", "guides", "emptyText", "indent", "variant", "size", "class", "data-slot",
+  );
   const uid = createUniqueId();
   let root!: HTMLUListElement;
+  let hoverEl!: HTMLSpanElement;
+  let indicatorEl!: HTMLSpanElement;
   const els = new Map<string, HTMLLIElement>();
+  const rows = new Map<string, HTMLDivElement>();
+  const size = () => props.size ?? "default";
+  const variant = () => props.variant ?? "default";
+  const stepPx = () => props.indent ?? (size() === "sm" ? 14 : 18);
+  const basePadPx = () => (size() === "sm" ? 6 : 8);
+  const indentExpr = (depth: number) => `calc(${basePadPx()}px + min(${depth} * ${stepPx()}px, 45%))`;
+
   const tree = createMemo(() => normalize(props.items));
   const [innerOpen, setInnerOpen] = createSignal<string[]>(untrack(() => props.defaultExpanded ?? []));
   const openList = () => props.expanded ?? innerOpen();
@@ -88,8 +134,10 @@ export function TreeView(props: TreeViewProps) {
   const [innerSel, setInnerSel] = createSignal<string | null>(untrack(() => props.defaultSelected ?? null));
   const selected = () => (props.selected !== undefined ? props.selected : innerSel());
   const [focused, setFocused] = createSignal<string | null>(null);
-  // Branches opened once keep their rows mounted, so closing can animate.
+  const [ready, setReady] = createSignal(false, { ownedWrite: true });
+  // Branches opened once keep their rows mounted, so closing can animate smoothly.
   const seen = new Set<string>();
+  const folds = new Map<string, { stop: () => void }>();
 
   const visible = createMemo(() => {
     const out: Entry[] = [];
@@ -102,8 +150,59 @@ export function TreeView(props: TreeViewProps) {
     walk(tree().roots);
     return out;
   });
+  const visibleIds = createMemo(() => new Set(visible().map((e) => e.id)));
   const nav = createMemo(() => visible().filter((e) => !e.node.disabled));
   const stop = createMemo(() => (nav().find((e) => e.id === focused()) ?? nav().find((e) => e.id === selected()) ?? nav()[0])?.id);
+
+  const moveHover = createIndicatorMotion(SPRING_THUMB);
+  const moveSelected = createIndicatorMotion(SPRING_THUMB);
+
+  const boxOf = (row: HTMLElement) => {
+    const r = row.getBoundingClientRect();
+    const p = root.getBoundingClientRect();
+    return {
+      x: r.left - p.left + root.scrollLeft,
+      y: r.top - p.top + root.scrollTop,
+      width: r.width,
+      height: r.height,
+    };
+  };
+
+  const syncRadius = (pill: HTMLElement, row: HTMLElement) => {
+    const r = getComputedStyle(row).borderRadius;
+    if (r) pill.style.borderRadius = r;
+  };
+
+  const placeSelected = (glide: boolean, id = untrack(selected)) => {
+    if (!indicatorEl || !root) return;
+    const isShown = id != null && untrack(visibleIds).has(id);
+    const row = isShown ? rows.get(id) : undefined;
+    if (!row || !row.offsetWidth || !row.offsetHeight) {
+      moveSelected(indicatorEl, null, false);
+      return;
+    }
+    syncRadius(indicatorEl, row);
+    moveSelected(indicatorEl, boxOf(row), glide);
+    setReady(true);
+  };
+
+  const onPointerOver = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse" || !hoverEl || !root) return;
+    const row = (e.target as HTMLElement).closest<HTMLElement>('[data-slot="tree-view-row"]');
+    if (!row || !root.contains(row) || row.matches("[data-selected],[data-disabled]")) {
+      hoverEl.style.opacity = "0";
+      return;
+    }
+    if (e.relatedTarget instanceof Node && row.contains(e.relatedTarget)) return;
+    syncRadius(hoverEl, row);
+    moveHover(hoverEl, boxOf(row), true);
+  };
+  const onPointerLeave = () => {
+    if (hoverEl) hoverEl.style.opacity = "0";
+  };
+  const onPointerDown = () => {
+    if (hoverEl) hoverEl.style.opacity = "0";
+  };
 
   const commitOpen = (next: string[]) => {
     if (props.expanded === undefined) setInnerOpen(next);
@@ -120,8 +219,30 @@ export function TreeView(props: TreeViewProps) {
   };
   const focusId = (id: string | null | undefined) => id && els.get(id)?.focus();
 
+  onSettled(() => {
+    placeSelected(false);
+    const ro = new ResizeObserver(() => {
+      if (folds.size === 0) placeSelected(false);
+    });
+    if (root) ro.observe(root);
+    return () => {
+      ro.disconnect();
+      for (const fold of folds.values()) fold.stop();
+      folds.clear();
+    };
+  });
+
+  createEffect(
+    () => [selected(), tree()] as const,
+    ([id], prev) => {
+      // Glide when selection changes; snap when the tree structure itself reloads asynchronously.
+      placeSelected(prev !== undefined && prev[0] !== id, id);
+    },
+  );
+
   // When a branch closes over the focused row, move focus up to the nearest visible ancestor.
   createEffect(visible, (list) => {
+    if (!root) return;
     const active = document.activeElement as HTMLElement | null;
     if (!active || !root.contains(active) || active.getAttribute("role") !== "treeitem") return;
     const shown = new Set(list.map((e) => e.id));
@@ -213,17 +334,145 @@ export function TreeView(props: TreeViewProps) {
           if (isOpen()) seen.add(e.id);
           return isOpen() || seen.has(e.id);
         };
+
+        let liEl: HTMLLIElement | undefined;
+        let rowEl: HTMLDivElement | undefined;
+        let groupEl: HTMLUListElement | undefined;
+        let chevronEl: HTMLSpanElement | undefined;
+        let initialized = false;
+
+        // Drive branch height, chevron turn, child row cascade and selection pill from one physical clock.
+        createEffect(
+          () => (branch ? isOpen() : null),
+          (opening) => {
+            if (opening === null || typeof window === "undefined") return;
+            const listEl = groupEl;
+            if (!listEl) return;
+
+            const settleBranch = (targetOpen: boolean) => {
+              folds.get(e.id)?.stop();
+              folds.delete(e.id);
+              listEl.inert = !targetOpen;
+              listEl.style.display = targetOpen ? "" : "none";
+              listEl.style.height = "";
+              listEl.style.opacity = "";
+              listEl.style.overflow = "";
+              if (chevronEl) chevronEl.style.rotate = "";
+              placeSelected(false);
+            };
+
+            // Initial mount matches SSR state with zero animation.
+            if (!initialized) {
+              initialized = true;
+              settleBranch(opening);
+              return;
+            }
+
+            if (reducedMotion()) {
+              settleBranch(opening);
+              return;
+            }
+
+            // Capture current painted height so rapid mid-flight reversals retrace smoothly.
+            const from = listEl.style.display === "none" ? 0 : listEl.offsetHeight;
+            folds.get(e.id)?.stop();
+            folds.delete(e.id);
+
+            listEl.style.display = "";
+            listEl.style.height = "";
+            listEl.style.overflow = "hidden";
+            listEl.inert = !opening;
+
+            const limit = listEl.scrollHeight;
+            const start = Math.min(limit, from);
+            const end = opening ? limit : 0;
+            const distance = Math.abs(end - start);
+            if (!distance) {
+              settleBranch(opening);
+              return;
+            }
+
+            const duration =
+              (opening ? DURATION.standard : DURATION.quick) +
+              Math.min(DURATION.slow - DURATION.standard, Math.sqrt(distance) * 0.009);
+            const rtl = root ? getComputedStyle(root).direction === "rtl" : false;
+            const openAngle = rtl ? -90 : 90;
+            const childRows = Array.from(
+              listEl.querySelectorAll<HTMLElement>(':scope > li:nth-child(-n+12) > [data-slot="tree-view-row"]'),
+            );
+            const selId = untrack(selected);
+            const selRow = selId != null ? rows.get(selId) : undefined;
+            const selInside = Boolean(selRow && listEl.contains(selRow));
+            const selBottom = selInside && selRow ? selRow.offsetTop + selRow.offsetHeight : 0;
+
+            function draw(height: number) {
+              if (chevronEl) chevronEl.style.rotate = `${openAngle * phase(height, 0, limit * 0.85)}deg`;
+              listEl!.style.height = `${height}px`;
+              listEl!.style.opacity = String(phase(height, 0, Math.min(48, limit)));
+              childRows.forEach((rowEl, i) => {
+                const onset = Math.min(i * 24, limit * 0.65);
+                const progress = phase(height, onset, Math.min(limit, onset + 72 + limit * 0.18));
+                rowEl.style.opacity = String(progress);
+                rowEl.style.translate = `0 ${-5 * (1 - progress)}px`;
+              });
+              if (selInside && indicatorEl) {
+                if (selRow && selRow.offsetWidth && selRow.offsetHeight) {
+                  syncRadius(indicatorEl, selRow);
+                  moveSelected(indicatorEl, boxOf(selRow), false);
+                }
+                indicatorEl.style.opacity = String(phase(height, Math.max(0, selBottom - 12), Math.min(limit, selBottom + 36)));
+              } else {
+                placeSelected(false);
+              }
+            }
+
+            const clearChildren = () => {
+              for (const rowEl of childRows) {
+                rowEl.style.opacity = "";
+                rowEl.style.translate = "";
+              }
+            };
+
+            draw(start);
+            const run = animate(start, end, {
+              duration,
+              ease: opening ? [0.2, 0.72, 0.22, 1] : [0.42, 0, 0.24, 1],
+              onUpdate: draw,
+              onComplete: () => {
+                clearChildren();
+                settleBranch(opening);
+              },
+            });
+            folds.set(e.id, {
+              stop() {
+                run.stop();
+                clearChildren();
+                if (chevronEl) chevronEl.style.rotate = "";
+              },
+            });
+          },
+        );
+
+        onCleanup(() => {
+          folds.get(e.id)?.stop();
+          folds.delete(e.id);
+          if (els.get(e.id) === liEl) els.delete(e.id);
+          if (rows.get(e.id) === rowEl) rows.delete(e.id);
+        });
+
         return (
           <li
             ref={(el: HTMLLIElement) => {
+              liEl = el;
               els.set(e.id, el);
             }}
             role="treeitem"
             data-id={e.id}
+            data-type={e.node.dataType}
             aria-level={e.depth + 1}
             aria-posinset={e.pos}
             aria-setsize={e.size}
-            aria-expanded={branch ? String(isOpen()) as "true" | "false" : undefined}
+            aria-expanded={branch ? (String(isOpen()) as "true" | "false") : undefined}
             aria-selected={String(isSelected()) as "true" | "false"}
             aria-disabled={disabled ? "true" : undefined}
             aria-labelledby={labelId}
@@ -232,17 +481,28 @@ export function TreeView(props: TreeViewProps) {
             onFocus={(ev) => {
               if (ev.target === ev.currentTarget) setFocused(e.id);
             }}
-            class="group/item block outline-none"
+            class="group/item relative z-10 block outline-none"
           >
             <div
+              ref={(el: HTMLDivElement) => {
+                rowEl = el;
+                rows.set(e.id, el);
+              }}
               data-slot="tree-view-row"
+              data-type={e.node.dataType}
+              data-selected={isSelected() ? "" : undefined}
+              data-disabled={disabled ? "" : undefined}
               class={cn(
-                "flex h-8 cursor-pointer items-center gap-1.5 overflow-hidden rounded-lg pe-2 text-ui select-none transition-colors duration-instant ease-ash pointer-coarse:h-10",
-                "group-[:focus-visible:not([data-pointer-focus])]/item:focus-border",
-                isSelected() ? "bg-accent font-medium text-foreground" : !disabled && "hover:bg-accent/60",
-                disabled && "cursor-not-allowed opacity-40",
+                "flex cursor-pointer items-center gap-1.5 overflow-hidden rounded-lg pe-2 text-ui select-none transition-colors duration-instant ease-ash pointer-coarse:h-10",
+                size() === "sm" ? "h-7" : "h-8",
+                "group-data-[variant=card]/tree-view:rounded-inner",
+                "group-[:focus-visible:not([data-pointer-focus])]/item:bg-focus-highlight",
+                !ready() && isSelected() && "bg-fill-active",
+                isSelected() ? "font-medium text-foreground" : !disabled && "pointer-coarse:hover:bg-secondary",
+                disabled && "cursor-not-allowed opacity-45",
+                e.node.class,
               )}
-              style={{ "padding-inline-start": indent(e.depth) }}
+              style={{ "padding-inline-start": indentExpr(e.depth) }}
               onMouseDown={(ev) => disabled && ev.preventDefault()}
               onClick={() => {
                 if (disabled) return;
@@ -250,16 +510,27 @@ export function TreeView(props: TreeViewProps) {
                 if (branch) setOpen(e.id, !isOpen());
               }}
             >
-              <span aria-hidden="true" class="grid size-4 flex-none place-items-center text-muted-foreground/70">
+              <span
+                ref={(el: HTMLSpanElement) => (chevronEl = el)}
+                aria-hidden="true"
+                class={cn(
+                  "grid size-4 flex-none place-items-center text-muted-foreground/75",
+                  branch && isOpen() && "rotate-90 rtl:-rotate-90",
+                )}
+              >
                 <Show when={branch}>
-                  <ChevronRightIcon
-                    class={cn("size-3.5 transition-transform duration-standard ease-ash motion-reduce:transition-none rtl:-scale-x-100", isOpen() && "rotate-90 rtl:-rotate-90")}
-                  />
+                  <ChevronRightIcon class="size-3.5 rtl:-scale-x-100" />
                 </Show>
               </span>
               <Show when={(isOpen() && e.node.openIcon) || e.node.icon}>
                 {(icon) => (
-                  <span aria-hidden="true" class={cn("me-1 grid size-4 flex-none place-items-center overflow-hidden [&_svg]:size-full", isSelected() ? "text-foreground" : "text-muted-foreground")}>
+                  <span
+                    aria-hidden="true"
+                    class={cn(
+                      "me-0.5 grid size-4 flex-none place-items-center overflow-hidden [&_svg]:size-full",
+                      e.node.iconClass ?? (isSelected() ? "text-foreground" : "text-muted-foreground"),
+                    )}
+                  >
                     {icon()}
                   </span>
                 )}
@@ -274,36 +545,38 @@ export function TreeView(props: TreeViewProps) {
               </Show>
             </div>
             <Show when={branch}>
-              {/* The branch grows and shrinks in height; closed, its rows are hidden from keyboards and screen readers. */}
-              <div
+              <ul
+                ref={(el: HTMLUListElement) => (groupEl = el)}
+                role="group"
+                style={{
+                  display: untrack(isOpen) ? undefined : "none",
+                  "--guide-x": `calc(${indentExpr(e.depth)} + 0.5rem - 0.5px)`,
+                }}
                 class={cn(
-                  "grid transition-[grid-template-rows,visibility] duration-standard ease-ash motion-reduce:transition-none",
-                  isOpen() ? "visible grid-rows-[1fr]" : "invisible grid-rows-[0fr]",
+                  "relative min-h-0",
+                  props.guides !== false &&
+                    "before:pointer-events-none before:absolute before:inset-y-1 before:w-px before:bg-border before:transition-colors has-[>[aria-selected=true]]:before:bg-foreground/25",
                 )}
               >
-                <ul
-                  role="group"
-                  class={cn(
-                    "relative min-h-0 overflow-hidden",
-                    props.guides !== false &&
-                      "before:pointer-events-none before:absolute before:inset-y-0.5 before:w-px before:bg-border before:transition-colors has-[>[aria-selected=true]]:before:bg-foreground/25",
-                  )}
-                  style={{ "--guide-x": `calc(${indent(e.depth)} + 0.5rem - 0.5px)` }}
-                >
-                  <Show when={mountKids()}>
-                    <Show
-                      when={e.kids!.length}
-                      fallback={
-                        <li role="none" class="flex h-8 items-center text-ui-sm whitespace-nowrap text-muted-foreground/70" style={{ "padding-inline-start": `calc(${indent(e.depth + 1)} + 1.375rem)` }}>
+                <Show when={mountKids()}>
+                  <Show
+                    when={e.kids!.length}
+                    fallback={
+                      <Show when={props.emptyText !== null}>
+                        <li
+                          role="none"
+                          class="flex h-7 items-center text-ui-sm whitespace-nowrap text-muted-foreground/70"
+                          style={{ "padding-inline-start": `calc(${indentExpr(e.depth + 1)} + 1.375rem)` }}
+                        >
                           {props.emptyText ?? "Empty"}
                         </li>
-                      }
-                    >
-                      <Level list={e.kids!} />
-                    </Show>
+                      </Show>
+                    }
+                  >
+                    <Level list={e.kids!} />
                   </Show>
-                </ul>
-              </div>
+                </Show>
+              </ul>
             </Show>
           </li>
         );
@@ -315,12 +588,34 @@ export function TreeView(props: TreeViewProps) {
     <ul
       ref={root}
       role="tree"
-      data-slot="tree-view"
-      aria-label={props["aria-label"]}
-      aria-labelledby={props["aria-labelledby"]}
-      class={cn("block min-w-0 text-foreground [&_ul[role=group]]:before:start-(--guide-x)", props.class)}
+      data-slot={props["data-slot"] ?? "tree-view"}
+      data-variant={variant()}
+      data-size={size()}
       onKeyDown={onKeyDown}
+      onPointerOver={onPointerOver}
+      onPointerLeave={onPointerLeave}
+      onPointerDown={onPointerDown}
+      class={cn(treeViewVariants({ variant: variant(), size: size() }), props.class)}
+      {...rest}
     >
+      <li role="none" aria-hidden="true" class="pointer-events-none">
+        <span
+          ref={hoverEl}
+          data-slot="tree-view-hover"
+          class={cn(
+            "pointer-events-none absolute top-0 left-0 z-0 rounded-lg bg-secondary opacity-0 transition-opacity duration-instant",
+            "group-data-[variant=card]/tree-view:rounded-inner",
+          )}
+        />
+        <span
+          ref={indicatorEl}
+          data-slot="tree-view-indicator"
+          class={cn(
+            "pointer-events-none absolute top-0 left-0 z-0 rounded-lg bg-fill-active opacity-0",
+            "group-data-[variant=card]/tree-view:rounded-inner",
+          )}
+        />
+      </li>
       <Level list={tree().roots} />
     </ul>
   );

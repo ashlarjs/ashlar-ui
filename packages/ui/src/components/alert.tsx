@@ -11,19 +11,19 @@ import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
  * a filled wash, so a page with several alerts stays calm. Title and description share one column
  * beside a 16px icon; actions and the close button sit at the end of the first line.
  */
-export const alertVariants = cva("relative flex w-full items-start border bg-card text-card-foreground [&>[data-slot=alert-icon]]:mt-0.5", {
+export const alertVariants = cva("relative flex w-full items-start surface-card [&>[data-slot=alert-icon]]:mt-0.5", {
   variants: {
     variant: {
-      default: "border-border [&>[data-slot=alert-icon]]:text-foreground",
-      info: "border-border [&>[data-slot=alert-icon]]:text-primary-text",
-      success: "border-border [&>[data-slot=alert-icon]]:text-success-text",
-      warning: "border-border [&>[data-slot=alert-icon]]:text-warning-text",
+      default: "[&>[data-slot=alert-icon]]:text-foreground",
+      info: "[&>[data-slot=alert-icon]]:text-primary-text",
+      success: "[&>[data-slot=alert-icon]]:text-success-text",
+      warning: "[&>[data-slot=alert-icon]]:text-warning-text",
       destructive:
-        "border-border text-destructive-text [&>[data-slot=alert-icon]]:text-destructive-text [&_[data-slot=alert-description]]:text-destructive-text/80",
+        "text-destructive-text [&>[data-slot=alert-icon]]:text-destructive-text [&_[data-slot=alert-description]]:text-destructive-text/80",
     },
     size: {
-      sm: "gap-2.5 rounded-lg px-3 py-2.5 text-ui",
-      default: "gap-3 rounded-xl px-4 py-3 text-ui",
+      sm: "gap-2.5 rounded-xl px-3.5 py-2.5 text-ui",
+      default: "gap-3 rounded-2xl px-4 py-3.5 text-ui",
     },
   },
   defaultVariants: { variant: "default", size: "default" },

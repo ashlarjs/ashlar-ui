@@ -22,12 +22,19 @@ import { cn, type KobalteAttrs } from "../lib/utils";
  */
 
 /**
- * Kobalte 2.1's menus unregister from the menubar (a navigation menu is one) in their cleanup by writing a signal, which
- * Solid 2 refuses during cleanup: unmounting the bar threw REACTIVE_WRITE_IN_OWNED_SCOPE in dev
- * and halted the app. Render inside the root: it moves that write to a microtask after cleanup.
+ * Kobalte 2.1's menus register/unregister and seed `lastValue` by writing signals synchronously
+ * during render and cleanup, which triggers SERVER_WRITE on SSR and REACTIVE_WRITE_IN_OWNED_SCOPE
+ * on client unmount in Solid 2. Render inside the root: no-op those writes on the server and defer
+ * unregister to a microtask on the client.
  */
 function DeferMenuUnregister() {
   const ctx = useMenubarContext();
+  if (typeof window === "undefined") {
+    ctx.registerMenu = () => {};
+    ctx.unregisterMenu = () => {};
+    ctx.setLastValue = () => {};
+    return null;
+  }
   const unregister = ctx.unregisterMenu;
   ctx.unregisterMenu = (value: string) => queueMicrotask(() => unregister(value));
   return null;

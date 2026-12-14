@@ -1,6 +1,7 @@
+import { animate } from "motion";
 import { onSettled } from "solid-js";
 import { cn } from "./utils";
-import { DURATION, FADE_REDUCED, reducedMotion } from "./motion";
+import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "./motion";
 
 /*
  * Input-aware motion. The same change moves differently depending on what caused it:
@@ -223,8 +224,31 @@ export function trackPopupSide(content: HTMLElement) {
   // `popupMotion` plays on `transform` instead of fighting them.
   const offset = (side: string, px: number) =>
     side === "bottom" ? `0 ${-px}px` : side === "top" ? `0 ${px}px` : side === "right" ? `${-px}px 0` : `${px}px 0`;
+  // A menu can reverse while it is still entering. Both directions own the
+  // same two properties so dismissal starts at the painted frame.
+  const menu = content.dataset.slot === "menu-content";
+  let panel: ReturnType<typeof animate> | undefined;
+  function moveMenu(open: boolean) {
+    const side = content.dataset.side ?? "bottom";
+    const shift = offset(side, open ? 6 : 4).replace(" ", ", ");
+    const rest = "translate(0px, 0px) scale(1)";
+    const folded = `translate(${shift}) scale(${open ? .975 : .985})`;
+    const instant = reducedMotion() || (open && fromKeyboard());
+    const style = getComputedStyle(content);
+    const opacity = panel ? Number(style.opacity) : open ? 0 : 1;
+    const transform = panel ? style.transform : open ? folded : rest;
+    panel?.stop();
+    panel = animate(content, {
+      opacity: [opacity, open ? 1 : 0],
+      transform: [transform, open ? rest : folded],
+    }, {
+      duration: instant ? 0 : open ? DURATION.standard : DURATION.quick,
+      ease: open ? EASE_OUT : [.32, 0, .48, 1],
+    });
+  }
   let travelled = false;
   const travel = () => {
+    if (menu) return;
     const side = content.dataset.side;
     if (!side || travelled || content.dataset.instant !== undefined || reducedMotion() || !content.hasAttribute("data-expanded")) return;
     travelled = true;
@@ -238,6 +262,7 @@ export function trackPopupSide(content: HTMLElement) {
   };
   // Decided on each open: content held through an exit can be opened again.
   const state = () => {
+    if (menu) return moveMenu(content.hasAttribute("data-expanded"));
     if (content.hasAttribute("data-closed")) {
       // Escape closes the whole stack at once (a submenu too), as the keyboard asked for it.
       if (performance.now() - escapeAt < 100) content.dataset.instant = "";
@@ -265,6 +290,7 @@ export function trackPopupSide(content: HTMLElement) {
   const sides = new MutationObserver(read);
   if (positioner) sides.observe(positioner, { attributes: true, attributeFilter: ["style"] });
   return () => {
+    panel?.stop();
     states.disconnect();
     sides.disconnect();
   };

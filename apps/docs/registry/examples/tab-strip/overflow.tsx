@@ -7,7 +7,7 @@ const FILES = ["page.tsx", "layout.tsx", "globals.css", "utils.ts", "button.tsx"
 export default function TabStripOverflow() {
   const [tab, setTab] = createSignal("page.tsx");
   return (
-    <div class="w-full max-w-sm frame-2xl frame-inset-1.75 bg-shell p-1.5">
+    <div class="w-full max-w-sm frame-2xl frame-inset-1.5 surface-tray p-1.5">
       <TabStrip value={tab()} onValueChange={setTab} aria-label="Open files">
         <For each={FILES}>
           {(f, i) => (

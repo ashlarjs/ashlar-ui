@@ -78,5 +78,25 @@
       "category": "Blocks",
       "pro": true
     }
+  },
+  {
+    "name": "sidebar-index",
+    "type": "registry:ui",
+    "title": "Sidebar Index",
+    "description": "A searchable navigation tree with a floating section index for long sidebars.",
+    "meta": {
+      "category": "Navigation",
+      "pro": true
+    }
+  },
+  {
+    "name": "glance",
+    "type": "registry:ui",
+    "title": "Glance",
+    "description": "A Zen Browser-inspired quick-peek window that opens links or live views over the current page with a floating action rail.",
+    "meta": {
+      "category": "Overlays",
+      "pro": true
+    }
   }
 ]

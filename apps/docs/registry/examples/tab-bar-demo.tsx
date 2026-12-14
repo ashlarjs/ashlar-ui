@@ -21,7 +21,7 @@ const TABS = [
 export default function TabBarDemo() {
   const [tab, setTab] = createSignal("home")
   return (
-    <div class="flex h-96 w-80 flex-col overflow-hidden rounded-3xl bg-shell shadow-raised">
+    <div class="flex h-96 w-80 flex-col overflow-hidden rounded-3xl surface-card">
       <div class="flex flex-1 items-center justify-center text-ui text-muted-foreground">{TABS.find((t) => t.id === tab())?.label}</div>
       <TabBar aria-label="Main">
         <For each={TABS}>

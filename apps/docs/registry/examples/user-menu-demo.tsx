@@ -4,7 +4,7 @@ import { UserMenu } from "@ashlar-ui/ui/components/user-menu";
 
 export default function UserMenuDemo() {
   return (
-    <div class="w-60 frame-3xl frame-p-2 bg-shell">
+    <div class="w-64 frame-2xl frame-p-2 surface-card">
       <UserMenu name="Dana Chen" email="dana@northwind.dev" side="bottom">
         <NavMenuGroup>
           <NavMenuItem>

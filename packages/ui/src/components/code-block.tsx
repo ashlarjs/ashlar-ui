@@ -1,11 +1,12 @@
 import { Tabs as KTabs } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createContext, createEffect, createSignal, omit, onCleanup, onSettled, useContext } from "solid-js";
+import { For, Show, createContext, createEffect, createMemo, createSignal, omit, onCleanup, onSettled, useContext } from "solid-js";
 import { animate } from "motion";
 import { CheckIcon, CopyIcon, FileIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
 import { ScrollArea } from "./scroll-area";
+import { TabsList, TabsTab } from "./tabs";
 
 /*
  * Code surfaces. Pass `code` and `language` and the block highlights itself with shiki in the
@@ -13,6 +14,79 @@ import { ScrollArea } from "./scroll-area";
  * output (light and dark colour custom properties on the spans) follows the `.dark` class; `.line`
  * spans get numbers, highlight and diff fills. CodeGroup puts several blocks behind tabs in one frame.
  */
+
+/*
+ * The code surfaces share one look with CommandGroup and PromptCopy: a tray holding one inset panel,
+ * with pill tabs or a title and a round copy button on the tray.
+ */
+/** The tray; its corners are concentric with the panel inside. */
+export const codeTrayClass = "frame-2xl frame-p-1.5 overflow-hidden bg-secondary/70 text-ui text-foreground dark:bg-card";
+/** The inset panel: a raised white card on the light tray, a well in the dark one. */
+export const codePanelClass = "min-w-0 overflow-hidden rounded-inner bg-card shadow-raised dark:bg-background/70 dark:shadow-none";
+/** The round copy button on a tray. */
+export const codeCopyButtonClass = "size-8 rounded-full shadow-[inset_0_0_0_1px_var(--border)] hover:bg-fill-active";
+/** Pill tabs on a tray: ghost Tabs, a little taller, so the chip sits concentric with the tray. */
+export const codeTabClass = "h-8 px-3.5";
+
+/** A copy of `el` laid over `root` where `el` is now, for an exit while the real one is gone. */
+export function ghostOf(el: HTMLElement, root: HTMLElement) {
+  const box = el.getBoundingClientRect();
+  const frame = root.getBoundingClientRect();
+  const ghost = el.cloneNode(true) as HTMLElement;
+  // Inherited type would be lost on the tray: carry it over.
+  const style = getComputedStyle(el);
+  ghost.style.font = style.font;
+  ghost.style.color = style.color;
+  ghost.style.whiteSpace = style.whiteSpace;
+  ghost.removeAttribute("data-slot");
+  ghost.setAttribute("aria-hidden", "true");
+  Object.assign(ghost.style, {
+    position: "absolute",
+    left: `${box.left - frame.left}px`,
+    top: `${box.top - frame.top}px`,
+    width: `${box.width}px`,
+    height: `${box.height}px`,
+    margin: "0",
+    pointerEvents: "none",
+  });
+  return ghost;
+}
+
+type PanelSnapshot = { old: HTMLElement; ghost?: HTMLElement };
+
+function capturePanel(root: HTMLElement | undefined, selector: string): PanelSnapshot | null {
+  const old = root?.querySelector<HTMLElement>(selector);
+  if (!old || !root) return null;
+  return { old, ghost: reducedMotion() ? undefined : ghostOf(old, root) };
+}
+
+function applyPanelSwap(root: HTMLElement | undefined, selector: string, snapshot: PanelSnapshot) {
+  if (!root) return;
+  for (const g of root.querySelectorAll<HTMLElement>("[data-swap-ghost]")) g.remove();
+  const el = root.querySelector<HTMLElement>(selector);
+  if (!el || el === snapshot.old) return;
+  if (reducedMotion()) {
+    animate(el, { opacity: [0, 1] }, FADE_REDUCED);
+    return;
+  }
+  if (snapshot.ghost) {
+    snapshot.ghost.setAttribute("data-swap-ghost", "");
+    root.append(snapshot.ghost);
+    animate(snapshot.ghost, { opacity: [1, 0], filter: ["blur(0px)", "blur(2px)"] }, { duration: DURATION.quick, ease: EASE_OUT }).finished.then(() => snapshot.ghost!.remove());
+  }
+  animate(el, { opacity: [0, 1], filter: ["blur(2px)", "blur(0px)"] }, { duration: DURATION.standard, ease: EASE_OUT });
+}
+
+/**
+ * Cross-fades a tab switch inside `root`: call it just before the selection changes. The content
+ * matching `selector` (the selected panel's) fades out where it is while the new one fades in in
+ * its place, both with a short blur, so the switch never blinks through an empty panel.
+ */
+export function swapPanel(root: HTMLElement | undefined, selector: string) {
+  const snapshot = capturePanel(root, selector);
+  if (!snapshot) return;
+  queueMicrotask(() => applyPanelSwap(root, selector, snapshot));
+}
 
 /** Copies text and reports `copied` for a moment afterwards. */
 export function useCopy(timeout = 1600) {
@@ -194,25 +268,32 @@ function titleIcon(title: JSX.Element, icon: JSX.Element | false | undefined) {
   return typeof title === "string" && /\.[\w-]+$/.test(title) ? <FileIcon /> : null;
 }
 
+/** Cache of highlighted HTML keyed by language + highlighted lines + code, so switching files doesn't flash plain text. */
+const highlightCache = new Map<string, string>();
+
 /** The scrolling code area shared by CodeBlock and CodeGroup. */
 function CodeBlockContent(props: Pick<CodeBlockProps, "code" | "language" | "html" | "lineNumbers" | "highlightLines" | "wrap" | "maxHeight"> & { class?: string; ref?: (el: HTMLDivElement) => void }) {
-  const lines = () => new Set(props.highlightLines ?? []);
-  const [html, setHtml] = createSignal<string>(props.html ?? plainHtml(props.code ?? "", lines()));
+  const lines = createMemo(() => new Set(props.highlightLines ?? []));
+  const key = createMemo(() => `${props.language ?? ""}\0${(props.highlightLines ?? []).join(",")}\0${props.code ?? ""}`);
+  const fallback = createMemo(() => props.html ?? highlightCache.get(key()) ?? plainHtml(props.code ?? "", lines()));
+  const [highlighted, setHighlighted] = createSignal<{ key: string; html: string } | null>(null, { ownedWrite: true });
+  const html = () => {
+    if (props.html !== undefined) return props.html;
+    const h = highlighted();
+    return h && h.key === key() ? h.html : fallback();
+  };
   const gutter = () => Math.max(2, String((props.code ?? "").replace(/\n$/, "").split("\n").length).length);
 
   createEffect(
-    () => [props.html, props.code, props.language, props.highlightLines] as const,
-    ([pre, code, lang]) => {
-      if (pre !== undefined) {
-        setHtml(pre);
-        return;
-      }
-      const set = lines();
-      setHtml(plainHtml(code ?? "", set));
-      if (!lang || code === undefined) return;
+    () => [props.html, props.code, props.language, key(), lines()] as const,
+    ([pre, code, lang, currentKey, set]) => {
+      if (pre !== undefined || !lang || code === undefined || highlightCache.has(currentKey)) return;
       let live = true;
       highlight(code, lang, set).then(
-        (out) => live && setHtml(out),
+        (out) => {
+          highlightCache.set(currentKey, out);
+          if (live) setHighlighted({ key: currentKey, html: out });
+        },
         () => {},
       );
       return () => {
@@ -268,7 +349,7 @@ export function CodeBlock(props: CodeBlockProps) {
     onCleanup(() => group.unregister(value));
     return (
       <KTabs.Content value={value} class="outline-none focus-key:focus-border">
-        <div class="min-w-0 overflow-hidden rounded-inner bg-card shadow-raised">{body("rounded-inner")}</div>
+        {body("rounded-inner")}
       </KTabs.Content>
     );
   }
@@ -280,15 +361,15 @@ export function CodeBlock(props: CodeBlockProps) {
         <figure
           data-slot="code-block"
           class={cn(
-            "group/code relative m-0 frame-xl frame-inset-1.5 overflow-hidden bg-code text-ui text-foreground shadow-raised",
-            props.copyable !== false && "pointer-coarse:[&>[data-slot=scroll-area]]:me-11",
+            "group/code relative m-0 frame-2xl frame-inset-1.5 overflow-hidden bg-secondary/70 text-ui text-foreground dark:bg-card",
+            props.copyable !== false && "pointer-coarse:[&>[data-slot=scroll-area]]:me-12",
             props.class,
           )}
           {...rest}
         >
           <Show when={props.copyable !== false}>
-            <div class="absolute end-2 top-2 z-10 rounded-inner bg-code/80 opacity-0 backdrop-blur-sm transition-opacity duration-quick group-focus-within/code:opacity-100 group-hover/code:opacity-100 pointer-coarse:opacity-100">
-              <CodeCopyButton class="rounded-inner" value={copyValue} onCopy={props.onCopy} />
+            <div class="absolute end-1.5 top-1.5 z-10 rounded-full bg-secondary/80 opacity-0 backdrop-blur-sm transition-opacity duration-quick group-focus-within/code:opacity-100 group-hover/code:opacity-100 pointer-coarse:opacity-100 dark:bg-card/80">
+              <CodeCopyButton class={codeCopyButtonClass} value={copyValue} onCopy={props.onCopy} />
             </div>
           </Show>
           {body("rounded-[inherit]")}
@@ -297,28 +378,28 @@ export function CodeBlock(props: CodeBlockProps) {
     >
       <figure
         data-slot="code-block"
-        class={cn("group/code relative m-0 flex flex-col gap-1.5 frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-foreground shadow-border", props.class)}
+        class={cn("group/code relative m-0 flex flex-col gap-1.5", codeTrayClass, props.class)}
         {...rest}
       >
-        <figcaption data-slot="code-block-header" class="flex h-7 items-center justify-between gap-2">
+        <figcaption data-slot="code-block-header" class="flex min-h-8 items-center justify-between gap-2 ps-3">
           <span
             dir="auto"
             title={typeof props.title === "string" ? props.title : undefined}
-            class="inline-flex h-7 min-w-0 items-center gap-1.5 rounded-inner bg-card px-3 font-mono text-ui-sm font-medium text-foreground shadow-raised [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
+            class="inline-flex min-w-0 items-center gap-1.5 font-mono text-ui-sm font-medium text-foreground [&_svg]:size-3.5 [&_svg]:shrink-0 [&_svg]:text-muted-foreground"
           >
             {titleIcon(props.title, props.icon)}
             <span class="truncate">{props.title ?? props.language}</span>
           </span>
-          <div class="flex shrink-0 items-center gap-1.5">
+          <div class="flex shrink-0 items-center gap-2">
             <Show when={props.language !== undefined && props.title !== undefined}>
-              <span class="rounded-control-sm bg-muted px-2 py-0.5 font-mono text-ui-2xs text-muted-foreground shadow-chip">{props.language}</span>
+              <span class="font-mono text-ui-2xs text-muted-foreground">{props.language}</span>
             </Show>
             <Show when={props.copyable !== false}>
-              <CodeCopyButton class="rounded-inner" value={copyValue} onCopy={props.onCopy} />
+              <CodeCopyButton class={codeCopyButtonClass} value={copyValue} onCopy={props.onCopy} />
             </Show>
           </div>
         </figcaption>
-        <div class="min-w-0 overflow-hidden rounded-inner bg-card shadow-raised">{body("rounded-inner")}</div>
+        <div class={codePanelClass}>{body("rounded-inner")}</div>
       </figure>
     </Show>
   );
@@ -350,6 +431,8 @@ export function CodeGroup(props: CodeGroupProps) {
     return v && values.includes(v) ? v : values[0];
   };
   let root!: HTMLDivElement;
+  let pendingSwap: PanelSnapshot | null = null;
+  const PANEL_SELECTOR = '[role="tabpanel"]:not([hidden]) [data-slot="code-block-content"]';
 
   const ctx = {
     register: (tab: GroupTab) => setTabs((list) => (list.some((t) => t.value === tab.value) ? list : [...list, tab])),
@@ -357,6 +440,7 @@ export function CodeGroup(props: CodeGroupProps) {
   };
 
   function select(next: string) {
+    if (next !== current()) pendingSwap = capturePanel(root, PANEL_SELECTOR);
     setInternal(next);
     props.onValueChange?.(next);
     const key = props.storageKey;
@@ -368,6 +452,15 @@ export function CodeGroup(props: CodeGroupProps) {
     }
     window.dispatchEvent(new CustomEvent<CodeGroupChangeDetail>(CODE_GROUP_EVENT, { detail: { storageKey: key, value: next } }));
   }
+
+  createEffect(
+    () => current(),
+    () => {
+      const snapshot = pendingSwap;
+      pendingSwap = null;
+      if (snapshot) applyPanelSwap(root, PANEL_SELECTOR, snapshot);
+    },
+  );
 
   onSettled(() => {
     const key = props.storageKey;
@@ -397,29 +490,28 @@ export function CodeGroup(props: CodeGroupProps) {
     <div
       ref={root}
       data-slot="code-group"
-      class={cn("group/code relative frame-xl frame-p-1.5 overflow-hidden bg-surface-sunken text-ui text-foreground shadow-border", props.class)}
+      class={cn("group/code relative", codeTrayClass, props.class)}
       {...rest}
     >
       <KTabs value={current()} onChange={select} class="flex flex-col gap-1.5">
-        <div data-slot="code-group-header" class="flex h-7 items-center justify-between gap-2">
-          <KTabs.List class="flex min-w-0 shrink items-center gap-0.5 overflow-x-auto scrollbar-none">
+        <div data-slot="code-group-header" class="flex items-center justify-between gap-2">
+          <TabsList variant="ghost" size="sm" class="min-w-0 shrink">
             <For each={tabs()}>
               {(t) => (
-                <KTabs.Trigger
-                  value={t.value}
-                  class="inline-flex h-7 shrink-0 cursor-pointer items-center gap-1.5 rounded-inner px-3 font-mono text-ui-sm text-muted-foreground outline-none transition-colors hover:text-foreground focus-key:focus-border data-selected:bg-card data-selected:text-foreground data-selected:shadow-raised [&_svg]:size-3.5"
-                >
+                <TabsTab value={t.value} class={cn(codeTabClass, "font-mono font-normal")}>
                   {t.icon}
                   {t.label}
-                </KTabs.Trigger>
+                </TabsTab>
               )}
             </For>
-          </KTabs.List>
+          </TabsList>
           <Show when={props.copyable !== false}>
-            <CodeCopyButton class="rounded-inner" value={() => codeText(root.querySelector('[role="tabpanel"] [data-slot="code-block-content"]'))} />
+            <CodeCopyButton class={codeCopyButtonClass} value={() => codeText(root.querySelector('[role="tabpanel"] [data-slot="code-block-content"]'))} />
           </Show>
         </div>
-        <CodeGroupContext value={ctx}>{props.children}</CodeGroupContext>
+        <div class={codePanelClass}>
+          <CodeGroupContext value={ctx}>{props.children}</CodeGroupContext>
+        </div>
       </KTabs>
     </div>
   );
