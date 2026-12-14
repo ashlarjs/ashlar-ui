@@ -6,7 +6,7 @@ export default {
   ],
   whenNotToUse: [
     "Site navigation between pages: use SidebarNav.",
-    "Nested data that isn't files (settings, schemas): use a list or the schema tree.",
+    "General hierarchies that aren't files (categories, layers, org charts): use [Tree View](/docs/tree-view), which FileTree is built on.",
   ],
   accessibility: [
     "WAI-ARIA tree pattern: `role=\"tree\"` with `treeitem` rows carrying level, position, set size, selected and expanded.",

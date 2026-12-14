@@ -21,40 +21,39 @@ const data: Customer[] = names.map((name, i) => ({
 const variant = { active: "success-soft", trialing: "outline", past_due: "warning-soft" } as const
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 })
 
-const columns: DataTableColumn<Customer>[] = [
-  { key: "name", header: "Customer", width: 180, grow: true, sortable: true, hideable: false },
-  { key: "company", header: "Company", width: 130, sortable: true },
-  { key: "plan", header: "Plan", width: 110, sortable: true },
-  {
-    key: "status",
-    header: "Status",
-    width: 110,
-    sortable: true,
-    cell: (r) => (
-      <Badge size="sm" variant={variant[r.status]}>
-        {r.status.replace("_", " ")}
-      </Badge>
-    ),
-  },
-  { key: "mrr", header: "MRR", width: 90, align: "right", sortable: true, cell: (r) => <span class="tabular-nums">{usd.format(r.mrr)}</span> },
-  {
-    key: "actions",
-    header: <span class="sr-only">Actions</span>,
-    hideable: false,
-    width: 52,
-    cell: (r) => (
-      <DataTableRowActions
-        label={`Actions for ${r.name}`}
-        actions={[
-          { label: "Email", icon: <MailIcon />, onSelect: () => {} },
-          { label: "Remove", icon: <TrashIcon />, onSelect: () => {}, destructive: true, separatorBefore: true },
-        ]}
-      />
-    ),
-  },
-]
-
 export default function DataTableDemo() {
+  const columns: DataTableColumn<Customer>[] = [
+    { key: "name", header: "Customer", width: 180, grow: true, sortable: true, hideable: false },
+    { key: "company", header: "Company", width: 130, sortable: true },
+    { key: "plan", header: "Plan", width: 110, sortable: true },
+    {
+      key: "status",
+      header: "Status",
+      width: 110,
+      sortable: true,
+      cell: (r) => (
+        <Badge size="sm" variant={variant[r.status]}>
+          {r.status.replace("_", " ")}
+        </Badge>
+      ),
+    },
+    { key: "mrr", header: "MRR", width: 90, align: "right", sortable: true, cell: (r) => <span class="tabular-nums">{usd.format(r.mrr)}</span> },
+    {
+      key: "actions",
+      header: <span class="sr-only">Actions</span>,
+      hideable: false,
+      width: 52,
+      cell: (r) => (
+        <DataTableRowActions
+          label={`Actions for ${r.name}`}
+          actions={[
+            { label: "Email", icon: <MailIcon />, onSelect: () => {} },
+            { label: "Remove", icon: <TrashIcon />, onSelect: () => {}, destructive: true, separatorBefore: true },
+          ]}
+        />
+      ),
+    },
+  ]
   return (
     <div class="w-[min(48rem,calc(100vw-4rem))]">
       <DataTable

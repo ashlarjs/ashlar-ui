@@ -4,13 +4,13 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
 export const kbdVariants = cva(
-  "inline-flex shrink-0 items-center justify-center gap-0.5 bg-card font-sans font-medium text-muted-foreground shadow-chip select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex shrink-0 items-center justify-center gap-0.5 surface-kbd font-mono font-medium select-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       size: {
-        sm: "h-4 min-w-4 rounded-xs px-1 text-ui-2xs [&_svg:not([class*='size-'])]:size-2.5",
-        default: "h-5 min-w-5 rounded-sm px-1 text-ui-xs [&_svg:not([class*='size-'])]:size-3",
-        lg: "h-6 min-w-6 rounded-sm px-1.5 text-ui-sm [&_svg:not([class*='size-'])]:size-3.5",
+        sm: "h-4.5 min-w-4.5 rounded-sm px-1 text-ui-2xs [&_svg:not([class*='size-'])]:size-2.5",
+        default: "h-5.5 min-w-5.5 rounded-md px-1.5 text-ui-xs [&_svg:not([class*='size-'])]:size-3",
+        lg: "h-6.5 min-w-6.5 rounded-md px-2 text-ui-sm [&_svg:not([class*='size-'])]:size-3.5",
       },
     },
     defaultVariants: { size: "default" },

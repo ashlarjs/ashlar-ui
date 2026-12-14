@@ -5,14 +5,13 @@ type Task = { id: string; column: string; title: string; tag: string; due: strin
 
 const dot = (color: string) => <span class="size-2 rounded-full" style={{ background: color }} />;
 
-const columns: KanbanColumnDef[] = [
-  { id: "backlog", title: "Backlog", icon: dot("var(--muted-foreground)") },
-  { id: "doing", title: "In progress", icon: dot("var(--warning)"), limit: 3 },
-  { id: "review", title: "Review", icon: dot("var(--info)") },
-  { id: "done", title: "Done", icon: dot("var(--success)") },
-];
-
 export default function KanbanDemo() {
+  const columns: KanbanColumnDef[] = [
+    { id: "backlog", title: "Backlog", icon: dot("var(--muted-foreground)") },
+    { id: "doing", title: "In progress", icon: dot("var(--warning)"), limit: 3 },
+    { id: "review", title: "Review", icon: dot("var(--info)") },
+    { id: "done", title: "Done", icon: dot("var(--success)") },
+  ];
   const [tasks, setTasks] = createSignal<Task[]>([
     { id: "t1", column: "backlog", title: "Draft the Q3 roadmap", tag: "Planning", due: "Jul 2" },
     { id: "t2", column: "backlog", title: "Audit empty states", tag: "Design", due: "Jul 4" },

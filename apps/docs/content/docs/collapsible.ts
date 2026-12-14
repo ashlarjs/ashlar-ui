@@ -22,6 +22,16 @@ export default {
   examples: [],
   api: [
     {
+      name: "NativeCollapsible",
+      extends: "details",
+      description: "Use the native disclosure for static pages that must work without JavaScript. Pass open to expand it initially.",
+      props: [
+        { name: "trigger", type: "JSX.Element", required: true, description: "Content of the summary row." },
+        { name: "triggerClass", type: "string", description: "Classes for the summary row." },
+        { name: "panelClass", type: "string", description: "Classes for the panel." },
+      ],
+    },
+    {
       name: "Collapsible",
       extends: "div",
       props: [

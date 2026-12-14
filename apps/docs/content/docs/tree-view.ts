@@ -2,9 +2,10 @@ import type { ComponentDoc } from "@/lib/doc-types";
 
 export default {
   whenToUse: [
-    "Nested folders and files, or any hierarchy readers open level by level.",
+    "Any nested hierarchy readers open level by level: layers, categories, org charts, settings or workspaces.",
   ],
   whenNotToUse: [
+    "Code or file explorers with file-type icons and declarative folder/file JSX: use [File Tree](/docs/file-tree) (built on TreeView).",
     "A flat list: use a list.",
     "Navigation between pages: use a sidebar.",
   ],

@@ -49,7 +49,6 @@ export const themeScript = `(function(){
     } catch (_) {}
   }
   syncTheme();
-  document.addEventListener("astro:after-swap", syncTheme);
   scheme.addEventListener("change", syncTheme);
 })()`;
 

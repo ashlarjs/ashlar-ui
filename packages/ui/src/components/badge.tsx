@@ -14,7 +14,7 @@ export const badgeVariants = cva(
         success: "bg-success text-success-foreground [a]:hover:bg-success-hover focus-gap-success focus-key:focus-border-solid",
         warning: "bg-warning text-warning-foreground [a]:hover:bg-warning-hover focus-gap-warning focus-key:focus-border-solid",
         destructive: "bg-destructive text-destructive-foreground [a]:hover:bg-destructive-hover focus-gap-destructive focus-key:focus-border-solid",
-        outline: "text-muted-foreground shadow-[inset_0_0_0_1px_var(--input)] [a]:hover:bg-muted focus-key:focus-border",
+        outline: "bg-secondary/55 text-muted-foreground [a]:hover:bg-secondary focus-key:focus-border",
         // Soft status tints: a pale fill with matching text, for statuses in dense lists.
         info: "bg-info-subtle text-info-text focus-key:focus-border",
         "success-soft": "bg-success-subtle text-success-text focus-key:focus-border",

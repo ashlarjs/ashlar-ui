@@ -1,0 +1,170 @@
+@import "quartzdocs/styles.css";
+@import "../../../packages/tokens/styles/loading.css";
+
+/* The live demos: the workspace components, the examples and the site's own Solid components. */
+@source "../../../packages/ui/src";
+@source "../../../packages/genui/src";
+@source "../registry/examples";
+@source "../components/site";
+/* The Pro checkout beside this repo (D-012), for Pro demos and the Pro sidebar. A build without it
+   finds nothing here. ASHLARUI_PRO_DIR elsewhere is not scanned: keep the checkout at ../ashlar-ui-pro. */
+@source "../../../../ashlar-ui-pro/src";
+@source "../../../../ashlar-ui-pro/examples";
+
+/* Strip outer shell chrome when a docs page is embedded inside Pro's Glance preview (?glance=1). */
+html[data-glance-embed] [data-docs-sidebar],
+html[data-glance-embed] [data-docs-layout] > header {
+  display: none !important;
+}
+html[data-glance-embed] [data-docs-layout] > div {
+  border-inline: 0 !important;
+  max-width: none !important;
+}
+
+/* ── From the Astro site's globals.css: the component studio, the landing accent scene and the custom accent. ── */
+
+/* Fade the dot grid behind the demo so small controls stay legible. */
+.studio-stage {
+  background-color: var(--shell);
+  background-image:
+    radial-gradient(ellipse at center, var(--shell) 12%, transparent 75%),
+    radial-gradient(var(--border) 0.75px, transparent 0.9px);
+  background-size:
+    auto,
+    18px 18px;
+  background-position: center;
+}
+
+/* Studio responsive device shells (iPhone / iPad): matte titanium bezel, concentric screen, realistic height. */
+.device-shell {
+  width: 100%;
+  padding: 10px;
+  background: color-mix(in oklab, var(--foreground) 7%, var(--shell));
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent),
+    0 24px 48px -12px oklch(0% 0 0 / 0.22);
+  transition: max-width 300ms var(--ease-ash);
+}
+.dark .device-shell {
+  background: #1b1b1d;
+  box-shadow:
+    inset 0 0 0 1px oklch(100% 0 0 / 0.1),
+    0 28px 60px -12px oklch(0% 0 0 / 0.72);
+}
+.device-shell[data-device="mobile"] {
+  border-radius: 48px;
+}
+.device-shell[data-device="tablet"] {
+  border-radius: 32px;
+}
+.device-screen {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--background);
+}
+.dark .device-screen {
+  background: #111112;
+}
+.device-shell[data-device="mobile"] .device-screen {
+  min-height: 560px;
+  border-radius: 38px;
+}
+.device-shell[data-device="tablet"] .device-screen {
+  min-height: 440px;
+  border-radius: 22px;
+}
+.device-island {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  width: 96px;
+  height: 26px;
+  transform: translateX(-50%);
+  border-radius: 9999px;
+  background: #000;
+}
+.device-home {
+  height: 4px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--foreground) 24%, transparent);
+}
+
+.accent-scene g {
+  transition: transform 480ms var(--ease-ash);
+}
+.accent-sample > span {
+  background: linear-gradient(
+    153deg,
+    color-mix(in oklab, var(--primary), var(--background) 36%) 23%,
+    var(--primary) 24% 76%,
+    var(--primary-active) 77%
+  );
+  transition: transform 200ms var(--ease-ash);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .accent-sample:hover:not(:focus-visible) > span {
+    transform: translateY(-3px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .accent-scene g {
+    transition: none;
+  }
+}
+
+/* Only a validated six-digit swatch supplies these two variables. Keep text on
+   normal surfaces independent of the accent, even for very pale brand colours. */
+[data-accent="custom"] {
+  --primary: var(--picked);
+  --primary-foreground: var(--picked-ink);
+  /* Move away from the selected ink so interaction never lowers its contrast. */
+  --picked-edge: oklch(from var(--picked-ink) calc(1 - l) 0 0);
+  --primary-hover: color-mix(in srgb, var(--picked) 91%, var(--picked-edge));
+  --primary-active: color-mix(in srgb, var(--picked) 83%, var(--picked-edge));
+  --primary-text: var(--foreground);
+  --primary-subtle: color-mix(in oklab, var(--picked) 12%, transparent);
+  --primary-subtle-hover: color-mix(in oklab, var(--picked) 18%, transparent);
+  --primary-border: color-mix(in oklab, var(--picked) 42%, var(--foreground));
+  --ring: var(--foreground);
+  --selection: color-mix(in oklab, var(--picked) 22%, transparent);
+}
+.custom-accent {
+  background: conic-gradient(
+    from 20deg,
+    var(--chart-1),
+    var(--chart-2),
+    var(--info),
+    var(--chart-6),
+    var(--destructive),
+    var(--chart-1)
+  );
+}
+.custom-accent[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .custom-accent svg {
+    transition: transform 220ms var(--ease-ash);
+  }
+}
+
+/* Landing hero aurora: a cool blue set for the default palette; any other palette lends its own stops. */
+.hero-aurora {
+  --hero-a1: oklch(84% 0.06 250);
+  --hero-a2: oklch(88% 0.045 215);
+  --hero-a3: oklch(80% 0.07 270);
+  --hero-a4: oklch(90% 0.035 195);
+}
+.dark .hero-aurora {
+  --hero-a1: oklch(42% 0.09 258);
+  --hero-a2: oklch(36% 0.07 225);
+  --hero-a3: oklch(40% 0.1 280);
+  --hero-a4: oklch(33% 0.06 205);
+}
+html[data-palette]:not([data-palette="original"]) .hero-aurora {
+  --hero-a1: var(--palette-2);
+  --hero-a2: var(--palette-3);
+  --hero-a3: var(--palette-1);
+  --hero-a4: var(--palette-4);
+}

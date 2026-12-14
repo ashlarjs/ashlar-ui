@@ -35,4 +35,5 @@ export { Split } from "./loading/split";
 export { type StepsRows, DEFAULT_STEPS_ROWS, type StepsProps, Steps } from "./loading/steps";
 export { Swirl } from "./loading/swirl";
 export { type TraceProps, Trace } from "./loading/trace";
+export { Typing } from "./loading/typing";
 export { type WaveOrigin, DEFAULT_WAVE_ORIGIN, type WaveProps, Wave } from "./loading/wave";

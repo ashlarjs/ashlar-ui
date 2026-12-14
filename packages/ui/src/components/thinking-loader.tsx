@@ -1,6 +1,6 @@
 import type { JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from "solid-js";
-import { reducedMotion } from "../lib/motion";
+import { pauseOffscreen, reducedMotion, watchVisible } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { TextCascade } from "./text-cascade";
 import { TextShimmer } from "./text-shimmer";
@@ -81,13 +81,14 @@ const took = (s: number) => {
 };
 
 export function ThinkingLoader(props: ThinkingLoaderProps) {
-  const rest = omit(props, "phases", "interval", "phase", "loop", "done", "doneLabel", "size", "variant", "indicator", "timer", "class");
+  const rest = omit(props, "phases", "interval", "phase", "loop", "done", "doneLabel", "size", "variant", "indicator", "timer", "class", "ref");
   const phases = createMemo(() => {
     const given = (props.phases ?? DEFAULT_PHASES).map((p) => String(p ?? ""));
     return given.length ? given : DEFAULT_PHASES.slice(0, 1);
   });
   const [step, setStep] = createSignal(0);
   let started = Date.now();
+  let root: HTMLSpanElement | undefined;
   const [seconds, setSeconds] = createSignal<number | null>(null);
 
   // Freeze the elapsed time when it finishes; start over when it runs again.
@@ -129,6 +130,7 @@ export function ThinkingLoader(props: ThinkingLoaderProps) {
   // Each ray brightens in turn, so the light walks round the circle; the comet runs the eight.
   createEffect(indicator, (kind) => {
     if (reducedMotion()) return;
+    let stop = () => {};
     const id = requestAnimationFrame(() => {
       if (kind === "rays" && spinner)
         runs = Array.from(spinner.querySelectorAll("line")).map((line, i) =>
@@ -136,10 +138,12 @@ export function ThinkingLoader(props: ThinkingLoaderProps) {
         );
       if (kind === "infinity" && comet)
         runs = [comet.animate([{ strokeDashoffset: 0 }, { strokeDashoffset: -100 }], { duration: 1200, iterations: Infinity })];
+      if (root && runs.length) stop = pauseOffscreen(root, () => runs);
     });
     let runs: Animation[] = [];
     return () => {
       cancelAnimationFrame(id);
+      stop();
       runs.forEach((r) => r.cancel());
     };
   });
@@ -151,11 +155,17 @@ export function ThinkingLoader(props: ThinkingLoaderProps) {
     ([kind, done]) => {
       if ((kind !== "wave" && kind !== "spin") || done || reducedMotion()) return;
       let phase = 0;
+      let onScreen = true;
+      const unwatch = root ? watchVisible(root, (v) => (onScreen = v)) : () => {};
       const id = window.setInterval(() => {
+        if (!onScreen) return;
         phase = (phase + 0.125) % 1;
         setDots(CELLS.map((i) => dotOpacity(kind, i, phase)));
       }, 80);
-      return () => window.clearInterval(id);
+      return () => {
+        unwatch();
+        window.clearInterval(id);
+      };
     },
   );
 
@@ -173,6 +183,10 @@ export function ThinkingLoader(props: ThinkingLoaderProps) {
   const sm = () => props.size === "sm";
   return (
     <span
+      ref={(node: HTMLSpanElement) => {
+        root = node;
+        if (typeof props.ref === "function") (props.ref as (el: HTMLSpanElement) => void)(node);
+      }}
       data-slot="thinking-loader"
       data-size={props.size ?? "md"}
       data-variant={props.variant ?? "pill"}

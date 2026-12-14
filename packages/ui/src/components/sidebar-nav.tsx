@@ -2,7 +2,7 @@ import { Collapsible as KCollapsible } from "@kobalte/core/collapsible";
 import type { JSX, ValidComponent } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
 import { createMemo, createSignal, Show, omit, onSettled } from "solid-js";
-import { CollapsibleExitHold } from "./collapsible";
+import { CollapsibleExitHold, useCollapsibleAnimated } from "./collapsible";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ChevronRightIcon, SearchIcon } from "../icons";
 import { cn } from "../lib/utils";
@@ -326,25 +326,36 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
       forceMount={exiting()}
       class={cn("flex flex-col gap-px", props.class)}
     >
-      <CollapsibleExitHold onExiting={setExiting} />
-      {heading()}
-      <KCollapsible.Content
-        data-slot="sidebar-nav-section-panel"
-        class={cn(
-          // height folds; the panel reaches into the gutter so the current-row bar is not clipped
-          "overflow-hidden data-expanded:animate-collapsible-down data-closed:animate-collapsible-up data-expanded:duration-standard data-expanded:ease-ash data-closed:duration-quick data-closed:ease-exit data-closed:fill-mode-forwards motion-reduce:animate-none",
-          isGroup()
-            ? cn("relative ms-4 ps-1.5 [--sidebar-nav-bar:-0.375rem]", icon() ? "[--sidebar-nav-inset:1.375rem]" : "[--sidebar-nav-inset:0px]")
-            : "-ms-2 ps-2",
-        )}
-      >
-        <Show when={isGroup()}>
-          {/* the guide: runs down from the chevron's centre beside the group's own rows */}
-          <span aria-hidden="true" data-slot="sidebar-nav-guide" class="pointer-events-none absolute inset-y-0.5 start-0 w-px bg-border" />
-        </Show>
-        <div class={cn("flex flex-col gap-px [--sidebar-nav-caption-space:0.5rem]", iconInsetScope)}>{props.children}</div>
-      </KCollapsible.Content>
+      <CollapsibleExitHold onExiting={setExiting}>
+        {heading()}
+        <SidebarNavSectionPanel isGroup={isGroup()} icon={Boolean(icon())}>
+          {props.children}
+        </SidebarNavSectionPanel>
+      </CollapsibleExitHold>
     </KCollapsible>
+  );
+}
+
+function SidebarNavSectionPanel(props: { isGroup: boolean; icon: boolean; children?: JSX.Element }) {
+  const animated = useCollapsibleAnimated();
+  return (
+    <KCollapsible.Content
+      data-slot="sidebar-nav-section-panel"
+      class={cn(
+        // height folds; the panel reaches into the gutter so the current-row bar is not clipped
+        "overflow-hidden data-closed:animate-collapsible-up data-closed:duration-quick data-closed:ease-exit data-closed:fill-mode-forwards motion-reduce:animate-none",
+        animated() && "data-expanded:animate-collapsible-down data-expanded:duration-standard data-expanded:ease-ash",
+        props.isGroup
+          ? cn("relative ms-4 ps-1.5 [--sidebar-nav-bar:-0.375rem]", props.icon ? "[--sidebar-nav-inset:1.375rem]" : "[--sidebar-nav-inset:0px]")
+          : "-ms-2 ps-2",
+      )}
+    >
+      <Show when={props.isGroup}>
+        {/* the guide: runs down from the chevron's centre beside the group's own rows */}
+        <span aria-hidden="true" data-slot="sidebar-nav-guide" class="pointer-events-none absolute inset-y-0.5 start-0 w-px bg-border" />
+      </Show>
+      <div class={cn("flex flex-col gap-px [--sidebar-nav-caption-space:0.5rem]", iconInsetScope)}>{props.children}</div>
+    </KCollapsible.Content>
   );
 }
 

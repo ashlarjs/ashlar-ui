@@ -22,7 +22,7 @@ export const bannerVariants = cva(
     variants: {
       tone: {
         primary: "bg-primary text-primary-foreground",
-        neutral: "border-b border-shell-border bg-shell text-foreground",
+        neutral: "bg-card text-foreground",
         warning: "bg-warning text-warning-foreground",
       },
     },

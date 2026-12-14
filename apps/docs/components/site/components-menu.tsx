@@ -1,4 +1,7 @@
+import type { JSX } from "@solidjs/web";
 import { createSignal, onSettled, type Component } from "solid-js";
+import { sidebarGroups } from "quartzdocs";
+import { BorderBeam } from "@ashlar-ui/ui/components/border-beam";
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -6,19 +9,72 @@ import {
   NavigationMenuTrigger,
 } from "@ashlar-ui/ui/components/navigation-menu";
 import { Demo } from "@/components/docs/demo";
-import { hasDemo, loadDemo } from "@/components/docs/demos";
+import { demoLoader } from "@/components/docs/demos";
+import { AshlarMark } from "@/components/site/logo";
+import proItems from "@/content/pro-items.json";
+import { fmt, ui } from "@/lib/i18n";
+import { NEW } from "@/lib/nav";
 
 /*
- * The header's Components menu, built with the Pro Mega Menu. Pro source lives in the private
- * checkout, so it is globbed: builds without it get an empty map, and Header.astro shows the plain
- * Components link instead of this island.
+ * The header's Components menu, built with the Pro Mega Menu (D-012). Pro source lives in the
+ * private checkout, so it is globbed: builds without it get an empty map, `ComponentsMenu` is
+ * undefined, and the header keeps the plain Components link.
  */
-const pro = import.meta.glob<{ MegaMenuPanel: Component<Record<string, unknown>> }>("@ashlar-pro/src/components/mega-menu.tsx", { eager: true });
-const MegaMenuPanel = Object.values(pro)[0]?.MegaMenuPanel;
-export const hasMegaMenu = () => !!MegaMenuPanel;
+const pro = import.meta.glob<{ MegaMenuPanel: Component<Record<string, unknown>> }>(
+  "@ashlarui-pro/src/components/mega-menu.tsx",
+  { eager: true },
+);
+const MegaMenuPanel = Object.values(pro)[0]?.MegaMenuPanel as Component<Record<string, unknown>> | undefined;
+const note = import.meta.glob<{ SidebarNote: Component<{ children: JSX.Element; class?: string }> }>(
+  "@ashlarui-pro/src/components/sidebar-index.tsx",
+  { eager: true },
+);
+const SidebarNote = Object.values(note)[0]?.SidebarNote as
+  | Component<{ children: JSX.Element; class?: string }>
+  | undefined;
 
-export type MenuItem = { name: string; title: string; href: string; pro?: boolean };
-export type MenuCategory = { id: string; label: string; href: string; count: number; summary: string; page?: boolean; entries: MenuItem[] };
+const t = ui("en");
+const COMPONENTS_HREF = "/docs/components";
+const PRO = new Set(proItems.map((i) => i.name));
+/** Compact Forms demos that fit the three-row preview grid. */
+const FEATURED_FORMS = ["button", "segmented-control", "rating", "input", "input-otp", "switch", "checkbox", "slider", "number-input"];
+
+type MenuItem = { name: string; title: string; href: string; pro: boolean; isNew: boolean };
+
+/*
+ * Built on first use, not at import: Quartzdocs' header imports this module (the `header` option)
+ * while "quartzdocs" itself is still loading, so sidebarGroups is not there yet at import time.
+ */
+const once = <T,>(make: () => T) => {
+  let value: T | undefined;
+  return () => (value ??= make());
+};
+
+/** The component groups of the docs sidebar (not the guides), Forms first. */
+const groups = once(() =>
+  sidebarGroups()
+  .filter((g) => g.title !== "Getting started")
+  .map((g) => ({
+    title: g.title,
+    items: g.pages.map((p): MenuItem => {
+      const name = p.url.replace(/^\/docs\//, "");
+      return { name, title: p.title, href: p.url, pro: PRO.has(name), isNew: NEW.has(name) };
+    }),
+  }))
+  .sort((a, b) => Number(b.title === "Forms") - Number(a.title === "Forms")),
+);
+
+/** The pages whose section is Components, for the header's current link. */
+export const componentPages = once(() => new Set([COMPONENTS_HREF, ...groups().flatMap((g) => g.items.map((i) => i.href))]));
+/** Free components and blocks; Pro previews are not counted (lib/docs.ts COMPONENT_COUNT). */
+const freeCount = once(() => groups().reduce((n, g) => n + g.items.filter((i) => !i.pro).length, 0));
+
+const proBadge = () => (
+  <span class="ms-auto inline-flex h-4.5 shrink-0 items-center gap-1 text-[10px] leading-none font-medium tracking-normal text-primary-text">
+    <AshlarMark size={10} class="shrink-0" />
+    {t.proBadge}
+  </span>
+);
 
 // Fit large examples without changing the layout that determines their natural size.
 function MenuPreview(props: { item: MenuItem; width: string }) {
@@ -26,7 +82,7 @@ function MenuPreview(props: { item: MenuItem; width: string }) {
   let content!: HTMLDivElement;
   onSettled(() => {
     const observer = new ResizeObserver(() => {
-      const scale = Math.min(1, frame.clientWidth * 0.92 / content.offsetWidth, frame.clientHeight / content.offsetHeight);
+      const scale = Math.min(1, (frame.clientWidth * 0.92) / content.offsetWidth, frame.clientHeight / content.offsetHeight);
       if (Number.isFinite(scale)) content.style.transform = `scale(${scale})`;
     });
     observer.observe(frame);
@@ -36,60 +92,69 @@ function MenuPreview(props: { item: MenuItem; width: string }) {
   return (
     <div ref={frame} class="flex h-[90%] w-full items-center justify-center">
       <div ref={content} class={"flex shrink-0 items-center justify-center " + props.width}>
-        <Demo id={props.item.name} pro={props.item.pro} />
+        <Demo id={props.item.name} load={demoLoader(props.item.name)} />
       </div>
     </div>
   );
 }
 
-export default function ComponentsMenu(props: {
-  label: string;
-  current?: boolean;
-  categories: MenuCategory[];
-  all: { label: string; href: string; count: number };
-  explore: string;
-  proBadge: string;
-  locale: string;
-}) {
-  if (!MegaMenuPanel) return null;
-  const categories = () =>
-    props.categories.map((c) => ({
-      ...c,
-      entries: c.entries.map((e) => {
-        const chart = c.id === "charts" && e.name !== "sparkline";
-        const menu = e.name === "mega-menu";
-        const width = c.page && !menu ? "w-[76rem]" : c.id === "data" ? "w-[52rem]" : "w-full";
-        return {
-          title: e.title,
-          href: e.href,
-          badge: e.pro ? props.proBadge : undefined,
-          // Responsive charts measure the transformed bounds themselves. Render at 1:1.
-          // The menu demo is just a trigger row, even though it lives under Blocks.
-          previewScale: chart || menu ? 1 : undefined,
-          preview: () => chart ? (
+const categories = once(() =>
+  groups().map((g) => {
+  const id = g.title.toLowerCase();
+  const page = g.title === "Templates" || g.title === "Blocks";
+  const items = g.title === "Forms" ? FEATURED_FORMS.flatMap((n) => g.items.filter((i) => i.name === n)) : g.items;
+  return {
+    id,
+    label: t.cat[g.title] ?? g.title,
+    href: `${COMPONENTS_HREF}#${id}`,
+    count: g.items.length,
+    summary: fmt(g.items.length === 1 ? t.menuSummaryOne : t.menuSummary, g.items.length, t.cat[g.title] ?? g.title),
+    entries: items.slice(0, 9).map((e) => {
+      const chart = id === "charts" && e.name !== "sparkline";
+      const menu = e.name === "mega-menu";
+      const width = page && !menu ? "w-[76rem]" : id === "data" ? "w-[52rem]" : "w-full";
+      return {
+        title: e.title,
+        href: e.href,
+        badge: e.pro ? proBadge : e.isNew && SidebarNote ? () => <SidebarNote>{t.newBadge}</SidebarNote> : undefined,
+        previewOverlay: e.pro
+          ? () => <BorderBeam duration={8} length={90} width={1} color="var(--primary)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
+          : e.isNew
+            ? () => <BorderBeam duration={6} length={80} width={1} color="oklch(0.72 0.19 290)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
+            : undefined,
+        // Responsive charts measure the transformed bounds themselves: render at 1:1. The menu
+        // demo is just a trigger row, even though it lives under Blocks.
+        previewScale: chart || menu ? 1 : undefined,
+        preview: () =>
+          chart ? (
             <div class="flex w-[90%] items-center justify-center [&_svg_text]:text-[8px] [&_[data-slot=chart-plot]~*]:hidden [&_[data-slot=heatmap]>:last-child]:hidden">
-              <Demo id={e.name} options={e.name === "heatmap" ? { gap: 1 } : undefined} />
+              <Demo id={e.name} load={demoLoader(e.name)} options={e.name === "heatmap" ? { gap: 1 } : undefined} />
             </div>
-          ) : <MenuPreview item={e} width={width} />,
-        };
-      }),
-    }));
-  // Kobalte focuses the trigger before opening on hover. That scripted focus
-  // can match :focus-visible until the panel takes focus. Escape may come from the portal.
+          ) : (
+            <MenuPreview item={e} width={width} />
+          ),
+      };
+    }),
+  };
+}),
+);
+
+function Menu(props: { current: boolean; class?: string }) {
+  const Panel = MegaMenuPanel!;
+  // Kobalte focuses the trigger before opening on hover. That scripted focus can match
+  // :focus-visible until the panel takes focus. Escape may come from the portal.
   const [pointerFocus, setPointerFocus] = createSignal(false);
   onSettled(() => {
     const keyboard = () => setPointerFocus(false);
     document.addEventListener("keydown", keyboard, true);
     return () => document.removeEventListener("keydown", keyboard, true);
   });
-
-  // Only warm the first panel. Demo loads the other categories when they are mounted.
-  const initial = props.categories[0];
+  // Only warm the first panel's demos. Demo loads the other categories when they mount.
   const preload = () => {
-    for (const entry of initial?.entries ?? []) if (hasDemo(entry.name)) void loadDemo(entry.name);
+    for (const entry of groups()[0]?.items ?? []) void demoLoader(entry.name)?.();
   };
   return (
-    <NavigationMenu aria-label={props.label} skipDelayDuration={120}>
+    <NavigationMenu aria-label={t.components} skipDelayDuration={120}>
       {/* This viewport has one panel. Keep previews mounted until the viewport exits,
           even if an animation inside a demo ends during dismissal. */}
       <NavigationMenuItem forceMount>
@@ -102,23 +167,29 @@ export default function ComponentsMenu(props: {
             preload();
           }}
           onFocus={preload}
-          class="h-8 gap-1 rounded-lg px-3 text-ui text-muted-foreground hover:bg-transparent hover:text-foreground focus-key:focus-underline data-expanded:bg-secondary data-expanded:text-foreground aria-[current=page]:bg-transparent aria-[current=page]:data-expanded:bg-secondary aria-[current=page]:text-foreground"
+          class={
+            props.class ??
+            "h-8 gap-1 rounded-lg px-2 text-ui text-muted-foreground hover:bg-transparent hover:text-foreground focus-key:focus-underline data-expanded:bg-secondary data-expanded:text-foreground aria-[current=page]:bg-transparent aria-[current=page]:text-foreground aria-[current=page]:data-expanded:bg-secondary xl:px-3"
+          }
         >
-          {props.label}
+          {t.components}
         </NavigationMenuTrigger>
         <NavigationMenuContent>
-          <MegaMenuPanel
+          <Panel
             categories={categories()}
-            all={props.all}
-            locale={props.locale}
+            all={{ label: t.menuAll, href: COMPONENTS_HREF, count: freeCount() }}
+            locale="en"
             class="max-h-[calc(100svh-6rem)] overflow-y-auto overscroll-contain [&>div:first-child]:min-h-fit [&_[data-slot=mega-menu-categories]]:pe-2"
             previewScale={0.62}
             rows={3}
-            defaultCategory={initial?.id}
-            labels={{ explore: (c: string) => props.explore.replace("{0}", c) }}
+            defaultCategory={categories()[0]?.id}
+            labels={{ explore: (c: string) => fmt(t.menuExplore, c) }}
           />
         </NavigationMenuContent>
       </NavigationMenuItem>
     </NavigationMenu>
   );
 }
+
+/** The Components mega menu, or undefined when the build has no Pro checkout. */
+export const ComponentsMenu = MegaMenuPanel ? Menu : undefined;

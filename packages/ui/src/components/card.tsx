@@ -13,27 +13,38 @@ import { cn } from "../lib/utils";
  * `interactive` is for a card that is one link or button as a whole (`as="a"`): the shadow steps up on
  * hover and keyboard focus shows the ring.
  */
+export const CARD_TARGET_CLASS = "after:absolute after:inset-0";
+
 export const cardVariants = cva(
-  "group/card flex flex-col gap-(--card-spacing) overflow-hidden rounded-xl py-(--card-spacing) text-ui text-card-foreground",
+  "group/card relative flex flex-col gap-(--card-spacing) overflow-hidden rounded-2xl py-(--card-spacing) text-ui text-card-foreground",
   {
     variants: {
       variant: {
-        default: "bg-card shadow-raised",
-        outline: "bg-transparent shadow-[inset_0_0_0_1px_var(--border)]",
+        default: "surface-card",
+        muted: "bg-secondary/75",
+        outline: "bg-background border border-border",
         ghost: "bg-transparent",
-        inset: "frame-2xl frame-inset-1 gap-0 rounded-2xl bg-muted p-1 shadow-raised dark:bg-background",
+        inset: "frame-2xl frame-inset-1 gap-0 rounded-2xl surface-tray p-1",
       },
       size: {
-        sm: "[--card-spacing:--spacing(3)]",
-        default: "[--card-spacing:--spacing(4)]",
+        sm: "[--card-spacing:--spacing(3.5)]",
+        default: "[--card-spacing:--spacing(5)]",
         lg: "[--card-spacing:--spacing(6)]",
       },
       interactive: {
-        true: "cursor-pointer outline-none transition-[box-shadow,background-color] duration-150 hover:shadow-raised-hover focus-key:focus-border",
+        true: "cursor-pointer outline-none transition-[background-color,border-color,transform] duration-quick ease-ash hover:bg-card/90 focus-key:focus-border motion-safe:active:scale-[0.985]",
+        false: "",
+      },
+      selected: {
+        true: "ring-1 ring-inset ring-foreground/20",
         false: "",
       },
     },
-    defaultVariants: { variant: "default", size: "default", interactive: false },
+    compoundVariants: [
+      { variant: "outline", interactive: true, class: "hover:border-border-strong hover:bg-card/50" },
+      { variant: "muted", interactive: true, class: "hover:bg-secondary" },
+    ],
+    defaultVariants: { variant: "default", size: "default", interactive: false, selected: false },
   },
 );
 
@@ -41,14 +52,15 @@ export type CardProps = JSX.HTMLAttributes<HTMLElement> &
   VariantProps<typeof cardVariants> & { as?: ValidComponent; href?: string; rel?: string; target?: string };
 
 export function Card(props: CardProps) {
-  const rest = omit(props, "class", "variant", "size", "interactive", "as");
+  const rest = omit(props, "class", "variant", "size", "interactive", "selected", "as");
   const Tag = dynamic(() => props.as ?? "div");
   return (
     <Tag
       data-slot="card"
       data-size={props.size ?? "default"}
       data-variant={props.variant ?? "default"}
-      class={cn(cardVariants({ size: props.size, variant: props.variant, interactive: props.interactive }), props.class)}
+      data-selected={props.selected ? "" : undefined}
+      class={cn(cardVariants({ size: props.size, variant: props.variant, interactive: props.interactive, selected: props.selected }), props.class)}
       {...rest}
     />
   );
@@ -63,10 +75,10 @@ function part(slot: string, base: string) {
   };
 }
 
-/** The raised inner surface of an inset Card. */
+/** The clean inner surface of an inset Card. */
 export const CardPanel = part(
   "card-panel",
-  "flex flex-col gap-(--card-spacing) overflow-hidden rounded-inner bg-card py-(--card-spacing) shadow-raised",
+  "flex flex-col gap-(--card-spacing) overflow-hidden surface-panel py-(--card-spacing)",
 );
 export const CardHeader = part(
   "card-header",

@@ -1512,3 +1512,48 @@
     animation: none;
   }
 }
+
+/* typing */
+.ld-typing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--ld-size, 20px);
+  padding-inline: calc(var(--ld-size, 20px) * 0.34);
+  gap: calc(var(--ld-size, 20px) * 0.16);
+  border-radius: 9999px;
+  background: color-mix(in oklab, currentColor 12%, transparent);
+}
+
+.ld-typing-dot {
+  width: calc(var(--ld-size, 20px) * 0.2);
+  height: calc(var(--ld-size, 20px) * 0.2);
+  border-radius: 9999px;
+  background: currentColor;
+  animation: ld-typing-bounce var(--ld-duration, 1100ms) ease-in-out infinite;
+  animation-play-state: var(--ld-play-state, running);
+  animation-delay: calc(var(--ld-duration, 1100ms) * (var(--ld-step) - 3) / 6);
+}
+
+@keyframes ld-typing-bounce {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: translateY(0) scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(calc(var(--ld-size, 20px) * -0.08)) scale(1.1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-typing-dot {
+    opacity: 0.7;
+    transform: none;
+  }
+  .ld-typing,
+  .ld-typing * {
+    animation: none;
+  }
+}

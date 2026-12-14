@@ -516,6 +516,22 @@ export function CartesianChart(props: CartesianChartProps & { options: Cartesian
     },
   );
 
+  // A new range (7 → 30 → 90 days) swaps every path at once; fade the plot back in so the swap
+  // reads as a transition. Streaming charts add a point at a time and are left alone: only a change
+  // of more than a fifth of the points counts as a new range.
+  let lastLength = -1;
+  createEffect(
+    () => data().length,
+    (n) => {
+      const prev = lastLength;
+      lastLength = n;
+      if (prev < 0 || !revealed || !plot || !untrack(animated)) return;
+      if (Math.abs(n - prev) / Math.max(n, prev, 1) <= 0.2) return;
+      const controls = animate(plot, { opacity: [0.3, 1] }, { duration: DURATION.calm, ease: EASE_OUT as unknown as [number, number, number, number] });
+      return () => controls.stop();
+    },
+  );
+
   // --- formatting ------------------------------------------------------------------------------
   const formatX = (v: unknown) => {
     if (props.formatX) return props.formatX(v);

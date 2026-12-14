@@ -1,5 +1,4 @@
-import type { AstroComponentFactory } from "astro/runtime/server/index.js";
-import type { MarkdownHeading } from "astro";
+import type { Component } from "solid-js";
 
 export type PostFrontmatter = {
   title: string;
@@ -16,14 +15,15 @@ export type PostFrontmatter = {
   /** Leads the index when posts share a date. */
   featured?: boolean;
 };
-type PostModule = { frontmatter: PostFrontmatter; getHeadings: () => MarkdownHeading[]; default: AstroComponentFactory };
+export type TocEntry = { depth: number; id: string; text: string };
+type PostModule = { frontmatter: PostFrontmatter; toc: TocEntry[]; default: Component };
 
 const modules = import.meta.glob<PostModule>("../content/blog/*.mdx", { eager: true });
 const raw = import.meta.glob<string>("../content/blog/*.mdx", { eager: true, query: "?raw", import: "default" });
 
 export type Post = PostModule & { slug: string; href: string; minutes: number };
 
-export const BLOG_HREF = "/blog/";
+export const BLOG_HREF = "/blog";
 export const BLOG_TITLE = "AshlarUI Blog";
 export const BLOG_DESCRIPTION =
   "Notes on building dense, calm, accessible interfaces with SolidJS 2: design decisions, theming, accessibility and releases.";
@@ -38,7 +38,7 @@ function minutes(src: string) {
 export const posts: Post[] = Object.entries(modules)
   .map(([path, mod]) => {
     const slug = path.split("/").pop()!.replace(/\.mdx$/, "");
-    return { ...mod, slug, href: `/blog/${slug}/`, minutes: minutes(raw[path] ?? "") };
+    return { ...mod, slug, href: `/blog/${slug}`, minutes: minutes(raw[path] ?? "") };
   })
   .sort(
     (a, b) =>
