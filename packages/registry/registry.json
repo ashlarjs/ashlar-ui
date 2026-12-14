@@ -798,6 +798,26 @@
    }
   },
   {
+   "name": "halo",
+   "type": "registry:ui",
+   "title": "Halo",
+   "description": "A wide arc of soft light sweeping across a coloured wash, with a fine grain, behind a hero.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/halo.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
    "name": "spotlight",
    "type": "registry:ui",
    "title": "Spotlight",
