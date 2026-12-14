@@ -34,12 +34,13 @@ const ignored = [
  * The header mark is the animated span (assets/brand/ashlar-motion.svg): its stones lift and settle
  * once on load. Cropped to the 32-unit mark so it sits at the same size as the static one, with
  * overflow visible for the lift. Document.tsx sets data-mark-played once it has run, so a new page
- * (each route mounts its own header) shows it at rest instead of playing it again.
+ * (each route mounts its own header) shows it at rest instead of playing it again. Hovering the logo
+ * link plays it once more (data-replay).
  */
 const mark = readFileSync(path.resolve(import.meta.dirname, "../../assets/brand/ashlar-motion.svg"), "utf8")
   .replace(/ width="32" height="32"/, "")
   .replace('viewBox="-6 -6 44 44"', 'viewBox="0 0 32 32" overflow="visible"')
-  .replace(".ashlar-span > path {", ":root:not([data-mark-played]) .ashlar-span > path {")
+  .replace(".ashlar-span > path {", ":root:not([data-mark-played]) .ashlar-span > path, .ashlar-span[data-replay] > path {")
   .replace(/\s*\n\s*/g, " ");
 
 export default defineConfig({
