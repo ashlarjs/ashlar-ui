@@ -15,6 +15,12 @@ export default function Document(props: ParentProps) {
         <script innerHTML={themeScript} />
         <script innerHTML={paletteScript()} />
         <script innerHTML={commandGroupScript("package-manager")} />
+        {/* The header mark assembles once per visit: after its first run, later headers show it at rest. */}
+        <script
+          innerHTML={
+            'addEventListener("animationstart",function f(e){if(e.animationName==="ashlar-assemble"){removeEventListener("animationstart",f);setTimeout(function(){document.documentElement.dataset.markPlayed=""},1500)}})'
+          }
+        />
         <script innerHTML={'if(location.search.indexOf("glance=1")>-1)document.documentElement.dataset.glanceEmbed=""'} />
         <HydrationScript />
       </head>

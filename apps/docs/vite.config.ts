@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import { quartzdocs } from "quartzdocs/vite";
 import { defineConfig } from "vite-plus";
@@ -29,7 +30,17 @@ const ignored = [
   "scripts/render-og.sh",
 ];
 
-const mark = `<svg viewBox="0 0 32 32" fill="currentColor"><path d="M10.75 2h10.5l3 8H7.75Z"/><path d="M7 12h8.5l-3 8H4Z"/><path d="M18 12h7l3 8H15Z"/><path d="M3.25 22h25.5l3 8h-9.5l-1.125-3H10.875L9.75 30H.25Z"/></svg>`;
+/*
+ * The header mark is the animated span (assets/brand/ashlar-motion.svg): its stones lift and settle
+ * once on load. Cropped to the 32-unit mark so it sits at the same size as the static one, with
+ * overflow visible for the lift. Document.tsx sets data-mark-played once it has run, so a new page
+ * (each route mounts its own header) shows it at rest instead of playing it again.
+ */
+const mark = readFileSync(path.resolve(import.meta.dirname, "../../assets/brand/ashlar-motion.svg"), "utf8")
+  .replace(/ width="32" height="32"/, "")
+  .replace('viewBox="-6 -6 44 44"', 'viewBox="0 0 32 32" overflow="visible"')
+  .replace(".ashlar-span > path {", ":root:not([data-mark-played]) .ashlar-span > path {")
+  .replace(/\s*\n\s*/g, " ");
 
 export default defineConfig({
   plugins: [
