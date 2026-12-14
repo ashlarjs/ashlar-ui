@@ -1,19 +1,16 @@
-import { createSignal } from "solid-js";
-import { StatefulButton, type ButtonState } from "@ashlar-ui/ui/components/button-stateful";
+import { StatefulButton } from "@ashlar-ui/ui/components/button-stateful";
+
+/** Pretend API: every other save fails. */
+let ok = true;
+function saveChanges(): Promise<void> {
+  const succeed = ok;
+  ok = !ok;
+  return new Promise((resolve, reject) => setTimeout(() => (succeed ? resolve() : reject(new Error("Network error"))), 1200));
+}
 
 export default function ButtonStatefulDemo() {
-  const [state, setState] = createSignal<ButtonState>("idle");
-  let ok = true;
-  const save = () => {
-    setState("loading");
-    setTimeout(() => {
-      setState(ok ? "success" : "error");
-      ok = !ok;
-      setTimeout(() => setState("idle"), 1600);
-    }, 1200);
-  };
   return (
-    <StatefulButton state={state()} onClick={save} successText="Saved" errorText="Couldn't save">
+    <StatefulButton action={saveChanges} successText="Saved" errorText="Couldn't save">
       Save changes
     </StatefulButton>
   );
