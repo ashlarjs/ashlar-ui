@@ -156,7 +156,8 @@ Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) a
 | Component | Motion | Values | Status |
 | --- | --- | --- | --- |
 | Aurora | Blurred colour clouds drift on slow loops and pause off screen; reduced: still. | 18s loops, each cloud a little slower | ✓ |
-| Halo | The arc of light sways a few degrees and brightens slightly, pausing off screen; reduced: still. | 24s per sway, `ease-in-out` | ✓ |
+| Halo | Colour points drift and the field swirls into an arc that breathes; the centre eases towards a mouse or pen; 30fps, only on screen; reduced: one still frame, no follow. | `speed` 0.6; follow ~90% in 1s | ✓ |
+| Dusk | Light rises from the horizon, breathes and drifts along it, and leans towards a mouse or pen; 30fps, only on screen; reduced: one still frame, no follow. | `speed` 0.5; follow ~90% in 1s | ✓ |
 | Spotlight | A light follows the pointer and brightens the nearest border; it fades in on hover and out on leave; touch never shows it. | Fade `duration-calm`; no easing on the follow | ✓ |
 | Border beam | A streak travels around the border; reduced: the whole ring glows still. | 6s per lap, linear | ✓ |
 

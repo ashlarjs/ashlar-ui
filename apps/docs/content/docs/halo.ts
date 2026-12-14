@@ -10,9 +10,9 @@ export default {
     "Drifting colour clouds: use `Aurora`; beams of light: use `LightRays`",
   ],
   accessibility: [
-    "The arc and the grain are `aria-hidden` and ignore the pointer",
-    "Under `prefers-reduced-motion` the arc holds still",
-    "The wash is mixed with the theme's background, so foreground text keeps its contrast; check it against the brightest part of the arc",
+    "The canvas and the grain are `aria-hidden` and ignore the pointer",
+    "Under `prefers-reduced-motion` it paints one still frame",
+    "Before WebGL starts, and without it, a CSS gradient of the same colours shows, so text always has a background; check contrast against the brightest part of the arc",
   ],
   usage: {
     imports: `import { Halo } from "@/components/ui/halo"`,
@@ -22,7 +22,7 @@ export default {
     {
       id: "colors",
       title: "Colours",
-      description: "`color` sets the wash; the arc is that colour lifted towards white unless `glow` sets it.",
+      description: "`color` builds a five-step ramp from near black to near white; `colors` sets the ramp yourself.",
     },
   ],
   api: [
@@ -30,19 +30,20 @@ export default {
       name: "Halo",
       extends: "div",
       props: [
-        { name: "color", type: "string", default: "var(--chart-1)", description: "The wash colour, any CSS colour." },
-        { name: "glow", type: "string", description: "The arc's colour. Defaults to the wash colour lifted towards white." },
-        { name: "angle", type: "number", default: "-35", description: "Where the arc's brightest point sits, in degrees clockwise from the top of the ring." },
-        { name: "speed", type: "number", default: "24", description: "Seconds for one sway of the arc; 0 holds it still." },
-        { name: "intensity", type: "number", default: "0.8", description: "Strength of the arc, 0 to 1." },
-        { name: "grain", type: "number", default: "0.14", description: "Opacity of the grain, 0 to 1; 0 turns it off." },
+        { name: "colors", type: "string[]", description: "Two to six CSS colours, darkest first. Theme variables and `color-mix()` work." },
+        { name: "color", type: "string", default: "var(--chart-1)", description: "Builds the default ramp, from near black through this colour to near white." },
+        { name: "distortion", type: "number", default: "0.72", description: "How far the field warps, 0 to 1." },
+        { name: "swirl", type: "number", default: "0.34", description: "How hard the field twists into an arc, 0 to 1." },
+        { name: "speed", type: "number", default: "0.6", description: "Clock multiplier; 0 holds a still frame." },
+        { name: "grain", type: "number", default: "0.12", description: "Opacity of the grain overlay, 0 to 1; 0 turns it off." },
+        { name: "paused", type: "boolean", description: "Stops the motion and holds the current frame." },
       ],
     },
   ],
   notes: [
     {
       title: "Cost",
-      body: "Plain DOM and CSS, no canvas: two blurred layers and a noise tile. The sway pauses while off screen.",
+      body: "One WebGL 1 full-screen triangle, capped at ~1.2 megapixels and 30fps, rendering only while on screen and the tab is visible. The grain is a CSS noise tile at full resolution.",
     },
   ],
 } satisfies ComponentDoc;
