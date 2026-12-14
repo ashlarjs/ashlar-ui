@@ -2,7 +2,7 @@ name: Release
 
 # Tags a release when a release pull request ("chore(release): vX.Y.Z", dev → main, merge commit)
 # lands on main. The version is the newest "## vX.Y.Z — date" entry in
-# apps/docs/content/guides/changelog.mdx; when main has no tag for it yet, this creates the
+# apps/docs/src/routes/docs/changelog.mdx; when main has no tag for it yet, this creates the
 # annotated tag vX.Y.Z on main's commit with that entry as its message, and publishes a GitHub
 # release with the same text. Any other push to main does nothing.
 #

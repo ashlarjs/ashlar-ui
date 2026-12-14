@@ -3,7 +3,7 @@
 #
 #   scripts/release.sh X.Y.Z [--dry-run] [--since <ref>]
 #       Drafts the notes from the PR titles squashed into dev since the last vX.Y.Z tag, writes them
-#       as "## vX.Y.Z — date" at the top of apps/docs/content/guides/changelog.mdx, opens $EDITOR on
+#       as "## vX.Y.Z — date" at the top of apps/docs/src/routes/docs/changelog.mdx, opens $EDITOR on
 #       it, and opens a "docs(changelog): add vX.Y.Z" pull request into dev.
 #       --dry-run prints the draft and changes nothing. --since overrides the start of the range
 #       (needed for the first release, when there is no tag yet).
@@ -41,7 +41,7 @@ fi
 
 if $open_release; then
   on_dev=$(mktemp); trap 'rm -f "$on_dev"' EXIT
-  git show origin/dev:apps/docs/content/guides/changelog.mdx > "$on_dev"
+  git show origin/dev:apps/docs/src/routes/docs/changelog.mdx > "$on_dev"
   entry=$(CHANGELOG="$on_dev" notes extract "$version" 2>/dev/null) \
     || die "origin/dev has no v$version changelog entry yet: merge the changelog pull request first"
   [ "$(git rev-list --count origin/main..origin/dev)" -gt 0 ] || die "dev has nothing that main lacks"
@@ -67,9 +67,9 @@ printf '%s\n' "$draft" > "$draft_file"
 notes insert "$version" "$draft_file"
 echo
 echo "Edit the entry: plain sentences, what someone can now do, most important first; name Pro items but never show their source."
-"${EDITOR:-vi}" apps/docs/content/guides/changelog.mdx
+"${EDITOR:-vi}" apps/docs/src/routes/docs/changelog.mdx
 notes extract "$version" > /dev/null
-git add apps/docs/content/guides/changelog.mdx
+git add apps/docs/src/routes/docs/changelog.mdx
 git commit -q -m "docs(changelog): add v$version"
 git push -q -u origin "$branch"
 gh pr create --base dev --head "$branch" --title "docs(changelog): add v$version" \
