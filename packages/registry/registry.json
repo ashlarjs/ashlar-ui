@@ -77,6 +77,20 @@
    "registryDependencies": []
   },
   {
+   "name": "shader-field",
+   "type": "registry:lib",
+   "title": "Shader field",
+   "description": "WebGL plumbing shared by the shader backgrounds: one full-screen triangle, 30fps cap, visibility, reduced motion and an eased pointer.",
+   "dependencies": [],
+   "registryDependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/shader-field.ts",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
    "name": "presence",
    "type": "registry:lib",
    "title": "Presence",
@@ -790,6 +804,66 @@
    "files": [
     {
      "path": "packages/ui/src/components/aurora.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "halo",
+   "type": "registry:ui",
+   "title": "Halo",
+   "description": "A field of colour that swirls into a wide arc of light, with a fine grain, behind a hero.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/halo.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "dusk",
+   "type": "registry:ui",
+   "title": "Dusk",
+   "description": "A night sky with light rising from the horizon, melting through a four-colour palette.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/dusk.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
+  },
+  {
+   "name": "fluted-glass",
+   "type": "registry:ui",
+   "title": "Fluted Glass",
+   "description": "A drifting four-colour mesh behind reeded glass flutes, with chromatic refraction, specular ridges and pointer ripples.",
+   "dependencies": [],
+   "registryDependencies": [
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/fluted-glass.tsx",
      "type": "registry:ui"
     }
    ],
