@@ -1082,7 +1082,8 @@
     "utils",
     "icons",
     "table",
-    "button"
+    "button",
+    "progress"
    ],
    "files": [
     {

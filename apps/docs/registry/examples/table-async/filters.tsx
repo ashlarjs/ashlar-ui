@@ -16,26 +16,27 @@ const columns: TableColumn<Listing>[] = [
   { key: "price", header: "Per night", width: 110, align: "right", sortable: true, cell: (r) => <span class="tabular-nums">{usd.format(r.price)}</span> },
 ]
 
-export default function TableAsyncResetKey() {
+export default function TableAsyncFilters() {
   const [city, setCity] = createSignal<(typeof CITIES)[number]>("All")
 
+  // `city()` is read before the first await, so changing it asks for page 0 again.
   const loadPage = async (page: number, signal: AbortSignal): Promise<AsyncPage<Listing>> => {
-      await new Promise<void>((resolve, reject) => {
-        const t = setTimeout(resolve, 600)
-        signal.addEventListener("abort", () => {
-          clearTimeout(t)
-          reject(new DOMException("Aborted", "AbortError"))
-        })
+    const current = city()
+    await new Promise<void>((resolve, reject) => {
+      const t = setTimeout(resolve, 600)
+      signal.addEventListener("abort", () => {
+        clearTimeout(t)
+        reject(new DOMException("Aborted", "AbortError"))
       })
-      const current = city()
-      const pool = current === "All" ? CITIES.slice(1) : [current]
-      return {
-        rows: Array.from({ length: 20 }, (_, i) => {
-          const n = page * 20 + i
-          return { id: `${current}-${n}`, title: TITLES[n % TITLES.length], city: pool[n % pool.length], price: 60 + ((n * 37) % 180) }
-        }),
-        hasMore: page < 2,
-      }
+    })
+    const pool = current === "All" ? CITIES.slice(1) : [current]
+    return {
+      rows: Array.from({ length: 20 }, (_, i) => {
+        const n = page * 20 + i
+        return { id: `${current}-${n}`, title: TITLES[n % TITLES.length], city: pool[n % pool.length], price: 60 + ((n * 37) % 180) }
+      }),
+      hasMore: page < 2,
+    }
   }
 
   return (
@@ -53,7 +54,6 @@ export default function TableAsyncResetKey() {
         aria-label="Listings"
         columns={columns}
         loadPage={loadPage}
-        resetKey={city()}
         getRowId={(r) => r.id}
         endMessage={(count) => (
           <div class="flex h-full items-center justify-center text-ui-xs text-muted-foreground tabular-nums">

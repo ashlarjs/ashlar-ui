@@ -3,9 +3,11 @@ import { createSignal } from "solid-js";
 import { RefreshIcon } from "@ashlar-ui/ui/icons"
 import { Badge } from "@ashlar-ui/ui/components/badge"
 import { Button } from "@ashlar-ui/ui/components/button"
+import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control"
 import type { TableColumn } from "@ashlar-ui/ui/components/table"
-import { AsyncTable, type AsyncPage, type AsyncStatus } from "@ashlar-ui/ui/components/table-async"
+import { AsyncTable, type AsyncPage, type AsyncStatus, type AsyncTableHandle } from "@ashlar-ui/ui/components/table-async"
 
+type Level = "all" | "warn" | "error"
 type LogEvent = { id: string; time: string; service: string; level: "info" | "warn" | "error"; message: string; latency: number }
 
 const PAGE_SIZE = 40
@@ -50,8 +52,8 @@ function makePage(page: number): LogEvent[] {
   })
 }
 
-/** Pretend API: ~0.9s per page, 8 pages. */
-function fetchEvents(page: number, signal: AbortSignal): Promise<AsyncPage<LogEvent>> {
+/** Pretend API: ~0.9s per page, 8 pages; `level` keeps warnings and errors, or errors only. */
+function fetchEvents(page: number, level: Level, signal: AbortSignal): Promise<AsyncPage<LogEvent>> {
   return new Promise((resolve, reject) => {
     const onAbort = () => {
       clearTimeout(timer)
@@ -59,7 +61,8 @@ function fetchEvents(page: number, signal: AbortSignal): Promise<AsyncPage<LogEv
     }
     const timer = setTimeout(() => {
       signal.removeEventListener("abort", onAbort)
-      resolve({ rows: makePage(page), hasMore: page < PAGES - 1 })
+      const rows = makePage(page).filter((r) => level === "all" || r.level === "error" || (level === "warn" && r.level === "warn"))
+      resolve({ rows, hasMore: page < PAGES - 1 })
     }, page === 0 ? 1400 : 900)
     signal.addEventListener("abort", onAbort, { once: true })
   })
@@ -83,26 +86,39 @@ const columns: TableColumn<LogEvent>[] = [
 ]
 
 export default function TableAsyncDemo() {
-  const [reloads, setReloads] = createSignal(0)
-  const [status, setStatus] = createSignal<{ status: AsyncStatus; count: number }>({ status: "loading", count: 0 })
+  const [level, setLevel] = createSignal<Level>("all")
+  const [status, setStatus] = createSignal<{ status: AsyncStatus; count: number } | null>(null)
+  let table: AsyncTableHandle | undefined
 
   return (
     <div class="flex w-[min(48rem,calc(100vw-4rem))] flex-col gap-3">
-      <div class="flex h-8 items-center justify-between px-1 text-ui text-muted-foreground">
-        <span aria-live="polite">
-          <span class="font-medium text-foreground">Event log</span> ·{" "}
-          {status().count === 0 ? "connecting…" : `${status().count} of ${PAGE_SIZE * PAGES} loaded`}
-        </span>
-        <Button size="xs" variant="secondary" onClick={() => setReloads((n) => n + 1)} disabled={status().status === "loading"}>
+      <div class="flex h-8 items-center justify-between gap-3 px-1 text-ui text-muted-foreground">
+        <div class="flex items-center gap-3">
+          <SegmentedControl
+            ariaLabel="Level"
+            size="sm"
+            value={level()}
+            onChange={setLevel}
+            options={[
+              { value: "all", label: "All" },
+              { value: "warn", label: "Warn+" },
+              { value: "error", label: "Errors" },
+            ]}
+          />
+          <span aria-live="polite" class="tabular-nums">
+            {status() ? `${status()!.count} loaded` : "connecting…"}
+          </span>
+        </div>
+        <Button size="xs" variant="secondary" onClick={() => table?.reload()} disabled={!status() || status()!.status === "refreshing"}>
           <RefreshIcon data-icon="inline-start" />
           Reload
         </Button>
       </div>
       <AsyncTable
+        ref={(handle) => (table = handle)}
         aria-label="Event log"
         columns={columns}
-        loadPage={fetchEvents}
-        resetKey={reloads()}
+        loadPage={(page, signal) => fetchEvents(page, level(), signal)}
         getRowId={(row) => row.id}
         onStatusChange={(s, count) => setStatus({ status: s, count })}
         rowHeight={40}
