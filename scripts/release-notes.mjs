@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Release notes for AshlarUI, read and written in apps/docs/content/guides/changelog.mdx.
+// Release notes for AshlarUI, read and written in apps/docs/src/routes/docs/changelog.mdx.
 //
 //   node scripts/release-notes.mjs draft <from>..<to>   notes from the commit subjects in a range
 //   node scripts/release-notes.mjs latest               the newest "## vX.Y.Z — date" version
@@ -16,7 +16,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 const CHANGELOG =
-  process.env.CHANGELOG || fileURLToPath(new URL("../apps/docs/content/guides/changelog.mdx", import.meta.url));
+  process.env.CHANGELOG || fileURLToPath(new URL("../apps/docs/src/routes/docs/changelog.mdx", import.meta.url));
 const HEADING = /^## v(\d+\.\d+\.\d+) — (\d{4}-\d{2}-\d{2})$/;
 const SECTIONS = [
   ["breaking", "Breaking"],
