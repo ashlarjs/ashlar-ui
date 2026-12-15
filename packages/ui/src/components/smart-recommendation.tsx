@@ -180,7 +180,7 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
                   </Button>
                 }
               >
-                <span role="status" class="inline-flex min-w-0 animate-pop items-center gap-1.5 text-ui-sm font-medium text-success-text">
+                <span role="status" class="inline-flex min-w-0 animate-pop items-center gap-1.5 text-ui-sm font-medium text-foreground">
                   <CheckIcon class="size-3.5 flex-none" />
                   <span class="truncate" title={`${cur().label} accepted`}>
                     <bdi>{cur().label}</bdi> accepted

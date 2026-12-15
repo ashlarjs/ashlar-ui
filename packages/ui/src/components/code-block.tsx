@@ -154,7 +154,7 @@ export function CodeCopyButton(props: CodeCopyButtonProps) {
         if (await copy(text)) props.onCopy?.(text);
       }}
       class={cn(
-        "relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-control text-muted-foreground transition-colors duration-quick ease-out outline-none after:absolute after:-inset-1 hover:bg-accent hover:text-foreground focus-key:focus-border data-copied:text-success-text pointer-coarse:after:-inset-2",
+        "relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-control text-muted-foreground transition-colors duration-quick ease-out outline-none after:absolute after:-inset-1 hover:bg-accent hover:text-foreground focus-key:focus-border data-copied:text-foreground pointer-coarse:after:-inset-2",
         props.class,
       )}
     >

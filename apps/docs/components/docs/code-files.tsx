@@ -246,7 +246,7 @@ function CopyMenu(props: {
         class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-ui-sm text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border data-expanded:bg-fill-hover data-expanded:text-foreground"
       >
         <Show when={copied()} fallback={<CopyIcon class="size-3.5" />}>
-          <CheckIcon class="size-3.5 text-success-text" />
+          <CheckIcon class="size-3.5" />
         </Show>
         <ChevronDownIcon class="size-3 opacity-70" />
       </MenuTrigger>

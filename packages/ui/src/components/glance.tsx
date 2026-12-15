@@ -641,7 +641,7 @@ export function Glance(props: GlanceProps) {
                           type="button"
                           aria-label={copied() ? labels().copied : labels().copyCode}
                           onClick={copyCode}
-                          class={cn(BAR_BUTTON, copied() && "text-success-text")}
+                          class={cn(BAR_BUTTON, copied() && "text-foreground")}
                         >
                           <Show when={copied()} fallback={<CopyIcon class="size-3.5" />}>
                             <CheckIcon class="size-3.5" />
@@ -653,7 +653,7 @@ export function Glance(props: GlanceProps) {
                           type="button"
                           aria-label={copied() ? labels().copied : labels().copyLink}
                           onClick={copyHref}
-                          class={cn(BAR_BUTTON, copied() && "text-success-text")}
+                          class={cn(BAR_BUTTON, copied() && "text-foreground")}
                         >
                           <Show when={copied()} fallback={<LinkIcon class="size-3.5" />}>
                             <CheckIcon class="size-3.5" />
@@ -794,7 +794,7 @@ export function Glance(props: GlanceProps) {
                       data-slot="glance-copy-code"
                       aria-label={copied() ? labels().copied : labels().copyCode}
                       onClick={copyCode}
-                      class={cn(RAIL_BUTTON, copied() && "text-success-text")}
+                      class={cn(RAIL_BUTTON, copied() && "text-foreground")}
                     >
                       <Show when={copied()} fallback={<CopyIcon class="size-4" />}>
                         <CheckIcon class="size-4" />
@@ -826,7 +826,7 @@ export function Glance(props: GlanceProps) {
                       data-slot="glance-copy"
                       aria-label={copied() ? labels().copied : labels().copyLink}
                       onClick={copyHref}
-                      class={cn(RAIL_BUTTON, copied() && "text-success-text")}
+                      class={cn(RAIL_BUTTON, copied() && "text-foreground")}
                     >
                       <Show when={copied()} fallback={<LinkIcon class="size-4" />}>
                         <CheckIcon class="size-4" />

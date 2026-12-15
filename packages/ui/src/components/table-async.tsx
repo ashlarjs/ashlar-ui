@@ -259,7 +259,7 @@ export function AsyncTable<T>(props: AsyncTableProps<T>) {
       if (end !== undefined) return end;
       return (
         <div class="flex h-full items-center justify-center gap-1.5 text-ui-sm text-muted-foreground">
-          <CheckCircleIcon class="size-3.5 text-success-text" />
+          <CheckCircleIcon class="size-3.5 text-foreground" />
           {words().allRowsLoaded(count.toLocaleString("en-US"))}
         </div>
       );

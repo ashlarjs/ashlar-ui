@@ -81,7 +81,7 @@ export function ComparisonMark(props: { value: ComparisonValue; labels?: { inclu
     <Show
       when={props.value !== true}
       fallback={
-        <span data-slot="comparison-table-included" class="inline-flex align-middle text-success-text">
+        <span data-slot="comparison-table-included" class="inline-flex align-middle text-foreground">
           <CheckIcon aria-hidden="true" class="size-4" />
           <span class="sr-only">{labels().included}</span>
         </span>
