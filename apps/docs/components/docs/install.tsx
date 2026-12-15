@@ -266,7 +266,7 @@ function FileRow(props: {
   };
 
   return (
-    <li class="overflow-hidden rounded-2xl bg-secondary/40 shadow-[inset_0_0_0_1px_var(--border)] dark:bg-card/60">
+    <li class="overflow-hidden rounded-2xl bg-secondary/60 dark:bg-card/60">
       <div class="flex h-12 items-center gap-2 pe-2 transition-colors duration-quick hover:bg-fill-hover/50">
         <button
           type="button"
