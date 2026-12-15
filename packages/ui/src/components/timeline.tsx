@@ -1,6 +1,6 @@
 import type { JSX, ValidComponent } from "@solidjs/web";
 import { dynamic } from "@solidjs/web";
-import { Show, children, omit } from "solid-js";
+import { Show, children, createMemo, omit } from "solid-js";
 import { LinkIcon } from "../icons";
 import { cn } from "../lib/utils";
 
@@ -61,7 +61,10 @@ export type TimelineItemProps = Omit<JSX.LiHTMLAttributes<HTMLLIElement>, "title
 export function TimelineItem(props: TimelineItemProps) {
   const rest = omit(props, "class", "time", "timeDetail", "tone", "action", "children");
   const hasTime = () => props.time != null && props.time !== false;
-  const hasAction = () => props.action != null && props.action !== false;
+  // `action` holds JSX: every read of the prop builds new elements, and during hydration each extra
+  // build claims server nodes it can't find. Read it once, here.
+  const action = createMemo(() => props.action);
+  const hasAction = () => action() != null && action() !== false;
   return (
     <li
       data-slot="timeline-item"
@@ -97,7 +100,7 @@ export function TimelineItem(props: TimelineItemProps) {
       </div>
       <Show when={hasAction()}>
         <div data-slot="timeline-action" class="flex h-5 items-center">
-          {props.action}
+          {action()}
         </div>
       </Show>
     </li>
