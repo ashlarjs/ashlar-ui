@@ -40,7 +40,7 @@ function AnalyticsStage(props: { labels: Labels }) {
     }),
   );
   return (
-    <div data-demo class="flex h-full flex-col rounded-xl bg-background shadow-surface">
+    <div data-demo class="flex h-full flex-col rounded-2xl bg-shell shadow-surface">
       <div class="flex items-center justify-between px-4 py-3">
         <div class="flex items-center gap-2 text-ui font-semibold tracking-tight">
           <span class="size-2 rounded-full bg-primary" />
@@ -131,7 +131,12 @@ export default function LandingHeroBento(props: { locale: Locale }) {
       {/* 12-column asymmetric borderless Bento stage */}
       <div class="grid gap-3.5 lg:grid-cols-12">
         {/* Main live interactive workbench (8 cols) */}
-        <div class="relative isolate overflow-hidden rounded-2xl bg-shell p-2.5 sm:p-4 lg:col-span-8">
+        <div
+          class={
+            "relative isolate overflow-hidden rounded-2xl lg:col-span-8 " +
+            (mode() === "agent" ? "bg-shell p-2.5 sm:p-4" : "")
+          }
+        >
           <Show when={mode() === "agent"}>
             <HeroApp caption={t.heroCaption} />
           </Show>
@@ -139,7 +144,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
             <AnalyticsStage labels={labels} />
           </Show>
           <Show when={mode() === "board"}>
-            <div class="overflow-x-auto rounded-xl bg-background p-3 shadow-surface lg:[&_[data-slot=kanban-column]]:min-w-0 lg:[&_[data-slot=kanban-column]]:flex-1">
+            <div class="overflow-x-auto rounded-2xl bg-shell p-3 shadow-surface lg:[&_[data-slot=kanban-column]]:min-w-0 lg:[&_[data-slot=kanban-column]]:flex-1">
               <KanbanDemo />
             </div>
           </Show>

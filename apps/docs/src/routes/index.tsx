@@ -19,7 +19,7 @@ import {
 import { ssg } from "ashlarjs";
 import { PmCommand, SiteHeader } from "quartzdocs";
 import { createSignal, For, onCleanup, type Component } from "solid-js";
-import { Aurora } from "@ashlar-ui/ui/components/aurora";
+import { Eclipse } from "@ashlar-ui/ui/components/eclipse";
 import LandingFigures from "../../components/site/landing-figures";
 import LandingGallery from "../../components/site/landing-gallery";
 import LandingGenUIShowcase from "../../components/site/landing-genui";
@@ -226,20 +226,12 @@ export default function Home() {
       <SiteHeader transparent />
 
       <main class="relative overflow-x-clip">
-        <section class="relative isolate overflow-hidden">
-          <div
-            aria-hidden="true"
-            class="hero-aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[min(876px,100svh)] [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
-          >
-            <Aurora
-              class="size-full"
-              colors={["var(--hero-a1)", "var(--hero-a2)", "var(--hero-a3)", "var(--hero-a4)"]}
-              speed={26}
-              blur={64}
-              intensity={0.9}
-            />
-          </div>
-          <div class="mx-auto flex max-w-5xl flex-col items-center px-5 pt-34 text-center sm:px-8 sm:pt-38 lg:pt-42">
+        <section class="relative isolate">
+          <div class="sticky top-0 h-svh overflow-clip [--foreground:#f8fafc] [--muted-foreground:rgb(248_250_252/0.82)] [text-shadow:0_1px_14px_rgb(0_0_0/0.5)]">
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+              <Eclipse preset="nebula" shape="wash" scrim={0.45} interactive={false} class="size-full" />
+            </div>
+          <div class="relative mx-auto flex max-w-5xl flex-col items-center px-5 pt-34 pb-14 text-center sm:px-8 sm:pt-38 lg:pt-42">
             <a
               href={withBase(CHANGELOG_HREF)}
               class="group inline-flex items-center gap-3 rounded-full px-1 py-1 text-ui-sm font-medium text-foreground/72 outline-none transition-colors hover:text-foreground focus-key:focus-underline"
@@ -277,10 +269,10 @@ export default function Home() {
 
             <h1 class="mt-6 text-[clamp(2.4rem,5.2vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.042em] text-balance text-foreground">
               {t.heroTitle}
-              <span class="block text-foreground/58">{t.heroSecond}</span>
+              <span class="block text-foreground/78">{t.heroSecond}</span>
             </h1>
 
-            <p class="mt-5 max-w-[34rem] text-[15.5px] leading-[1.62] text-pretty text-foreground/72 sm:text-[16.5px]">
+            <p class="mt-5 max-w-[34rem] text-[15.5px] leading-[1.62] text-pretty text-foreground/85 sm:text-[16.5px]">
               {fmt(t.heroLede, count)}
             </p>
 
@@ -295,14 +287,14 @@ export default function Home() {
                 href={withBase(COMPONENTS_HREF)}
                 class={
                   buttonVariants({ variant: "secondary", size: "lg" }) +
-                  " bg-card/72 backdrop-blur-md hover:bg-card/92"
+                  " border-0 bg-foreground/12 text-foreground backdrop-blur-md hover:bg-foreground/20"
                 }
               >
                 {t.browseComponents}
               </a>
             </div>
 
-            <div class="mt-7 inline-flex h-10 max-w-full items-center gap-2.5 rounded-full bg-card/55 ps-4 pe-1 font-mono text-[12.5px] shadow-[inset_0_0_0_1px_var(--border)] backdrop-blur-md">
+            <div class="mt-7 inline-flex h-10 max-w-full items-center gap-2.5 rounded-full bg-foreground/10 ps-4 pe-1 font-mono text-[12.5px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)] backdrop-blur-md">
               <span aria-hidden="true" class="text-foreground/40 select-none">
                 $
               </span>
@@ -317,9 +309,14 @@ export default function Home() {
               </button>
             </div>
           </div>
+          </div>
 
-          <div aria-label="Interactive component stage" role="region" class={rail + " relative pb-14 lg:pb-20"}>
-            <div class="mt-12 rounded-[22px] bg-background/60 p-2 shadow-[inset_0_0_0_1px_var(--border-strong)] backdrop-blur-xl sm:p-3">
+          <div
+            aria-label="Interactive component stage"
+            role="region"
+            class="relative z-10 -mt-[max(0px,calc(100svh-39rem))] rounded-t-[2rem] border-t border-border/60 bg-background shadow-[0_-24px_60px_-20px_rgb(0_0_0/0.35)]"
+          >
+            <div class={rail + " pt-8 pb-14 lg:pb-20"}>
               <LandingHeroBento locale={locale} />
             </div>
           </div>

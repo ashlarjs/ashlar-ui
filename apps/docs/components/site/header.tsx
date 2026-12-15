@@ -2,6 +2,7 @@ import { useLocation } from "@solidjs/router";
 import { createSignal, For, onSettled } from "solid-js";
 import type { HeaderSlots } from "quartzdocs";
 import { componentPages, ComponentsMenu } from "@/components/site/components-menu";
+import { DevStatus } from "@/components/site/dev-status";
 import { ui } from "@/lib/i18n";
 
 /*
@@ -25,6 +26,8 @@ export const HeaderNav: HeaderSlots["HeaderNav"] = (props) => {
   const location = useLocation();
   const current = () => section(location.pathname.replace(/(.)\/+$/, "$1"));
   return (
+    <>
+      {import.meta.env.DEV && <DevStatus />}
     <For each={props.links}>
       {(link) =>
         link.href === "/docs/components" && ComponentsMenu ? (
@@ -39,6 +42,7 @@ export const HeaderNav: HeaderSlots["HeaderNav"] = (props) => {
         )
       }
     </For>
+    </>
   );
 };
 
