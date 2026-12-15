@@ -154,7 +154,7 @@ function Menu(props: { current: boolean; class?: string }) {
     for (const entry of groups()[0]?.items ?? []) void demoLoader(entry.name)?.();
   };
   return (
-    <NavigationMenu aria-label={t.components} skipDelayDuration={120}>
+    <NavigationMenu aria-label={t.components} skipDelayDuration={120} highlight={false} prewarm>
       {/* This viewport has one panel. Keep previews mounted until the viewport exits,
           even if an animation inside a demo ends during dismissal. */}
       <NavigationMenuItem forceMount>
