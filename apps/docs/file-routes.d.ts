@@ -426,6 +426,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/eclipse";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/empty-state";
       page: true;
       $component: FileRouteLazyRef;
@@ -1683,6 +1689,14 @@ declare module "virtual:file-routes" {
         {
           path: "/command";
           id: "/(components)/command";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/eclipse";
+          id: "/(components)/eclipse";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

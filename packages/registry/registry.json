@@ -5242,6 +5242,27 @@
    "meta": {
     "category": "Overlays"
    }
+  },
+  {
+   "name": "eclipse",
+   "type": "registry:ui",
+   "title": "Eclipse",
+   "description": "A curved planetary limb or sweeping nebula plasma ribbon shader over a grainy cosmic sky.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/eclipse.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/eclipse.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
+   }
   }
  ]
 }
