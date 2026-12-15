@@ -69,9 +69,10 @@ export default {
         },
         {
           name: "indicator",
-          type: '"rays" | "wave" | "spin" | "stars" | "infinity"',
+          type: '"rays" | "wave" | "spin" | "stars" | "infinity" | LoadingIndicator',
           default: '"rays"',
-          description: "The mark beside the label. Every one turns into the check when done.",
+          description:
+            "The mark beside the label. Every one turns into the check when done. Pass any indicator from the loading set as the component itself, e.g. `indicator={Blocks}`.",
         },
         {
           name: "timer",

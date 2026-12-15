@@ -1,5 +1,6 @@
 /** Recently added components, marked "New" in the header's Components menu. Trim as they settle in. */
 export const NEW = new Set([
+  "task-status",
   "floating-outline",
   "text-type",
   "text-rotate",

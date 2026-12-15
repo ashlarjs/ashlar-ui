@@ -1,4 +1,4 @@
-import type { JSX } from "@solidjs/web";
+import { dynamic, type JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from "solid-js";
 import { pauseOffscreen, reducedMotion, watchVisible } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -36,11 +36,17 @@ export type ThinkingLoaderProps = Omit<JSX.HTMLAttributes<HTMLSpanElement>, "chi
   size?: "sm" | "md";
   /** "pill" is a raised capsule; "plain" is just the spinner and the label, e.g. inside a chat bubble. */
   variant?: "pill" | "plain";
-  /** The mark beside the label. Default "rays". */
-  indicator?: ThinkingIndicator;
+  /**
+   * The mark beside the label. Default "rays". Or any indicator from the loading set, passed as
+   * the component itself (`indicator={Blocks}`); it turns into the check when done too.
+   */
+  indicator?: ThinkingIndicator | LoadingIndicator;
   /** Count the seconds after the label while it works. */
   timer?: boolean;
 };
+
+/** Any indicator from the loading set fits: it takes a size and a class. */
+export type LoadingIndicator = (props: { size?: number; class?: string }) => JSX.Element;
 
 export type ThinkingIndicator = "rays" | "wave" | "spin" | "stars" | "infinity";
 
@@ -125,6 +131,11 @@ export function ThinkingLoader(props: ThinkingLoaderProps) {
   };
 
   const indicator = () => props.indicator ?? "rays";
+  const loadingMark = () => {
+    const mark = indicator();
+    return typeof mark === "function" ? mark : undefined;
+  };
+  const LoadingMark = dynamic(() => loadingMark() ?? "span");
   let spinner: SVGSVGElement | undefined;
   let comet: SVGPathElement | undefined;
   // Each ray brightens in turn, so the light walks round the circle; the comet runs the eight.
@@ -203,6 +214,9 @@ export function ThinkingLoader(props: ThinkingLoaderProps) {
     >
       <span aria-hidden="true" class={cn("relative flex-none", sm() ? "size-3.25" : "size-3.75")}>
         <span class="absolute inset-0 transition-[opacity,scale,rotate] duration-slow ease-ash group-data-done/tl:scale-60 group-data-done/tl:-rotate-45 group-data-done/tl:opacity-0">
+          <Show when={loadingMark()}>
+            <LoadingMark size={sm() ? 13 : 15} class="absolute inset-0 text-foreground" />
+          </Show>
           <Show when={indicator() === "rays"}>
         <svg
           ref={spinner}
@@ -277,10 +291,12 @@ export function ThinkingLoader(props: ThinkingLoaderProps) {
           />
         </svg>
       </span>
-      <Show when={!props.done} fallback={<TextCascade text={label()} class="min-w-0 text-foreground" />}>
-        <TextShimmer class="min-w-0">
-          <TextCascade text={label()} />
-        </TextShimmer>
+      {/* One label from start to finish, so "Done" rolls in like every phase did instead of being
+          swapped in; finishing only drops the shimmer's mask. */}
+      <TextShimmer class={cn("min-w-0", props.done && "[mask-image:none]! [-webkit-mask-image:none]!")}>
+        <TextCascade text={label()} />
+      </TextShimmer>
+      <Show when={!props.done}>
         <Show when={props.timer}>
           <span aria-hidden="true" class="flex-none font-mono text-ui-xs text-muted-foreground/72 tabular-nums">
             {elapsed().toFixed(1)}s

@@ -2674,6 +2674,29 @@
    }
   },
   {
+   "name": "task-status",
+   "type": "registry:ui",
+   "title": "Task Status",
+   "description": "A pill that reports a task stage by stage and opens into the list of steps.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "spinner",
+    "thinking-loader"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/task-status.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
    "name": "agent-log",
    "type": "registry:ui",
    "title": "Agent Log",

@@ -1122,6 +1122,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/task-status";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/text-cascade";
       page: true;
       $component: FileRouteLazyRef;
@@ -2321,6 +2327,14 @@ declare module "virtual:file-routes" {
         {
           path: "/table-async";
           id: "/(components)/table-async";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/task-status";
+          id: "/(components)/task-status";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
