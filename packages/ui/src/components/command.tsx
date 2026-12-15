@@ -5,7 +5,7 @@ import type { JSX } from "@solidjs/web";
 import { Show, createContext, createEffect, createSignal, createUniqueId, omit, onSettled, untrack, useContext, type Accessor } from "solid-js";
 import { SearchIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
-import { backdropMotion, dialogMotion } from "../lib/motion";
+import { backdropMotion, paletteMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /*
@@ -96,12 +96,16 @@ export function Command(props: CommandProps) {
     return () => mo.disconnect();
   });
 
-  // A new search starts at the top.
+  // A new search starts at the top. A list that has just mounted is already there: scrolling it
+  // then forces a whole-page layout mid-mount (~80ms in a palette), which eats the opening motion.
+  let mounted = false;
   createEffect(search, () => {
+    const scroll = mounted;
+    mounted = true;
     queueMicrotask(() => {
       const first = items()[0];
       setActive(first ? valueOf(first) : null);
-      root?.querySelector("[data-slot=command-list]")?.scrollTo({ top: 0 });
+      if (scroll) root?.querySelector("[data-slot=command-list]")?.scrollTo({ top: 0 });
     });
   });
 
@@ -312,6 +316,8 @@ export type CommandDialogProps = {
   children?: JSX.Element;
   /** Props for the inner Command (filter, loop, search…). */
   commandProps?: Omit<CommandProps, "children">;
+  /** Classes for the backdrop. `bg-transparent` floats the palette over the page, undimmed. */
+  overlayClass?: string;
 };
 
 /** The same Command in a centred dialog, for a ⌘K palette. Opening it focuses the input. */
@@ -330,6 +336,10 @@ export function CommandDialog(props: CommandDialogProps) {
       return () => cancelAnimationFrame(id);
     },
   );
+  // Mounting a palette (Kobalte's presence forces a page layout, then the rows render) is one long
+  // task. An animation keyed to mount starts its clock inside that task and is mostly over by the
+  // first paint, so the panel pops. Hold it invisible and start the motion a frame after mount.
+  const [entered, setEntered] = createSignal(false, { ownedWrite: true });
   const state = createOverlayState({
     get open() {
       return props.open === undefined ? undefined : shown();
@@ -344,10 +354,15 @@ export function CommandDialog(props: CommandDialogProps) {
       <KDialog.Portal>
         <KDialog.Overlay
           data-slot="command-dialog-backdrop"
-          class={cn("fixed inset-0 z-50 bg-black/30", backdropMotion)}
+          class={cn("fixed inset-0 z-50 bg-black/30", backdropMotion, props.overlayClass)}
         />
         <KDialog.Content
           data-slot="command-dialog"
+          ref={(el) => {
+            setEntered(false);
+            requestAnimationFrame(() => el.isConnected && setEntered(true));
+          }}
+          data-entered={entered() ? "" : undefined}
           onOpenAutoFocus={() => (returnTo = document.activeElement as HTMLElement | null)}
           onCloseAutoFocus={(e: Event) => {
             if (!returnTo?.isConnected || returnTo === document.body) return;
@@ -356,7 +371,8 @@ export function CommandDialog(props: CommandDialogProps) {
           }}
           class={cn(
             "fixed top-[14vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-xl shadow-xl outline-none",
-            dialogMotion,
+            "data-expanded:not-data-entered:opacity-0",
+            paletteMotion,
             props.class,
           )}
         >
