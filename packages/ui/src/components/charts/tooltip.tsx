@@ -255,16 +255,19 @@ export function ChartTooltip(props: ChartTooltipProps) {
           />
         </Show>
         <For each={dots()} keyed={(d) => d.key}>
-          {(d) => (
-            <div
-              ref={(el) => {
-                dotEls.set(d().key, el);
-                onCleanup(() => dotEls.delete(d().key));
-              }}
-              class="absolute top-0 left-0 size-2.5 rounded-full will-change-transform"
-              style={{ "background-color": d().color, "box-shadow": `inset 0 0 0 2px ${chartVars.surface}` }}
-            />
-          )}
+          {(d) => {
+            // Rows are keyed by `key`, so it is fixed for the row's life. Solid 2 forbids onCleanup
+            // inside a ref callback; register it in the row's own scope.
+            const key = untrack(() => d().key);
+            onCleanup(() => dotEls.delete(key));
+            return (
+              <div
+                ref={(el) => dotEls.set(key, el)}
+                class="absolute top-0 left-0 size-2.5 rounded-full will-change-transform"
+                style={{ "background-color": d().color, "box-shadow": `inset 0 0 0 2px ${chartVars.surface}` }}
+              />
+            );
+          }}
         </For>
       </div>
       <Show when={props.showDatePill !== false && chart.xKind === "time" && active()}>
