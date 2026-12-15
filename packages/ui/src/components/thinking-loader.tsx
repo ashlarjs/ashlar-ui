@@ -196,7 +196,7 @@ export function ThinkingLoader(props: ThinkingLoaderProps) {
       class={cn(
         "group/tl inline-flex max-w-full items-center align-middle leading-none text-muted-foreground",
         sm() ? "h-7 gap-1.75 text-ui-sm" : "h-8.5 gap-2 text-ui",
-        props.variant !== "plain" && cn("rounded-full bg-card shadow-raised", sm() ? "ps-2.5 pe-3" : "ps-3 pe-3.5"),
+        props.variant !== "plain" && cn("rounded-full border border-border bg-card shadow-raised", sm() ? "ps-2.5 pe-3" : "ps-3 pe-3.5"),
         props.class,
       )}
       {...rest}

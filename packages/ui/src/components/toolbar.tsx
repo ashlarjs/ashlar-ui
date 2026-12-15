@@ -15,7 +15,7 @@ export const toolbarVariants = cva("flex items-center gap-0.5 outline-none data-
   variants: {
     variant: {
       default: "",
-      floating: "frame-xl frame-p-1 w-fit bg-popover text-popover-foreground shadow-surface",
+      floating: "frame-xl frame-p-1 w-fit border border-border bg-popover text-popover-foreground shadow-surface",
       inset: "frame-lg frame-p-0.5 w-fit bg-muted shadow-well",
     },
   },

@@ -127,7 +127,7 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
                     Alternatives
                   </KMenu.Trigger>
                   <KMenu.Portal>
-                    <KMenu.Content class="z-50 min-w-56 origin-(--kb-menu-content-transform-origin) rounded-xl bg-popover p-1 text-popover-foreground shadow-lg outline-none data-closed:animate-out data-closed:fade-out-0 data-closed:duration-quick data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-expanded:duration-standard">
+                    <KMenu.Content class="z-50 min-w-56 origin-(--kb-menu-content-transform-origin) rounded-xl border border-border bg-popover text-popover-foreground shadow-surface p-1 text-popover-foreground outline-none data-closed:animate-out data-closed:fade-out-0 data-closed:duration-quick data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-expanded:duration-standard">
                       <KMenu.RadioGroup
                         value={String(at())}
                         onChange={(v) => {

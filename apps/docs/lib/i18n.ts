@@ -130,8 +130,6 @@ const en = {
   alsoInstalls: "Also installs",
   preview: "Preview",
   copyExample: "Copy example",
-  expandCode: "Show full code",
-  collapseCode: "Collapse code",
   jumpSection: "Jump to section",
   filterPages: "Filter navigation",
   noPages: "No matching pages",

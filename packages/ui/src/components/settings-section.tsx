@@ -49,7 +49,7 @@ export function SettingsGroup(props: JSX.HTMLAttributes<HTMLDivElement> & { tone
       data-slot="settings-group"
       data-tone={props.tone ?? "default"}
       class={cn(
-        "flex flex-col overflow-hidden rounded-xl bg-card text-ui text-card-foreground shadow-raised",
+        "flex flex-col overflow-hidden rounded-xl border border-border bg-card text-ui text-card-foreground shadow-raised",
         props.tone === "destructive" && "inset-ring inset-ring-destructive/30",
         props.class,
       )}

@@ -46,7 +46,7 @@ export const treeViewVariants = cva(
   "group/tree-view relative block min-w-0 text-foreground [&_ul[role=group]]:before:start-(--guide-x)",
   {
     variants: {
-      variant: { default: "", ghost: "", card: "frame-2xl frame-p-2.5 bg-card shadow-raised" },
+      variant: { default: "", ghost: "", card: "frame-2xl frame-p-2.5 border border-border bg-card shadow-raised" },
       size: { default: "text-ui", sm: "text-ui" },
     },
     defaultVariants: { variant: "default", size: "default" },

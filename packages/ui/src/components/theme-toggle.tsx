@@ -222,7 +222,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
         "relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden transition-[box-shadow,background-color] duration-instant ease-out outline-none select-none focus-key:focus-border disabled:pointer-events-none disabled:opacity-50",
         props.variant === "ghost"
           ? "size-7 rounded-lg text-foreground hover:bg-secondary [&_svg]:opacity-80"
-          : "size-8 rounded-control bg-card text-secondary-foreground shadow-raised hover:bg-accent hover:shadow-raised-hover",
+          : "size-8 rounded-control border border-border bg-card text-secondary-foreground shadow-raised hover:bg-accent hover:border-border-strong hover:shadow-raised-hover",
         props.class,
       )}
       {...rest}

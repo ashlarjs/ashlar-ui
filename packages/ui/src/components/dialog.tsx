@@ -56,7 +56,7 @@ export function DialogContent(props: DialogContentProps) {
           data-size={props.size ?? "md"}
           onPointerDownOutside={(e: Event) => props.closeOnBackdrop === false && e.preventDefault()}
           class={cn(
-            "pointer-events-auto relative flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto overscroll-contain rounded-3xl bg-popover p-5 text-popover-foreground shadow-xl outline-none",
+            "pointer-events-auto relative flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto overscroll-contain rounded-3xl border border-border bg-popover p-5 text-popover-foreground shadow-xl outline-none",
             dialogMotion,
             props.size === "sm" && "max-w-sm",
             props.size === "lg" && "max-w-[45rem]",

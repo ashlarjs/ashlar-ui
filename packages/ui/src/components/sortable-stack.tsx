@@ -236,7 +236,7 @@ export function SortableStackItem(props: JSX.HTMLAttributes<HTMLLIElement> & { i
         data-slot="sortable-stack-item"
         data-dragging={dragging() ? "" : undefined}
         class={cn(
-          "relative flex items-center gap-2 rounded-2xl bg-card py-2 ps-1.5 pe-3 text-ui text-card-foreground shadow-raised transition-shadow duration-standard ease-ash select-none",
+          "relative flex items-center gap-2 rounded-2xl border border-border bg-card py-2 ps-1.5 pe-3 text-ui text-card-foreground shadow-raised transition-shadow duration-standard ease-ash select-none",
           "data-dragging:z-10 data-dragging:shadow-surface",
           props.class,
         )}
@@ -312,7 +312,7 @@ export function SortableStackUndo(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
         if (!e.defaultPrevented) stack.undo();
       }}
       class={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-lg bg-card px-2.5 text-ui-sm font-medium text-secondary-foreground shadow-raised outline-none hover:bg-accent hover:shadow-raised-hover focus-key:focus-border",
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-lg bg-card px-2.5 text-ui-sm font-medium text-secondary-foreground shadow-raised outline-none hover:bg-accent hover:border-border-strong hover:shadow-raised-hover focus-key:focus-border",
         "pointer-events-none translate-y-1 opacity-0 transition-[opacity,translate,box-shadow,background-color] duration-standard ease-ash data-visible:pointer-events-auto data-visible:translate-y-0 data-visible:opacity-100 motion-reduce:transition-opacity",
         props.class,
       )}

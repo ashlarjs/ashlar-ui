@@ -61,7 +61,7 @@ export function ChangeSummary(props: ChangeSummaryProps) {
         </Show>
       </header>
       <Show when={props.changes.length > 0}>
-        <dl class="m-0 overflow-hidden rounded-inner bg-card shadow-raised">
+        <dl class="m-0 overflow-hidden rounded-inner border border-border bg-card shadow-raised">
           <For each={props.changes}>
             {(c, i) => {
               // Anything but good or bad reads as neutral, so the mark always has its tint.

@@ -141,7 +141,7 @@ export function FileUpload(props: FileUploadProps) {
           if (!props.disabled) add([...(e.dataTransfer?.files ?? [])]);
         }}
       >
-        <span class={cn("grid shrink-0 place-items-center rounded-lg bg-card text-muted-foreground shadow-raised [&_svg]:size-4", props.compact ? "size-8" : "size-9")}>
+        <span class={cn("grid shrink-0 place-items-center rounded-lg border border-border bg-card text-muted-foreground shadow-raised [&_svg]:size-4", props.compact ? "size-8" : "size-9")}>
           <UploadIcon />
         </span>
         <span class="flex min-w-0 flex-col gap-0.5">

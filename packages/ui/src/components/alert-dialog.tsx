@@ -59,7 +59,7 @@ export function AlertDialogContent(props: AlertDialogContentProps) {
           // A press outside does not dismiss it.
           onPointerDownOutside={(e: Event) => e.preventDefault()}
           class={cn(
-            "group/alert-dialog pointer-events-auto relative flex max-h-full w-full flex-col gap-3 overflow-y-auto overscroll-contain rounded-3xl bg-popover p-5 text-popover-foreground shadow-xl outline-none",
+            "group/alert-dialog pointer-events-auto relative flex max-h-full w-full flex-col gap-3 overflow-y-auto overscroll-contain rounded-3xl border border-border bg-popover p-5 text-popover-foreground shadow-xl outline-none",
             dialogMotion,
             size() === "sm" ? "max-w-xs" : "max-w-md",
             props.class,

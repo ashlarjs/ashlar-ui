@@ -78,7 +78,7 @@ function MenuViewport(props: { setPresent: (value: boolean) => void }) {
     <KNav.Viewport
       data-slot="navigation-menu-viewport"
       inert={!open()}
-      class="z-50 h-(--kb-navigation-menu-viewport-height) w-(--kb-navigation-menu-viewport-width) max-w-[calc(100vw-1rem)] origin-top overflow-hidden rounded-xl bg-popover text-popover-foreground shadow-surface outline-none transition-[width,height] duration-calm ease-ash data-expanded:animate-in data-expanded:fade-in-0 data-expanded:slide-in-from-top-1 data-expanded:duration-standard data-closed:pointer-events-none data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-top-1 data-closed:duration-quick data-closed:ease-in-out data-closed:transition-none motion-reduce:transition-none motion-reduce:animate-none!"
+      class="z-50 h-(--kb-navigation-menu-viewport-height) w-(--kb-navigation-menu-viewport-width) max-w-[calc(100vw-1rem)] origin-top overflow-hidden rounded-xl border border-border bg-popover text-popover-foreground shadow-surface outline-none transition-[width,height] duration-calm ease-ash data-expanded:animate-in data-expanded:fade-in-0 data-expanded:slide-in-from-top-1 data-expanded:duration-standard data-closed:pointer-events-none data-closed:animate-out data-closed:fade-out-0 data-closed:slide-out-to-top-1 data-closed:duration-quick data-closed:ease-in-out data-closed:transition-none motion-reduce:transition-none motion-reduce:animate-none!"
     />
   );
 }

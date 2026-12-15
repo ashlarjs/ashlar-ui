@@ -851,7 +851,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
       data-view={view()}
       role="region"
       aria-label={props.label ?? "Calendar"}
-      class={cn("flex min-h-0 flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-raised data-dragging:cursor-grabbing data-dragging:select-none", props.class)}
+      class={cn("flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-raised data-dragging:cursor-grabbing data-dragging:select-none", props.class)}
     >
       <p id={instructions} class="sr-only">
         Alt and arrow keys move this event. Alt, Shift and Up or Down change its length.

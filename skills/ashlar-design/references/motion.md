@@ -87,6 +87,14 @@ Magnetic pull, tilt and glare are marketing-only, for one hero object at a time,
 
 Series draw in once on first view (a clip reveal), then update by morphing to new values. Hover dims other series and shows one tooltip; a live dot may pulse. Headline totals roll to new values.
 
+### Container transform (FLIP + clip-path morph)
+
+When a card, code block or link opens into a centered inspection window (such as `Glance`), morph the container from the trigger's live rect instead of popping in from the center:
+
+- **Uniform scale + sampled `clip-path`:** set `transform-origin: 0 0` and sample ~12 keyframes (`offset: 0..1`) combining `translate(dx, dy) scale(s)` with `clip-path: inset(0 right bottom 0 round radius/s)`. Uniform `scale(s)` keeps text and inner layout from squishing; 12 sampled steps keep all four outer edges and border-radius moving linearly without mid-flight wobble.
+- **Curve and timing:** `ease-drawer` (`cubic-bezier(0.32, 0.72, 0, 1)`), 460ms open and 380ms close.
+- **Delayed exit fade & interruption:** on close, reverse the 12 keyframes back to the trigger's live rect and hold `opacity: 1` through the first 55% (`[{ opacity: 1 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }]`) so the window stays solid while flying home and dissolves on landing. Closing mid-open calls `reverse()` on the active animation. Under reduced motion, cross-fade in place.
+
 ## Reduced motion
 
 Every movement, scale and blur is gated: `motion-reduce:` classes, or `reducedMotion()` before `animate()`. Under reduce, cross-fade (`FADE_REDUCED`) instead of cutting, loops slow or stop, and entrances start finished. The state change itself is never removed.
@@ -123,6 +131,7 @@ Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) a
 | Popover, Hover card | Grows out of the trigger with travel (`PopupGlide`). | As menu | ✓ |
 | Tooltip | Small scale and fade; moving between neighbouring triggers glides instead of reopening. | `tooltipMotion` | ◻ glide |
 | Dialog, Alert dialog | Rises and scales in over a fading backdrop; leaves quicker. | `dialogMotion` | ✓ |
+| Glance | Container transform from the clicked card, code block or link into a centered window and back; floating rail enters slightly after; optional bottom `sheet` mode. | 12-step FLIP + uniform `scale` + `clip-path: inset() round`, `ease-drawer`, 460ms open / 380ms close (opacity holds to 55%); interruptible `reverse()`; reduced: cross-fade | ✓ |
 | Drawer, Sheet | Slides from its edge on the drawer curve and follows a drag; a fling or a long pull dismisses it. | `ease-drawer` `cubic-bezier(0.32,0.72,0,1)`, 460ms | ✓ |
 | Toast | Grows from a small dot into the card with blur; stacked toasts fold; swipe flings it away. | Spring 0.45s, bounce 0.08; blur 6px; swipe 72px or 520px/s | ◻ |
 

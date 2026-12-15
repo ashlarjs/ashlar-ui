@@ -1,4 +1,5 @@
 @import "quartzdocs/styles.css";
+@import "../../../packages/tokens/styles/globals.css";
 @import "../../../packages/tokens/styles/loading.css";
 
 /* The live demos: the workspace components, the examples and the site's own Solid components. */

@@ -61,7 +61,7 @@ function MorphWidth(props: { children: JSX.Element; class?: string }) {
   );
 }
 
-const surface = "bg-card text-secondary-foreground shadow-raised hover:bg-accent hover:shadow-raised-hover";
+const surface = "border border-border bg-card text-secondary-foreground shadow-raised hover:bg-accent hover:border-border-strong hover:shadow-raised-hover";
 const reveal = "animate-in fade-in-0 zoom-in-95 duration-standard ease-ash motion-reduce:zoom-in-100";
 
 export type ExpandableButtonProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "children"> &

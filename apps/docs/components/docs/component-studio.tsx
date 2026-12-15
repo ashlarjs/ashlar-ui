@@ -1,13 +1,14 @@
+import { AutoHeight } from "@ashlar-ui/ui/components/auto-height";
 import { NativeSelect } from "@ashlar-ui/ui/components/native-select";
-import { Button } from "@ashlar-ui/ui/components/button";
 import { useLocation } from "@solidjs/router";
-import { createEffect, createMemo, createSignal, For, Show } from "solid-js";
-import { Tabs, TabsList, TabsTab, TabsPanel } from "@ashlar-ui/ui/components/tabs";
-import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
+import { animate } from "motion";
+import { createEffect, createSignal, For, onSettled, Show } from "solid-js";
+import { Tabs, TabsList, TabsTab } from "@ashlar-ui/ui/components/tabs";
+import { DURATION, EASE_DRAWER, EASE_OUT, FADE_REDUCED, reducedMotion } from "@ashlar-ui/ui/lib/motion";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 import { CodeBlock, CodeCopyButton } from "@ashlar-ui/ui/components/code-block";
 import { WindowFrame, WindowFrameBar, WindowFrameBody, WindowFrameTitle } from "@ashlar-ui/ui/components/window-frame";
-import { ChevronDownIcon, MonitorIcon, CodeIcon, EyeIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
+import { ChevronLeftIcon, ChevronRightIcon, CodeIcon, EyeIcon, MonitorIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { Demo, type DemoLoader } from "./demo";
 import { CodeFiles } from "./code-files";
 import { ui, type Locale } from "@/lib/i18n";
@@ -68,7 +69,12 @@ export default function ComponentStudio(props: StudioProps) {
     parse: (raw) => (raw === "code" || raw === "preview" ? raw : null),
   });
   const code = () => view() === "code";
-  const setCode = (next: boolean) => setView(next ? "code" : "preview");
+  // Set on a user toggle so the panel swap animates; a page that loads in code view stays still.
+  let toggled = false;
+  const setCode = (next: boolean) => {
+    toggled = true;
+    setView(next ? "code" : "preview");
+  };
   const [side, setSide] = createQueryState<"top" | "bottom" | "left" | "right">("side", {
     defaultValue: "top",
     parse: (raw) => (raw === "top" || raw === "bottom" || raw === "left" || raw === "right" ? raw : null),
@@ -101,91 +107,142 @@ export default function ComponentStudio(props: StudioProps) {
     },
   );
 
-  let stage: HTMLDivElement | undefined;
+  let direction = 0;
   function select(k: string) {
+    if (k === key()) return;
+    const prevIdx = props.entries.findIndex((e) => e.key === key());
+    const nextIdx = props.entries.findIndex((e) => e.key === k);
+    direction = nextIdx >= prevIdx ? 1 : -1;
     setKey(k);
-    // The list sits under the stage: bring the swapped demo back into view on short screens.
-    stage?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }
 
   return (
-    <section id="preview" aria-label={t.preview} class="@container flex min-w-0 scroll-mt-20 flex-col gap-5">
-      <div ref={stage} class="min-w-0 scroll-mt-20">
-        <Tabs
-          class="@container min-w-0 gap-3"
-          value={code() && hasSource() ? "code" : "preview"}
-          onChange={(value) => setCode(value === "code")}
-        >
-          <div class="flex items-center justify-between gap-2">
-            <TabsList size="sm" aria-label={t.preview}>
-              <TabsTab value="preview"><EyeIcon />{t.preview}</TabsTab>
-              <Show when={hasSource()}>
-                <TabsTab value="code"><CodeIcon />{t.code}</TabsTab>
-              </Show>
-            </TabsList>
-            <div class="ms-auto flex shrink-0 items-center gap-1.5">
-              <Show when={!code() || !hasSource()}>
-                <SegmentedControl
-                  ariaLabel={t.viewport}
-                  size="sm"
-                  class="shrink-0 @max-lg:hidden [&_button]:px-2"
-                  value={viewport()}
-                  onChange={setViewport}
-                  options={[
-                    { value: "fit", ariaLabel: t.fit, label: <MaximizeIcon /> },
-                    { value: "desktop", ariaLabel: t.desktop, label: <MonitorIcon /> },
-                    { value: "tablet", ariaLabel: t.tablet, label: <TabletIcon /> },
-                    { value: "mobile", ariaLabel: t.mobile, label: <SmartphoneIcon /> },
-                  ]}
-                />
-              </Show>
-              <Show when={!code() && hasSource()}>
-                <CodeCopyButton value={source} label={t.copyExample} />
-              </Show>
-            </div>
-          </div>
-          <TabsPanel value="preview" class="min-w-0 rounded-2xl">
-            <div class={cn("studio-stage flex justify-center overflow-auto rounded-2xl p-3 sm:p-5", props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72")}>
-              <ViewportFrame viewport={viewport()}>
-                <Demo id={entry().key} load={entry().load} options={tooltip() ? { side: side(), delay: delay(), preview: true } : undefined} />
-              </ViewportFrame>
-            </div>
-          </TabsPanel>
-          <Show when={hasSource()}>
-            <TabsPanel value="code" class="min-w-0 scroll-mt-32">
-              <CodeFiles
-                name={props.name}
-                example={{ path: exampleFile(entry().key), content: source() }}
-                labels={{ expand: t.expandCode, collapse: t.collapseCode, files: "Files" }}
-              />
-            </TabsPanel>
-          </Show>
-        </Tabs>
-      </div>
-      <Show when={tooltip()}>
-        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 -mt-3 px-3 py-1 text-ui-sm text-muted-foreground">
-          <label class="flex items-center gap-2">{t.tooltipPlacement}
-            <NativeSelect size="sm" class="w-auto text-foreground" value={side()} onChange={(e) => setSide(e.currentTarget.value as ReturnType<typeof side>)}>
-              <option value="top">{t.tooltipTop}</option>
-              <option value="right">{t.tooltipRight}</option>
-              <option value="bottom">{t.tooltipBottom}</option>
-              <option value="left">{t.tooltipLeft}</option>
-            </NativeSelect>
-          </label>
-          <label class="flex items-center gap-2">{t.tooltipDelay}
-            <NativeSelect size="sm" class="w-auto text-foreground" value={String(delay())} onChange={(e) => setDelay(Number(e.currentTarget.value))}>
-              <option value="0">0 ms</option>
-              <option value="300">300 ms</option>
-              <option value="800">800 ms</option>
-            </NativeSelect>
-          </label>
-        </div>
-      </Show>
+    <section id="preview" aria-label={t.preview} class="@container flex min-w-0 scroll-mt-20 flex-col gap-3">
       <Show when={props.entries.length > 1}>
-        <ExampleList entries={props.entries} active={key()} select={select} label={t.examples} />
+        <ExampleBar entries={props.entries} active={key()} select={select} label={t.examples} />
       </Show>
-      <Show when={props.entries.length === 1 && entry().description}>
-        <p class="px-1 pt-1 text-ui text-muted-foreground" innerHTML={entry().description} />
+
+      <div class="flex h-7 items-center justify-between gap-2">
+        <Show when={hasSource()}>
+          <div role="group" aria-label={`${t.preview} / ${t.code}`} class="flex shrink-0 items-center gap-0.5">
+            <For
+              each={[
+                { value: false, ariaLabel: t.preview, icon: <EyeIcon class="size-3.5" /> },
+                { value: true, ariaLabel: t.code, icon: <CodeIcon class="size-3.5" /> },
+              ]}
+            >
+              {(opt) => (
+                <button
+                  type="button"
+                  aria-label={opt.ariaLabel}
+                  aria-pressed={code() === opt.value ? "true" : "false"}
+                  onClick={() => code() !== opt.value && setCode(opt.value)}
+                  data-focus="self"
+                  class="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border aria-pressed:bg-fill-active aria-pressed:text-foreground"
+                >
+                  {opt.icon}
+                </button>
+              )}
+            </For>
+          </div>
+        </Show>
+
+        <div class="ms-auto flex shrink-0 items-center gap-1">
+          <Show when={!code() || !hasSource()}>
+            <div
+              role="group"
+              aria-label={t.viewport}
+              class="flex shrink-0 items-center gap-0.5 @max-lg:hidden"
+            >
+              <For
+                each={[
+                  { value: "fit" as const, ariaLabel: t.fit, icon: <MaximizeIcon class="size-3.5" /> },
+                  { value: "desktop" as const, ariaLabel: t.desktop, icon: <MonitorIcon class="size-3.5" /> },
+                  { value: "tablet" as const, ariaLabel: t.tablet, icon: <TabletIcon class="size-3.5" /> },
+                  { value: "mobile" as const, ariaLabel: t.mobile, icon: <SmartphoneIcon class="size-3.5" /> },
+                ]}
+              >
+                {(opt) => (
+                  <button
+                    type="button"
+                    aria-label={opt.ariaLabel}
+                    aria-pressed={viewport() === opt.value ? "true" : "false"}
+                    onClick={() => setViewport(opt.value)}
+                    data-focus="self"
+                    class="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border aria-pressed:bg-fill-active aria-pressed:text-foreground"
+                  >
+                    {opt.icon}
+                  </button>
+                )}
+              </For>
+            </div>
+          </Show>
+          <Show when={!code() && hasSource()}>
+            <span aria-hidden="true" class="mx-1 h-3.5 w-px bg-border @max-lg:hidden" />
+            <CodeCopyButton value={source} label={t.copyExample} />
+          </Show>
+        </div>
+      </div>
+
+      <AutoHeight class="min-w-0">
+        <Show
+          when={code() && hasSource()}
+          fallback={
+            <PanelSwap from={toggled ? -1 : 0} class="min-w-0 overflow-hidden rounded-2xl border border-border">
+              <div
+                class={cn(
+                  "studio-stage flex justify-center overflow-x-auto p-3 sm:p-5",
+                  props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72",
+                )}
+              >
+                <ViewportFrame viewport={viewport()}>
+                  <Show when={entry()} keyed>
+                    {(current) => (
+                      <StageSlide direction={direction}>
+                        <Demo
+                          id={current.key}
+                          load={current.load}
+                          options={tooltip() ? { side: side(), delay: delay(), preview: true } : undefined}
+                        />
+                      </StageSlide>
+                    )}
+                  </Show>
+                </ViewportFrame>
+              </div>
+              <Show when={tooltip()}>
+                <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-border bg-card/50 px-3 py-2 text-ui-sm text-muted-foreground">
+                  <label class="flex items-center gap-2">{t.tooltipPlacement}
+                    <NativeSelect size="sm" class="w-auto text-foreground" value={side()} onChange={(e) => setSide(e.currentTarget.value as ReturnType<typeof side>)}>
+                      <option value="top">{t.tooltipTop}</option>
+                      <option value="right">{t.tooltipRight}</option>
+                      <option value="bottom">{t.tooltipBottom}</option>
+                      <option value="left">{t.tooltipLeft}</option>
+                    </NativeSelect>
+                  </label>
+                  <label class="flex items-center gap-2">{t.tooltipDelay}
+                    <NativeSelect size="sm" class="w-auto text-foreground" value={String(delay())} onChange={(e) => setDelay(Number(e.currentTarget.value))}>
+                      <option value="0">0 ms</option>
+                      <option value="300">300 ms</option>
+                      <option value="800">800 ms</option>
+                    </NativeSelect>
+                  </label>
+                </div>
+              </Show>
+            </PanelSwap>
+          }
+        >
+          <PanelSwap from={toggled ? 1 : 0} class="min-w-0 scroll-mt-32">
+            <CodeFiles
+              name={props.name}
+              example={{ path: exampleFile(entry().key), content: source() }}
+              labels={{ files: "Files" }}
+            />
+          </PanelSwap>
+        </Show>
+      </AutoHeight>
+
+      <Show when={entry().description}>
+        <p class="px-1 text-ui-sm text-muted-foreground" innerHTML={entry().description} />
       </Show>
     </section>
   );
@@ -225,7 +282,7 @@ function ViewportFrame(props: { viewport: Viewport; children: any }) {
     <Show
       when={props.viewport !== "fit"}
       fallback={
-        <div class="flex w-full min-w-0 items-center justify-center px-2 py-10 @lg:px-5 @2xl:px-8">
+        <div class="my-auto flex w-full min-w-0 items-center justify-center px-2 py-6 @lg:px-5 @2xl:px-8">
           {props.children}
         </div>
       }
@@ -285,47 +342,126 @@ function ViewportFrame(props: { viewport: Viewport; children: any }) {
 }
 
 /**
- * Every example under the stage, as hairline rows: number, name and one line of description.
- * The active row is filled; keyboard focus underlines the name, the same cue the docs use for links.
+ * Preview ⇄ Code entrance: the incoming panel slides in from the side the switch thumb moved toward
+ * (code from the end, preview from the start). `from` 0 means no animation (first render).
  */
-function ExampleList(props: { entries: StudioEntry[]; active: string; select: (key: string) => void; label: string }) {
+function PanelSwap(props: { from: number; class?: string; children: any }) {
+  let el: HTMLDivElement | undefined;
+  onSettled(() => {
+    if (!el || props.from === 0) return;
+    const anim = reducedMotion()
+      ? animate(el, { opacity: [0, 1] }, FADE_REDUCED)
+      : animate(
+          el,
+          { opacity: [0, 1], x: [props.from * 16, 0], filter: ["blur(4px)", "blur(0px)"] },
+          { duration: 0.3, ease: EASE_DRAWER },
+        );
+    return () => anim.stop();
+  });
   return (
-    <div data-example-list class="flex flex-col gap-3">
-      <h3 class="flex items-baseline gap-2 px-1 text-ui-lg font-medium">
-        {props.label}
-        <span class="text-ui text-muted-foreground tabular-nums">{props.entries.length}</span>
-      </h3>
-      <ul class="grid gap-2 @2xl:grid-cols-2">
-        <For each={props.entries}>
-          {(item, i) => (
-            // `#example-<id>` links land here (and open the example, above).
-            <li id={item.key.includes("/") ? `example-${item.key.split("/").pop()}` : undefined} class="flex">
-              <Button
-                variant="ghost"
-                data-focus="self"
-                aria-pressed={props.active === item.key ? "true" : "false"}
-                onClick={() => props.select(item.key)}
-                class="group h-auto min-h-13 w-full min-w-0 items-center justify-start gap-3.5 rounded-2xl px-4 py-2.5 text-start font-normal whitespace-normal shadow-[inset_0_0_0_1px_var(--border)] transition-[background-color,box-shadow] duration-quick hover:bg-fill-hover/40 focus-key:bg-focus-highlight aria-pressed:bg-secondary/70 aria-pressed:shadow-none dark:aria-pressed:bg-card pointer-coarse:py-3"
+    <div ref={el} class={props.class}>
+      {props.children}
+    </div>
+  );
+}
+
+/** Directional entrance transition when switching examples; skipped on initial mount (direction === 0). */
+function StageSlide(props: { direction: number; children: any }) {
+  let el: HTMLDivElement | undefined;
+  onSettled(() => {
+    if (!el || props.direction === 0) return;
+    const anim = reducedMotion()
+      ? animate(el, { opacity: [0, 1] }, FADE_REDUCED)
+      : animate(
+          el,
+          {
+            opacity: [0, 1],
+            x: [props.direction * 10, 0],
+            scale: [0.985, 1],
+            filter: ["blur(2px)", "blur(0px)"],
+          },
+          { duration: DURATION.quick, ease: EASE_OUT },
+        );
+    return () => anim.stop();
+  });
+  return (
+    <div ref={el} class="flex w-full min-w-0 items-center justify-center will-change-[transform,opacity,filter]">
+      {props.children}
+    </div>
+  );
+}
+
+/**
+ * Primary example navigation sitting cleanly above the studio on a single hairline: uses AshlarUI's
+ * own underline Tabs (spring-gliding indicator + horizontal scroll fade) paired with a quiet stepper.
+ */
+function ExampleBar(props: { entries: StudioEntry[]; active: string; select: (key: string) => void; label: string }) {
+  let rootRef: HTMLDivElement | undefined;
+  const activeIndex = () => Math.max(0, props.entries.findIndex((e) => e.key === props.active));
+
+  function step(delta: number) {
+    const len = props.entries.length;
+    const next = props.entries[(activeIndex() + delta + len) % len];
+    if (next) props.select(next.key);
+  }
+
+  createEffect(
+    () => props.active,
+    () => {
+      const btn = rootRef?.querySelector<HTMLElement>('[aria-selected="true"]');
+      btn?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    },
+  );
+
+  return (
+    <div
+      ref={rootRef}
+      data-example-list
+      class="flex items-center justify-between gap-3"
+    >
+      <Tabs value={props.active} onChange={props.select} class="min-w-0 flex-1">
+        <TabsList
+          variant="underline"
+          size="sm"
+          aria-label={props.label}
+          class="w-full shadow-none"
+        >
+          <For each={props.entries}>
+            {(item) => (
+              <TabsTab
+                value={item.key}
+                id={item.key.includes("/") ? `example-${item.key.split("/").pop()}` : undefined}
               >
-                <span
-                  aria-hidden="true"
-                  class="w-5 shrink-0 font-mono text-ui-xs text-muted-foreground/70 tabular-nums transition-colors group-aria-pressed:text-foreground"
-                >
-                  {String(i() + 1).padStart(2, "0")}
-                </span>
-                <span class="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span class="truncate text-ui font-medium text-muted-foreground group-hover:text-foreground group-[:focus-visible:not([data-pointer-focus])]:text-foreground group-[:focus-visible:not([data-pointer-focus])]:focus-underline group-aria-pressed:text-foreground">
-                    {item.title}
-                  </span>
-                  <Show when={item.description}>
-                    <span class="truncate text-ui-sm text-muted-foreground" innerHTML={item.description} />
-                  </Show>
-                </span>
-              </Button>
-            </li>
-          )}
-        </For>
-      </ul>
+                {item.title}
+              </TabsTab>
+            )}
+          </For>
+        </TabsList>
+      </Tabs>
+
+      <div class="flex shrink-0 items-center gap-0.5">
+        <button
+          type="button"
+          aria-label="Previous example"
+          onClick={() => step(-1)}
+          class="grid size-6 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
+          data-focus="self"
+        >
+          <ChevronLeftIcon class="size-3.5" />
+        </button>
+        <span class="min-w-7 text-center font-mono text-ui-2xs text-muted-foreground tabular-nums select-none">
+          {activeIndex() + 1}/{props.entries.length}
+        </span>
+        <button
+          type="button"
+          aria-label="Next example"
+          onClick={() => step(1)}
+          class="grid size-6 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
+          data-focus="self"
+        >
+          <ChevronRightIcon class="size-3.5" />
+        </button>
+      </div>
     </div>
   );
 }

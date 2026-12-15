@@ -278,7 +278,7 @@ export function PreviewRail(props: PreviewRailProps) {
               class={cn(
                 // Tailwind's translate is the CSS `translate` property, so it composes with the glide's transform.
                 horizontal() ? "-translate-x-1/2" : "-translate-y-1/2",
-                "w-64 overflow-hidden rounded-2xl bg-popover p-3 text-popover-foreground shadow-surface",
+                "w-64 overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-surface p-3 text-popover-foreground",
                 "transition-[opacity,scale,filter] duration-standard ease-ash data-[state=closed]:scale-96 data-[state=closed]:opacity-0 data-[state=closed]:blur-xs data-[state=closed]:duration-quick data-[state=closed]:ease-exit",
                 "motion-reduce:scale-100! motion-reduce:blur-none! motion-reduce:transition-opacity",
                 horizontal() ? (side() === "start" ? "origin-bottom" : "origin-top") : side() === "start" ? "origin-right" : "origin-left",

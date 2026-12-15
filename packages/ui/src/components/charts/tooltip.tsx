@@ -272,7 +272,7 @@ export function ChartTooltip(props: ChartTooltipProps) {
           <div
             ref={pill}
             data-slot="chart-date-pill"
-            class="absolute top-0 left-0 rounded-full bg-popover px-2 py-0.5 text-ui-2xs font-medium whitespace-nowrap text-popover-foreground tabular-nums shadow-surface will-change-transform"
+            class="absolute top-0 left-0 rounded-full border border-border bg-popover text-popover-foreground shadow-surface px-2 py-0.5 text-ui-2xs font-medium whitespace-nowrap text-popover-foreground tabular-nums will-change-transform"
           >
             {chart.formatXShort(chart.xValue(a().row))}
           </div>
@@ -282,7 +282,7 @@ export function ChartTooltip(props: ChartTooltipProps) {
         ref={box}
         data-slot="chart-tooltip"
         aria-hidden="true"
-        class={cn("absolute top-0 left-0 z-10 overflow-hidden frame-md bg-popover shadow-surface will-change-transform", fade, active() ? "opacity-100" : "opacity-0", props.class)}
+        class={cn("absolute top-0 left-0 z-10 overflow-hidden frame-md border border-border bg-popover text-popover-foreground shadow-surface will-change-transform", fade, active() ? "opacity-100" : "opacity-0", props.class)}
       >
         <Show when={active()}>
           {(a) => (props.content ? props.content(a().row, a().index) : <TooltipContent title={title()} rows={rows()} />)}

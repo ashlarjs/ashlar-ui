@@ -1,10 +1,10 @@
 import type { JSX } from "@solidjs/web";
 import { Switch as KSwitch } from "@kobalte/core/switch";
-import { Show, createSignal, omit, onCleanup } from "solid-js";
+import { Show, createContext, createSignal, omit, onCleanup, untrack, useContext } from "solid-js";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { CheckIcon, LoaderIcon } from "../icons";
-import { cn } from "../lib/utils";
+import { cn, type KobalteAttrs } from "../lib/utils";
 
 /*
  * Toggle control: pill track and thumb with press stretch, horizontal pointer dragging,
@@ -13,19 +13,18 @@ import { cn } from "../lib/utils";
 export const switchVariants = cva(
   [
     "group/switch relative inline-flex h-(--switch-h) w-(--switch-w) shrink-0 cursor-pointer items-center rounded-full p-0.5 outline-none select-none",
-    "bg-foreground/20 dark:bg-foreground/25 transition-[background-color,box-shadow] duration-200 ease-out",
-    "[--switch-dir:1] [--switch-stretch:0px] [--switch-x:0px] rtl:[--switch-dir:-1]",
+    "bg-foreground/20 dark:bg-foreground/25 transition-[background-color,box-shadow] duration-250 ease-[ease] motion-reduce:transition-none",
+    "[--switch-dir:1] [--switch-x:0px] rtl:[--switch-dir:-1]",
     "after:absolute after:-inset-1.5 pointer-coarse:after:-inset-3",
     "peer-focus-key:focus-border",
     // On, the track is a solid fill, so focus is an inner border 2px in, in the thumb colour.
-    "[--focus-border-solid:var(--primary-foreground)] data-checked:focus-gap-primary peer-focus-key:data-checked:focus-border-solid",
+    "[--focus-border-solid:var(--switch-on-fg)] data-checked:focus-gap-primary peer-focus-key:data-checked:focus-border-solid",
     "data-invalid:ring-2 data-invalid:ring-destructive/30",
     "data-dragging:[--switch-x:var(--switch-drag)]",
     "data-[drag=off]:bg-foreground/20 dark:data-[drag=off]:bg-foreground/25",
-    "data-[drag=on]:bg-primary dark:data-[drag=on]:bg-primary",
-    "[&:not([data-dragging])[data-checked]]:bg-primary dark:[&:not([data-dragging])[data-checked]]:bg-primary",
-    "[&:not([data-dragging])[data-checked]]:[--switch-x:calc(var(--switch-w)-var(--switch-thumb)-4px-var(--switch-stretch))]",
-    "[&:active:not([data-disabled]):not([data-readonly]):not([data-pending])]:[--switch-stretch:4px]",
+    "data-[drag=on]:bg-(--switch-on) dark:data-[drag=on]:bg-(--switch-on)",
+    "[&:not([data-dragging])[data-checked]]:bg-(--switch-on) dark:[&:not([data-dragging])[data-checked]]:bg-(--switch-on)",
+    "[&:not([data-dragging])[data-checked]]:[--switch-x:calc(var(--switch-w)-var(--switch-thumb-w)-4px)]",
     "data-pending:cursor-progress data-readonly:cursor-default",
     "data-disabled:cursor-not-allowed data-disabled:opacity-64",
     "forced-colors:border forced-colors:data-checked:bg-[Highlight]",
@@ -33,16 +32,41 @@ export const switchVariants = cva(
   {
     variants: {
       size: {
-        sm: "[--switch-h:1rem] [--switch-thumb:0.75rem] [--switch-w:1.75rem]",
-        default: "[--switch-h:1.25rem] [--switch-thumb:1rem] [--switch-w:2.25rem]",
-        lg: "[--switch-h:1.5rem] [--switch-thumb:1.25rem] [--switch-w:2.75rem]",
+        sm: "[--switch-h:1rem] [--switch-thumb:0.75rem] [--switch-thumb-w:1.03125rem] [--switch-w:2rem]",
+        default: "[--switch-h:1.25rem] [--switch-thumb:1rem] [--switch-thumb-w:1.375rem] [--switch-w:2.5rem]",
+        lg: "[--switch-h:1.5rem] [--switch-thumb:1.25rem] [--switch-thumb-w:1.71875rem] [--switch-w:3rem]",
+      },
+      color: {
+        primary: "[--switch-on:var(--primary)] [--switch-on-fg:var(--primary-foreground)]",
+        success: "[--switch-on:var(--success)] [--switch-on-fg:var(--success-foreground)]",
+        info: "[--switch-on:var(--info)] [--switch-on-fg:var(--info-foreground)]",
+        warning: "[--switch-on:var(--warning)] [--switch-on-fg:var(--warning-foreground)]",
+        destructive: "[--switch-on:var(--destructive)] [--switch-on-fg:var(--destructive-foreground)]",
       },
     },
-    defaultVariants: { size: "default" },
+    defaultVariants: { size: "default", color: "primary" },
   },
 );
 
 export type SwitchSize = "sm" | "default" | "lg";
+export type SwitchColor = "primary" | "success" | "info" | "warning" | "destructive";
+
+type SwitchRenderProps = { readonly checked: boolean };
+
+type SwitchCtx = {
+  size: () => SwitchSize;
+  color: () => SwitchColor;
+  checked: () => boolean;
+  pending: () => boolean;
+  slow: () => boolean;
+  icons: () => boolean;
+  setControl: (el: HTMLDivElement) => void;
+  onPointerDown: (e: PointerEvent) => void;
+  onPointerMove: (e: PointerEvent) => void;
+  finish: (e: PointerEvent) => void;
+};
+
+const SwitchContext = createContext<SwitchCtx | null>(null);
 
 export type SwitchProps = {
   checked?: boolean;
@@ -57,9 +81,15 @@ export type SwitchProps = {
   value?: string;
   id?: string;
   size?: ControlSize;
+  /** Checked track color. Default `"primary"`. */
+  color?: SwitchColor;
   /** Show check and off-ring glyphs inside the track. */
   icons?: boolean;
+  /** Render an icon inside the sliding thumb (receives the checked state when passed a function). */
+  thumbIcon?: JSX.Element | ((checked: boolean) => JSX.Element);
   class?: string;
+  /** Custom compound composition (`SwitchControl`, `SwitchThumb`, `SwitchIcon`, `SwitchLabel`, `SwitchDescription`). */
+  children?: JSX.Element | ((state: SwitchRenderProps) => JSX.Element);
   /** Shown next to the control; clicking it toggles. */
   label?: JSX.Element;
   /** A quiet second line under the label, linked with `aria-describedby`. */
@@ -173,83 +203,196 @@ export function Switch(props: SwitchProps) {
     }
   };
 
-  const rest = omit(props, "checked", "defaultChecked", "onChange", "size", "icons", "class", "invalid", "readOnly", "aria-label", "aria-labelledby", "aria-describedby");
+  const rest = omit(props, "checked", "defaultChecked", "onChange", "size", "color", "icons", "thumbIcon", "children", "class", "invalid", "readOnly", "aria-label", "aria-labelledby", "aria-describedby");
+  const color = () => props.color ?? "primary";
+
+  const ctx: SwitchCtx = {
+    size,
+    color,
+    checked,
+    pending,
+    slow,
+    icons: () => !!props.icons,
+    setControl: (el) => {
+      control = el;
+    },
+    onPointerDown,
+    onPointerMove,
+    finish,
+  };
 
   return (
-    <KSwitch
-      data-slot="switch-root"
-       class={cn(
-        "inline-flex",
-        (props.label || props.description) && "items-start gap-2.5",
-        props.placement === "end" && "w-full flex-row-reverse justify-between",
-      )}
-      checked={checked()}
-      onChange={change}
-      validationState={props.invalid ? "invalid" : undefined}
-      readOnly={props.readOnly}
-      {...rest}
-      ref={(el: HTMLElement) => el.addEventListener("click", onClickCapture, { capture: true })}
-    >
-      <KSwitch.Input
-        class="peer"
-        aria-label={props["aria-label"]}
-        aria-labelledby={props["aria-labelledby"]}
-        aria-describedby={props["aria-describedby"]}
-        aria-busy={pending() ? "true" : undefined}
-      />
-      <KSwitch.Control
-        ref={(el: HTMLDivElement) => (control = el)}
-        data-slot="switch"
-        // Kobalte toggles on click. A wrapping label would also activate the input.
-        onClick={(event) => {
-          if (event.currentTarget.closest("label")) event.preventDefault();
-        }}
-        data-size={size()}
-        data-pending={pending() ? "" : undefined}
-        class={cn(switchVariants({ size: size() }), props.class)}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={finish}
-        onPointerCancel={finish}
+    <SwitchContext value={ctx}>
+      <KSwitch
+        data-slot="switch-root"
+        class={cn(
+          "inline-flex items-center",
+          (props.label || props.description || props.children) && "gap-2.5",
+          (props.label || props.description) && "items-start",
+          props.placement === "end" && "w-full flex-row-reverse justify-between",
+          props.children && props.class,
+        )}
+        checked={checked()}
+        onChange={change}
+        validationState={props.invalid ? "invalid" : undefined}
+        readOnly={props.readOnly}
+        {...rest}
+        ref={(el: HTMLElement) => el.addEventListener("click", onClickCapture, { capture: true })}
       >
-        <Show when={props.icons}>
-          <span
-            aria-hidden="true"
-            data-slot="switch-icons"
-            class="pointer-events-none absolute inset-0 flex items-center justify-between px-[calc((var(--switch-h)-0.625rem)/2)] text-primary-foreground [&_svg]:size-2.5"
-          >
-            <CheckIcon
-              weight="bold"
-              class="opacity-0 transition-opacity duration-200 group-data-[drag=off]/switch:opacity-0 group-data-[drag=on]/switch:opacity-100 group-[:not([data-dragging])[data-checked]]/switch:opacity-100"
-            />
-            <span class="size-2 rounded-full opacity-100 inset-ring-[1.5px] inset-ring-muted-foreground transition-opacity duration-200 group-data-[drag=off]/switch:opacity-100 group-data-[drag=on]/switch:opacity-0 group-[:not([data-dragging])[data-checked]]/switch:opacity-0" />
-          </span>
-        </Show>
-        <KSwitch.Thumb
-          data-slot="switch-thumb"
-          class={cn(
-            "pointer-events-none relative z-1 flex h-(--switch-thumb) w-[calc(var(--switch-thumb)+var(--switch-stretch))] translate-x-[calc(var(--switch-x)*var(--switch-dir))] items-center justify-center rounded-full bg-background shadow-raised transition-[translate,width] duration-300 ease-[cubic-bezier(0.34,1.3,0.64,1)] group-data-dragging/switch:transition-none motion-reduce:transition-none",
-            "dark:bg-foreground dark:group-data-[drag=off]/switch:bg-foreground dark:group-data-[drag=on]/switch:bg-primary-foreground dark:group-[:not([data-dragging])[data-checked]]/switch:bg-primary-foreground",
-            "forced-colors:border forced-colors:bg-[CanvasText]",
-          )}
+        <KSwitch.Input
+          class="peer"
+          aria-label={props["aria-label"]}
+          aria-labelledby={props["aria-labelledby"]}
+          aria-describedby={props["aria-describedby"]}
+          aria-busy={pending() ? "true" : undefined}
+        />
+        <Show
+          when={props.children}
+          fallback={
+            <>
+              <SwitchControl class={props.class}>
+                <SwitchThumb>
+                  <Show when={props.thumbIcon}>
+                    <SwitchIcon>
+                      {typeof props.thumbIcon === "function" ? props.thumbIcon(checked()) : props.thumbIcon}
+                    </SwitchIcon>
+                  </Show>
+                </SwitchThumb>
+              </SwitchControl>
+              <Show when={props.label || props.description}>
+                <span data-slot="switch-text" class="flex min-w-0 flex-col gap-0.5">
+                  <Show when={props.label}>
+                    <SwitchLabel>{props.label}</SwitchLabel>
+                  </Show>
+                  <Show when={props.description}>
+                    <SwitchDescription>{props.description}</SwitchDescription>
+                  </Show>
+                </span>
+              </Show>
+            </>
+          }
         >
-          <Show when={pending() && slow()}>
-            <LoaderIcon class="size-[calc(var(--switch-thumb)-0.375rem)] animate-spin text-muted-foreground motion-reduce:animate-none dark:text-background/70 dark:group-data-checked/switch:text-muted-foreground" />
-          </Show>
-        </KSwitch.Thumb>
-      </KSwitch.Control>
-      <Show when={props.label || props.description}>
-        <span data-slot="switch-text" class="flex min-w-0 flex-col gap-0.5">
-          <Show when={props.label}>
-            <KSwitch.Label class="cursor-pointer text-ui leading-tight font-medium select-none data-disabled:cursor-not-allowed data-disabled:text-muted-foreground">
-              {props.label}
-            </KSwitch.Label>
-          </Show>
-          <Show when={props.description}>
-            <KSwitch.Description class="text-ui-sm leading-snug text-muted-foreground">{props.description}</KSwitch.Description>
-          </Show>
+          {typeof props.children === "function"
+            ? untrack(() =>
+                (props.children as (state: SwitchRenderProps) => JSX.Element)({
+                  get checked() {
+                    return checked();
+                  },
+                }),
+              )
+            : props.children}
+        </Show>
+      </KSwitch>
+    </SwitchContext>
+  );
+}
+
+export type SwitchControlProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & {
+  size?: SwitchSize;
+  color?: SwitchColor;
+};
+
+/** The pill track of a compound Switch. */
+export function SwitchControl(props: SwitchControlProps) {
+  const ctx = useContext(SwitchContext);
+  const rest = omit(props, "class", "size", "color", "children");
+  const size = () => props.size ?? ctx?.size() ?? "default";
+  const color = () => props.color ?? ctx?.color() ?? "primary";
+  return (
+    <KSwitch.Control
+      ref={(el: HTMLDivElement) => ctx?.setControl(el)}
+      data-slot="switch"
+      onClick={(event) => {
+        if (event.currentTarget.closest("label")) event.preventDefault();
+      }}
+      data-size={size()}
+      data-color={color()}
+      data-pending={ctx?.pending() ? "" : undefined}
+      class={cn(switchVariants({ size: size(), color: color() }), props.class)}
+      onPointerDown={ctx?.onPointerDown}
+      onPointerMove={ctx?.onPointerMove}
+      onPointerUp={ctx?.finish}
+      onPointerCancel={ctx?.finish}
+      {...rest}
+    >
+      <Show when={ctx?.icons()}>
+        <span
+          aria-hidden="true"
+          data-slot="switch-icons"
+          class="pointer-events-none absolute inset-0 flex items-center justify-between px-[calc((var(--switch-h)-0.625rem)/2)] text-primary-foreground [&_svg]:size-2.5"
+        >
+          <CheckIcon
+            weight="bold"
+            class="opacity-0 transition-opacity duration-200 group-data-[drag=off]/switch:opacity-0 group-data-[drag=on]/switch:opacity-100 group-[:not([data-dragging])[data-checked]]/switch:opacity-100"
+          />
+          <span class="size-2 rounded-full opacity-100 inset-ring-[1.5px] inset-ring-muted-foreground transition-opacity duration-200 group-data-[drag=off]/switch:opacity-100 group-data-[drag=on]/switch:opacity-0 group-[:not([data-dragging])[data-checked]]/switch:opacity-0" />
         </span>
       </Show>
-    </KSwitch>
+      {props.children}
+    </KSwitch.Control>
+  );
+}
+
+/** The sliding circular knob inside SwitchControl. */
+export function SwitchThumb(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
+  const ctx = useContext(SwitchContext);
+  const rest = omit(props, "class", "children");
+  return (
+    <KSwitch.Thumb
+      data-slot="switch-thumb"
+      class={cn(
+        "pointer-events-none relative z-1 flex h-(--switch-thumb) w-(--switch-thumb-w) translate-x-[calc(var(--switch-x)*var(--switch-dir))] items-center justify-center rounded-full bg-white text-black shadow-raised [transition:translate_300ms_var(--ease-drawer),background-color_200ms_ease-out,color_200ms_ease-out] group-data-dragging/switch:transition-none motion-reduce:transition-none",
+        // On, the thumb takes the colour's foreground and its icon takes the track colour.
+        "group-data-[drag=on]/switch:bg-(--switch-on-fg) group-data-[drag=on]/switch:text-(--switch-on) group-[:not([data-dragging])[data-checked]]/switch:bg-(--switch-on-fg) group-[:not([data-dragging])[data-checked]]/switch:text-(--switch-on)",
+        "forced-colors:border forced-colors:bg-[CanvasText]",
+        props.class,
+      )}
+      {...rest}
+    >
+      <Show when={ctx?.pending() && ctx?.slow()} fallback={props.children}>
+        <LoaderIcon class="size-[calc(var(--switch-thumb)-0.375rem)] animate-spin opacity-60 motion-reduce:animate-none" />
+      </Show>
+    </KSwitch.Thumb>
+  );
+}
+
+/** Centered icon inside SwitchThumb with automatic contrast and subtle state transition. */
+export function SwitchIcon(props: JSX.HTMLAttributes<HTMLSpanElement>) {
+  const rest = omit(props, "class", "children");
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="switch-thumb-icon"
+      class={cn(
+        "grid place-items-center [&_svg]:size-[calc(var(--switch-thumb)-0.375rem)]",
+        props.class,
+      )}
+      {...rest}
+    >
+      {props.children}
+    </span>
+  );
+}
+
+export function SwitchLabel(props: KobalteAttrs<JSX.HTMLAttributes<HTMLLabelElement>>) {
+  const rest = omit(props, "class");
+  return (
+    <KSwitch.Label
+      class={cn(
+        "cursor-pointer text-ui leading-tight font-medium select-none data-disabled:cursor-not-allowed data-disabled:text-muted-foreground",
+        props.class,
+      )}
+      {...rest}
+    />
+  );
+}
+
+export function SwitchDescription(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
+  const rest = omit(props, "class");
+  return (
+    <KSwitch.Description
+      class={cn("text-ui-sm leading-snug text-muted-foreground", props.class)}
+      {...rest}
+    />
   );
 }

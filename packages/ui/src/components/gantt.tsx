@@ -401,7 +401,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
       data-zoom={zoom()}
       role="region"
       aria-label={props.label ?? "Gantt chart"}
-      class={cn("flex min-h-0 flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-raised", props.class)}
+      class={cn("flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-raised", props.class)}
     >
       <p id={instructions} class="sr-only">
         Alt and Left or Right move this task a day. Alt, Shift and Left or Right change when it ends.

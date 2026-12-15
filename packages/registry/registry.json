@@ -5214,6 +5214,34 @@
    "meta": {
     "category": "Blocks"
    }
+  },
+  {
+   "name": "glance",
+   "type": "registry:ui",
+   "title": "Glance",
+   "description": "A Zen Browser-inspired quick-peek window that opens links, code blocks or live views over the current page with a floating action rail.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "dialog",
+    "tooltip",
+    "code-block"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/glance.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/glance.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
   }
  ]
 }

@@ -36,7 +36,7 @@ function DeferMenuUnregister() {
 export function Menubar(props: Div) {
   const rest = omit(props, "class", "children");
   return (
-    <KMenubar data-slot="menubar" class={cn("frame-xl frame-p-1 flex h-9 w-fit items-center gap-0.5 bg-card shadow-raised", props.class)} {...rest}>
+    <KMenubar data-slot="menubar" class={cn("frame-xl frame-p-1 flex h-9 w-fit items-center gap-0.5 border border-border bg-card shadow-raised", props.class)} {...rest}>
       <DeferMenuUnregister />
       {props.children}
     </KMenubar>

@@ -22,7 +22,7 @@
     "@solidjs/web": "^2.0.5",
     "ashlarjs": "^0.1.0",
     "motion": "14.13.0",
-    "quartzdocs": "^0.1.0",
+    "quartzdocs": "link:../../../../quartzdocs/packages/quartzdocs",
     "solid-js": "^2.0.5"
   },
   "devDependencies": {
