@@ -26,6 +26,9 @@ export type ShaderFieldOptions = {
   paused: () => boolean;
   /** Ease uPointer towards a mouse or pen over the host. Touch never moves it. */
   pointer: () => boolean;
+  /** Most device pixels to draw; past it the field renders smaller and stretches. Default 1.2M.
+   * Raise it for a full-screen hero on wide displays, where the default turns soft. */
+  maxPixels?: () => number | undefined;
 };
 
 export type ShaderField = { invalidate: () => void; dispose: () => void };
@@ -123,8 +126,9 @@ function createRenderer(o: ShaderFieldOptions, isStill: () => boolean) {
   const resize = () => {
     const w = o.canvas.clientWidth;
     const h = o.canvas.clientHeight;
-    // A soft field needs far fewer pixels than text: cap at ~1.2 megapixels and 1.5x DPR.
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(1_200_000 / Math.max(1, w * h)));
+    // A soft field needs far fewer pixels than text: cap at ~1.2 megapixels (or maxPixels) and 1.5x DPR.
+    const budget = o.maxPixels?.() ?? 1_200_000;
+    const ratio = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(budget / Math.max(1, w * h)));
     o.canvas.width = Math.max(1, Math.floor(w * ratio));
     o.canvas.height = Math.max(1, Math.floor(h * ratio));
     gl.viewport(0, 0, o.canvas.width, o.canvas.height);

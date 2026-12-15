@@ -25,8 +25,12 @@ export type TextTypeProps = Omit<JSX.HTMLAttributes<HTMLSpanElement>, "children"
   hold?: number;
   /** Start over after the last line. Default true with several lines. */
   loop?: boolean;
-  /** Wait before the first letter, in ms. Default 0. */
+  /** Wait before the first letter, in ms. Default 0. Typing also waits for the page to go idle, so
+   * hydration or a shader warming up can't freeze the first letters. */
   delay?: number;
+  /** How many letters' time to hold after `. , ! ? ; :`. Default 4, which reads like prose; use 1 for
+   * commands and URLs, where those marks are not pauses. */
+  punctuationPause?: number;
   /** `view` waits until the text scrolls into view. Default "mount". */
   trigger?: "mount" | "view";
   /** Show the caret. Default true. */
@@ -44,16 +48,20 @@ const graphemes = (text: string) => {
 };
 
 export function TextType(props: TextTypeProps) {
-  const rest = omit(props, "text", "speed", "deleteSpeed", "hold", "loop", "delay", "trigger", "caret", "srText", "onDone", "class");
+  const rest = omit(props, "text", "speed", "deleteSpeed", "hold", "loop", "delay", "punctuationPause", "trigger", "caret", "srText", "onDone", "class");
   const lines = () => (Array.isArray(props.text) ? props.text : [props.text]);
   const [shown, setShown] = createSignal("", { ownedWrite: true });
   const [typing, setTyping] = createSignal(false, { ownedWrite: true });
   let root!: HTMLSpanElement;
   let caretEl: HTMLSpanElement | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let frame: number | undefined;
+  let idle: number | undefined;
   let blink: Animation | undefined;
   onCleanup(() => {
     clearTimeout(timer);
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    if (idle !== undefined) cancelIdleCallback(idle);
     blink?.cancel();
   });
 
@@ -79,18 +87,31 @@ export function TextType(props: TextTypeProps) {
     let parts = graphemes(all[0] ?? "");
     let at = 0;
     const later = (fn: () => void, ms: number) => (timer = setTimeout(fn, ms));
+    /* Typing runs on a clock, drawn on animation frames: each frame shows every letter that is due by
+     * then. Letters land on frames instead of drifting between them, and a slow or dropped frame
+     * can't stretch the line out. It catches up on the next one. */
     const type = () => {
       setBusy(true);
-      if (at < parts.length) {
-        at++;
-        setShown(parts.slice(0, at).join(""));
-        // A beat longer after punctuation reads as natural typing.
-        const ch = parts[at - 1];
-        return later(type, (props.speed ?? 45) * (/[.,!?;:]/.test(ch) ? 4 : 1));
+      const speed = props.speed ?? 45;
+      const pause = props.punctuationPause ?? 4;
+      // due[i]: ms after the start when letter i appears. A beat longer after punctuation reads as natural typing.
+      const due: number[] = [];
+      for (let i = 0, t = 0; i < parts.length; i++) {
+        due.push(t);
+        t += speed * (/[.,!?;:]/.test(parts[i]) ? pause : 1);
       }
-      setBusy(false);
-      if (line === all.length - 1 && !loop) return props.onDone?.();
-      later(erase, props.hold ?? 1800);
+      let from: number | undefined;
+      const tick = (now: number) => {
+        from ??= now;
+        let n = at;
+        while (n < parts.length && due[n] <= now - from) n++;
+        if (n !== at) setShown(parts.slice(0, (at = n)).join(""));
+        if (at < parts.length) return void (frame = requestAnimationFrame(tick));
+        setBusy(false);
+        if (line === all.length - 1 && !loop) return props.onDone?.();
+        later(erase, props.hold ?? 1800);
+      };
+      frame = requestAnimationFrame(tick);
     };
     const erase = () => {
       setBusy(true);
@@ -103,7 +124,11 @@ export function TextType(props: TextTypeProps) {
       parts = graphemes(all[line]);
       later(type, 320);
     };
-    later(type, props.delay ?? 0);
+    const start = () => {
+      if (typeof requestIdleCallback === "undefined") return type();
+      idle = requestIdleCallback(type, { timeout: 1500 });
+    };
+    timer = setTimeout(start, props.delay ?? 0);
   };
 
   onSettled(() => {

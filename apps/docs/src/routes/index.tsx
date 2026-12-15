@@ -5,8 +5,6 @@ import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   CalendarDaysIcon,
-  CheckIcon,
-  CopyIcon,
   ChartIcon,
   FilterIcon,
   GridIcon,
@@ -18,8 +16,10 @@ import {
 } from "@ashlar-ui/ui/icons";
 import { ssg } from "ashlarjs";
 import { PmCommand, SiteHeader } from "quartzdocs";
-import { createSignal, For, onCleanup, type Component } from "solid-js";
+import { For, type Component } from "solid-js";
 import { Eclipse } from "@ashlar-ui/ui/components/eclipse";
+import { CodeCopyButton } from "@ashlar-ui/ui/components/code-block";
+import { TextType } from "@ashlar-ui/ui/components/text-type";
 import LandingFigures from "../../components/site/landing-figures";
 import LandingGallery from "../../components/site/landing-gallery";
 import LandingGenUIShowcase from "../../components/site/landing-genui";
@@ -206,18 +206,6 @@ function ProList(props: { title: string; lede: string; items: ReturnType<typeof 
 }
 
 export default function Home() {
-  const [copied, setCopied] = createSignal(false);
-  let copyTimer: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(copyTimer));
-
-  const copyInstall = () => {
-    void navigator.clipboard?.writeText(installCommand).then(() => {
-      setCopied(true);
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => setCopied(false), 1800);
-    });
-  };
-
   return (
     <div class="min-h-svh bg-background">
       <Title>AshlarUI · Dense, calm, accessible components for SolidJS 2</Title>
@@ -229,9 +217,9 @@ export default function Home() {
         <section class="relative isolate">
           <div class="sticky top-0 h-svh overflow-clip [--foreground:#f8fafc] [--muted-foreground:rgb(248_250_252/0.82)] [text-shadow:0_1px_14px_rgb(0_0_0/0.5)]">
             <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-              <Eclipse preset="nebula" shape="wash" scrim={0.45} interactive={false} class="size-full" />
+              <Eclipse preset="nebula" shape="wash" scrim={0.45} interactive={false} maxPixels={4_000_000} class="size-full" />
             </div>
-          <div class="relative mx-auto flex max-w-5xl flex-col items-center px-5 pt-34 pb-14 text-center sm:px-8 sm:pt-38 lg:pt-42">
+          <div class="relative mx-auto flex max-w-5xl flex-col items-center px-5 pt-28 pb-14 text-center sm:px-8 sm:pt-30 lg:pt-32">
             <a
               href={withBase(CHANGELOG_HREF)}
               class="group inline-flex items-center gap-3 rounded-full px-1 py-1 text-ui-sm font-medium text-foreground/72 outline-none transition-colors hover:text-foreground focus-key:focus-underline"
@@ -294,19 +282,18 @@ export default function Home() {
               </a>
             </div>
 
-            <div class="mt-7 inline-flex h-10 max-w-full items-center gap-2.5 rounded-full bg-foreground/10 ps-4 pe-1 font-mono text-[12.5px] shadow-[inset_0_0_0_1px_rgb(255_255_255/0.18)] backdrop-blur-md">
-              <span aria-hidden="true" class="text-foreground/40 select-none">
+            <div class="mt-7 inline-flex h-9 max-w-full items-center gap-2.5 rounded-control bg-secondary ps-3.5 pe-0.5 font-mono text-[12.5px] backdrop-blur-md transition-colors duration-150 ease-out hover:bg-foreground/6">
+              <span aria-hidden="true" class="text-white/75 select-none">
                 $
               </span>
-              <code class="min-w-0 truncate text-foreground/85">{installCommand}</code>
-              <button
-                type="button"
-                onClick={copyInstall}
-                aria-label={copied() ? "Copied" : "Copy the install command"}
-                class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/60 outline-none transition-colors duration-instant hover:bg-foreground/[0.08] hover:text-foreground focus-key:bg-focus-highlight"
-              >
-                {copied() ? <CheckIcon class="size-3.5 text-success" /> : <CopyIcon class="size-3.5" />}
-              </button>
+              <code class="min-w-0 overflow-hidden font-medium text-white">
+                <TextType text={installCommand} speed={32} delay={300} punctuationPause={1} class="[&>span]:whitespace-pre" />
+              </code>
+              <CodeCopyButton
+                value={installCommand}
+                label="Copy the install command"
+                class="size-8 rounded-control-md text-foreground/70 hover:bg-foreground/[0.12] hover:text-foreground"
+              />
             </div>
           </div>
           </div>

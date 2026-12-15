@@ -50,6 +50,9 @@ export type EclipseProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "color"> & {
   shape?: EclipseShape;
   /** Let the composition lean gently towards a mouse or pen. Default true. */
   interactive?: boolean;
+  /** Most device pixels the shader draws. Default 1.2M, which goes soft on a full-screen field on a
+   * wide display; around 4M keeps it crisp there at more GPU cost. */
+  maxPixels?: number;
   /** Clock multiplier; 0 holds a still frame. Default 0.45. */
   speed?: number;
   /** Opacity of the analog grain overlay, 0 to 1. Default 0.18; 0 turns it off. */
@@ -327,6 +330,7 @@ export function Eclipse(props: EclipseProps) {
     "colors",
     "shape",
     "interactive",
+    "maxPixels",
     "speed",
     "grain",
     "stars",
@@ -373,6 +377,7 @@ export function Eclipse(props: EclipseProps) {
       speed: () => Math.max(props.speed ?? 0.45, 0),
       paused: () => !!props.paused,
       pointer: () => props.interactive ?? true,
+      maxPixels: () => props.maxPixels,
     });
     const stopTheme = onThemeChange(refresh);
     return () => {
