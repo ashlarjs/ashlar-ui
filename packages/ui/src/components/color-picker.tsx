@@ -5,7 +5,7 @@ import { Popover as KPopover } from "@kobalte/core/popover";
 import type { JSX } from "@solidjs/web";
 import { For, Show, createSignal } from "solid-js";
 import { createOverlayState } from "../lib/presence";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { pickerPopoverClass } from "../lib/picker";
 import { useField, useFieldControl } from "./field";
 
@@ -164,6 +164,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hi
             onInput={(e) => void setDraft(e.currentTarget.value)}
             onBlur={commitDraft}
             onKeyDown={(e) => {
+              if (composing(e)) return;
               if (e.key === "Enter") commitDraft();
               if (e.key === "Escape" && draft() !== null) {
                 e.stopPropagation();

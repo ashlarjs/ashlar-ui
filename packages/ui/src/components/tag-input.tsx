@@ -2,7 +2,7 @@ import { For, Show, createSignal, createUniqueId, untrack } from "solid-js";
 import { XIcon } from "../icons";
 import { itemExitMotion } from "../lib/motion";
 import { removeWithExit } from "../lib/presence";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { useField, useFieldControl } from "./field";
 
 /*
@@ -58,7 +58,7 @@ export function TagInput(props: TagInputProps) {
 
   /** Adds each piece; returns what could not be added (kept in the field). */
   const add = (raw: string) => {
-    const parts = raw.split(props.splitOnSpace ? /[\s,;\n]+/ : /[,;\n]+/);
+    const parts = raw.split(props.splitOnSpace ? /[\s,;，；、\n]+/ : /[,;，；、\n]+/);
     const next = [...tags()];
     const left: string[] = [];
     let message: string | null = null;
@@ -166,17 +166,19 @@ export function TagInput(props: TagInputProps) {
             const v = e.currentTarget.value;
             setMarked(null);
             if (error()) setError(null);
-            if (/[,;\n]/.test(v) || (props.splitOnSpace && /\s/.test(v))) add(v);
+            // Full-width separators too, so a Chinese or Japanese keyboard can split tags.
+            if (!composing(e) && (/[,;，；、\n]/.test(v) || (props.splitOnSpace && /\s/.test(v)))) add(v);
             else setText(v);
           }}
           onPaste={(e) => {
             const pasted = e.clipboardData?.getData("text") ?? "";
-            if (/[,;\n]/.test(pasted) || (props.splitOnSpace && /\s/.test(pasted.trim()))) {
+            if (/[,;，；、\n]/.test(pasted) || (props.splitOnSpace && /\s/.test(pasted.trim()))) {
               e.preventDefault();
               add(text() + pasted);
             }
           }}
           onKeyDown={(e) => {
+            if (composing(e)) return;
             const empty = e.currentTarget.value === "";
             if (e.key === "Enter" && !empty) {
               e.preventDefault();

@@ -12,7 +12,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from "../icons";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import {
   Table,
   createControllableState,
@@ -478,6 +478,7 @@ export function EditableTable(props: EditableTableProps) {
           onInput={(e) => (draft = e.currentTarget.value)}
           onBlur={() => commit()}
           onKeyDown={(e) => {
+            if (composing(e)) return;
             if (e.key === "Enter") {
               e.preventDefault();
               commit((p) => move(p, 1, 0));
@@ -532,6 +533,7 @@ export function EditableTable(props: EditableTableProps) {
           onInput={(e) => (renameDraft = e.currentTarget.value)}
           onBlur={commitRename}
           onKeyDown={(e) => {
+            if (composing(e)) return;
             if (e.key === "Enter") commitRename();
             if (e.key === "Escape") setRenaming(null);
           }}

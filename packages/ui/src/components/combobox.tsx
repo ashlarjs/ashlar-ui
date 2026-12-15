@@ -15,6 +15,7 @@ import {
   omit,
   onCleanup,
   onFlush,
+  onSettled,
   refresh,
   untrack,
   useContext,
@@ -86,6 +87,12 @@ export type ComboboxProps<Option, OptGroup = never> = DistributiveOmit<ComboboxR
    * is in flight.
    */
   loadOptions?: ComboboxLoadOptions<Option, OptGroup>;
+  /**
+   * With `loadOptions`: how long typing must pause before a request goes out, in ms. Default 150,
+   * so a word is one request rather than one per letter (and an IME's interim letters send none).
+   * Clearing the input asks at once. 0 asks on every keystroke.
+   */
+  loadDelay?: number;
   children?: JSX.Element;
   /** Sizes the input and the rows together. */
   size?: ControlSize;
@@ -122,6 +129,7 @@ export function Combobox<Option, OptGroup = never>(props: ComboboxProps<Option, 
     "allowsEmptyCollection",
     "options",
     "loadOptions",
+    "loadDelay",
     "onInputChange",
   );
   const state = createOverlayState(props as OverlayStateProps);
@@ -176,10 +184,17 @@ export function Combobox<Option, OptGroup = never>(props: ComboboxProps<Option, 
     retry: () => onFlush(() => void reask()),
   };
 
+  // Superseded requests are aborted and dropped by the graph, but each still goes out: wait for a
+  // pause in typing first.
+  let loadTimer: ReturnType<typeof setTimeout> | undefined;
+  onSettled(() => () => clearTimeout(loadTimer));
   const handleInputChange = (value: string) => {
     if (untrack(() => props.loadOptions)) {
+      clearTimeout(loadTimer);
+      const delay = untrack(() => props.loadDelay) ?? 150;
       // Start async work in its own flush so Kobalte's input value and open state commit immediately.
-      onFlush(() => setQuery(value));
+      if (value === "" || delay <= 0) onFlush(() => setQuery(value));
+      else loadTimer = setTimeout(() => setQuery(value), delay);
     }
     untrack(() => props.onInputChange)?.(value);
   };

@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { For, Show, createSignal, omit, onSettled } from "solid-js";
 import { CircleDotIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from "../icons";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
 
 /*
@@ -139,6 +139,7 @@ function ThreadRow(props: { thread: ChatThread; parent: ChatHistoryProps; now: n
             aria-label={l().rename ?? "Rename chat"}
             value={props.thread.title}
             onKeyDown={(e) => {
+              if (composing(e)) return;
               if (e.key === "Enter") {
                 e.preventDefault();
                 commit(e.currentTarget, true);

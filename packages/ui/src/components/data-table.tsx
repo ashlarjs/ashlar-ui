@@ -24,7 +24,7 @@ import {
   XIcon,
 } from "../icons";
 import { createSolidTable, storeReactivityBindings } from "../lib/solid-table";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
 import { compareTableValues, Table, type SortState, type TableColumn, type TableRowContext, type TableSize, type TableVariant } from "./table";
@@ -528,8 +528,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               type="search"
               size="sm"
               value={query()}
-              onInput={(e) => setQuery(e.currentTarget.value)}
+              onInput={(e) => !composing(e) && setQuery(e.currentTarget.value)}
+              onCompositionEnd={(e) => setQuery(e.currentTarget.value)}
               onKeyDown={(e) => {
+                if (composing(e)) return;
                 if (e.key === "Escape" && query() !== "") {
                   e.preventDefault();
                   setQuery("");

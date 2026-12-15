@@ -6,7 +6,7 @@ import { Show, createContext, createEffect, createSignal, createUniqueId, omit, 
 import { SearchIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
 import { backdropMotion, paletteMotion } from "../lib/motion";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 
 /*
  * A searchable list of actions: inline (a picker inside a popover or a panel) or in a dialog
@@ -138,6 +138,8 @@ export function Command(props: CommandProps) {
         data-slot="command"
         onKeyDown={(e) => {
           if (typeof props.onKeyDown === "function") (props.onKeyDown as (e: KeyboardEvent) => void)(e);
+          // An IME's Enter confirms a character, and its arrows pick a candidate: not the list's.
+          if (composing(e)) return;
           if (e.defaultPrevented || e.isComposing) return;
           if (e.key === "ArrowDown" || (e.ctrlKey && e.key === "n")) {
             e.preventDefault();
@@ -168,7 +170,7 @@ export function Command(props: CommandProps) {
 
 export function CommandInput(props: Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "value">) {
   const cmd = useCommand();
-  const rest = omit(props, "class", "onInput");
+  const rest = omit(props, "class", "onInput", "onCompositionEnd");
   return (
     <div data-slot="command-input-wrapper" class="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 focus-key-within:border-focus">
       <SearchIcon class="size-4 shrink-0 text-muted-foreground" />
@@ -184,8 +186,12 @@ export function CommandInput(props: Omit<JSX.InputHTMLAttributes<HTMLInputElemen
         value={cmd.search()}
         onInput={(e) => {
           if (typeof props.onInput === "function") (props.onInput as (e: InputEvent) => void)(e as unknown as InputEvent);
+          // An IME (pinyin, zhuyin, kana) types letters it will replace. Search the committed text
+          // only, and don't re-set the value mid-composition, which would cancel it.
+          if (composing(e as unknown as InputEvent)) return;
           cmd.setSearch(e.currentTarget.value);
         }}
+        onCompositionEnd={(e) => cmd.setSearch(e.currentTarget.value)}
         class={cn("h-full min-w-0 flex-1 bg-transparent text-ui outline-none placeholder:text-muted-foreground/72", props.class)}
         {...rest}
       />
