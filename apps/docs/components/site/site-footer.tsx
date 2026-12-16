@@ -28,6 +28,7 @@ const columns: { title: string; links: FooterLink[] }[] = [
       { label: "Using with AI", href: withBase("/docs/using-with-ai") },
       { label: t.changelog, href: withBase(CHANGELOG_HREF) },
       { label: t.blog, href: withBase("/blog") },
+      { label: "Showcase", href: withBase("/showcase") },
     ],
   },
   {

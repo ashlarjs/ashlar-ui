@@ -4,13 +4,14 @@ import { SITE } from "../../lib/site";
 
 export const prerender = true;
 
-/** Every page: the docs from the quartzdocs index, the landing pages and the blog. */
+/** Every page: the docs from the quartzdocs index, the landing pages, the showcase and the blog. */
 export function GET() {
   const url = (path: string, lastmod?: string) =>
     `  <url>\n    <loc>${SITE}${path}</loc>\n${lastmod ? `    <lastmod>${lastmod}</lastmod>\n` : ""}  </url>`;
   const urls = [
     url("/"),
     url("/icons"),
+    url("/showcase"),
     url("/docs/components"),
     ...pages.map((p) => url(p.url)),
     url("/blog", posts[0]?.frontmatter.date),

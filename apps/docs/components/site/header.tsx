@@ -17,6 +17,7 @@ function section(path: string) {
   if (path.startsWith("/docs")) return "/docs";
   if (path.startsWith("/icons")) return "/icons";
   if (path.startsWith("/blog")) return "/blog";
+  if (path.startsWith("/showcase")) return "/showcase";
   return "";
 }
 
