@@ -1370,6 +1370,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/showcase";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/showcase"), Extract<"default", keyof typeof import("./src/routes/showcase")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/showcase"), Extract<"route", keyof typeof import("./src/routes/showcase")>>>;
+    },
+    {
       path: "/sitemap.xml";
       page: false;
       $GET: FileRouteLazyRef<Pick<typeof import("./src/routes/sitemap.xml"), Extract<"GET", keyof typeof import("./src/routes/sitemap.xml")>>>;
@@ -3130,6 +3136,14 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/privacy"), Extract<"default", keyof typeof import("./src/routes/privacy")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/privacy"), Extract<"route", keyof typeof import("./src/routes/privacy")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/showcase";
+      id: "/showcase";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/showcase"), Extract<"default", keyof typeof import("./src/routes/showcase")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/showcase"), Extract<"route", keyof typeof import("./src/routes/showcase")>>>;
       children?: undefined;
     },
     {

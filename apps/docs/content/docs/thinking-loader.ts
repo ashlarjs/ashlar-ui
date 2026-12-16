@@ -5,7 +5,7 @@ export default {
     "Showing that an assistant or a long job is working, phase by phase.",
   ],
   whenNotToUse: [
-    "A short wait with no phases: use `Loader`.",
+    "A short wait with no phases: use `Spinner`.",
     "Known progress: use `Progress`.",
   ],
   accessibility: [

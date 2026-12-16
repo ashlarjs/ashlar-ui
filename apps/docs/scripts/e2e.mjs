@@ -56,7 +56,7 @@ page.on(
 );
 
 const home = await (await fetch(base + "/")).text();
-check("home is prerendered", home.includes("Native SolidJS 2 UI") && /\d+ categories/.test(home));
+check("home is prerendered", home.includes("Native SolidJS 2 UI") && /\d+ components/.test(home));
 
 await page.goto(base + "/", { waitUntil: "networkidle" });
 check(
@@ -176,6 +176,32 @@ check(
 );
 const llms = await (await fetch(base + "/llms.txt")).text();
 check("llms.txt lists the components", llms.includes("[Tree View]") && llms.includes("## Charts"));
+// Languages: /zh-hant/ and /ja/ render the same pages with the site's words translated, and
+// every site link keeps the prefix (lib/i18n.ts).
+const ja = await (await fetch(base + "/ja/")).text();
+check(
+  "/ja/ is prerendered in Japanese with hreflang",
+  ja.includes('lang="ja"') && ja.includes("ネイティブ SolidJS 2 UI") && ja.includes('hreflang="zh-Hant"'),
+);
+const zhButton = await (await fetch(base + "/zh-hant/docs/button")).text();
+check(
+  "/zh-hant/docs/button: Chinese chrome, links keep /zh-hant/",
+  zhButton.includes("本頁內容") && !/<a[^>]+href="\/docs\/[a-z-]+"/.test(zhButton),
+);
+check(
+  "/ja/docs/installation: Markdown links keep /ja/",
+  (await (await fetch(base + "/ja/docs/installation")).text()).includes('href="/ja/docs/theming"'),
+);
+await page.goto(base + "/ja/docs/button", { waitUntil: "networkidle" });
+const nextPage = page.locator('nav[aria-label="Pagination"] a').last();
+const nextHref = await nextPage.getAttribute("href");
+await nextPage.click();
+await page.waitForURL((u) => u.pathname === nextHref);
+check(
+  "client navigation stays in Japanese",
+  nextHref?.startsWith("/ja/docs/") && (await page.evaluate(() => document.documentElement.lang)) === "ja",
+);
+
 const nf = await page.goto(base + "/nope");
 check("404 page", nf.status() === 404 && (await page.textContent("main h1")) === "Not found");
 check("no console errors", errors.length === 0, errors.slice(0, 3).join(" / "));
