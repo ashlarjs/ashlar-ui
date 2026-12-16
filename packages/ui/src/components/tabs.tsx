@@ -239,9 +239,14 @@ function TabsIndicator(props: { variant: TabsVariant; onPlaced: () => void }) {
       : { x: box.x, y: box.y + box.height - 2, width: box.width, height: 2 };
   }
 
-  /** The effect passes the tab it tracked; layout callbacks read the current one untracked. */
+  /**
+   * The effect passes the tab it tracked; layout callbacks read the current one untracked. When the
+   * tabs are rebuilt (a list whose items change), that element can be a detached old one measuring
+   * 0×0, which hid the bar: fall back to the selected tab in the list.
+   */
   function place(animated: boolean, tab = untrack(ctx.selectedTab)) {
     if (!el) return;
+    if (!tab?.isConnected) tab = el.parentElement?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]') ?? undefined;
     move(el, tab ? target(tab) : null, animated);
     if (tab && tab.offsetWidth > 0 && tab.offsetHeight > 0) props.onPlaced();
   }
@@ -251,11 +256,21 @@ function TabsIndicator(props: { variant: TabsVariant; onPlaced: () => void }) {
     // Layout shifts (fonts, container width) snap; only selection changes glide.
     const ro = new ResizeObserver(() => place(false));
     const list = el.parentElement;
+    const observeTabs = () => list?.querySelectorAll('[role="tab"]').forEach((t) => ro.observe(t));
+    // Tabs added or rebuilt later need observing too, and the bar re-placing under the new element.
+    const mo = new MutationObserver(() => {
+      observeTabs();
+      place(false);
+    });
     if (list) {
       ro.observe(list);
-      for (const t of list.querySelectorAll('[role="tab"]')) ro.observe(t);
+      observeTabs();
+      mo.observe(list, { childList: true });
     }
-    return () => ro.disconnect();
+    return () => {
+      ro.disconnect();
+      mo.disconnect();
+    };
   });
 
   createEffect(
