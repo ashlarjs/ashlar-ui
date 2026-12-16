@@ -69,7 +69,11 @@ export function NavigationMenu(
     return () => cancelIdleCallback(idle);
   });
   return (
-    <KNav data-slot="navigation-menu" forceMount={present()} delayDuration={props.delayDuration ?? 80} gutter={6} class={cn("relative flex min-w-max items-center gap-0.5", props.class)} {...rest}>
+    <KNav data-slot="navigation-menu" forceMount={present()} delayDuration={props.delayDuration ?? 80} gutter={6} class={cn(
+        // A kept (prewarmed) viewport stays mounted while closed; its positioner must not catch clicks.
+        "relative flex min-w-max items-center gap-0.5 [&_[data-popper-positioner]:not(:has(>[data-expanded]))]:pointer-events-none",
+        props.class,
+      )} {...rest}>
       <DeferMenuUnregister />
       {props.highlight !== false && <NavigationMenuHighlight />}
       {props.children}
