@@ -162,6 +162,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/auto-width";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/avatar-generator";
       page: true;
       $component: FileRouteLazyRef;
@@ -2107,6 +2113,14 @@ declare module "virtual:file-routes" {
         {
           path: "/auth-split";
           id: "/(components)/auth-split";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/auto-width";
+          id: "/(components)/auto-width";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

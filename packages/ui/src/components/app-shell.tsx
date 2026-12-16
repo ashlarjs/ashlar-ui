@@ -8,7 +8,7 @@ import { children as resolveChildren, createContext, createMemo, createSignal, c
 import { ChevronDownIcon, ChevronRightIcon, MenuIcon, SidebarIcon, XIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useLocale } from "./locale-provider";
-import { Tooltip, TooltipContent, TooltipKbd, TooltipTrigger } from "./tooltip";
+import { Tooltip, TooltipContent, TooltipKbd, TooltipTrigger, WithTooltip } from "./tooltip";
 
 /*
  * Application shell: a header, a collapsible sidebar and the main surface, in three layouts
@@ -293,8 +293,9 @@ export function AppShellTrigger(props: JSX.ButtonHTMLAttributes<HTMLButtonElemen
   const usesDrawer = () => shell.variant === "page" && shell.isMobile;
   const label = () => (usesDrawer() ? locale.labels.openNavigation : shell.open ? locale.labels.collapseSidebar : locale.labels.expandSidebar);
   return (
-    <button
+    <WithTooltip
       type="button"
+      tip={props["aria-label"] ?? label()}
       data-slot="app-shell-trigger"
       data-state={shell.state}
       aria-expanded={(usesDrawer() ? shell.mobileOpen : shell.open) ? "true" : "false"}
@@ -316,7 +317,7 @@ export function AppShellTrigger(props: JSX.ButtonHTMLAttributes<HTMLButtonElemen
       <Show when={shell.variant === "page"}>
         <MenuIcon class="lg:hidden" />
       </Show>
-    </button>
+    </WithTooltip>
   );
 }
 

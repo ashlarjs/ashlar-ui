@@ -4,6 +4,7 @@ import { For, Show, createSignal, untrack } from "solid-js";
 import { StarIcon, ThumbsDownIcon, ThumbsUpIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useField } from "./field";
+import { WithTooltip } from "./tooltip";
 
 /*
  * Rating: stars from 1 to `max`, or thumbs up and down. Read-only stars show an average to the
@@ -149,9 +150,10 @@ function Thumbs(props: RatingThumbsProps) {
   const size = () => props.size ?? "default";
   const item = (v: "up" | "down") => (
     <KToggleGroup.Item
+      as={WithTooltip}
       value={v}
       aria-label={v === "up" ? (props.labels?.up ?? "Good response") : (props.labels?.down ?? "Bad response")}
-      title={v === "up" ? (props.labels?.up ?? "Good response") : (props.labels?.down ?? "Bad response")}
+      tip={v === "up" ? (props.labels?.up ?? "Good response") : (props.labels?.down ?? "Bad response")}
       class={cn(
         "inline-flex cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong focus-key:focus-border data-disabled:pointer-events-none data-disabled:opacity-50 data-pressed:bg-secondary data-pressed:text-foreground",
         thumbSize[size()],

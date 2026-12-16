@@ -52,7 +52,8 @@ function trackOffset(host: HTMLElement) {
   const root = getComputedStyle(host).position === "fixed" ? document.documentElement : host.parentElement;
   if (!root) return () => {};
   const write = () => {
-    const covered = host.childElementCount ? host.getBoundingClientRect().height - parseFloat(getComputedStyle(host).paddingTop) : 0;
+    const items = [...host.children].some((c) => !c.hasAttribute(GHOST));
+    const covered = items ? host.getBoundingClientRect().height - parseFloat(getComputedStyle(host).paddingTop) : 0;
     if (covered > 0) root.style.setProperty(BOTTOM_OVERLAY_OFFSET, `${Math.round(covered)}px`);
     else root.style.removeProperty(BOTTOM_OVERLAY_OFFSET);
   };
@@ -64,9 +65,9 @@ function trackOffset(host: HTMLElement) {
   });
   resize.observe(host);
   // Items coming and going change the child count before any size change is reported.
-  const mutations = new MutationObserver(() => {
+  const mutations = new MutationObserver((records) => {
     write();
-    glide.shift();
+    glide.shift(records);
   });
   mutations.observe(host, { childList: true });
   return () => {
@@ -76,30 +77,83 @@ function trackOffset(host: HTMLElement) {
   };
 }
 
+/** Marks the stand-in an item leaves behind while it fades out; it is not an item. */
+const GHOST = "data-bottom-stack-ghost";
+
 /**
  * When an item joins or leaves, the others glide to their new places instead of jumping (FLIP). Each
- * item's resting position is remembered without any glide's transform, measured against the column's
+ * item's resting box is remembered without any glide's transform, measured against the column's
  * container (the viewport for the fixed column), so a glide can pick up mid-flight.
+ *
+ * An item removed outright (a `<Show>` turning false) fades out from where it was: a frozen copy is
+ * left in its place for the exit. Items that animate their own exit (`data-leaving`) are left alone.
  */
 function glideItems(host: HTMLElement) {
-  let tops = new WeakMap<Element, number>();
+  type Box = { top: number; left: number; width: number };
+  let boxes = new WeakMap<Element, Box>();
   const fixed = () => getComputedStyle(host).position === "fixed";
-  const origin = () => (fixed() ? 0 : (host.parentElement?.getBoundingClientRect().top ?? 0));
+  const origin = () => {
+    if (fixed()) return { top: 0, left: 0 };
+    const r = host.parentElement?.getBoundingClientRect();
+    return { top: r?.top ?? 0, left: r?.left ?? 0 };
+  };
   const lift = (el: HTMLElement) => new DOMMatrix(getComputedStyle(el).transform).m42;
+  const items = () => [...host.children].filter((el): el is HTMLElement => el instanceof HTMLElement && !el.hasAttribute(GHOST));
   const record = () => {
-    tops = new WeakMap();
+    boxes = new WeakMap();
     const o = origin();
-    for (const el of host.children) if (el instanceof HTMLElement) tops.set(el, el.getBoundingClientRect().top - lift(el) - o);
+    for (const el of items()) {
+      const r = el.getBoundingClientRect();
+      boxes.set(el, { top: r.top - lift(el) - o.top, left: r.left - o.left, width: r.width });
+    }
+  };
+  const fadeOut = (el: HTMLElement, box: Box) => {
+    if (el.matches("[data-leaving]") || el.querySelector("[data-leaving]")) return;
+    const o = origin();
+    const h = host.getBoundingClientRect();
+    const ghost = el.cloneNode(true) as HTMLElement;
+    ghost.setAttribute(GHOST, "");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.inert = true;
+    // A copy, not the live item: its own entry animations must not play again.
+    for (const node of [ghost, ...ghost.querySelectorAll<HTMLElement>("*")]) {
+      node.style.animation = "none";
+      node.style.transition = "none";
+    }
+    Object.assign(ghost.style, {
+      position: "absolute",
+      margin: "0",
+      top: `${box.top + o.top - h.top}px`,
+      left: `${box.left + o.left - h.left}px`,
+      width: `${box.width}px`,
+      pointerEvents: "none",
+    });
+    host.appendChild(ghost);
+    const exit = ghost.animate(
+      [
+        { opacity: 1, transform: "none", filter: "blur(0px)" },
+        { opacity: 0, transform: "translateY(6px) scale(0.97)", filter: "blur(2px)" },
+      ],
+      { duration: DURATION.quick * 1000, easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" },
+    );
+    exit.onfinish = exit.oncancel = () => ghost.remove();
   };
   // Runs from a MutationObserver: after the DOM changed, before the frame is painted.
-  const shift = () => {
+  const shift = (records: MutationRecord[] = []) => {
     const still = reducedMotion();
+    if (!still) {
+      for (const rec of records)
+        for (const node of rec.removedNodes) {
+          if (!(node instanceof HTMLElement) || node.hasAttribute(GHOST)) continue;
+          const box = boxes.get(node);
+          if (box) fadeOut(node, box);
+        }
+    }
     const o = origin();
-    for (const el of host.children) {
-      if (!(el instanceof HTMLElement)) continue;
-      const before = tops.get(el);
+    for (const el of items()) {
+      const before = boxes.get(el)?.top;
       if (before === undefined || still) continue;
-      const shown = el.getBoundingClientRect().top - o;
+      const shown = el.getBoundingClientRect().top - o.top;
       const running = el.getAnimations().find((a) => a.id === "bottom-stack-glide");
       const offset = running ? lift(el) : 0;
       running?.cancel();

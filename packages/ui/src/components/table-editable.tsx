@@ -23,6 +23,7 @@ import {
   type TableHeaderContext,
   type TableProps,
 } from "./table";
+import { WithTooltip } from "./tooltip";
 
 /*
  * Spreadsheet-style table on the virtualized Table core. Cells edit in place (double-click, Enter
@@ -173,7 +174,7 @@ function HandleMenu(props: {
   let chose = false;
   return (
     <KMenu placement={props.placement} gutter={4} onOpenChange={(open) => open && (chose = false)}>
-      <KMenu.Trigger data-no-drag aria-label={props.label} class={cn(handleTrigger, props.class)}>
+      <KMenu.Trigger as={WithTooltip} tip={props.label} data-no-drag aria-label={props.label} class={cn(handleTrigger, props.class)}>
         {props.trigger}
       </KMenu.Trigger>
       <KMenu.Portal>
@@ -205,8 +206,9 @@ function HandleMenu(props: {
 /** Small + bubble that sits on a border and inserts there. */
 function InsertPill(props: { label: string; onClick: () => void; class?: string; kind: "row" | "col" }) {
   return (
-    <button
+    <WithTooltip
       type="button"
+      tip={props.label}
       data-no-drag
       data-insert-row={props.kind === "row" ? "" : undefined}
       data-insert-col={props.kind === "col" ? "" : undefined}
@@ -222,7 +224,7 @@ function InsertPill(props: { label: string; onClick: () => void; class?: string;
       )}
     >
       <PlusIcon class="size-2.5" />
-    </button>
+    </WithTooltip>
   );
 }
 

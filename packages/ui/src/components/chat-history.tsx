@@ -3,6 +3,7 @@ import { For, Show, createSignal, omit, onSettled } from "solid-js";
 import { CircleDotIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from "../icons";
 import { cn, composing } from "../lib/utils";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
+import { WithTooltip } from "./tooltip";
 
 /*
  * ChatHistory: the rail of past chats beside a conversation. A new-chat action, a "Recent" list with
@@ -34,6 +35,8 @@ export type ChatHistoryLabels = {
   markRead?: string;
   delete?: string;
   unread?: string;
+  /** Tooltip on a thread's actions button. Default "More actions". */
+  actions?: string;
   actionsFor?: (title: string) => string;
 };
 
@@ -195,6 +198,8 @@ function ThreadRow(props: { thread: ChatThread; parent: ChatHistoryProps; now: n
               >
                 <Menu open={menuOpen()} onOpenChange={setMenuOpen} align="end">
                   <MenuTrigger
+                    as={WithTooltip}
+                    tip={l().actions ?? "More actions"}
                     aria-label={(l().actionsFor ?? ((t: string) => `More actions for ${t}`))(props.thread.title)}
                     class="inline-flex size-6 items-center justify-center rounded-control-sm text-muted-foreground outline-none hover:bg-foreground/6 hover:text-foreground focus-key:focus-border aria-expanded:text-foreground [&_svg]:size-3.5"
                   >

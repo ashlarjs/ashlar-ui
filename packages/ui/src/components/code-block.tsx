@@ -7,6 +7,7 @@ import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
 import { ScrollArea } from "./scroll-area";
 import { TabsList, TabsTab } from "./tabs";
+import { WithTooltip } from "./tooltip";
 
 /*
  * Code surfaces. Pass `code` and `language` and the block highlights itself with shiki in the
@@ -143,7 +144,8 @@ export function CodeCopyButton(props: CodeCopyButtonProps) {
   const { copied, copy } = useCopy();
   let first = true;
   return (
-    <button
+    <WithTooltip
+      tip={copied() ? "Copied" : (props.label ?? "Copy code")}
       type="button"
       data-slot="code-copy-button"
       data-copied={copied() ? "" : undefined}
@@ -173,7 +175,7 @@ export function CodeCopyButton(props: CodeCopyButtonProps) {
       <span class="sr-only" aria-live="polite">
         {copied() ? "Copied" : ""}
       </span>
-    </button>
+    </WithTooltip>
   );
 }
 

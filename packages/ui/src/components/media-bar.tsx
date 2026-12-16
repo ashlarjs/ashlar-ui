@@ -1,6 +1,8 @@
 import type { JSX } from "@solidjs/web";
 import { Show, omit } from "solid-js";
+import { AutoWidth } from "./auto-width";
 import { BottomStackItem } from "./bottom-stack";
+import { WithTooltip } from "./tooltip";
 import { PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, StopIcon } from "../icons";
 import { cn } from "../lib/utils";
 
@@ -61,9 +63,12 @@ export function MediaBar(props: MediaBarProps) {
       )}
       {...rest}
     >
-      <span data-slot="media-bar-status" aria-live="polite" class="min-w-0 truncate ps-2.5 pe-1.5 text-ui-sm text-muted-foreground">
-        {text()}
-      </span>
+      {/* The bar eases to the new label's width, so the buttons beside it slide rather than jump. */}
+      <AutoWidth data-slot="media-bar-status" aria-live="polite" class="min-w-0 text-ui-sm text-muted-foreground" contentClass="ps-2.5 pe-1.5">
+        <Show when={text()} keyed>
+          {(t) => <span class="inline-block transition-[opacity,filter] duration-standard ease-ash starting:opacity-0 starting:blur-[2px] motion-reduce:transition-none">{t}</span>}
+        </Show>
+      </AutoWidth>
       <Show when={progress()}>
         <span data-slot="media-bar-progress" class="pe-1.5 text-ui-sm text-muted-foreground tabular-nums">
           <span aria-hidden="true">
@@ -75,29 +80,30 @@ export function MediaBar(props: MediaBarProps) {
         </span>
       </Show>
       <Show when={props.onSkipBack}>
-        <button type="button" data-slot="media-bar-skip-back" aria-label="Skip back" class={mediaButton} onClick={() => props.onSkipBack?.()}>
+        <WithTooltip type="button" data-slot="media-bar-skip-back" tip="Skip back" aria-label="Skip back" class={mediaButton} onClick={() => props.onSkipBack?.()}>
           <SkipBackIcon />
-        </button>
+        </WithTooltip>
       </Show>
-      <button
+      <WithTooltip
         type="button"
         data-slot="media-bar-toggle"
+        tip={props.playing ? "Pause" : "Play"}
         aria-label={props.playing ? "Pause" : "Play"}
         class={cn(mediaButton, "grid place-items-center *:col-start-1 *:row-start-1 *:transition-[opacity,scale,filter] *:duration-quick")}
         onClick={() => props.onPlayingChange?.(!props.playing)}
       >
         <PauseIcon class={cn(!props.playing && "opacity-0 motion-safe:scale-25 motion-safe:blur-xs")} />
         <PlayIcon class={cn(props.playing && "opacity-0 motion-safe:scale-25 motion-safe:blur-xs")} />
-      </button>
+      </WithTooltip>
       <Show when={props.onSkipForward}>
-        <button type="button" data-slot="media-bar-skip-forward" aria-label="Skip forward" class={mediaButton} onClick={() => props.onSkipForward?.()}>
+        <WithTooltip type="button" data-slot="media-bar-skip-forward" tip="Skip forward" aria-label="Skip forward" class={mediaButton} onClick={() => props.onSkipForward?.()}>
           <SkipForwardIcon />
-        </button>
+        </WithTooltip>
       </Show>
       <Show when={props.onStop}>
-        <button type="button" data-slot="media-bar-stop" aria-label="Stop" class={mediaButton} onClick={() => props.onStop?.()}>
+        <WithTooltip type="button" data-slot="media-bar-stop" tip="Stop" aria-label="Stop" class={mediaButton} onClick={() => props.onStop?.()}>
           <StopIcon />
-        </button>
+        </WithTooltip>
       </Show>
     </div>
   );

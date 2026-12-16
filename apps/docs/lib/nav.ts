@@ -9,6 +9,7 @@ export const NEW = new Set([
   "preview-link",
   "pinned-list",
   "auto-height",
+  "auto-width",
   "kanban",
   "event-calendar",
   "gantt",

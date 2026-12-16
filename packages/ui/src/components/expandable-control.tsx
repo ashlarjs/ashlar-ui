@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { Show, createMemo, createSignal, createUniqueId, omit, onSettled, untrack } from "solid-js";
 import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
+import { WithTooltip } from "./tooltip";
 
 /*
  * Controls that grow to reveal more: ExpandableButton (an icon button that shows its label) and
@@ -81,8 +82,10 @@ export function ExpandableButton(props: ExpandableButtonProps) {
   const label = createMemo(() => props.label);
   const rest = omit(props, "icon", "label", "expanded", "defaultExpanded", "onExpandedChange", "onClick", "class", "aria-label");
   return (
-    <button
+    <WithTooltip
       type="button"
+      tip={props["aria-label"] ?? (typeof label() === "string" ? (label() as string) : undefined)}
+      tipDisabled={open()}
       data-slot="expandable-button"
       data-expanded={open() ? "" : undefined}
       aria-expanded={open() ? "true" : "false"}
@@ -110,7 +113,7 @@ export function ExpandableButton(props: ExpandableButtonProps) {
           </span>
         </Show>
       </MorphWidth>
-    </button>
+    </WithTooltip>
   );
 }
 
@@ -166,9 +169,10 @@ export function ExpandableChip(props: ExpandableChipProps) {
         </button>
         <Show when={open()}>
           <span class={cn("-ms-1.5 pe-1", reveal)}>
-            <button
+            <WithTooltip
               id={actionId}
               type="button"
+              tip={props.actionLabel}
               aria-label={props.actionLabel}
               disabled={props.disabled}
               onClick={() => {
@@ -184,7 +188,7 @@ export function ExpandableChip(props: ExpandableChipProps) {
               )}
             >
               {props.actionIcon}
-            </button>
+            </WithTooltip>
           </span>
         </Show>
       </MorphWidth>

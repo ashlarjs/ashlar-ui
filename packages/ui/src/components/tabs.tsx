@@ -30,8 +30,8 @@ export const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "gap-0.5 rounded-full bg-well p-1",
-        pill: "gap-0.5 rounded-full bg-well p-1",
+        default: "gap-0.5 rounded-full bg-well p-1 dark:bg-fill-hover",
+        pill: "gap-0.5 rounded-full bg-well p-1 dark:bg-fill-hover",
         underline:
           "gap-1 shadow-[inset_0_-1px_0_var(--border)] data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:shadow-[inset_1px_0_0_var(--border)]",
         ghost: "gap-0.5",
