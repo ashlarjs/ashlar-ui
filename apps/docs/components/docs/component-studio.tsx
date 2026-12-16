@@ -462,8 +462,8 @@ function ExampleBar(props: {
               >
                 {item.title}
                 <Show when={item.value === GROUP_TAB}>
-                  {/* Same chip as the sidebar's group counts. */}
-                  <span class="ms-1.5 inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-control-sm px-1 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-[480] tracking-normal text-muted-foreground tabular-nums shadow-[inset_0_0_0_1px_var(--border)]">
+                  {/* Same chip as the sidebar's group counts; the tab's 6px gap, pulled in to 4px. */}
+                  <span class="-ms-0.5 inline-flex h-4 min-w-4 shrink-0 items-center justify-center rounded-control-sm px-1 font-[Inter_Variable,Inter,sans-serif] text-[10px] leading-none font-[480] tracking-normal text-muted-foreground tabular-nums shadow-[inset_0_0_0_1px_var(--border)]">
                     {props.group.length}
                   </span>
                 </Show>
