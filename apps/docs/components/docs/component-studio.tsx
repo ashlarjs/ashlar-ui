@@ -595,16 +595,45 @@ function TriggerPanel(props: {
   code: (key: string) => void;
   codeLabel: string;
 }) {
+  // As many columns as fit with every example on one line, up to the balanced count. A row of
+  // buttons squeezed into a narrow column wraps into its own ragged shape, and several of those
+  // side by side read as chaos; wide examples stack one per row instead.
+  const [cols, setCols] = createSignal(columns(untrack(() => props.entries.length)), { ownedWrite: true });
+  let grid!: HTMLDivElement;
+  onSettled(() => {
+    const fit = () => {
+      const demos = [...grid.querySelectorAll<HTMLElement>("[data-trigger-demo]")];
+      // Natural width: lift the cap for one synchronous read (no paint in between).
+      for (const d of demos) d.style.maxWidth = "none";
+      const widest = Math.max(0, ...demos.map((d) => d.offsetWidth));
+      for (const d of demos) d.style.maxWidth = "";
+      const gap = parseFloat(getComputedStyle(grid).columnGap) || 0;
+      const most = columns(props.entries.length);
+      let n = most;
+      while (n > 1 && n * widest + (n - 1) * gap > grid.clientWidth) n--;
+      setCols(n);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(grid);
+    for (const d of grid.querySelectorAll("[data-trigger-demo]")) ro.observe(d);
+    return () => ro.disconnect();
+  });
   return (
     <div
-      class="grid w-full grid-cols-2 gap-x-group gap-y-section @lg:grid-cols-3 @3xl:grid-cols-[repeat(var(--cols),minmax(0,1fr))]"
-      style={{ "--cols": String(columns(props.entries.length)) }}
+      ref={grid}
+      class="grid w-full gap-x-group gap-y-section"
+      style={{ "grid-template-columns": `repeat(${cols()}, minmax(0, 1fr))` }}
     >
       <For each={props.entries}>
         {(item) => (
           <div class="flex min-w-0 flex-col items-center gap-related">
-            <div class="flex h-10 items-center justify-center">
-              <Demo id={item.key} load={item.load} options={props.options(item.key)} />
+            {/* Grows with the demo: a row of triggers can wrap at narrow widths, and a fixed height
+                let it spill over the name below. Names in a row line up at the bottom. */}
+            <div class="flex min-h-10 flex-1 items-center justify-center">
+              <div data-trigger-demo class="w-max max-w-full">
+                <Demo id={item.key} load={item.load} options={props.options(item.key)} />
+              </div>
             </div>
             <div class="flex max-w-full items-center gap-0.5 text-ui-sm text-muted-foreground">
               <span class="truncate">{item.title}</span>
