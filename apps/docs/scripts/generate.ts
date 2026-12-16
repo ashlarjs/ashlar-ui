@@ -127,6 +127,8 @@ const installedSource = (file: string) =>
 
 /** Categories whose studio stage is taller, as on the Astro site. */
 const SPACIOUS = new Set(["Templates", "Blocks", "Charts", "Data", "Effects"]);
+/** Items whose examples already draw a device, so the studio offers no device views around them. */
+const NO_DEVICES = new Set(["device-frame"]);
 
 /** Categories whose default demo is shown again right to left, as on ashlarui.com. */
 const RTL_CATEGORIES = new Set(["Forms", "Navigation", "Overlays", "Data"]);
@@ -227,7 +229,7 @@ function page(item: RegistryItem, doc: ComponentDoc): string {
 
   const body: string[] = [];
   if (entries.length) {
-    const spacious = SPACIOUS.has(category) ? " spacious" : "";
+    const spacious = (SPACIOUS.has(category) ? " spacious" : "") + (NO_DEVICES.has(item.name) ? " devices={false}" : "");
     body.push(
       `<div class="not-typeset">\n  <ComponentStudio name="${item.name}"${spacious}${pro ? " pro" : ""} entries={entries} />\n</div>`,
     );

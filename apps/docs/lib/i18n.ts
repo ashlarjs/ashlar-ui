@@ -151,6 +151,7 @@ const en = {
   desktop: "Desktop",
   tablet: "Tablet",
   mobile: "Mobile",
+  rotate: "Rotate",
   backToComponents: "Back to components",
   example: "Example",
   defaultExample: "Default",
