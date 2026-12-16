@@ -1,4 +1,5 @@
 @import "quartzdocs/styles.css";
+@import "../../../packages/tokens/styles/globals.css";
 @import "../../../packages/tokens/styles/loading.css";
 
 /* The live demos: the workspace components, the examples and the site's own Solid components. */
@@ -33,61 +34,6 @@ html[data-glance-embed] [data-docs-layout] > div {
     auto,
     18px 18px;
   background-position: center;
-}
-
-/* Studio responsive device shells (iPhone / iPad): matte titanium bezel, concentric screen, realistic height. */
-.device-shell {
-  width: 100%;
-  padding: 10px;
-  background: color-mix(in oklab, var(--foreground) 7%, var(--shell));
-  box-shadow:
-    inset 0 0 0 1px color-mix(in oklab, var(--foreground) 12%, transparent),
-    0 24px 48px -12px oklch(0% 0 0 / 0.22);
-  transition: max-width 300ms var(--ease-ash);
-}
-.dark .device-shell {
-  background: #1b1b1d;
-  box-shadow:
-    inset 0 0 0 1px oklch(100% 0 0 / 0.1),
-    0 28px 60px -12px oklch(0% 0 0 / 0.72);
-}
-.device-shell[data-device="mobile"] {
-  border-radius: 48px;
-}
-.device-shell[data-device="tablet"] {
-  border-radius: 32px;
-}
-.device-screen {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: var(--background);
-}
-.dark .device-screen {
-  background: #111112;
-}
-.device-shell[data-device="mobile"] .device-screen {
-  min-height: 560px;
-  border-radius: 38px;
-}
-.device-shell[data-device="tablet"] .device-screen {
-  min-height: 440px;
-  border-radius: 22px;
-}
-.device-island {
-  position: absolute;
-  left: 50%;
-  top: 10px;
-  width: 96px;
-  height: 26px;
-  transform: translateX(-50%);
-  border-radius: 9999px;
-  background: #000;
-}
-.device-home {
-  height: 4px;
-  border-radius: 9999px;
-  background: color-mix(in oklab, var(--foreground) 24%, transparent);
 }
 
 .accent-scene g {
@@ -161,10 +107,4 @@ html[data-glance-embed] [data-docs-layout] > div {
   --hero-a2: oklch(36% 0.07 225);
   --hero-a3: oklch(40% 0.1 280);
   --hero-a4: oklch(33% 0.06 205);
-}
-html[data-palette]:not([data-palette="original"]) .hero-aurora {
-  --hero-a1: var(--palette-2);
-  --hero-a2: var(--palette-3);
-  --hero-a3: var(--palette-1);
-  --hero-a4: var(--palette-4);
 }

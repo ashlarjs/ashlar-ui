@@ -101,7 +101,7 @@ export function BottomSheetContent(props: BottomSheetContentProps) {
         data-slot="bottom-sheet-content"
         style={{ height: `${tallest() * 100}dvh` }}
         class={cn(
-          "fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-xl flex-col rounded-t-[min(calc(var(--radius)*2.8),var(--radius-max))] bg-popover text-popover-foreground shadow-xl outline-none",
+          "fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-xl flex-col rounded-t-[min(calc(var(--radius)*2.8),var(--radius-max))] border-x border-t border-border bg-popover text-popover-foreground shadow-xl outline-none",
           // Runs on below the viewport, so a pull past the tallest height shows sheet, not page.
           "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-[50vh] after:bg-popover",
           props.class,

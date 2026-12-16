@@ -77,7 +77,7 @@ export function EmptyStateIcon(props: JSX.HTMLAttributes<HTMLDivElement>) {
     <div
       data-slot="empty-state-icon"
       aria-hidden="true"
-      class={cn("mb-3 grid size-10 shrink-0 place-items-center rounded-xl bg-card text-muted-foreground shadow-raised [&_svg]:size-5", props.class)}
+      class={cn("mb-3 grid size-10 shrink-0 place-items-center rounded-xl border border-border bg-card text-muted-foreground shadow-raised [&_svg]:size-5", props.class)}
       {...rest}
     />
   );

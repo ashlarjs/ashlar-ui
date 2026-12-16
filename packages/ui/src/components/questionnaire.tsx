@@ -3,7 +3,7 @@ import { For, Match, Show, Switch, createMemo, createSignal, createUniqueId, flu
 import { animate } from "motion";
 import { ArrowLeftIcon, CheckIcon } from "../icons";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { AutoHeight } from "./auto-height";
 import { Button } from "./button";
 import { Progress } from "./progress";
@@ -153,7 +153,7 @@ export function Questionnaire(props: QuestionnaireProps) {
     if (done() || e.defaultPrevented) return;
     const q = question();
     const inText = (e.target as HTMLElement).closest("textarea, input[type=text]");
-    if (e.key === "Enter" && (!inText || e.metaKey || e.ctrlKey) && !(e.target as HTMLElement).closest("button")) {
+    if (e.key === "Enter" && !composing(e) && (!inText || e.metaKey || e.ctrlKey) && !(e.target as HTMLElement).closest("button")) {
       e.preventDefault();
       void next();
       return;

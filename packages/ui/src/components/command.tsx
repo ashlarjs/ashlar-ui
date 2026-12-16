@@ -5,8 +5,8 @@ import type { JSX } from "@solidjs/web";
 import { Show, createContext, createEffect, createSignal, createUniqueId, omit, onSettled, untrack, useContext, type Accessor } from "solid-js";
 import { SearchIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
-import { backdropMotion, dialogMotion } from "../lib/motion";
-import { cn } from "../lib/utils";
+import { backdropMotion, paletteMotion } from "../lib/motion";
+import { cn, composing } from "../lib/utils";
 
 /*
  * A searchable list of actions: inline (a picker inside a popover or a panel) or in a dialog
@@ -96,12 +96,16 @@ export function Command(props: CommandProps) {
     return () => mo.disconnect();
   });
 
-  // A new search starts at the top.
+  // A new search starts at the top. A list that has just mounted is already there: scrolling it
+  // then forces a whole-page layout mid-mount (~80ms in a palette), which eats the opening motion.
+  let mounted = false;
   createEffect(search, () => {
+    const scroll = mounted;
+    mounted = true;
     queueMicrotask(() => {
       const first = items()[0];
       setActive(first ? valueOf(first) : null);
-      root?.querySelector("[data-slot=command-list]")?.scrollTo({ top: 0 });
+      if (scroll) root?.querySelector("[data-slot=command-list]")?.scrollTo({ top: 0 });
     });
   });
 
@@ -134,6 +138,8 @@ export function Command(props: CommandProps) {
         data-slot="command"
         onKeyDown={(e) => {
           if (typeof props.onKeyDown === "function") (props.onKeyDown as (e: KeyboardEvent) => void)(e);
+          // An IME's Enter confirms a character, and its arrows pick a candidate: not the list's.
+          if (composing(e)) return;
           if (e.defaultPrevented || e.isComposing) return;
           if (e.key === "ArrowDown" || (e.ctrlKey && e.key === "n")) {
             e.preventDefault();
@@ -155,7 +161,7 @@ export function Command(props: CommandProps) {
             }
           }
         }}
-        class={cn("flex w-full flex-col overflow-hidden frame-xl bg-popover text-popover-foreground", props.class)}
+        class={cn("flex w-full flex-col overflow-hidden frame-xl border border-border bg-popover text-popover-foreground", props.class)}
         {...rest}
       />
     </CommandContext>
@@ -164,7 +170,7 @@ export function Command(props: CommandProps) {
 
 export function CommandInput(props: Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "value">) {
   const cmd = useCommand();
-  const rest = omit(props, "class", "onInput");
+  const rest = omit(props, "class", "onInput", "onCompositionEnd");
   return (
     <div data-slot="command-input-wrapper" class="flex h-10 shrink-0 items-center gap-2 border-b border-border px-3 focus-key-within:border-focus">
       <SearchIcon class="size-4 shrink-0 text-muted-foreground" />
@@ -180,8 +186,12 @@ export function CommandInput(props: Omit<JSX.InputHTMLAttributes<HTMLInputElemen
         value={cmd.search()}
         onInput={(e) => {
           if (typeof props.onInput === "function") (props.onInput as (e: InputEvent) => void)(e as unknown as InputEvent);
+          // An IME (pinyin, zhuyin, kana) types letters it will replace. Search the committed text
+          // only, and don't re-set the value mid-composition, which would cancel it.
+          if (composing(e as unknown as InputEvent)) return;
           cmd.setSearch(e.currentTarget.value);
         }}
+        onCompositionEnd={(e) => cmd.setSearch(e.currentTarget.value)}
         class={cn("h-full min-w-0 flex-1 bg-transparent text-ui outline-none placeholder:text-muted-foreground/72", props.class)}
         {...rest}
       />
@@ -312,6 +322,8 @@ export type CommandDialogProps = {
   children?: JSX.Element;
   /** Props for the inner Command (filter, loop, search…). */
   commandProps?: Omit<CommandProps, "children">;
+  /** Classes for the backdrop. `bg-transparent` floats the palette over the page, undimmed. */
+  overlayClass?: string;
 };
 
 /** The same Command in a centred dialog, for a ⌘K palette. Opening it focuses the input. */
@@ -330,6 +342,10 @@ export function CommandDialog(props: CommandDialogProps) {
       return () => cancelAnimationFrame(id);
     },
   );
+  // Mounting a palette (Kobalte's presence forces a page layout, then the rows render) is one long
+  // task. An animation keyed to mount starts its clock inside that task and is mostly over by the
+  // first paint, so the panel pops. Hold it invisible and start the motion a frame after mount.
+  const [entered, setEntered] = createSignal(false, { ownedWrite: true });
   const state = createOverlayState({
     get open() {
       return props.open === undefined ? undefined : shown();
@@ -344,10 +360,15 @@ export function CommandDialog(props: CommandDialogProps) {
       <KDialog.Portal>
         <KDialog.Overlay
           data-slot="command-dialog-backdrop"
-          class={cn("fixed inset-0 z-50 bg-black/30", backdropMotion)}
+          class={cn("fixed inset-0 z-50 bg-black/30", backdropMotion, props.overlayClass)}
         />
         <KDialog.Content
           data-slot="command-dialog"
+          ref={(el) => {
+            setEntered(false);
+            requestAnimationFrame(() => el.isConnected && setEntered(true));
+          }}
+          data-entered={entered() ? "" : undefined}
           onOpenAutoFocus={() => (returnTo = document.activeElement as HTMLElement | null)}
           onCloseAutoFocus={(e: Event) => {
             if (!returnTo?.isConnected || returnTo === document.body) return;
@@ -356,7 +377,8 @@ export function CommandDialog(props: CommandDialogProps) {
           }}
           class={cn(
             "fixed top-[14vh] left-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 overflow-hidden rounded-xl shadow-xl outline-none",
-            dialogMotion,
+            "data-expanded:not-data-entered:opacity-0",
+            paletteMotion,
             props.class,
           )}
         >

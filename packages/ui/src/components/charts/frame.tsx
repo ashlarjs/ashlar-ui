@@ -119,7 +119,7 @@ export function ItemTooltip(props: { x: number; y: number; width: number; childr
     <div
       aria-hidden="true"
       data-slot="chart-tooltip"
-      class="pointer-events-none absolute top-0 left-0 z-10 frame-md bg-popover px-3 py-2 text-ui-sm whitespace-nowrap text-popover-foreground shadow-surface"
+      class="pointer-events-none absolute top-0 left-0 z-10 frame-md border border-border bg-popover text-popover-foreground shadow-surface px-3 py-2 text-ui-sm whitespace-nowrap text-popover-foreground"
       style={{
         transform: `translate(${props.x > props.width / 2 ? `calc(${props.x - 12}px - 100%)` : `${props.x + 12}px`}, calc(${props.y}px - 50%))`,
       }}

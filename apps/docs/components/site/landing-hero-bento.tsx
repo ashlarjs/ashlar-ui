@@ -7,8 +7,7 @@ import { StatCardDelta } from "@ashlar-ui/ui/components/stat-card";
 import { Switch } from "@ashlar-ui/ui/components/switch";
 import { ThinkingLoader } from "@ashlar-ui/ui/components/thinking-loader";
 import { ArrowUpRightIcon, ChartIcon, Columns2Icon, SparklesIcon } from "@ashlar-ui/ui/icons";
-import { PalettePicker } from "@ashlar-ui/ui/components/palette-picker";
-import { ThemeSwitch } from "@/components/site/theme-controls";
+import { AccentPicker, ThemeSwitch } from "@/components/site/theme-controls";
 import { localize, tOf, type Dict, type Locale } from "@/lib/i18n";
 import { createQueryState } from "@/lib/query-state";
 import KanbanDemo from "@/registry/examples/kanban-demo";
@@ -40,7 +39,7 @@ function AnalyticsStage(props: { labels: Labels }) {
     }),
   );
   return (
-    <div data-demo class="flex h-full flex-col rounded-xl bg-background shadow-surface">
+    <div data-demo class="flex h-full flex-col rounded-2xl bg-shell shadow-surface">
       <div class="flex items-center justify-between px-4 py-3">
         <div class="flex items-center gap-2 text-ui font-semibold tracking-tight">
           <span class="size-2 rounded-full bg-primary" />
@@ -131,7 +130,12 @@ export default function LandingHeroBento(props: { locale: Locale }) {
       {/* 12-column asymmetric borderless Bento stage */}
       <div class="grid gap-3.5 lg:grid-cols-12">
         {/* Main live interactive workbench (8 cols) */}
-        <div class="relative isolate overflow-hidden rounded-2xl bg-shell p-2.5 sm:p-4 lg:col-span-8">
+        <div
+          class={
+            "relative isolate overflow-hidden rounded-2xl lg:col-span-8 " +
+            (mode() === "agent" ? "bg-shell p-2.5 sm:p-4" : "")
+          }
+        >
           <Show when={mode() === "agent"}>
             <HeroApp caption={t.heroCaption} />
           </Show>
@@ -139,7 +143,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
             <AnalyticsStage labels={labels} />
           </Show>
           <Show when={mode() === "board"}>
-            <div class="overflow-x-auto rounded-xl bg-background p-3 shadow-surface lg:[&_[data-slot=kanban-column]]:min-w-0 lg:[&_[data-slot=kanban-column]]:flex-1">
+            <div class="overflow-x-auto rounded-2xl bg-shell p-3 shadow-surface lg:[&_[data-slot=kanban-column]]:min-w-0 lg:[&_[data-slot=kanban-column]]:flex-1">
               <KanbanDemo />
             </div>
           </Show>
@@ -147,14 +151,14 @@ export default function LandingHeroBento(props: { locale: Locale }) {
 
         {/* Right rail: two tactile play-in-place borderless Bento modules (4 cols) */}
         <div class="grid gap-3.5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
-          {/* Cell 01: Live Token & Palette Studio */}
+          {/* Cell 01: Live Token & Accent Studio */}
           <div data-demo class="flex flex-col justify-between rounded-2xl bg-shell p-5 dark:bg-card/85">
             <div class="flex items-center justify-between font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
-              <span>01 / {t.paletteLabel}</span>
+              <span>01 / {t.accent}</span>
               <ThemeSwitch locale={props.locale} />
             </div>
             <div class="my-4 flex flex-col gap-3">
-              <PalettePicker swatch="tile" aria-label={t.paletteLabel} class="[--palette-picker-surface:var(--shell)] dark:[--palette-picker-surface:var(--card)]" />
+              <AccentPicker size="tile" locale={props.locale} class="[&_.accent-sample]:[--focus-border-solid:var(--shell)] dark:[&_.accent-sample]:[--focus-border-solid:var(--card)]" />
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <Button size="sm">Deploy</Button>
                 <Button size="sm" variant="secondary">Inspect</Button>

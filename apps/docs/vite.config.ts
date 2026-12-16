@@ -33,6 +33,14 @@ const mark = `<svg viewBox="0 0 32 32" fill="currentColor"><path d="M10.75 2h10.
 
 export default defineConfig({
   plugins: [
+    {
+      // Tells the page a rebuild began, so <DevStatus /> can say so before the update arrives.
+      name: "ashlar-dev-status",
+      apply: "serve",
+      configureServer(server) {
+        server.watcher.on("change", () => server.ws.send({ type: "custom", event: "ashlar:compiling" }));
+      },
+    },
     quartzdocs({
       title: "AshlarUI",
       description: "Solid 2 components for dense, desktop-first apps.",

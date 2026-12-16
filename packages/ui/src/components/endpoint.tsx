@@ -128,7 +128,7 @@ export function Endpoint(props: EndpointProps) {
     <div
       data-slot="endpoint"
       data-deprecated={props.deprecated ? "" : undefined}
-      class={cn("@container/endpoint frame-lg frame-p-1.5 flex min-w-0 items-center gap-2.5 bg-card text-card-foreground shadow-raised", props.class)}
+      class={cn("@container/endpoint frame-lg frame-p-1.5 flex min-w-0 items-center gap-2.5 border border-border bg-card text-card-foreground shadow-raised", props.class)}
       {...rest}
     >
       <MethodBadge method={props.method} class="rounded-inner" />

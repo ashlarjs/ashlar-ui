@@ -88,15 +88,5 @@
       "category": "Navigation",
       "pro": true
     }
-  },
-  {
-    "name": "glance",
-    "type": "registry:ui",
-    "title": "Glance",
-    "description": "A Zen Browser-inspired quick-peek window that opens links or live views over the current page with a floating action rail.",
-    "meta": {
-      "category": "Overlays",
-      "pro": true
-    }
   }
 ]

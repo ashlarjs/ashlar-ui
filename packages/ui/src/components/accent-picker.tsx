@@ -30,16 +30,18 @@ export const ACCENT_CHANGE_EVENT = "ashlar-theme-change";
 
 const isAccent = (v: unknown): v is Accent => typeof v === "string" && (ACCENTS as readonly string[]).includes(v);
 
-function readAccent(): Accent {
-  const attr = document.documentElement.getAttribute("data-accent");
-  if (isAccent(attr)) return attr;
+function storedAccent(): Accent | undefined {
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (isAccent(stored)) return stored;
   } catch {
     // Storage can be unavailable (private mode, sandboxed iframes).
   }
-  return "neutral";
+}
+
+function readAccent(): Accent {
+  const attr = document.documentElement.getAttribute("data-accent");
+  return isAccent(attr) ? attr : "neutral";
 }
 
 function applyAccent(accent: Accent) {
@@ -59,8 +61,8 @@ export function useAccent(): [() => Accent, (accent: Accent) => void] {
   const [accent, setState] = createSignal<Accent>("neutral");
   onSettled(() => {
     const sync = () => setState(readAccent());
-    const stored = readAccent();
-    if (stored !== "neutral" && !document.documentElement.hasAttribute("data-accent")) {
+    const stored = storedAccent();
+    if (stored && stored !== "neutral" && !document.documentElement.hasAttribute("data-accent")) {
       document.documentElement.setAttribute("data-accent", stored);
     }
     sync();

@@ -54,7 +54,7 @@ export const selectItemVariants = cva(
 /** The popup's surface, shared by Select, Combobox and MultiSelect. */
 export const listboxContentClass = (size: ControlSize) =>
   cn(
-    "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-(--kb-popper-anchor-width) overflow-hidden frame-inset-1 bg-popover text-popover-foreground shadow-surface outline-none",
+    "relative isolate z-50 max-h-(--kb-popper-content-available-height) min-w-(--kb-popper-anchor-width) overflow-hidden frame-inset-1 border border-border bg-popover text-popover-foreground shadow-surface outline-none",
     popupMotion,
     size === "xs" ? "frame-control-sm" : size === "sm" ? "frame-control-md" : "frame-lg",
   );
