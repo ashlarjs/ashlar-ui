@@ -44,6 +44,7 @@ export default defineConfig({
         { title: "Components", href: "/docs/components" },
         { title: "Blocks", href: "/docs/components#blocks" },
         { title: "Icons", href: "/icons" },
+        { title: "Showcase", href: "/showcase" },
         { title: "Blog", href: "/blog" },
       ],
       cta: { title: "Get Pro", href: "/docs/pro" },
