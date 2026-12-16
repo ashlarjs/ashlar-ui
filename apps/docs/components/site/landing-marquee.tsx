@@ -18,7 +18,7 @@ import {
   TerminalIcon,
 } from "@ashlar-ui/ui/icons";
 import type { Component } from "solid-js";
-import { withBase } from "@/lib/url";
+import { useLocalize } from "@/lib/i18n";
 
 type Chip = {
   title: string;
@@ -56,6 +56,7 @@ const ROW_B: Chip[] = [
 
 function ChipItem(props: { item: Chip }) {
   const Icon = props.item.icon;
+  const withBase = useLocalize();
   return (
     <a
       href={withBase(props.item.href)}

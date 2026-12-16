@@ -4,11 +4,12 @@ import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 import { ACCENTS, isCustom, applyAccent, applyTheme, storedAccent, storedTheme, onThemeChange, type Accent, type ThemeMode } from "@/lib/theme";
 import { CheckIcon, MonitorIcon, MoonIcon, SunIcon } from "@ashlar-ui/ui/icons";
-import { ui, type Locale } from "@/lib/i18n";
+import { tOf, useSiteLocale, type Locale } from "@/lib/i18n";
 
 /** Header theme switch: light / dark / system. */
 export function ThemeSwitch(props: { class?: string; locale?: Locale }) {
-  const t = ui(props.locale ?? "en");
+  const siteLocale = useSiteLocale();
+  const t = tOf(() => props.locale ?? siteLocale());
   const [mode, setMode] = createSignal<ThemeMode>("system");
   onSettled(() => {
     const sync = () => setMode(storedTheme());
@@ -36,7 +37,8 @@ export function ThemeSwitch(props: { class?: string; locale?: Locale }) {
 
 /** Accent presets as a row of swatches (a radio group). */
 export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "palette"; locale?: Locale; onPreview?: (a?: Accent) => void; onPick?: () => void }) {
-  const t = ui(props.locale ?? "en");
+  const siteLocale = useSiteLocale();
+  const t = tOf(() => props.locale ?? siteLocale());
   let group!: HTMLDivElement;
   const [accent, setAccent] = createSignal<Accent>("neutral");
   onSettled(() => {

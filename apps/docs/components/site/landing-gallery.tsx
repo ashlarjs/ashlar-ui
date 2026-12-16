@@ -3,7 +3,7 @@ import { ArrowRightIcon, ArrowUpRightIcon } from "@ashlar-ui/ui/icons";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { Demo } from "@/components/docs/demo";
 import { demoLoader } from "@/components/docs/demos";
-import { localize, ui, type Locale } from "@/lib/i18n";
+import { localize, tOf, type Locale } from "@/lib/i18n";
 
 type Example = { demo: string; title: string; name: string };
 type Collection = { value: string; label: string; examples: Example[] };
@@ -17,7 +17,7 @@ export default function LandingGallery(props: {
   groups: Collection[];
   all: { href: string; label: string };
 }) {
-  const t = ui(props.locale);
+  const t = tOf(() => props.locale);
   const [current, setCurrent] = createSignal(props.groups[0].value);
   const active = () => props.groups.find((group) => group.value === current())!;
   return (

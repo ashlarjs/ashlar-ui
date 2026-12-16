@@ -18,7 +18,7 @@ import {
 } from "@ashlar-ui/ui/icons";
 import { ssg } from "ashlarjs";
 import { PmCommand, SiteHeader } from "quartzdocs";
-import { createSignal, For, onCleanup, type Component } from "solid-js";
+import { createMemo, createSignal, For, onCleanup, type Component } from "solid-js";
 import { Aurora } from "@ashlar-ui/ui/components/aurora";
 import LandingFigures from "../../components/site/landing-figures";
 import LandingGallery from "../../components/site/landing-gallery";
@@ -28,35 +28,14 @@ import LandingMarquee from "../../components/site/landing-marquee";
 import { SiteFooter } from "../../components/site/site-footer";
 import { AshlarMark } from "../../components/site/logo";
 import { COMPONENT_COUNT, getItem } from "../../lib/docs";
-import { fmt, ui } from "../../lib/i18n";
+import { fmt, ui, useLocalize, useSiteLocale, useT, type Locale } from "../../lib/i18n";
 import { CHANGELOG_HREF, COMPONENTS_HREF, REPO_URL } from "../../lib/pages";
 import { SITE } from "../../lib/site";
-import { withBase } from "../../lib/url";
 
 export const route = defineFileRoute("/", { info: ssg() });
 
-const locale = "en";
-const t = ui(locale);
 const count = COMPONENT_COUNT;
 const installCommand = "pnpm dlx shadcn@latest add https://ashlarui.com/r/theme.json";
-
-const collections = [
-  {
-    value: "featured",
-    label: t.featured,
-    demos: ["switch/settings-row", "line-chart", "timeline"],
-  },
-  { value: "forms", label: t.cat.Forms, demos: ["combobox", "rating", "file-upload"] },
-  { value: "charts", label: t.cat.Charts, demos: ["gauge", "heatmap", "candlestick-chart"] },
-  { value: "agents", label: t.cat.Agents, demos: ["thinking-loader", "agent-log", "glow-border"] },
-].map(({ value, label, demos }) => ({
-  value,
-  label,
-  examples: demos.map((demo) => {
-    const name = demo.split("/")[0]!;
-    return { demo, name, title: getItem(name)!.title };
-  }),
-}));
 
 type ProBlock = {
   slug: string;
@@ -73,65 +52,92 @@ const proBlocks = (blocks: ProBlock[]) =>
     href: "/docs/pro",
   }));
 
-const coreProBlocks = proBlocks([
-  {
-    slug: "data-grid",
-    fallbackTitle: "Data Grid",
-    icon: TableIcon,
-    description: t.proSection.core.items["data-grid"],
-  },
-  {
-    slug: "query-builder",
-    fallbackTitle: "Query Builder",
-    icon: FilterIcon,
-    description: t.proSection.core.items["query-builder"],
-  },
-  {
-    slug: "sidebar-index",
-    fallbackTitle: "Sidebar Index",
-    icon: NavigationIcon,
-    description: t.proSection.core.items["sidebar-index"],
-  },
-  {
-    slug: "admin-dashboard",
-    fallbackTitle: "Admin Dashboard",
-    icon: GridIcon,
-    description: t.proSection.core.items["admin-dashboard"],
-  },
-  {
-    slug: "mega-menu",
-    fallbackTitle: "Mega Menu",
-    icon: MenuIcon,
-    description: t.proSection.core.items["mega-menu"],
-  },
-]);
+/** The landing page's collections and Pro packs, in a language. */
+function homeData(locale: Locale) {
+  const t = ui(locale);
+  const collections = [
+    {
+      value: "featured",
+      label: t.featured,
+      demos: ["switch/settings-row", "line-chart", "timeline"],
+    },
+    { value: "forms", label: t.cat.Forms, demos: ["combobox", "rating", "file-upload"] },
+    { value: "charts", label: t.cat.Charts, demos: ["gauge", "heatmap", "candlestick-chart"] },
+    {
+      value: "agents",
+      label: t.cat.Agents,
+      demos: ["thinking-loader", "agent-log", "glow-border"],
+    },
+  ].map(({ value, label, demos }) => ({
+    value,
+    label,
+    examples: demos.map((demo) => {
+      const name = demo.split("/")[0]!;
+      return { demo, name, title: getItem(name)!.title };
+    }),
+  }));
 
-const tradingProBlocks = proBlocks([
-  {
-    slug: "pnl-calendar",
-    fallbackTitle: "P&L Calendar",
-    icon: CalendarDaysIcon,
-    description: t.proSection.trading.items["pnl-calendar"],
-  },
-  {
-    slug: "trade-entry",
-    fallbackTitle: "Trade Entry",
-    icon: SlidersIcon,
-    description: t.proSection.trading.items["trade-entry"],
-  },
-  {
-    slug: "performance-analytics",
-    fallbackTitle: "Performance Analytics",
-    icon: ChartIcon,
-    description: t.proSection.trading.items["performance-analytics"],
-  },
-  {
-    slug: "trade-import",
-    fallbackTitle: "Trade Import",
-    icon: UploadIcon,
-    description: t.proSection.trading.items["trade-import"],
-  },
-]);
+  const coreProBlocks = proBlocks([
+    {
+      slug: "data-grid",
+      fallbackTitle: "Data Grid",
+      icon: TableIcon,
+      description: t.proSection.core.items["data-grid"],
+    },
+    {
+      slug: "query-builder",
+      fallbackTitle: "Query Builder",
+      icon: FilterIcon,
+      description: t.proSection.core.items["query-builder"],
+    },
+    {
+      slug: "sidebar-index",
+      fallbackTitle: "Sidebar Index",
+      icon: NavigationIcon,
+      description: t.proSection.core.items["sidebar-index"],
+    },
+    {
+      slug: "admin-dashboard",
+      fallbackTitle: "Admin Dashboard",
+      icon: GridIcon,
+      description: t.proSection.core.items["admin-dashboard"],
+    },
+    {
+      slug: "mega-menu",
+      fallbackTitle: "Mega Menu",
+      icon: MenuIcon,
+      description: t.proSection.core.items["mega-menu"],
+    },
+  ]);
+
+  const tradingProBlocks = proBlocks([
+    {
+      slug: "pnl-calendar",
+      fallbackTitle: "P&L Calendar",
+      icon: CalendarDaysIcon,
+      description: t.proSection.trading.items["pnl-calendar"],
+    },
+    {
+      slug: "trade-entry",
+      fallbackTitle: "Trade Entry",
+      icon: SlidersIcon,
+      description: t.proSection.trading.items["trade-entry"],
+    },
+    {
+      slug: "performance-analytics",
+      fallbackTitle: "Performance Analytics",
+      icon: ChartIcon,
+      description: t.proSection.trading.items["performance-analytics"],
+    },
+    {
+      slug: "trade-import",
+      fallbackTitle: "Trade Import",
+      icon: UploadIcon,
+      description: t.proSection.trading.items["trade-import"],
+    },
+  ]);
+  return { collections, coreProBlocks, tradingProBlocks };
+}
 
 const heading =
   "text-2xl font-semibold leading-[1.08] tracking-[-0.035em] text-balance sm:text-3xl lg:text-[2.4rem]";
@@ -162,6 +168,7 @@ const jsonLd = [
  * share a baseline, so a pack with fewer blocks reads as deliberate space, not a gap.
  */
 function ProList(props: { title: string; lede: string; items: ReturnType<typeof proBlocks> }) {
+  const localize = useLocalize();
   return (
     <div class="flex h-full flex-col overflow-hidden rounded-xl bg-background/60 shadow-[inset_0_0_0_1px_var(--border)]">
       <div class="px-5 pt-5 pb-3">
@@ -175,14 +182,16 @@ function ProList(props: { title: string; lede: string; items: ReturnType<typeof 
             return (
               <li>
                 <a
-                  href={item.href}
+                  href={localize(item.href)}
                   title={item.description}
                   class="group flex h-14 items-center gap-3 rounded-lg px-3 outline-none transition-colors hover:bg-secondary/70 focus-key:bg-focus-highlight"
                 >
                   <Icon class="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-foreground" />
                   <span class="min-w-0 flex-1">
                     <span class="block text-ui font-medium text-foreground">{item.title}</span>
-                    <span class="block truncate text-ui-sm text-muted-foreground">{item.description}</span>
+                    <span class="block truncate text-ui-sm text-muted-foreground">
+                      {item.description}
+                    </span>
                   </span>
                   <ArrowUpRightIcon class="size-4 shrink-0 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground group-hover:opacity-100 motion-reduce:transition-none" />
                 </a>
@@ -192,12 +201,10 @@ function ProList(props: { title: string; lede: string; items: ReturnType<typeof 
         </For>
       </ul>
       <a
-        href={withBase("/docs/pro")}
+        href={localize("/docs/pro")}
         class="group mt-auto flex items-center justify-between border-t border-border/70 px-5 py-3.5 text-ui-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-key:bg-focus-highlight"
       >
-        <span>
-          Explore {props.items.length} blocks
-        </span>
+        <span>Explore {props.items.length} blocks</span>
         <ArrowRightIcon class="size-3.5 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
       </a>
     </div>
@@ -205,6 +212,10 @@ function ProList(props: { title: string; lede: string; items: ReturnType<typeof 
 }
 
 export default function Home() {
+  const locale = useSiteLocale();
+  const t = useT();
+  const localize = useLocalize();
+  const data = createMemo(() => homeData(locale()));
   const [copied, setCopied] = createSignal(false);
   let copyTimer: ReturnType<typeof setTimeout> | undefined;
   onCleanup(() => clearTimeout(copyTimer));
@@ -240,7 +251,7 @@ export default function Home() {
           </div>
           <div class="mx-auto flex max-w-5xl flex-col items-center px-5 pt-34 text-center sm:px-8 sm:pt-38 lg:pt-42">
             <a
-              href={withBase(CHANGELOG_HREF)}
+              href={localize(CHANGELOG_HREF)}
               class="group inline-flex items-center gap-3 rounded-full px-1 py-1 text-ui-sm font-medium text-foreground/72 outline-none transition-colors hover:text-foreground focus-key:focus-underline"
             >
               <span class="relative inline-flex flex-col items-center pe-0.5 pb-1">
@@ -285,13 +296,13 @@ export default function Home() {
 
             <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
               <a
-                href={withBase("/docs/installation")}
+                href={localize("/docs/installation")}
                 class={buttonVariants({ size: "lg" }) + " shadow-raised"}
               >
                 {t.getStarted} <ArrowRightIcon data-icon="inline-end" />
               </a>
               <a
-                href={withBase(COMPONENTS_HREF)}
+                href={localize(COMPONENTS_HREF)}
                 class={
                   buttonVariants({ variant: "secondary", size: "lg" }) +
                   " bg-card/72 backdrop-blur-md hover:bg-card/92"
@@ -312,14 +323,22 @@ export default function Home() {
                 aria-label={copied() ? "Copied" : "Copy the install command"}
                 class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/60 outline-none transition-colors duration-instant hover:bg-foreground/[0.08] hover:text-foreground focus-key:bg-focus-highlight"
               >
-                {copied() ? <CheckIcon class="size-3.5 text-success" /> : <CopyIcon class="size-3.5" />}
+                {copied() ? (
+                  <CheckIcon class="size-3.5 text-success" />
+                ) : (
+                  <CopyIcon class="size-3.5" />
+                )}
               </button>
             </div>
           </div>
 
-          <div aria-label="Interactive component stage" role="region" class={rail + " relative pb-14 lg:pb-20"}>
+          <div
+            aria-label="Interactive component stage"
+            role="region"
+            class={rail + " relative pb-14 lg:pb-20"}
+          >
             <div class="mt-12 rounded-[22px] bg-background/60 p-2 shadow-[inset_0_0_0_1px_var(--border-strong)] backdrop-blur-xl sm:p-3">
-              <LandingHeroBento locale={locale} />
+              <LandingHeroBento locale={locale()} />
             </div>
           </div>
         </section>
@@ -342,9 +361,9 @@ export default function Home() {
               </p>
             </div>
             <LandingGallery
-              locale={locale}
-              groups={collections}
-              all={{ href: withBase(COMPONENTS_HREF), label: fmt(t.allCount, count) }}
+              locale={locale()}
+              groups={data().collections}
+              all={{ href: localize(COMPONENTS_HREF), label: fmt(t.allCount, count) }}
             />
           </div>
         </section>
@@ -365,7 +384,7 @@ export default function Home() {
                 </p>
               </div>
               <a
-                href={withBase("/docs/generative-ui")}
+                href={localize("/docs/generative-ui")}
                 class="group inline-flex shrink-0 items-center gap-1.5 rounded-lg px-2 py-1.5 text-ui-sm font-medium text-muted-foreground outline-none transition-colors hover:text-foreground focus-key:focus-underline"
               >
                 Explore @ashlar-ui/genui
@@ -408,7 +427,10 @@ export default function Home() {
                     {t.proSection.lede}
                   </p>
                 </div>
-                <a href={withBase("/docs/pro")} class={buttonVariants({ size: "sm" }) + " shrink-0"}>
+                <a
+                  href={localize("/docs/pro")}
+                  class={buttonVariants({ size: "sm" }) + " shrink-0"}
+                >
                   {t.proSection.explore} <ArrowRightIcon data-icon="inline-end" />
                 </a>
               </div>
@@ -416,12 +438,12 @@ export default function Home() {
                 <ProList
                   title={t.proSection.core.title}
                   lede={t.proSection.core.description}
-                  items={coreProBlocks}
+                  items={data().coreProBlocks}
                 />
                 <ProList
                   title={t.proSection.trading.title}
                   lede={t.proSection.trading.description}
-                  items={tradingProBlocks}
+                  items={data().tradingProBlocks}
                 />
               </div>
             </div>
@@ -440,11 +462,11 @@ export default function Home() {
                 <PmCommand command={installCommand} />
               </div>
               <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <a href={withBase("/docs/installation")} class={buttonVariants({ size: "lg" })}>
+                <a href={localize("/docs/installation")} class={buttonVariants({ size: "lg" })}>
                   {t.startLink} <ArrowRightIcon data-icon="inline-end" />
                 </a>
                 <a
-                  href={withBase("/docs/theming")}
+                  href={localize("/docs/theming")}
                   class={buttonVariants({ variant: "secondary", size: "lg" })}
                 >
                   {t.themeLink}
