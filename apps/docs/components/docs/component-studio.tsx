@@ -7,7 +7,10 @@ import { Tabs, TabsList, TabsTab } from "@ashlar-ui/ui/components/tabs";
 import { DURATION, EASE_DRAWER, EASE_OUT, FADE_REDUCED, reducedMotion } from "@ashlar-ui/ui/lib/motion";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 import { CodeBlock, CodeCopyButton } from "@ashlar-ui/ui/components/code-block";
-import { WindowFrame, WindowFrameBar, WindowFrameBody, WindowFrameTitle } from "@ashlar-ui/ui/components/window-frame";
+import { DeviceFrame, deviceLayout } from "@ashlar-ui/ui/components/device-frame";
+import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@ashlar-ui/ui/components/tooltip";
+import type { JSX } from "@solidjs/web";
 import { ChevronLeftIcon, ChevronRightIcon, CodeIcon, EyeIcon, MonitorIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { Demo, type DemoLoader } from "./demo";
 import { CodeFiles } from "./code-files";
@@ -31,21 +34,26 @@ export type StudioProps = {
   spacious?: boolean;
   /** A Pro item: its stage shows a placeholder when the Pro checkout wasn't in the build. */
   pro?: boolean;
+  /** Offer the device views. Off for items whose examples are devices themselves. Default true. */
+  devices?: boolean;
   locale?: Locale;
 };
 
 /** Where an example sits in the Code view's tree: `progress` → examples/progress-demo.tsx. */
 const exampleFile = (key: string) => (key.includes("/") ? `examples/${key}.tsx` : `examples/${key}-demo.tsx`);
 
-const VIEWPORTS = { fit: "100%", desktop: "1024px", tablet: "768px", mobile: "390px" } as const;
+/** The stage's viewport presets (the `device` query value) and the DeviceFrame each one draws. */
+const VIEWPORTS = { fit: undefined, desktop: "desktop", tablet: "tablet", mobile: "phone" } as const;
 type Viewport = keyof typeof VIEWPORTS;
 
 /**
  * The component page's preview: view mode and tools on top, a large stage, and the examples listed
  * underneath by name and description; choosing one swaps the stage and its code in place.
  * `#example-<id>` in the URL opens that example.
- * shortcut: viewports constrain a div rather than an iframe, so a component's media queries don't
- * respond; move the stage into an iframe when a component needs breakpoints.
+ * A device preset draws the example in a DeviceFrame: an iframe of /preview at the device's real
+ * width, so the example's breakpoints respond to it.
+ * shortcut: the Tooltip stage's placement and delay options don't reach the iframe; pass them in the
+ * preview URL if a device view of them is ever needed.
  */
 export default function ComponentStudio(props: StudioProps) {
   const t = ui(props.locale ?? "en");
@@ -62,6 +70,18 @@ export default function ComponentStudio(props: StudioProps) {
     defaultValue: "fit",
     parse: (raw) => (raw in VIEWPORTS ? (raw as Viewport) : null),
   });
+  const [landscape, setLandscape] = createQueryState<boolean>("rotate", {
+    defaultValue: false,
+    parse: (raw) => (raw === "1" ? true : null),
+    serialize: () => "1",
+  });
+  /** What DeviceFrame draws for the chosen preset. */
+  const deviceOptions = () => {
+    const device = VIEWPORTS[viewport()];
+    if (!device) return undefined;
+    return { device, orientation: landscape() ? ("landscape" as const) : ("portrait" as const) };
+  };
+  const rotatable = () => viewport() === "tablet" || viewport() === "mobile";
   const entry = () => props.entries.find((e) => e.key === key()) ?? props.entries[0]!;
 
   const [view, setView] = createQueryState<"preview" | "code">("view", {
@@ -117,6 +137,7 @@ export default function ComponentStudio(props: StudioProps) {
   }
 
   return (
+    <TooltipProvider delay={400}>
     <section id="preview" aria-label={t.preview} class="@container flex min-w-0 scroll-mt-20 flex-col gap-3">
       <Show when={props.entries.length > 1}>
         <ExampleBar entries={props.entries} active={key()} select={select} label={t.examples} />
@@ -124,62 +145,64 @@ export default function ComponentStudio(props: StudioProps) {
 
       <div class="flex h-7 items-center justify-between gap-2">
         <Show when={hasSource()}>
-          <div role="group" aria-label={`${t.preview} / ${t.code}`} class="flex shrink-0 items-center gap-0.5">
-            <For
-              each={[
-                { value: false, ariaLabel: t.preview, icon: <EyeIcon class="size-3.5" /> },
-                { value: true, ariaLabel: t.code, icon: <CodeIcon class="size-3.5" /> },
-              ]}
-            >
-              {(opt) => (
-                <button
-                  type="button"
-                  aria-label={opt.ariaLabel}
-                  aria-pressed={code() === opt.value ? "true" : "false"}
-                  onClick={() => code() !== opt.value && setCode(opt.value)}
-                  data-focus="self"
-                  class="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border aria-pressed:bg-fill-active aria-pressed:text-foreground"
-                >
-                  {opt.icon}
-                </button>
-              )}
-            </For>
-          </div>
+          <SegmentedControl
+            size="sm"
+            ariaLabel={`${t.preview} / ${t.code}`}
+            value={code() ? "code" : "preview"}
+            onChange={(v) => setCode(v === "code")}
+            options={[
+              { value: "preview", label: <EyeIcon />, ariaLabel: t.preview },
+              { value: "code", label: <CodeIcon />, ariaLabel: t.code },
+            ]}
+          />
         </Show>
 
         <div class="ms-auto flex shrink-0 items-center gap-1">
-          <Show when={!code() || !hasSource()}>
-            <div
-              role="group"
-              aria-label={t.viewport}
-              class="flex shrink-0 items-center gap-0.5 @max-lg:hidden"
-            >
-              <For
-                each={[
-                  { value: "fit" as const, ariaLabel: t.fit, icon: <MaximizeIcon class="size-3.5" /> },
-                  { value: "desktop" as const, ariaLabel: t.desktop, icon: <MonitorIcon class="size-3.5" /> },
-                  { value: "tablet" as const, ariaLabel: t.tablet, icon: <TabletIcon class="size-3.5" /> },
-                  { value: "mobile" as const, ariaLabel: t.mobile, icon: <SmartphoneIcon class="size-3.5" /> },
-                ]}
-              >
-                {(opt) => (
-                  <button
-                    type="button"
-                    aria-label={opt.ariaLabel}
-                    aria-pressed={viewport() === opt.value ? "true" : "false"}
-                    onClick={() => setViewport(opt.value)}
-                    data-focus="self"
-                    class="grid size-7 cursor-pointer place-items-center rounded-lg text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border aria-pressed:bg-fill-active aria-pressed:text-foreground"
-                  >
-                    {opt.icon}
-                  </button>
+          <Show when={props.devices !== false && (!code() || !hasSource())}>
+            <div class="flex shrink-0 items-center gap-2 @max-lg:hidden">
+              {/* The page's viewport in CSS pixels, as the device lays it out. */}
+              <span
+                aria-live="polite"
+                class={cn(
+                  "font-mono text-ui-2xs text-muted-foreground tabular-nums transition-opacity duration-quick ease-ash",
+                  deviceOptions() ? "opacity-100" : "opacity-0",
                 )}
-              </For>
+              >
+                {(() => {
+                  const o = deviceOptions();
+                  if (!o) return "";
+                  const v = deviceLayout(o).viewport;
+                  return `${v.width} × ${v.height}`;
+                })()}
+              </span>
+              <SegmentedControl
+                size="sm"
+                ariaLabel={t.viewport}
+                value={viewport()}
+                onChange={setViewport}
+                options={[
+                  { value: "fit", label: <MaximizeIcon />, ariaLabel: t.fit },
+                  { value: "desktop", label: <MonitorIcon />, ariaLabel: t.desktop },
+                  { value: "tablet", label: <TabletIcon />, ariaLabel: t.tablet },
+                  { value: "mobile", label: <SmartphoneIcon />, ariaLabel: t.mobile },
+                ]}
+              />
+              {/* Modifiers of the chosen device: toggles, not choices, so they sit outside the control and slide in when they apply. */}
+              <Reveal show={rotatable()}>
+                <ToolButton label={t.rotate} pressed={landscape()} onClick={() => setLandscape(!landscape())}>
+                  <RotateIcon />
+                </ToolButton>
+              </Reveal>
             </div>
           </Show>
           <Show when={!code() && hasSource()}>
             <span aria-hidden="true" class="mx-1 h-3.5 w-px bg-border @max-lg:hidden" />
-            <CodeCopyButton value={source} label={t.copyExample} />
+            <Tooltip side="bottom">
+              <TooltipTrigger as="span" class="inline-grid">
+                <CodeCopyButton value={source} label={t.copyExample} />
+              </TooltipTrigger>
+              <TooltipContent>{t.copyExample}</TooltipContent>
+            </Tooltip>
           </Show>
         </div>
       </div>
@@ -195,19 +218,34 @@ export default function ComponentStudio(props: StudioProps) {
                   props.spacious ? "min-h-96" : "min-h-64 sm:min-h-72",
                 )}
               >
-                <ViewportFrame viewport={viewport()}>
-                  <Show when={entry()} keyed>
-                    {(current) => (
-                      <StageSlide direction={direction}>
-                        <Demo
-                          id={current.key}
-                          load={current.load}
-                          options={tooltip() ? { side: side(), delay: delay(), preview: true } : undefined}
-                        />
-                      </StageSlide>
-                    )}
-                  </Show>
-                </ViewportFrame>
+                <Show
+                  when={props.devices !== false && deviceOptions()}
+                  fallback={
+                    <div class="my-auto flex w-full min-w-0 items-center justify-center px-2 py-6 animate-in fade-in-0 duration-standard ease-ash @lg:px-5 @2xl:px-8">
+                      <Show when={entry()} keyed>
+                        {(current) => (
+                          <StageSlide direction={direction}>
+                            <Demo
+                              id={current.key}
+                              load={current.load}
+                              options={tooltip() ? { side: side(), delay: delay(), preview: true } : undefined}
+                            />
+                          </StageSlide>
+                        )}
+                      </Show>
+                    </div>
+                  }
+                >
+                  {(options) => (
+                    <DeviceFrame
+                      {...options()}
+                      src={`/preview?example=${encodeURIComponent(entry().key)}`}
+                      title={entry().title}
+                      maxHeight={680}
+                      class="my-2 animate-in fade-in-0 zoom-in-[0.98] duration-standard ease-ash motion-reduce:zoom-in-100"
+                    />
+                  )}
+                </Show>
               </div>
               <Show when={tooltip()}>
                 <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-border bg-card/50 px-3 py-2 text-ui-sm text-muted-foreground">
@@ -245,99 +283,7 @@ export default function ComponentStudio(props: StudioProps) {
         <p class="px-1 text-ui-sm text-muted-foreground" innerHTML={entry().description} />
       </Show>
     </section>
-  );
-}
-
-/**
- * Renders the demo inside a realistic device shell when a viewport preset is active:
- * `desktop` uses AshlarUI's own WindowFrame, `tablet` and `mobile` wrap the screen in a clean
- * iPad / iPhone bezel with status bar and home indicator.
- */
-function ViewportFrame(props: { viewport: Viewport; children: any }) {
-  const statusIcons = () => (
-    <span aria-hidden="true" class="flex items-center gap-1.5 text-foreground/85">
-      {/* Signal bars */}
-      <svg width="15" height="10" viewBox="0 0 15 10" fill="currentColor">
-        <rect x="0" y="6.5" width="2.5" height="3.5" rx="0.7" />
-        <rect x="3.8" y="4.5" width="2.5" height="5.5" rx="0.7" />
-        <rect x="7.6" y="2.2" width="2.5" height="7.8" rx="0.7" />
-        <rect x="11.4" y="0" width="2.5" height="10" rx="0.7" />
-      </svg>
-      {/* Wi-Fi */}
-      <svg width="14" height="10" viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
-        <path d="M1.2 3.4C4.4 0.6 9.6 0.6 12.8 3.4" />
-        <path d="M3.5 5.8C5.4 4.1 8.6 4.1 10.5 5.8" />
-        <circle cx="7" cy="8.4" r="1.1" fill="currentColor" stroke="none" />
-      </svg>
-      {/* Battery */}
-      <svg width="24" height="11" viewBox="0 0 24 11" fill="none">
-        <rect x="0.6" y="0.6" width="19.8" height="9.8" rx="2.8" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.1" />
-        <rect x="2.2" y="2.2" width="16.6" height="6.6" rx="1.5" fill="#30d158" />
-        <path d="M21.8 3.6V7.4" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4" stroke-linecap="round" />
-      </svg>
-    </span>
-  );
-
-  return (
-    <Show
-      when={props.viewport !== "fit"}
-      fallback={
-        <div class="my-auto flex w-full min-w-0 items-center justify-center px-2 py-6 @lg:px-5 @2xl:px-8">
-          {props.children}
-        </div>
-      }
-    >
-      <Show
-        when={props.viewport === "desktop"}
-        fallback={
-          <div
-            data-framed=""
-            data-device={props.viewport}
-            style={{ "max-width": VIEWPORTS[props.viewport] }}
-            class="device-shell my-2 flex flex-col"
-          >
-            <div class="device-screen flex-1">
-              {/* Authentic iOS / iPadOS status bar */}
-              <div
-                aria-hidden="true"
-                class={cn(
-                  "relative flex shrink-0 items-center justify-between select-none",
-                  props.viewport === "mobile" ? "px-7 pt-3.5 pb-2.5" : "px-6 pt-3 pb-2",
-                )}
-              >
-                <span class="text-ui-xs font-semibold tracking-tight tabular-nums text-foreground">9:41</span>
-                <Show when={props.viewport === "mobile"}>
-                  <span class="device-island" />
-                </Show>
-                {statusIcons()}
-              </div>
-              <div class="flex flex-1 min-w-0 items-center justify-center px-4 py-8">
-                {props.children}
-              </div>
-              {/* Home indicator */}
-              <div aria-hidden="true" class="flex shrink-0 justify-center pt-2 pb-2.5">
-                <span class={cn("device-home", props.viewport === "mobile" ? "w-28" : "w-36")} />
-              </div>
-            </div>
-          </div>
-        }
-      >
-        <WindowFrame
-          data-framed=""
-          data-device="desktop"
-          size="sm"
-          style={{ "max-width": VIEWPORTS.desktop }}
-          class="my-2 w-full bg-foreground/[0.07] dark:bg-white/[0.06]"
-        >
-          <WindowFrameBar>
-            <WindowFrameTitle align="center">1024px</WindowFrameTitle>
-          </WindowFrameBar>
-          <WindowFrameBody class="flex items-center justify-center px-6 py-10">
-            {props.children}
-          </WindowFrameBody>
-        </WindowFrame>
-      </Show>
-    </Show>
+    </TooltipProvider>
   );
 }
 
@@ -440,28 +386,67 @@ function ExampleBar(props: { entries: StudioEntry[]; active: string; select: (ke
       </Tabs>
 
       <div class="flex shrink-0 items-center gap-0.5">
-        <button
-          type="button"
-          aria-label="Previous example"
-          onClick={() => step(-1)}
-          class="grid size-6 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
-          data-focus="self"
-        >
+        <ToolButton label="Previous example" small onClick={() => step(-1)}>
           <ChevronLeftIcon class="size-3.5" />
-        </button>
+        </ToolButton>
         <span class="min-w-7 text-center font-mono text-ui-2xs text-muted-foreground tabular-nums select-none">
           {activeIndex() + 1}/{props.entries.length}
         </span>
-        <button
-          type="button"
-          aria-label="Next example"
-          onClick={() => step(1)}
-          class="grid size-6 cursor-pointer place-items-center rounded-md text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
-          data-focus="self"
-        >
+        <ToolButton label="Next example" small onClick={() => step(1)}>
           <ChevronRightIcon class="size-3.5" />
-        </button>
+        </ToolButton>
       </div>
     </div>
+  );
+}
+
+/** An icon button in the studio's toolbars, named by a tooltip as well as its label. */
+function ToolButton(props: { label: string; pressed?: boolean; small?: boolean; onClick: () => void; children: JSX.Element }) {
+  return (
+    <Tooltip side="bottom">
+      <TooltipTrigger
+        type="button"
+        aria-label={props.label}
+        aria-pressed={props.pressed === undefined ? undefined : props.pressed ? "true" : "false"}
+        onClick={props.onClick}
+        data-focus="self"
+        class={cn(
+          "grid cursor-pointer place-items-center text-muted-foreground outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border aria-pressed:bg-fill-active aria-pressed:text-foreground",
+          props.small ? "size-6 rounded-md" : "size-7 rounded-lg",
+        )}
+      >
+        {props.children}
+      </TooltipTrigger>
+      <TooltipContent>{props.label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** Slides a toolbar item in and out sideways, so the items after it glide rather than jump. */
+function Reveal(props: { show: boolean; children: JSX.Element }) {
+  return (
+    <div
+      inert={!props.show}
+      class={cn(
+        "-ms-2 grid transition-[grid-template-columns,opacity,margin] duration-standard ease-ash motion-reduce:transition-none",
+        props.show ? "ms-0 grid-cols-[1fr] opacity-100" : "grid-cols-[0fr] opacity-0",
+      )}
+    >
+      <div class="min-w-0 overflow-hidden">{props.children}</div>
+    </div>
+  );
+}
+
+/* Toolbar glyphs the icon set lacks, drawn to its rules: 24 grid, 1.75 stroke, round caps. */
+const glyph = { width: 14, height: 14, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", "stroke-width": 1.75, "stroke-linecap": "round", "stroke-linejoin": "round" } as const;
+
+/** A phone with an arrow turning it. */
+function RotateIcon() {
+  return (
+    <svg {...glyph} aria-hidden="true">
+      <rect x="10" y="9" width="10" height="12" rx="2" />
+      <path d="M4 14V9a5 5 0 0 1 5-5h4" />
+      <path d="m11 1.75 2.25 2.25L11 6.25" />
+    </svg>
   );
 }

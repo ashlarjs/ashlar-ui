@@ -252,7 +252,8 @@
     "theme",
     "utils",
     "motion",
-    "control-size"
+    "control-size",
+    "tooltip"
    ],
    "files": [
     {
@@ -2466,6 +2467,27 @@
    }
   },
   {
+   "name": "device-frame",
+   "type": "registry:ui",
+   "title": "Device Frame",
+   "description": "A phone, tablet or desktop window at its real size, scaled to fit, with an iframe screen so breakpoints respond.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "window-frame"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/device-frame.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
    "name": "progress",
    "type": "registry:ui",
    "title": "Progress",
@@ -3441,7 +3463,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "motion"
+    "motion",
+    "tooltip"
    ],
    "files": [
     {

@@ -2,6 +2,7 @@ import { Tabs as KTabs, useTabsContext } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
 import { createContext, createEffect, createSignal, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { createIndicatorMotion, SPRING_TABS, syncIndicatorClips } from "../lib/motion";
 
@@ -277,7 +278,7 @@ function TabsIndicator(props: { variant: TabsVariant; onPlaced: () => void }) {
 export type TabsTabProps = KobalteAttrs<Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "type">> & {
   value: string;
   disabled?: boolean;
-  /** Square tab holding a single icon. Give it an `aria-label`. */
+  /** Square tab holding a single icon. Give it an `aria-label`: it names the tab and shows as its tooltip. */
   iconOnly?: boolean;
 };
 
@@ -303,8 +304,12 @@ export function TabsTab(props: TabsTabProps) {
     mirror();
   });
 
+  // An icon-only tab names itself in a tooltip as well as to screen readers.
+  const hint = () => (props.iconOnly ? (props["aria-label"] as string | undefined) : undefined);
   return (
-    <KTabs.Trigger
+    <Tooltip disabled={!hint()}>
+    <TooltipTrigger
+      as={KTabs.Trigger}
       ref={trigger}
       data-slot="tabs-tab"
       data-size={list.size}
@@ -326,7 +331,9 @@ export function TabsTab(props: TabsTabProps) {
           style={{ gap: "inherit", padding: "inherit", "clip-path": "inset(0 100% 0 0)" }}
         />
       </Show>
-    </KTabs.Trigger>
+    </TooltipTrigger>
+    <TooltipContent>{hint()}</TooltipContent>
+    </Tooltip>
   );
 }
 
