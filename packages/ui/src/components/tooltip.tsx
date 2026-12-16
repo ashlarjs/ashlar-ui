@@ -91,9 +91,14 @@ export type WithTooltipProps = JSX.ButtonHTMLAttributes<HTMLButtonElement> &
     tipSide?: TooltipProps["side"];
     /** Keep the trigger but hide the tooltip, e.g. while the control shows its label. Toggling this, unlike `tip`, never remounts the element. */
     tipDisabled?: boolean;
+    /** Delay before the tooltip opens, in ms. Default 1000, longer than a placed Tooltip, so a pointer passing over a row of icons does not set them off. A TooltipProvider's delay wins over the default. */
+    tipDelay?: number;
     /** The element to render. Default `button`. */
     as?: string | Component<any>;
   };
+
+/** Open delay for the automatic tooltips on icon controls, in ms. */
+const ICON_TIP_DELAY = 1000;
 
 type Props = Record<string, unknown>;
 const run = (fn: unknown, arg: unknown) => {
@@ -123,7 +128,8 @@ function chained(a: Props, b: Props) {
  * of props (ours and the tooltip's) meet in our own JSX, with shared handlers and refs chained.
  */
 export function WithTooltip(props: WithTooltipProps) {
-  const rest = omit(props, "tip", "tipSide", "tipDisabled", "as") as Props;
+  const rest = omit(props, "tip", "tipSide", "tipDisabled", "tipDelay", "as") as Props;
+  const shared = useContext(TooltipDelayContext);
   const Tag = dynamic(() => (props.as ?? "button") as string);
   const Trigger = (own: Props) => <Tag {...rest} {...own} {...chained(rest, own)} />;
   // Kobalte reads placement once, as the tooltip mounts; read it here once, on purpose.
@@ -131,7 +137,7 @@ export function WithTooltip(props: WithTooltipProps) {
   return (
     <Show when={props.tip} fallback={<Tag {...rest} />}>
       {(tip) => (
-        <Tooltip side={side} disabled={props.tipDisabled}>
+        <Tooltip side={side} disabled={props.tipDisabled} delay={props.tipDelay ?? shared ?? ICON_TIP_DELAY}>
           <TooltipTrigger as={Trigger} />
           <TooltipContent>{tip()}</TooltipContent>
         </Tooltip>

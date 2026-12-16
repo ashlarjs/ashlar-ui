@@ -3634,7 +3634,8 @@
     "utils",
     "icons",
     "kbd",
-    "locale-provider"
+    "locale-provider",
+    "tooltip"
    ],
    "files": [
     {
