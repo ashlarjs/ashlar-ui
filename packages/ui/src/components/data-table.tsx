@@ -566,7 +566,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           <KMenu placement="bottom-start" gutter={4}>
             <KMenu.Trigger
               as={Button}
-              variant="outline"
+              variant="secondary"
               size="sm"
               // Named by its visible "Filter", with the count when there is one (WCAG 2.5.3).
               aria-label={activeFilterCount() ? labels().filterSelection(labels().filter, activeFilterCount()) : undefined}
@@ -609,7 +609,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                   <KMenu placement="bottom-start" gutter={4}>
                     <KMenu.Trigger
                       as={Button}
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       aria-label={value().length ? labels().filterSelection(f.label, value().length) : labels().filterBy(f.label)}
                     >
@@ -647,7 +647,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
           {props.toolbar}
           <Show when={hideableColumns().length > 0}>
             <KMenu placement="bottom-end" gutter={4}>
-              <KMenu.Trigger as={Button} variant="outline" size="sm">
+              <KMenu.Trigger as={Button} variant="secondary" size="sm">
                 <SlidersIcon data-icon="inline-start" />
                 {labels().view}
                 <ChevronDownIcon data-icon="inline-end" class="text-muted-foreground" />
@@ -729,7 +729,7 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               </span>
               <KMenu placement="top-end" gutter={4}>
                 {/* "Rows per page 50": the label, then the visible value. */}
-                <KMenu.Trigger as={Button} variant="outline" size="sm" aria-labelledby={`${pageSizeLabelId} ${pageSizeValueId}`} class="min-w-16 justify-between tabular-nums">
+                <KMenu.Trigger as={Button} variant="secondary" size="sm" aria-labelledby={`${pageSizeLabelId} ${pageSizeValueId}`} class="min-w-16 justify-between tabular-nums">
                   <span id={pageSizeValueId}>{pageSize()}</span>
                   <ChevronDownIcon data-icon="inline-end" class="text-muted-foreground" />
                 </KMenu.Trigger>

@@ -141,7 +141,7 @@ export default function LandingGenUIShowcase() {
           />
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => (streaming() ? (stop(), setStreamed(scene().code)) : replay())}
           >
             {streaming() ? "Finish" : "Replay"}

@@ -55,7 +55,7 @@ export function MediaBar(props: MediaBarProps) {
       data-slot="media-bar"
       data-state={props.playing ? "playing" : "paused"}
       class={cn(
-        "inline-flex max-w-full items-center gap-0.5 frame-control frame-p-1 border border-border bg-popover text-popover-foreground shadow-surface",
+        "inline-flex max-w-full items-center gap-0.5 frame-control frame-p-1 bg-popover text-popover-foreground shadow-surface",
         "animate-in fade-in-0 slide-in-from-bottom-2 duration-standard ease-ash motion-reduce:[--tw-enter-translate-y:0]",
         props.class,
       )}

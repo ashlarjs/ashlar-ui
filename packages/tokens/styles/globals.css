@@ -373,9 +373,9 @@
   /* Surfaces: pure white light canvas and deep achromatic dark canvas, elevated container (card) and modal (popover), opaque. */
   --background: oklch(14.5% 0 0);
   --card: oklch(22.5% 0 0);
-  /* Floating surfaces (menus, popovers, dialogs, drawers, the command palette): #121212, a step above
-     the page and below cards, so overlays read as one dark layer held apart by their hairline edge. */
-  --popover: oklch(18.22% 0 0);
+  /* Floating surfaces (menus, popovers, dialogs, drawers, bars pinned to the screen): level with
+     cards and well above the page, so a borderless bar still reads in the dark by tone alone. */
+  --popover: oklch(22.5% 0 0);
   /* Sunken wells, and the inverted standout surface (neutral callouts, toasts). */
   --surface-sunken: oklch(0% 0 0 / 0.36);
   --surface-standout: oklch(98.5% 0 0);
@@ -457,7 +457,7 @@
   --shell-border: oklch(98.5% 0 0 / 0.04);
   --canvas: var(--background);
   --surface: var(--card);
-  /* Below both card (22.5%) and popover (18.2%), so a well reads as set in on either. */
+  /* Below card and popover (both 22.5%), so a well reads as set in on either. */
   --well: oklch(16% 0 0);
   /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
   --tag-default-text: oklch(98.5% 0 0);
@@ -501,6 +501,7 @@
   --skeuo-pressed: none;
   --skeuo-primary: none;
   --skeuo-well: inset 0 0 0 1px oklch(98.5% 0 0 / 0.05);
+  /* Flat in dark: no drop shadow or lit edge. The lighter fill alone lifts the surface off the page. */
   --skeuo-surface: none;
   --skeuo-chip: none;
 }

@@ -65,7 +65,7 @@ export default function TablePinned() {
     <div class="flex w-[min(36rem,calc(100vw-4rem))] flex-col gap-3">
       <div class="flex items-center justify-between gap-2 px-1">
         <span class="text-ui-xs text-muted-foreground">Scroll sideways: selection and Merchant stay at the start, Open at the end.</span>
-        <Button size="xs" variant="outline" onClick={() => setCompact((v) => !v)}>
+        <Button size="xs" variant="secondary" onClick={() => setCompact((v) => !v)}>
           {compact() ? "Default density" : "Compact"}
         </Button>
       </div>

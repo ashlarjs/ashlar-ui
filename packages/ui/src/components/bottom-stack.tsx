@@ -1,5 +1,6 @@
 import { Portal, type JSX } from "@solidjs/web";
 import { Show, createContext, createSignal, omit, onCleanup, onSettled, useContext, type Accessor } from "solid-js";
+import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 
 /*
@@ -56,16 +57,64 @@ function trackOffset(host: HTMLElement) {
     else root.style.removeProperty(BOTTOM_OVERLAY_OFFSET);
   };
   write();
-  const resize = new ResizeObserver(write);
+  const glide = glideItems(host);
+  const resize = new ResizeObserver(() => {
+    write();
+    glide.record();
+  });
   resize.observe(host);
   // Items coming and going change the child count before any size change is reported.
-  const mutations = new MutationObserver(write);
+  const mutations = new MutationObserver(() => {
+    write();
+    glide.shift();
+  });
   mutations.observe(host, { childList: true });
   return () => {
     resize.disconnect();
     mutations.disconnect();
     root.style.removeProperty(BOTTOM_OVERLAY_OFFSET);
   };
+}
+
+/**
+ * When an item joins or leaves, the others glide to their new places instead of jumping (FLIP). Each
+ * item's resting position is remembered without any glide's transform, measured against the column's
+ * container (the viewport for the fixed column), so a glide can pick up mid-flight.
+ */
+function glideItems(host: HTMLElement) {
+  let tops = new WeakMap<Element, number>();
+  const fixed = () => getComputedStyle(host).position === "fixed";
+  const origin = () => (fixed() ? 0 : (host.parentElement?.getBoundingClientRect().top ?? 0));
+  const lift = (el: HTMLElement) => new DOMMatrix(getComputedStyle(el).transform).m42;
+  const record = () => {
+    tops = new WeakMap();
+    const o = origin();
+    for (const el of host.children) if (el instanceof HTMLElement) tops.set(el, el.getBoundingClientRect().top - lift(el) - o);
+  };
+  // Runs from a MutationObserver: after the DOM changed, before the frame is painted.
+  const shift = () => {
+    const still = reducedMotion();
+    const o = origin();
+    for (const el of host.children) {
+      if (!(el instanceof HTMLElement)) continue;
+      const before = tops.get(el);
+      if (before === undefined || still) continue;
+      const shown = el.getBoundingClientRect().top - o;
+      const running = el.getAnimations().find((a) => a.id === "bottom-stack-glide");
+      const offset = running ? lift(el) : 0;
+      running?.cancel();
+      const delta = before + offset - (shown - offset);
+      if (Math.abs(delta) < 0.5) continue;
+      el.animate([{ transform: `translateY(${delta}px)` }, { transform: "none" }], {
+        id: "bottom-stack-glide",
+        duration: DURATION.calm * 1000,
+        easing: `cubic-bezier(${EASE_OUT.join(",")})`,
+      });
+    }
+    record();
+  };
+  record();
+  return { record, shift };
 }
 
 // The enclosing <BottomStack>'s element: undefined outside one, null until it has mounted.

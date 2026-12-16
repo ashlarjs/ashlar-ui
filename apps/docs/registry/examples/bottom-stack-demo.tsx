@@ -26,7 +26,7 @@ export default function BottomStackDemo() {
         </BottomStack>
       </div>
       <Button
-        variant="outline"
+        variant="secondary"
         size="sm"
         onClick={() => {
           setConsent(true)

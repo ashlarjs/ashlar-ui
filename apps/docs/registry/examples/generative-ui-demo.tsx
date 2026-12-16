@@ -118,7 +118,7 @@ export default function GenerativeUIDemo() {
           />
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => (streaming() ? (stopStream(), setStreamed(source())) : startStream())}
           >
             {streaming() ? "Finish" : "Replay stream"}
