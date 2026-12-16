@@ -56,7 +56,7 @@ page.on(
 );
 
 const home = await (await fetch(base + "/")).text();
-check("home is prerendered", home.includes("Native SolidJS 2 UI") && /\d+ categories/.test(home));
+check("home is prerendered", home.includes("Native SolidJS 2 UI") && /\d+ components/.test(home));
 
 await page.goto(base + "/", { waitUntil: "networkidle" });
 check(
