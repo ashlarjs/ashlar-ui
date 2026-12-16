@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, omit, onSettled, untrack } from "solid-js";
+import { createEffect, createMemo, omit, onSettled, untrack } from "solid-js";
 import { animate } from "motion";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
@@ -22,6 +22,11 @@ export type TextCascadeProps = Omit<JSX.HTMLAttributes<HTMLSpanElement>, "childr
   /** Glide the box between the old and new widths (otherwise it snaps). Default true. */
   animateWidth?: boolean;
 };
+
+/** Clipped above and below for the roll; open at the sides, so letters can land past a growing box. */
+const OPEN_CLIP = "inset(0 -100vw)";
+/** While the box shrinks: the right edge clips too. */
+const SHRINK_CLIP = "inset(0 0 0 -100vw)";
 
 export function TextCascade(props: TextCascadeProps) {
   const rest = omit(props, "text", "stagger", "animateWidth", "class", "style");
@@ -50,8 +55,12 @@ export function TextCascade(props: TextCascadeProps) {
     width = sizer.offsetWidth;
   });
 
+  // Effects never compare: a caller that recomputes the same text would roll it onto itself. The
+  // memo compares with ===, so only a real change rolls.
+  const text = createMemo(() => props.text);
+
   createEffect(
-    () => props.text,
+    text,
     (text) => {
       const old = root.querySelector<HTMLElement>(":scope > [data-layer]:last-of-type");
       const reduce = reducedMotion();
@@ -61,6 +70,7 @@ export function TextCascade(props: TextCascadeProps) {
       if (!mounted || !old) return;
 
       const step = (untrack(() => props.stagger) ?? 25) / 1000;
+      let exitDone: Promise<unknown> = Promise.resolve();
       if (reduce) {
         animate(next, { opacity: [0, 1] }, { duration: DURATION.quick });
         animate(old, { opacity: 0 }, { duration: DURATION.quick * 0.75 }).then(() => old.remove());
@@ -76,7 +86,7 @@ export function TextCascade(props: TextCascadeProps) {
         );
         const outgoing = old.children.length ? (Array.from(old.children) as HTMLElement[]) : [old];
         // Exits run faster, at half the stagger, so the old word's tail lingers a beat.
-        Promise.all(
+        exitDone = Promise.all(
           outgoing.map((el, i) =>
             animate(el, { opacity: 0, y: "-100%", filter: "blur(3px)" }, { duration: DURATION.quick, ease: [0.4, 0, 1, 1], delay: i * step * 0.5 }),
           ),
@@ -84,8 +94,19 @@ export function TextCascade(props: TextCascadeProps) {
       }
 
       const to = sizer.offsetWidth;
-      if (untrack(() => props.animateWidth) !== false && !reduce && width && to !== width)
-        animate(root, { width: [`${width}px`, `${to}px`] }, { duration: DURATION.calm, ease: EASE_OUT }).then(() => (root.style.width = ""));
+      // Shrinking, the old word's tail would hang past the narrowing box: clip the right edge too
+      // until the roll ends. Growing keeps it open, so new letters may land ahead of the box.
+      const shrinking = !reduce && width && to < width;
+      if (shrinking) root.style.clipPath = SHRINK_CLIP;
+      else if (!reduce) root.style.clipPath = OPEN_CLIP;
+      const widthDone =
+        untrack(() => props.animateWidth) !== false && !reduce && width && to !== width
+          ? animate(root, { width: [`${width}px`, `${to}px`] }, { duration: DURATION.calm, ease: EASE_OUT }).then(() => (root.style.width = ""))
+          : Promise.resolve();
+      if (shrinking)
+        void Promise.all([widthDone, exitDone]).then(() => {
+          if (root.style.clipPath === SHRINK_CLIP) root.style.clipPath = OPEN_CLIP;
+        });
       width = to;
     },
   );
@@ -95,7 +116,7 @@ export function TextCascade(props: TextCascadeProps) {
       ref={root}
       data-slot="text-cascade"
       class={cn("relative -my-[0.1em] inline-block py-[0.1em] align-baseline whitespace-pre", props.class)}
-      style={{ "clip-path": "inset(0 -100vw)", ...(typeof props.style === "object" ? props.style : {}) }}
+      style={{ "clip-path": OPEN_CLIP, ...(typeof props.style === "object" ? props.style : {}) }}
       {...rest}
     >
       <span ref={sizer} aria-hidden="true" class="invisible inline-block whitespace-pre">

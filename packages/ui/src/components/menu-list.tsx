@@ -32,7 +32,7 @@ function useMenuListContext() {
 export const menuListVariants = cva("flex flex-col outline-none", {
   variants: {
     variant: {
-      popup: "max-h-80 overflow-y-auto overscroll-contain frame-xl frame-p-1 bg-popover text-popover-foreground shadow-surface",
+      popup: "max-h-80 overflow-y-auto overscroll-contain frame-xl frame-p-1 border border-border bg-popover text-popover-foreground shadow-surface",
       plain: "",
     },
   },

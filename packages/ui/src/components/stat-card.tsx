@@ -27,7 +27,7 @@ export function StatCard(props: JSX.HTMLAttributes<HTMLDivElement>) {
       <div
         data-slot="stat-card"
         data-tone={tone()}
-        class={cn("flex min-w-0 flex-col gap-2 rounded-xl bg-card p-4 text-ui text-card-foreground shadow-raised", props.class)}
+        class={cn("flex min-w-0 flex-col gap-2 rounded-xl border border-border bg-card p-4 text-ui text-card-foreground shadow-raised", props.class)}
         {...rest}
       />
     </StatCardContext>

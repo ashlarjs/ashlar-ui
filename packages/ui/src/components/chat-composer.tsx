@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { Show, createSignal, createUniqueId, omit, untrack } from "solid-js";
 import { ArrowUpIcon, StopIcon } from "../icons";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { GlowBorder } from "./glow-border";
 
 /*
@@ -103,7 +103,7 @@ export function ChatComposer(props: ChatComposerProps) {
             onInput={(e) => setValue(e.currentTarget.value)}
             onKeyDown={(e) => {
               // Not mid-composition (IME), so Enter that confirms a candidate doesn't also send.
-              if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+              if (e.key === "Enter" && !e.shiftKey && !composing(e)) {
                 e.preventDefault();
                 submit();
               }

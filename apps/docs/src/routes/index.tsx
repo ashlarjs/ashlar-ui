@@ -5,8 +5,6 @@ import {
   ArrowRightIcon,
   ArrowUpRightIcon,
   CalendarDaysIcon,
-  CheckIcon,
-  CopyIcon,
   ChartIcon,
   FilterIcon,
   GridIcon,
@@ -18,8 +16,10 @@ import {
 } from "@ashlar-ui/ui/icons";
 import { ssg } from "ashlarjs";
 import { PmCommand, SiteHeader } from "quartzdocs";
-import { createMemo, createSignal, For, onCleanup, type Component } from "solid-js";
-import { Aurora } from "@ashlar-ui/ui/components/aurora";
+import { createMemo, For, type Component } from "solid-js";
+import { Eclipse } from "@ashlar-ui/ui/components/eclipse";
+import { CodeCopyButton } from "@ashlar-ui/ui/components/code-block";
+import { TextType } from "@ashlar-ui/ui/components/text-type";
 import LandingFigures from "../../components/site/landing-figures";
 import LandingGallery from "../../components/site/landing-gallery";
 import LandingGenUIShowcase from "../../components/site/landing-genui";
@@ -216,18 +216,6 @@ export default function Home() {
   const t = useT();
   const localize = useLocalize();
   const data = createMemo(() => homeData(locale()));
-  const [copied, setCopied] = createSignal(false);
-  let copyTimer: ReturnType<typeof setTimeout> | undefined;
-  onCleanup(() => clearTimeout(copyTimer));
-
-  const copyInstall = () => {
-    void navigator.clipboard?.writeText(installCommand).then(() => {
-      setCopied(true);
-      clearTimeout(copyTimer);
-      copyTimer = setTimeout(() => setCopied(false), 1800);
-    });
-  };
-
   return (
     <div class="min-h-svh bg-background">
       <Title>AshlarUI · Dense, calm, accessible components for SolidJS 2</Title>
@@ -236,20 +224,12 @@ export default function Home() {
       <SiteHeader transparent />
 
       <main class="relative overflow-x-clip">
-        <section class="relative isolate overflow-hidden">
-          <div
-            aria-hidden="true"
-            class="hero-aurora pointer-events-none absolute inset-x-0 top-0 -z-10 h-[min(876px,100svh)] [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
-          >
-            <Aurora
-              class="size-full"
-              colors={["var(--hero-a1)", "var(--hero-a2)", "var(--hero-a3)", "var(--hero-a4)"]}
-              speed={26}
-              blur={64}
-              intensity={0.9}
-            />
-          </div>
-          <div class="mx-auto flex max-w-5xl flex-col items-center px-5 pt-34 text-center sm:px-8 sm:pt-38 lg:pt-42">
+        <section class="relative isolate">
+          <div class="sticky top-0 h-svh overflow-clip [--foreground:#f8fafc] [--muted-foreground:rgb(248_250_252/0.82)] [text-shadow:0_1px_14px_rgb(0_0_0/0.5)]">
+            <div aria-hidden="true" class="pointer-events-none absolute inset-0">
+              <Eclipse preset="nebula" shape="wash" scrim={0.45} interactive={false} maxPixels={4_000_000} class="size-full" />
+            </div>
+          <div class="relative mx-auto flex max-w-5xl flex-col items-center px-5 pt-28 pb-14 text-center sm:px-8 sm:pt-30 lg:pt-32">
             <a
               href={localize(CHANGELOG_HREF)}
               class="group inline-flex items-center gap-3 rounded-full px-1 py-1 text-ui-sm font-medium text-foreground/72 outline-none transition-colors hover:text-foreground focus-key:focus-underline"
@@ -287,10 +267,10 @@ export default function Home() {
 
             <h1 class="mt-6 text-[clamp(2.4rem,5.2vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.042em] text-balance text-foreground">
               {t.heroTitle}
-              <span class="block text-foreground/58">{t.heroSecond}</span>
+              <span class="block text-foreground/78">{t.heroSecond}</span>
             </h1>
 
-            <p class="mt-5 max-w-[34rem] text-[15.5px] leading-[1.62] text-pretty text-foreground/72 sm:text-[16.5px]">
+            <p class="mt-5 max-w-[34rem] text-[15.5px] leading-[1.62] text-pretty text-foreground/85 sm:text-[16.5px]">
               {fmt(t.heroLede, count)}
             </p>
 
@@ -305,39 +285,35 @@ export default function Home() {
                 href={localize(COMPONENTS_HREF)}
                 class={
                   buttonVariants({ variant: "secondary", size: "lg" }) +
-                  " bg-card/72 backdrop-blur-md hover:bg-card/92"
+                  " border-0 bg-foreground/12 text-foreground backdrop-blur-md hover:bg-foreground/20"
                 }
               >
                 {t.browseComponents}
               </a>
             </div>
 
-            <div class="mt-7 inline-flex h-10 max-w-full items-center gap-2.5 rounded-full bg-card/55 ps-4 pe-1 font-mono text-[12.5px] shadow-[inset_0_0_0_1px_var(--border)] backdrop-blur-md">
-              <span aria-hidden="true" class="text-foreground/40 select-none">
+            <div class="mt-7 inline-flex h-9 max-w-full items-center gap-2.5 rounded-control bg-secondary ps-3.5 pe-0.5 font-mono text-[12.5px] backdrop-blur-md transition-colors duration-150 ease-out hover:bg-foreground/6">
+              <span aria-hidden="true" class="text-white/75 select-none">
                 $
               </span>
-              <code class="min-w-0 truncate text-foreground/85">{installCommand}</code>
-              <button
-                type="button"
-                onClick={copyInstall}
-                aria-label={copied() ? "Copied" : "Copy the install command"}
-                class="grid size-8 shrink-0 cursor-pointer place-items-center rounded-full text-foreground/60 outline-none transition-colors duration-instant hover:bg-foreground/[0.08] hover:text-foreground focus-key:bg-focus-highlight"
-              >
-                {copied() ? (
-                  <CheckIcon class="size-3.5 text-success" />
-                ) : (
-                  <CopyIcon class="size-3.5" />
-                )}
-              </button>
+              <code class="min-w-0 overflow-hidden font-medium text-white">
+                <TextType text={installCommand} speed={32} delay={300} punctuationPause={1} class="[&>span]:whitespace-pre" />
+              </code>
+              <CodeCopyButton
+                value={installCommand}
+                label="Copy the install command"
+                class="size-8 rounded-control-md text-foreground/70 hover:bg-foreground/[0.12] hover:text-foreground"
+              />
             </div>
+          </div>
           </div>
 
           <div
             aria-label="Interactive component stage"
             role="region"
-            class={rail + " relative pb-14 lg:pb-20"}
+            class="relative z-10 -mt-[max(0px,calc(100svh-39rem))] rounded-t-[2rem] border-t border-border/60 bg-background shadow-[0_-24px_60px_-20px_rgb(0_0_0/0.35)]"
           >
-            <div class="mt-12 rounded-[22px] bg-background/60 p-2 shadow-[inset_0_0_0_1px_var(--border-strong)] backdrop-blur-xl sm:p-3">
+            <div class={rail + " pt-8 pb-14 lg:pb-20"}>
               <LandingHeroBento locale={locale()} />
             </div>
           </div>

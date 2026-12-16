@@ -1,18 +1,19 @@
 import { createSignal, For, onSettled } from "solid-js";
+import { ACCENTS, applyAccent, onThemeChange, storedAccent, type Accent } from "@/lib/theme";
 
-const ACCENTS = ["neutral", "blue", "green", "orange", "rose", "violet"] as const;
-type Accent = (typeof ACCENTS)[number];
-/** Previews an accent: sets `data-accent` on <html> until the page is left. Neutral removes it. */
+/** The site's accent, as labelled chips: the same pick as the header's swatches, kept in step with them and remembered. */
 export function AccentPicker() {
   const [accent, setAccent] = createSignal<Accent>("neutral");
 
-  onSettled(() => () => document.documentElement.removeAttribute("data-accent"));
+  onSettled(() => {
+    const sync = () => setAccent(storedAccent());
+    sync();
+    return onThemeChange(sync);
+  });
 
-  function apply(next: Accent) {
+  function pick(next: Accent) {
     setAccent(next);
-    const root = document.documentElement;
-    if (next === "neutral") root.removeAttribute("data-accent");
-    else root.dataset.accent = next;
+    applyAccent(next);
   }
 
   return (
@@ -28,11 +29,10 @@ export function AccentPicker() {
             type="button"
             role="radio"
             aria-checked={accent() === name ? "true" : "false"}
-            data-accent={name}
-            onClick={() => apply(name)}
-            class="flex h-8 items-center gap-2 rounded-full bg-secondary ps-1.5 pe-3 text-ui font-medium capitalize outline-none transition-colors duration-instant hover:bg-fill-active focus-key:focus-border aria-checked:bg-foreground aria-checked:text-background"
+            onClick={() => pick(name)}
+            class="flex h-8 items-center gap-2 rounded-full bg-secondary ps-1.5 pe-3 text-ui font-medium capitalize outline-none transition-colors duration-instant text-muted-foreground hover:bg-fill-active hover:text-foreground focus-key:focus-border aria-checked:text-foreground aria-checked:shadow-[inset_0_0_0_1.5px_var(--foreground)]"
           >
-            <span class="size-5 rounded-full bg-primary shadow-[inset_0_0_0_1px_var(--border)]" />
+            <span data-accent={name} class="size-5 rounded-full bg-primary shadow-[inset_0_0_0_1px_var(--border-strong)]" />
             {name}
           </button>
         )}

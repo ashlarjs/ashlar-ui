@@ -402,6 +402,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/device-frame";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/dialog";
       page: true;
       $component: FileRouteLazyRef;
@@ -421,6 +427,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/dusk";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/eclipse";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -739,12 +751,6 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/pagination";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/palette-picker";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1116,6 +1122,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/task-status";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/text-cascade";
       page: true;
       $component: FileRouteLazyRef;
@@ -1330,6 +1342,12 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/index"), Extract<"default", keyof typeof import("./src/routes/index")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/index"), Extract<"route", keyof typeof import("./src/routes/index")>>>;
+    },
+    {
+      path: "/preview";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/preview"), Extract<"default", keyof typeof import("./src/routes/preview")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/preview"), Extract<"route", keyof typeof import("./src/routes/preview")>>>;
     },
     {
       path: "/privacy";
@@ -1689,6 +1707,14 @@ declare module "virtual:file-routes" {
         {
           path: "/command";
           id: "/(components)/command";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/eclipse";
+          id: "/(components)/eclipse";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2319,6 +2345,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/task-status";
+          id: "/(components)/task-status";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/text-reveal";
           id: "/(components)/text-reveal";
           page: true;
@@ -2449,6 +2483,14 @@ declare module "virtual:file-routes" {
         {
           path: "/context-menu";
           id: "/(components)/context-menu";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/device-frame";
+          id: "/(components)/device-frame";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2775,14 +2817,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/palette-picker";
-          id: "/(components)/palette-picker";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/password-input";
           id: "/(components)/password-input";
           page: true;
@@ -3086,6 +3120,14 @@ declare module "virtual:file-routes" {
       page: true;
       $component: FileRouteLazyRef<Pick<typeof import("./src/routes/terms"), Extract<"default", keyof typeof import("./src/routes/terms")>>>;
       $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/terms"), Extract<"route", keyof typeof import("./src/routes/terms")>>>;
+      children?: undefined;
+    },
+    {
+      path: "/preview";
+      id: "/preview";
+      page: true;
+      $component: FileRouteLazyRef<Pick<typeof import("./src/routes/preview"), Extract<"default", keyof typeof import("./src/routes/preview")>>>;
+      $$route: FileRouteEagerRef<Pick<typeof import("./src/routes/preview"), Extract<"route", keyof typeof import("./src/routes/preview")>>>;
       children?: undefined;
     },
     {

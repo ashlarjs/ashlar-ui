@@ -129,7 +129,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
       <div
         class={cn(
           "grid gap-5 @xl/avatar-generator:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @2xl/avatar-generator:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]",
-          ghost() ? "bg-transparent" : "rounded-inner bg-card p-4 shadow-raised",
+          ghost() ? "bg-transparent" : "rounded-inner border border-border bg-card p-4 shadow-raised",
         )}
       >
         <div class="flex flex-col gap-3">

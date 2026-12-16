@@ -3,7 +3,7 @@ import { Show, createSignal, omit } from "solid-js";
 import { cva } from "class-variance-authority";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { SearchIcon, XIcon } from "../icons";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { useFieldControl } from "./field";
 import { useLocale } from "./locale-provider";
 import { Spinner } from "./spinner";
@@ -77,8 +77,11 @@ export function SearchField(props: SearchFieldProps) {
           props.inputClass,
         )}
         value={value()}
-        onInput={(e) => set(e.currentTarget.value)}
+        // Mid-composition the text isn't final: report it once the IME commits.
+        onInput={(e) => !composing(e) && set(e.currentTarget.value)}
+        onCompositionEnd={(e) => set(e.currentTarget.value)}
         onKeyDown={(e) => {
+          if (composing(e)) return;
           if (e.key === "Escape" && value()) {
             e.preventDefault();
             e.stopPropagation();

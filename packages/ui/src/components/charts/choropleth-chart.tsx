@@ -411,7 +411,7 @@ export function ChoroplethChart(props: ChoroplethChartProps) {
               )}
             </Show>
             <Show when={props.zoom}>
-              <div class="absolute right-2 bottom-2 flex flex-col overflow-hidden frame-md bg-popover shadow-surface">
+              <div class="absolute right-2 bottom-2 flex flex-col overflow-hidden frame-md border border-border bg-popover text-popover-foreground shadow-surface">
                 <ZoomButton
                   label="Zoom in"
                   onClick={() => zoomAt(1.5)}

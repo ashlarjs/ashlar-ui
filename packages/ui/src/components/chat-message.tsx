@@ -45,7 +45,7 @@ export function ChatMessage(props: ChatMessageProps) {
       when={props.from === "assistant"}
       fallback={
         <div data-slot="chat-message" data-from="user" class={cn("flex justify-end", props.class)} {...rest}>
-          <p class="w-fit max-w-[75%] rounded-2xl bg-card px-3 py-2.5 text-ui break-words whitespace-pre-wrap text-foreground shadow-raised">
+          <p class="w-fit max-w-[75%] rounded-2xl border border-border bg-card px-3 py-2.5 text-ui break-words whitespace-pre-wrap text-foreground shadow-raised">
             {props.text}
           </p>
         </div>

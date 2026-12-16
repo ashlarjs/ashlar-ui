@@ -100,7 +100,7 @@ export function TipsPanel(props: TipsPanelProps) {
                       </Button>
                     }
                   >
-                    <span role="status" class="inline-flex h-7 animate-pop items-center gap-1.5 text-ui-sm font-medium text-success-text">
+                    <span role="status" class="inline-flex h-7 animate-pop items-center gap-1.5 text-ui-sm font-medium text-foreground">
                       <CheckCircleIcon class="size-4" />
                       {tip.doneLabel ?? "Done"}
                     </span>

@@ -12,7 +12,7 @@ import {
   PlusIcon,
   TrashIcon,
 } from "../icons";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import {
   Table,
   createControllableState,
@@ -152,7 +152,7 @@ function parseDraft(draft: string, column: EditableColumn | undefined): Editable
 
 /* Menu surface for the row and column handles. */
 const menuContent =
-  "z-50 min-w-40 origin-(--kb-menu-content-transform-origin) rounded-xl bg-popover p-1 text-popover-foreground shadow-lg outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none";
+  "z-50 min-w-40 origin-(--kb-menu-content-transform-origin) rounded-xl border border-border bg-popover text-popover-foreground shadow-surface p-1 text-popover-foreground outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none";
 const menuItem =
   "flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-fill-hover [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
 const menuDestructive = "text-destructive-text [&_svg]:text-destructive-text";
@@ -478,6 +478,7 @@ export function EditableTable(props: EditableTableProps) {
           onInput={(e) => (draft = e.currentTarget.value)}
           onBlur={() => commit()}
           onKeyDown={(e) => {
+            if (composing(e)) return;
             if (e.key === "Enter") {
               e.preventDefault();
               commit((p) => move(p, 1, 0));
@@ -532,6 +533,7 @@ export function EditableTable(props: EditableTableProps) {
           onInput={(e) => (renameDraft = e.currentTarget.value)}
           onBlur={commitRename}
           onKeyDown={(e) => {
+            if (composing(e)) return;
             if (e.key === "Enter") commitRename();
             if (e.key === "Escape") setRenaming(null);
           }}

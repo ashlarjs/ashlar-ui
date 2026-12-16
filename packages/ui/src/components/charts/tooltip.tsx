@@ -255,16 +255,19 @@ export function ChartTooltip(props: ChartTooltipProps) {
           />
         </Show>
         <For each={dots()} keyed={(d) => d.key}>
-          {(d) => (
-            <div
-              ref={(el) => {
-                dotEls.set(d().key, el);
-                onCleanup(() => dotEls.delete(d().key));
-              }}
-              class="absolute top-0 left-0 size-2.5 rounded-full will-change-transform"
-              style={{ "background-color": d().color, "box-shadow": `inset 0 0 0 2px ${chartVars.surface}` }}
-            />
-          )}
+          {(d) => {
+            // Rows are keyed by `key`, so it is fixed for the row's life. Solid 2 forbids onCleanup
+            // inside a ref callback; register it in the row's own scope.
+            const key = untrack(() => d().key);
+            onCleanup(() => dotEls.delete(key));
+            return (
+              <div
+                ref={(el) => dotEls.set(key, el)}
+                class="absolute top-0 left-0 size-2.5 rounded-full will-change-transform"
+                style={{ "background-color": d().color, "box-shadow": `inset 0 0 0 2px ${chartVars.surface}` }}
+              />
+            );
+          }}
         </For>
       </div>
       <Show when={props.showDatePill !== false && chart.xKind === "time" && active()}>
@@ -272,7 +275,7 @@ export function ChartTooltip(props: ChartTooltipProps) {
           <div
             ref={pill}
             data-slot="chart-date-pill"
-            class="absolute top-0 left-0 rounded-full bg-popover px-2 py-0.5 text-ui-2xs font-medium whitespace-nowrap text-popover-foreground tabular-nums shadow-surface will-change-transform"
+            class="absolute top-0 left-0 rounded-full border border-border bg-popover text-popover-foreground shadow-surface px-2 py-0.5 text-ui-2xs font-medium whitespace-nowrap text-popover-foreground tabular-nums will-change-transform"
           >
             {chart.formatXShort(chart.xValue(a().row))}
           </div>
@@ -282,7 +285,7 @@ export function ChartTooltip(props: ChartTooltipProps) {
         ref={box}
         data-slot="chart-tooltip"
         aria-hidden="true"
-        class={cn("absolute top-0 left-0 z-10 overflow-hidden frame-md bg-popover shadow-surface will-change-transform", fade, active() ? "opacity-100" : "opacity-0", props.class)}
+        class={cn("absolute top-0 left-0 z-10 overflow-hidden frame-md border border-border bg-popover text-popover-foreground shadow-surface will-change-transform", fade, active() ? "opacity-100" : "opacity-0", props.class)}
       >
         <Show when={active()}>
           {(a) => (props.content ? props.content(a().row, a().index) : <TooltipContent title={title()} rows={rows()} />)}

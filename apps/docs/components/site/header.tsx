@@ -2,6 +2,8 @@ import { useLocation } from "@solidjs/router";
 import { createSignal, For, onSettled } from "solid-js";
 import type { HeaderSlots } from "quartzdocs";
 import { componentPages, ComponentsMenu } from "@/components/site/components-menu";
+import { DevStatus } from "@/components/site/dev-status";
+import { NavigationMenuHighlight } from "@ashlar-ui/ui/components/navigation-menu";
 import { LocaleProvider } from "@ashlar-ui/ui/components/locale-provider";
 import { LocaleSwitcher } from "@ashlar-ui/ui/components/locale-switcher";
 import { alternates, unlocalize, useLocalize, useSiteLocale, useT } from "@/lib/i18n";
@@ -27,6 +29,10 @@ export const HeaderNav: HeaderSlots["HeaderNav"] = (props) => {
   const localize = useLocalize();
   const current = () => section(unlocalize(location.pathname).replace(/(.)\/+$/, "$1"));
   return (
+    <div class="relative flex items-center gap-0.5">
+      {import.meta.env.DEV && <DevStatus />}
+      {/* One hover fill glides across every section link, the Components trigger included. */}
+      <NavigationMenuHighlight selector="a[data-header-link],[data-slot=navigation-menu-trigger]" />
     <For each={props.links}>
       {(link) =>
         link.href === "/docs/components" && ComponentsMenu ? (
@@ -35,12 +41,13 @@ export const HeaderNav: HeaderSlots["HeaderNav"] = (props) => {
             class={`${props.linkClass} gap-1 hover:bg-transparent aria-[current=page]:bg-transparent data-expanded:bg-transparent data-expanded:text-foreground`}
           />
         ) : (
-          <a href={localize(link.href)} aria-current={current() === link.href ? "page" : undefined} class={props.linkClass}>
+          <a href={localize(link.href)} data-header-link aria-current={current() === link.href ? "page" : undefined} class={`relative ${props.linkClass}`}>
             {link.title}
           </a>
         )
       }
     </For>
+    </div>
   );
 };
 

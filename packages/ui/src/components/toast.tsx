@@ -76,7 +76,7 @@ const LEAVE_MS = 200;
 const typeIcon = (type?: ToastType) => {
   switch (type) {
     case "success":
-      return <CheckCircleIcon class="text-success-text" />;
+      return <CheckCircleIcon class="text-foreground" />;
     case "error":
       return <XCircleIcon class="text-destructive-text" />;
     case "warning":

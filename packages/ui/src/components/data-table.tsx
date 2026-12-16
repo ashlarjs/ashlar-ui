@@ -24,7 +24,7 @@ import {
   XIcon,
 } from "../icons";
 import { createSolidTable, storeReactivityBindings } from "../lib/solid-table";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
 import { compareTableValues, Table, type SortState, type TableColumn, type TableRowContext, type TableSize, type TableVariant } from "./table";
@@ -205,7 +205,7 @@ function pageRange(page: number, count: number): (number | "gap")[] {
 
 /* Kobalte menu surfaces, shared by the toolbar menus and row actions. */
 const menuContent =
-  "z-50 max-h-(--kb-popper-content-available-height) min-w-44 origin-(--kb-menu-content-transform-origin) overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-lg outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none";
+  "z-50 max-h-(--kb-popper-content-available-height) min-w-44 origin-(--kb-menu-content-transform-origin) overflow-y-auto rounded-xl border border-border bg-popover text-popover-foreground shadow-surface p-1 text-popover-foreground outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none";
 const menuItem =
   "relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-fill-hover [&_svg]:size-4 [&_svg]:shrink-0";
 const menuCheckItem = cn(menuItem, "ps-8");
@@ -528,8 +528,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               type="search"
               size="sm"
               value={query()}
-              onInput={(e) => setQuery(e.currentTarget.value)}
+              onInput={(e) => !composing(e) && setQuery(e.currentTarget.value)}
+              onCompositionEnd={(e) => setQuery(e.currentTarget.value)}
               onKeyDown={(e) => {
+                if (composing(e)) return;
                 if (e.key === "Escape" && query() !== "") {
                   e.preventDefault();
                   setQuery("");
