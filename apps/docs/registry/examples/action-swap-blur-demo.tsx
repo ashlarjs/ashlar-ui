@@ -5,7 +5,7 @@ export default function ActionSwapBlurDemo() {
   return (
     <div class="flex items-center gap-3">
       <ActionSwapBlurButton
-        variant="outline"
+        variant="secondary"
         resetAfter={1600}
         items={[
           { value: "copy", label: "Copy link", icon: <CopyIcon /> },
@@ -14,7 +14,7 @@ export default function ActionSwapBlurDemo() {
         onChange={(v) => v === "copied" && navigator.clipboard?.writeText(location.href).catch(() => {})}
       />
       <ActionSwapBlurButton
-        variant="outline"
+        variant="secondary"
         size="icon"
         resetAfter={1600}
         items={[
