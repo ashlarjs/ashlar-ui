@@ -197,14 +197,15 @@ export function MenuLabel(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>
   );
 }
 
+/** Inset to the labels, so groups read as one surface rather than stacked panels. */
 export function MenuSeparator(props: { class?: string }) {
-  return <KMenu.Separator data-slot="menu-separator" class={cn("-mx-1.5 my-1.5 h-px border-0 bg-border", props.class)} />;
+  return <KMenu.Separator data-slot="menu-separator" class={cn("mx-2.5 my-1.5 h-px border-0 bg-border", props.class)} />;
 }
 
 export function MenuShortcut(props: JSX.HTMLAttributes<HTMLSpanElement>) {
   const rest = omit(props, "class");
   // Key glyphs keep their order in right-to-left text.
-  return <span data-slot="menu-shortcut" dir="ltr" class={cn("ms-auto ps-4 font-sans text-ui-xs tracking-widest text-muted-foreground/72", props.class)} {...rest} />;
+  return <span data-slot="menu-shortcut" dir="ltr" class={cn("ms-auto ps-4 font-sans text-ui-xs tracking-wide text-muted-foreground/72", props.class)} {...rest} />;
 }
 
 export const MenuSub = (props: { children: JSX.Element; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void }) => (
