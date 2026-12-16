@@ -650,10 +650,14 @@ function ExampleGallery(props: {
   };
   const cards = () => props.entries.filter((e) => !triggers().includes(e));
 
-  /** The card's rows: its height plus the 12px space under it (the wrapper's padding), in row units. */
+  /**
+   * The card's rows: its height plus the 12px space under it (the wrapper's padding), in row units.
+   * Layout height, not the on-screen box: measured mid zoom-in the dialog's scale shrinks the box,
+   * and nothing resizes when the zoom ends to correct it.
+   */
   const fit = (wrapper: HTMLElement) => {
     const card = wrapper.firstElementChild as HTMLElement | null;
-    if (card) wrapper.style.gridRowEnd = `span ${Math.ceil((card.getBoundingClientRect().height + 12) / GALLERY_ROW)}`;
+    if (card) wrapper.style.gridRowEnd = `span ${Math.ceil((card.offsetHeight + 12) / GALLERY_ROW)}`;
   };
   let grid!: HTMLDivElement;
   onSettled(() => {

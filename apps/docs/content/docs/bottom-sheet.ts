@@ -53,6 +53,11 @@ export default {
       id: "without-handle",
       title: "Without Handle",
     },
+    {
+      id: "dynamic",
+      title: "Dynamic",
+      description: "`floating` with no `snapPoints`: the sheet stands off the edges, sizes to its content and eases between views wrapped in AutoHeight.",
+    },
   ],
   notes: [
     {
@@ -91,7 +96,7 @@ export default {
           name: "snapPoints",
           type: "number[]",
           default: "[0.5, 0.92]",
-          description: "Visible heights as fractions of the viewport, smallest first.",
+          description: "Visible heights as fractions of the viewport, smallest first. A `floating` sheet without them sizes to its content.",
         },
         {
           name: "defaultSnap",
@@ -124,6 +129,12 @@ export default {
           default: "false",
           description: "Draw the element marked `data-drawer-wrapper` back behind the sheet, as phones do.",
         },
+        {
+          name: "floating",
+          type: "boolean",
+          default: "false",
+          description: "Stand off the screen edges with every corner rounded. Without `snapPoints` the sheet sizes to its content and follows it as it changes.",
+        },
       ],
     },
     {
@@ -134,7 +145,7 @@ export default {
     },
     {
       name: "BottomSheetContent",
-      description: "Portal, backdrop and sheet up to 36rem wide.",
+      description: "Portal, backdrop and sheet up to 36rem wide (28rem when floating, where `class` styles the floating panel).",
       extends: "Drawer.Content",
       extendsHref: "https://github.com/sinhong2011/solid-drawer",
       props: [
