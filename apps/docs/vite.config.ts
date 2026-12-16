@@ -52,6 +52,7 @@ export default defineConfig({
         { title: "Components", href: "/docs/components" },
         { title: "Blocks", href: "/docs/components#blocks" },
         { title: "Icons", href: "/icons" },
+        { title: "Showcase", href: "/showcase" },
         { title: "Blog", href: "/blog" },
       ],
       cta: { title: "Get Pro", href: "/docs/pro" },
@@ -71,7 +72,13 @@ export default defineConfig({
         { title: "Agents", icon: "bot" },
         { title: "Blocks", icon: "box" },
       ],
-      ashlar: { deploy: "static" },
+      ashlar: {
+        deploy: "static",
+        // English at the root, the others under /zh-hant/ and /ja/ (lib/i18n.ts LOCALES).
+        i18n: { locales: ["en", "zh-hant", "ja"], defaultLocale: "en" },
+        // Pages that moved or went away; each also applies under /zh-hant/ and /ja/.
+        redirects: { "/docs/loader": "/docs/spinner" },
+      },
       ashlarUi: "../..",
     }),
   ],

@@ -5,6 +5,7 @@ import { CodeBlock, CodeCopyButton, codeCopyButtonClass, useCopy } from "@ashlar
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { CheckIcon, ChevronRightIcon, CopyIcon } from "@ashlar-ui/ui/icons";
 import { cn } from "@ashlar-ui/ui/lib/utils";
+import { useLocalize } from "@/lib/i18n";
 
 /*
  * The Install section of a component page: the shadcn CLI in one line, or a self-contained
@@ -53,6 +54,7 @@ export function Install(props: {
   files: InstallFile[];
   globals: string | null;
 }) {
+  const localize = useLocalize();
   const [mode, setMode] = createSignal<"cli" | "manual">("cli");
   const [filesByItem, setFilesByItem] = createSignal<Record<string, string[]>>({}, { ownedWrite: true });
   const [loadError, setLoadError] = createSignal(false);
@@ -136,7 +138,7 @@ export function Install(props: {
                           >
                             {(href) => (
                               <a
-                                href={href()}
+                                href={localize(href())}
                                 class="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground"
                               >
                                 {dep.title}

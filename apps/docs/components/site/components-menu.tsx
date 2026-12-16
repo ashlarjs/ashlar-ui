@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createSignal, onSettled, type Component } from "solid-js";
+import { createMemo, createSignal, onSettled, type Component } from "solid-js";
 import { sidebarGroups } from "quartzdocs";
 import { BorderBeam } from "@ashlar-ui/ui/components/border-beam";
 import {
@@ -12,7 +12,7 @@ import { Demo } from "@/components/docs/demo";
 import { demoLoader } from "@/components/docs/demos";
 import { AshlarMark } from "@/components/site/logo";
 import proItems from "@/content/pro-items.json";
-import { fmt, ui } from "@/lib/i18n";
+import { fmt, htmlLang, localize, ui, useSiteLocale, type Locale } from "@/lib/i18n";
 import { NEW } from "@/lib/nav";
 
 /*
@@ -33,7 +33,6 @@ const SidebarNote = Object.values(note)[0]?.SidebarNote as
   | Component<{ children: JSX.Element; class?: string }>
   | undefined;
 
-const t = ui("en");
 const COMPONENTS_HREF = "/docs/components";
 const PRO = new Set(proItems.map((i) => i.name));
 /** Compact Forms demos that fit the three-row preview grid. */
@@ -69,10 +68,10 @@ export const componentPages = once(() => new Set([COMPONENTS_HREF, ...groups().f
 /** Free components and blocks; Pro previews are not counted (lib/docs.ts COMPONENT_COUNT). */
 const freeCount = once(() => groups().reduce((n, g) => n + g.items.filter((i) => !i.pro).length, 0));
 
-const proBadge = () => (
+const proBadge = (locale: Locale) => () => (
   <span class="ms-auto inline-flex h-4.5 shrink-0 items-center gap-1 text-[10px] leading-none font-medium tracking-normal text-primary-text">
     <AshlarMark size={10} class="shrink-0" />
-    {t.proBadge}
+    {ui(locale).proBadge}
   </span>
 );
 
@@ -98,15 +97,24 @@ function MenuPreview(props: { item: MenuItem; width: string }) {
   );
 }
 
-const categories = once(() =>
-  groups().map((g) => {
+/** The menu's categories in a language, built once per language. */
+const categoryCache = new Map<Locale, ReturnType<typeof makeCategories>>();
+const categoriesIn = (locale: Locale) => {
+  let value = categoryCache.get(locale);
+  if (!value) categoryCache.set(locale, (value = makeCategories(locale)));
+  return value;
+};
+
+const makeCategories = (locale: Locale) => {
+  const t = ui(locale);
+  return groups().map((g) => {
   const id = g.title.toLowerCase();
   const page = g.title === "Templates" || g.title === "Blocks";
   const items = g.title === "Forms" ? FEATURED_FORMS.flatMap((n) => g.items.filter((i) => i.name === n)) : g.items;
   return {
     id,
     label: t.cat[g.title] ?? g.title,
-    href: `${COMPONENTS_HREF}#${id}`,
+    href: localize(`${COMPONENTS_HREF}#${id}`, locale),
     count: g.items.length,
     summary: fmt(g.items.length === 1 ? t.menuSummaryOne : t.menuSummary, g.items.length, t.cat[g.title] ?? g.title),
     entries: items.slice(0, 9).map((e) => {
@@ -115,8 +123,8 @@ const categories = once(() =>
       const width = page && !menu ? "w-[76rem]" : id === "data" ? "w-[52rem]" : "w-full";
       return {
         title: e.title,
-        href: e.href,
-        badge: e.pro ? proBadge : e.isNew && SidebarNote ? () => <SidebarNote>{t.newBadge}</SidebarNote> : undefined,
+        href: localize(e.href, locale),
+        badge: e.pro ? proBadge(locale) : e.isNew && SidebarNote ? () => <SidebarNote>{t.newBadge}</SidebarNote> : undefined,
         previewOverlay: e.pro
           ? () => <BorderBeam duration={8} length={90} width={1} color="var(--primary)" class="pointer-events-none !absolute inset-0 z-10 rounded-[inherit]" />
           : e.isNew
@@ -136,11 +144,14 @@ const categories = once(() =>
       };
     }),
   };
-}),
-);
+});
+};
 
 function Menu(props: { current: boolean; class?: string }) {
   const Panel = MegaMenuPanel!;
+  const locale = useSiteLocale();
+  const t = () => ui(locale());
+  const categories = createMemo(() => categoriesIn(locale()));
   // Kobalte focuses the trigger before opening on hover. That scripted focus can match
   // :focus-visible until the panel takes focus. Escape may come from the portal.
   const [pointerFocus, setPointerFocus] = createSignal(false);
@@ -154,7 +165,7 @@ function Menu(props: { current: boolean; class?: string }) {
     for (const entry of groups()[0]?.items ?? []) void demoLoader(entry.name)?.();
   };
   return (
-    <NavigationMenu aria-label={t.components} skipDelayDuration={120} highlight={false} prewarm>
+    <NavigationMenu aria-label={t().components} skipDelayDuration={120} highlight={false} prewarm>
       {/* This viewport has one panel. Keep previews mounted until the viewport exits,
           even if an animation inside a demo ends during dismissal. */}
       <NavigationMenuItem forceMount>
@@ -172,18 +183,18 @@ function Menu(props: { current: boolean; class?: string }) {
             "h-8 gap-1 rounded-lg px-2 text-ui text-muted-foreground hover:bg-transparent hover:text-foreground focus-key:focus-underline data-expanded:bg-secondary data-expanded:text-foreground aria-[current=page]:bg-transparent aria-[current=page]:text-foreground aria-[current=page]:data-expanded:bg-secondary xl:px-3"
           }
         >
-          {t.components}
+          {t().components}
         </NavigationMenuTrigger>
         <NavigationMenuContent>
           <Panel
             categories={categories()}
-            all={{ label: t.menuAll, href: COMPONENTS_HREF, count: freeCount() }}
-            locale="en"
+            all={{ label: t().menuAll, href: localize(COMPONENTS_HREF, locale()), count: freeCount() }}
+            locale={htmlLang(locale())}
             class="max-h-[calc(100svh-6rem)] overflow-y-auto overscroll-contain [&>div:first-child]:min-h-fit [&_[data-slot=mega-menu-categories]]:pe-2"
             previewScale={0.62}
             rows={3}
             defaultCategory={categories()[0]?.id}
-            labels={{ explore: (c: string) => fmt(t.menuExplore, c) }}
+            labels={{ explore: (c: string) => fmt(t().menuExplore, c) }}
           />
         </NavigationMenuContent>
       </NavigationMenuItem>

@@ -11,7 +11,7 @@ import { WindowFrame, WindowFrameBar, WindowFrameBody, WindowFrameTitle } from "
 import { ChevronLeftIcon, ChevronRightIcon, CodeIcon, EyeIcon, MonitorIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { Demo, type DemoLoader } from "./demo";
 import { CodeFiles } from "./code-files";
-import { ui, type Locale } from "@/lib/i18n";
+import { tOf, useSiteLocale, type Locale } from "@/lib/i18n";
 import { createQueryState } from "@/lib/query-state";
 
 /** One thing the stage can show: the main demo or a named example, with its source. */
@@ -48,7 +48,8 @@ type Viewport = keyof typeof VIEWPORTS;
  * respond; move the stage into an iframe when a component needs breakpoints.
  */
 export default function ComponentStudio(props: StudioProps) {
-  const t = ui(props.locale ?? "en");
+  const siteLocale = useSiteLocale();
+  const t = tOf(() => props.locale ?? siteLocale());
   const defaultKey = props.entries[0]?.key ?? props.name;
   const [key, setKey] = createQueryState<string>("example", {
     defaultValue: defaultKey,
