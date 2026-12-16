@@ -5,7 +5,7 @@ import { Button } from "@ashlar-ui/ui/components/button";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { ArrowRightIcon, SparklesIcon } from "@ashlar-ui/ui/icons";
 import { reducedMotion } from "@ashlar-ui/ui/lib/motion";
-import { withBase } from "@/lib/url";
+import { useLocalize } from "@/lib/i18n";
 
 const SCENES = [
   {
@@ -51,6 +51,7 @@ seed = SwitchField("seed", "Seed sample dataset", "Populate demo metrics on boot
  * left and renders real, interactive AshlarUI components live on the right.
  */
 export default function LandingGenUIShowcase() {
+  const withBase = useLocalize();
   const [sceneId, setSceneId] = createSignal<string>(SCENES[0].id);
   const [streamed, setStreamed] = createSignal<string>(SCENES[0].code);
   const [streaming, setStreaming] = createSignal(false);

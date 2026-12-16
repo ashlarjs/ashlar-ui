@@ -8,20 +8,19 @@ import { Dynamic } from "@solidjs/web";
 import { ssg } from "ashlarjs";
 import { PmCommand, SiteHeader } from "quartzdocs";
 import { createMemo, createSignal, For, Show, type Component } from "solid-js";
-import { ui } from "../../lib/i18n";
+import { useT } from "../../lib/i18n";
 import { SITE } from "../../lib/site";
 
 export const route = defineFileRoute("/icons", { info: ssg() });
 
-const t = ui("en");
-const labels = t.iconLibrary;
 type Glyph = Component<{ size?: number }>;
 const outlineNames = Object.keys(outline)
   .filter((key) => key.endsWith("Icon"))
   .sort();
 const sets = [
   { id: "prism", label: "Prism", names: [...prismNames] as string[], file: "prism-icon" },
-  { id: "outline", label: labels.outline, names: outlineNames, file: "icons" },
+  // The outline set's name is translated (setLabel).
+  { id: "outline", label: "", names: outlineNames, file: "icons" },
 ];
 const tones = [
   "chart-6",
@@ -55,6 +54,9 @@ function hexOf(svg: SVGSVGElement) {
 }
 
 export default function Icons() {
+  const t = useT();
+  const labels = t.iconLibrary;
+  const setLabel = (set: (typeof sets)[number]) => set.label || labels.outline;
   const [selected, setSelected] = createSignal("prism");
   const [query, setQuery] = createSignal("");
   const [accented, setAccented] = createSignal(false);
@@ -122,7 +124,7 @@ export default function Icons() {
                   class={action}
                   onClick={() => setSelected(set.id)}
                 >
-                  {set.label}{" "}
+                  {setLabel(set)}{" "}
                   <span class="text-xs text-muted-foreground tabular-nums">{set.names.length}</span>
                 </Button>
               )}
@@ -141,7 +143,7 @@ export default function Icons() {
         </div>
         <For each={sets}>
           {(set) => (
-            <section aria-label={set.label} hidden={selected() !== set.id || !found()}>
+            <section aria-label={setLabel(set)} hidden={selected() !== set.id || !found()}>
               <ul class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
                 <For each={set.names}>
                   {(name, index) => {

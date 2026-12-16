@@ -8,12 +8,11 @@ import { For } from "solid-js";
 import { hasDemo } from "../../../../components/docs/demos";
 import { VisibleDemo } from "../../../../components/docs/visible-demo";
 import { COMPONENT_COUNT, getGroups } from "../../../../lib/docs";
-import { ui } from "../../../../lib/i18n";
+import { useLocalize, useT } from "../../../../lib/i18n";
 
 // Outside src/routes/docs so the wall gets the full width, not the docs article column.
 export const route = defineFileRoute("/docs/components", { info: ssg() });
 
-const t = ui("en");
 const lede = `${COMPONENT_COUNT} free components and blocks. Open one for its examples, install command and API.`;
 const groups = getGroups().map((g) => ({ ...g, items: g.items.filter((i) => !i.meta?.pro) }));
 const items = groups.flatMap((g) => g.items.map((item) => ({ item, category: g.category })));
@@ -25,6 +24,8 @@ const chip =
  * filter the wall in place; the choice lives in the URL hash, so links like #forms work.
  */
 export default function Components() {
+  const t = useT();
+  const localize = useLocalize();
   const location = useLocation();
   const navigate = useNavigate();
   const active = () => {
@@ -32,7 +33,7 @@ export default function Components() {
     return groups.some((g) => g.category.toLowerCase() === h) ? h : "";
   };
   const pick = (cat: string) =>
-    navigate(cat ? `/docs/components#${cat}` : "/docs/components", {
+    navigate(localize(cat ? `/docs/components#${cat}` : "/docs/components"), {
       replace: true,
       scroll: false,
     });
@@ -87,7 +88,7 @@ export default function Components() {
                 >
                   <a
                     data-focus="self"
-                    href={`/docs/${item.name}`}
+                    href={localize(`/docs/${item.name}`)}
                     class="group flex flex-col gap-2.5 rounded-2xl outline-none"
                   >
                     <div class="overflow-hidden rounded-2xl bg-shell group-hover:bg-fill-active group-[:focus-visible:not([data-pointer-focus])]:bg-fill-active">

@@ -2,14 +2,14 @@ import { useLocation } from "@solidjs/router";
 import { createSignal, For, onSettled } from "solid-js";
 import type { HeaderSlots } from "quartzdocs";
 import { componentPages, ComponentsMenu } from "@/components/site/components-menu";
-import { ui } from "@/lib/i18n";
+import { LocaleProvider } from "@ashlar-ui/ui/components/locale-provider";
+import { LocaleSwitcher } from "@ashlar-ui/ui/components/locale-switcher";
+import { alternates, unlocalize, useLocalize, useSiteLocale, useT } from "@/lib/i18n";
 
 /*
  * What the AshlarUI site adds to Quartzdocs' header (the `header` option in vite.config.ts): the
  * Components mega menu in the section links, and the account link.
  */
-
-const t = ui("en");
 
 /** Which header link a path belongs to: component pages count as Components, not Docs. */
 function section(path: string) {
@@ -24,7 +24,8 @@ function section(path: string) {
 /** The section links, with Components as the mega menu when the build has Pro. */
 export const HeaderNav: HeaderSlots["HeaderNav"] = (props) => {
   const location = useLocation();
-  const current = () => section(location.pathname.replace(/(.)\/+$/, "$1"));
+  const localize = useLocalize();
+  const current = () => section(unlocalize(location.pathname).replace(/(.)\/+$/, "$1"));
   return (
     <For each={props.links}>
       {(link) =>
@@ -34,7 +35,7 @@ export const HeaderNav: HeaderSlots["HeaderNav"] = (props) => {
             class={`${props.linkClass} gap-1 hover:bg-transparent aria-[current=page]:bg-transparent data-expanded:bg-transparent data-expanded:text-foreground`}
           />
         ) : (
-          <a href={link.href} aria-current={current() === link.href ? "page" : undefined} class={props.linkClass}>
+          <a href={localize(link.href)} aria-current={current() === link.href ? "page" : undefined} class={props.linkClass}>
             {link.title}
           </a>
         )
@@ -54,6 +55,7 @@ const ACCOUNT = import.meta.env.PUBLIC_ACCOUNT === "on";
 let session: Promise<{ user?: unknown } | null> | undefined;
 
 function AccountLink(props: { linkClass: string }) {
+  const t = useT();
   const [signedIn, setSignedIn] = createSignal(false);
   onSettled(() => {
     session ??= fetch("/api/auth/get-session", { credentials: "same-origin" })
@@ -69,3 +71,18 @@ function AccountLink(props: { linkClass: string }) {
 }
 
 export const HeaderEnd: HeaderSlots["HeaderEnd"] = ACCOUNT ? AccountLink : undefined;
+
+/** The language menu: the same page in each language it exists in, labelled in the page's own. */
+export const HeaderActions: HeaderSlots["HeaderActions"] = () => {
+  const location = useLocation();
+  const locale = useSiteLocale();
+  const langs = () => alternates(new URL(location.pathname, "http://x"));
+  return (
+    <LocaleProvider
+      locale={locale() === "ja" ? "ja" : locale() === "zh-hant" ? "zh-CN" : "en"}
+      labels={locale() === "zh-hant" ? { language: "語言", languageCurrent: (l: string) => `語言：${l}` } : undefined}
+    >
+      <LocaleSwitcher value={locale()} locales={langs()} size="icon" />
+    </LocaleProvider>
+  );
+};

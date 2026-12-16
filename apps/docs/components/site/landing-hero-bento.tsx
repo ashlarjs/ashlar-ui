@@ -9,7 +9,7 @@ import { ThinkingLoader } from "@ashlar-ui/ui/components/thinking-loader";
 import { ArrowUpRightIcon, ChartIcon, Columns2Icon, SparklesIcon } from "@ashlar-ui/ui/icons";
 import { PalettePicker } from "@ashlar-ui/ui/components/palette-picker";
 import { ThemeSwitch } from "@/components/site/theme-controls";
-import { localize, ui, type Dict, type Locale } from "@/lib/i18n";
+import { localize, tOf, type Dict, type Locale } from "@/lib/i18n";
 import { createQueryState } from "@/lib/query-state";
 import KanbanDemo from "@/registry/examples/kanban-demo";
 import HeroApp from "./hero-app";
@@ -79,7 +79,7 @@ function AnalyticsStage(props: { labels: Labels }) {
 }
 
 export default function LandingHeroBento(props: { locale: Locale }) {
-  const t = ui(props.locale);
+  const t = tOf(() => props.locale);
   const labels = t.showcase;
   const [mode, setMode] = createQueryState<string>("stage", {
     defaultValue: "analytics",
@@ -88,9 +88,9 @@ export default function LandingHeroBento(props: { locale: Locale }) {
   const [liveRun, setLiveRun] = createSignal(true);
   const [motionPreset, setMotionPreset] = createSignal("glide");
   const demos = [
-    { value: "analytics", title: labels.analytics, icon: ChartIcon, slug: "area-chart" },
-    { value: "board", title: labels.board, icon: Columns2Icon, slug: "kanban" },
-    { value: "agent", title: labels.agent, icon: SparklesIcon, slug: "agent-log" },
+    { value: "analytics", get title() { return labels.analytics; }, icon: ChartIcon, slug: "area-chart" },
+    { value: "board", get title() { return labels.board; }, icon: Columns2Icon, slug: "kanban" },
+    { value: "agent", get title() { return labels.agent; }, icon: SparklesIcon, slug: "agent-log" },
   ];
   const active = () => demos.find((item) => item.value === mode())!;
 
