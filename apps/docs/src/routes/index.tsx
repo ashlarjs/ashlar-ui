@@ -27,7 +27,7 @@ import LandingHeroBento from "../../components/site/landing-hero-bento";
 import LandingMarquee from "../../components/site/landing-marquee";
 import { SiteFooter } from "../../components/site/site-footer";
 import { AshlarMark } from "../../components/site/logo";
-import { COMPONENT_COUNT, getGroups, getItem } from "../../lib/docs";
+import { COMPONENT_COUNT, getItem } from "../../lib/docs";
 import { fmt, ui } from "../../lib/i18n";
 import { CHANGELOG_HREF, COMPONENTS_HREF, REPO_URL } from "../../lib/pages";
 import { SITE } from "../../lib/site";
@@ -38,7 +38,6 @@ export const route = defineFileRoute("/", { info: ssg() });
 const locale = "en";
 const t = ui(locale);
 const count = COMPONENT_COUNT;
-const categories = getGroups().length;
 const installCommand = "pnpm dlx shadcn@latest add https://ashlarui.com/r/theme.json";
 
 const collections = [
