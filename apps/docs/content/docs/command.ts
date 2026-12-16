@@ -35,17 +35,23 @@ export default {
   },
   composition: `Command
 ├── CommandInput
-└── CommandList
-    ├── CommandEmpty
-    ├── CommandGroup
-    │   └── CommandItem
-    │       └── CommandShortcut
-    └── CommandSeparator`,
+├── CommandList
+│   ├── CommandEmpty
+│   ├── CommandGroup
+│   │   └── CommandItem
+│   │       └── CommandShortcut
+│   └── CommandSeparator
+└── CommandFooter`,
   examples: [
     {
       id: "dialog",
       title: "Dialog",
       description: "The same list in a centred dialog, opened with ⌘J here.",
+    },
+    {
+      id: "palette",
+      title: "Palette",
+      description: "`size=\"palette\"` is the roomy ⌘K sheet: a large field the list scrolls up under, taller rows, a fixed height, and key hints in `CommandFooter`.",
     },
     { id: "own-search", title: "Your own search", description: "Set `shouldFilter={false}` and filter the items yourself, for example from a server." },
     { id: "on-select", title: "Acting on a choice", description: "`onSelect` runs on click and on Enter. Disabled items are skipped by the arrows." },
@@ -82,6 +88,12 @@ export default {
           name: "loop",
           type: "boolean",
           default: "false",
+        },
+        {
+          name: "size",
+          type: `"default" | "palette"`,
+          default: `"default"`,
+          description: "`palette`: a large borderless field over the list, taller rows, fixed height.",
         },
       ],
     },
@@ -154,6 +166,12 @@ export default {
       props: [],
     },
     {
+      name: "CommandFooter",
+      description: "A row under the list for key hints or a status. Mark a hints-only footer `aria-hidden`.",
+      extends: "div",
+      props: [],
+    },
+    {
       name: "CommandDialog",
       description: "Command in a centred dialog.",
       extends: "Dialog.Root",
@@ -179,6 +197,12 @@ export default {
           name: "title",
           type: "string",
           default: `"Command palette"`,
+        },
+        {
+          name: "size",
+          type: `"default" | "palette"`,
+          default: `"default"`,
+          description: "`palette`: a wider sheet floating over the page, undimmed.",
         },
         {
           name: "commandProps",
