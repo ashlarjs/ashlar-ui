@@ -1,13 +1,17 @@
 import { Button } from "@ashlar-ui/ui/components/button";
-import { ButtonGroup, ButtonGroupText } from "@ashlar-ui/ui/components/button-group";
-import { Input } from "@ashlar-ui/ui/components/input";
+import { ButtonGroup } from "@ashlar-ui/ui/components/button-group";
+import { InputGroup, InputGroupAddon, InputGroupInput, InputGroupText } from "@ashlar-ui/ui/components/input-group";
 
 export default function ButtonGroupWithInput() {
   return (
     <ButtonGroup class="w-80 max-w-full">
-      <ButtonGroupText>https://</ButtonGroupText>
-      <Input aria-label="Domain" placeholder="example.com" />
-      <Button>Check</Button>
+      <InputGroup>
+        <InputGroupAddon>
+          <InputGroupText>https://</InputGroupText>
+        </InputGroupAddon>
+        <InputGroupInput aria-label="Domain" placeholder="example.com" />
+      </InputGroup>
+      <Button variant="secondary">Check</Button>
     </ButtonGroup>
   );
 }
