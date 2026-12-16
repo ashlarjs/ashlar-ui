@@ -1,5 +1,6 @@
 import { createSignal, For } from "solid-js";
 import { Checkbox } from "@ashlar-ui/ui/components/checkbox";
+import { cn } from "@ashlar-ui/ui/lib/utils";
 
 const initial = [
   { id: "passport", label: "Renew passport", done: true },
@@ -14,12 +15,13 @@ export default function CheckboxTaskList() {
   return (
     <div class="flex w-full max-w-xs flex-col gap-3">
       <p class="text-xs text-muted-foreground tabular-nums">{left()} left before the trip</p>
-      <For each={tasks()}>
+      {/* Keyed by id: each toggle makes a new task object, and a list keyed by object would remount the row (no check animation). */}
+      <For each={tasks()} keyed={(task) => task.id}>
         {(task) => (
           <Checkbox
-            checked={task.done}
-            onChange={(checked) => setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, done: checked } : t)))}
-            label={<span class={task.done ? "font-normal text-muted-foreground line-through" : "font-normal"}>{task.label}</span>}
+            checked={task().done}
+            onChange={(checked) => setTasks((prev) => prev.map((t) => (t.id === task().id ? { ...t, done: checked } : t)))}
+            label={<span class={cn("font-normal transition-colors duration-150 ease-out", task().done && "text-muted-foreground line-through")}>{task().label}</span>}
           />
         )}
       </For>

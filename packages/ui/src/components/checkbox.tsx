@@ -85,7 +85,8 @@ export function Checkbox(props: CheckboxProps) {
         )}
       >
         <svg viewBox="0 0 18 18" fill="none" aria-hidden="true" class="pointer-events-none absolute inset-0 size-full">
-          {/* Dash offset 1 → 0 draws the check on; it retracts quickly on uncheck. */}
+          {/* Dash offset 1 → 0 draws the check on. Unchecking fades it with the fill instead of running it
+              backwards (a retracting stroke shows in the label colour on the empty well); the offset resets after the fade. */}
           <path
             d="M4.4 9.6l3 3 6.2-6.4"
             pathLength={1}
@@ -93,7 +94,7 @@ export function Checkbox(props: CheckboxProps) {
             stroke-width={2}
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="[stroke-dasharray:1] [stroke-dashoffset:1] transition-[stroke-dashoffset] duration-150 ease-out group-data-checked/checkbox:[stroke-dashoffset:0] group-data-checked/checkbox:delay-75 group-data-checked/checkbox:duration-300 group-data-checked/checkbox:ease-[cubic-bezier(0.22,1,0.36,1)] group-data-indeterminate/checkbox:hidden motion-reduce:transition-none"
+            class="[stroke-dasharray:1] [stroke-dashoffset:1] opacity-0 [transition:stroke-dashoffset_0s_linear_150ms,opacity_150ms_ease-out] group-data-checked/checkbox:[stroke-dashoffset:0] group-data-checked/checkbox:opacity-100 group-data-checked/checkbox:[transition:stroke-dashoffset_300ms_cubic-bezier(0.22,1,0.36,1)_75ms,opacity_0s] group-data-indeterminate/checkbox:hidden motion-reduce:transition-none"
           />
           {/* The indeterminate dash grows out from the centre. */}
           <path
