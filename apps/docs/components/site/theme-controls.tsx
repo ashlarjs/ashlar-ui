@@ -34,20 +34,13 @@ export function ThemeSwitch(props: { class?: string; locale?: Locale }) {
   );
 }
 
-/** Accent presets as a row of swatches (a radio group). */
-export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "palette"; locale?: Locale; onPreview?: (a?: Accent) => void; onPick?: () => void }) {
+/** Accent presets as a row of swatches (a radio group); "tile" fills the row with labelled-by-colour tiles. */
+export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "tile"; locale?: Locale; onPreview?: (a?: Accent) => void; onPick?: () => void }) {
   const t = ui(props.locale ?? "en");
-  let group!: HTMLDivElement;
   const [accent, setAccent] = createSignal<Accent>("neutral");
   onSettled(() => {
     const sync = () => setAccent(storedAccent());
     sync();
-    // The popover normally focuses the first button. Start on the saved selection instead.
-    if (props.size === "palette") {
-      const current = storedAccent();
-      const i = isCustom(current) ? 0 : ACCENTS.indexOf(current);
-      group.querySelectorAll("button")[i]?.focus({ preventScroll: true });
-    }
     return onThemeChange(sync);
   });
   const pick = (a: Accent) => {
@@ -75,7 +68,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
     (e.currentTarget as HTMLElement).querySelectorAll("button")[to]?.focus();
   }
   return (
-    <div ref={group} role="radiogroup" aria-label={t.accent} onKeyDown={onKeyDown} class={cn("flex items-center gap-1", props.size === "palette" && "min-w-0 flex-1 gap-1.5", props.class)}>
+    <div role="radiogroup" aria-label={t.accent} onKeyDown={onKeyDown} class={cn("flex items-center gap-1", props.size === "tile" && "min-w-0 flex-1 gap-1.5", props.class)}>
       <For each={ACCENTS}>
         {(a) => {
           const on = () => accent() === a;
@@ -92,11 +85,11 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "pale
               onClick={() => pick(a)}
               class={cn(
                 "grid place-items-center rounded-full p-0",
-                props.size === "palette" ? "accent-sample h-11 min-w-0 flex-1 rounded-lg [--focus-border-solid:var(--popover)] focus-key:[&>span]:focus-border-solid" :
+                props.size === "tile" ? "accent-sample grid-cols-1 h-11 w-auto min-w-0 flex-1 rounded-lg [--focus-border-solid:var(--background)] focus-key:[&>span]:focus-border-solid" :
                   [props.size === "lg" ? "size-8" : "size-6", on() ? "shadow-[inset_0_0_0_1.5px_var(--foreground)]" : "hover:bg-fill-hover", "focus-key:bg-focus-highlight"],
               )}
             >
-              {props.size === "palette" ? (
+              {props.size === "tile" ? (
                 <span data-accent={a} class="relative grid size-full place-items-center overflow-hidden rounded-lg bg-primary text-primary-foreground">
                   <CheckIcon weight="bold" class={cn("size-4 transition-opacity", !on() && "opacity-0")} />
                 </span>

@@ -22,7 +22,6 @@ export const zhHant: Dict = {
   signIn: "登入",
   account: "帳戶",
   accent: "主題色",
-  paletteLabel: "調色盤",
   palette: { custom: "自訂顏色", apply: "套用", area: "飽和度與亮度", hue: "色相", hex: "HEX 色碼", contrast: "文字對比" },
   theme: "外觀",
   light: "淺色",
@@ -142,7 +141,7 @@ export const zhHant: Dict = {
     ["原始碼歸你", "透過 shadcn CLI 把原始碼複製進專案，設計改變時不必與封裝套件搏鬥。"],
   ],
   themeTitle: "調出你的主題風格",
-  themeLede: "選一套調色盤和外觀：整個頁面，連圖表和日曆，都讀同一組 tokens。",
+  themeLede: "選一個主題色和外觀：整個頁面，連圖表和日曆，都讀同一組 tokens。",
   themeLink: "了解主題設定",
   proSection: {
     eyebrow: "完整 TypeScript 原始碼 · 零執行期鎖定",
@@ -233,7 +232,6 @@ export const ja: Dict = {
   signIn: "サインイン",
   account: "アカウント",
   accent: "アクセント",
-  paletteLabel: "パレット",
   palette: { custom: "カスタムカラー", apply: "適用", area: "彩度と明度", hue: "色相", hex: "HEX カラー", contrast: "文字コントラスト" },
   theme: "テーマ",
   light: "ライト",
@@ -353,7 +351,7 @@ export const ja: Dict = {
     ["自由に編集", "shadcn CLI でソースをそのままコピー。デザインが変わっても、ラッパーパッケージと格闘する必要はありません。"],
   ],
   themeTitle: "テーマをカスタマイズ",
-  themeLede: "パレットと外観を選ぶと、グラフやカレンダーを含むページ全体が同じトークンで切り替わります。",
+  themeLede: "アクセントと外観を選ぶと、グラフやカレンダーを含むページ全体が同じトークンで切り替わります。",
   themeLink: "テーマの仕組み",
   proSection: {
     eyebrow: "完全な TypeScript ソース · ランタイム依存なし",

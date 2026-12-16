@@ -750,12 +750,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/palette-picker";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/particle-line";
       page: true;
       $component: FileRouteLazyRef;
@@ -2791,14 +2785,6 @@ declare module "virtual:file-routes" {
         {
           path: "/morphing-modal";
           id: "/(components)/morphing-modal";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/palette-picker";
-          id: "/(components)/palette-picker";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

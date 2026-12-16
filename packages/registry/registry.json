@@ -7,7 +7,7 @@
    "name": "theme",
    "type": "registry:style",
    "title": "Theme",
-   "description": "Shared design tokens for every component: neutral surfaces, translucent fills, ten accent roles, whole-theme palettes, status colours, chart palette, shadows and concentric radii.",
+   "description": "Shared design tokens for every component: neutral surfaces, translucent fills, ten accent roles, status colours, chart palette, shadows and concentric radii.",
    "dependencies": [
     "tw-animate-css"
    ],
@@ -21,11 +21,6 @@
      "path": "packages/tokens/styles/theme-accents.css",
      "type": "registry:file",
      "target": "src/styles/ashlar/theme-accents.css"
-    },
-    {
-     "path": "packages/tokens/styles/theme-palettes.css",
-     "type": "registry:file",
-     "target": "src/styles/ashlar/theme-palettes.css"
     },
     {
      "path": "packages/tokens/styles/typeset.css",
@@ -4647,29 +4642,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/accent-picker.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Forms"
-   }
-  },
-  {
-   "name": "palette-picker",
-   "type": "registry:ui",
-   "title": "Palette Picker",
-   "description": "Switch the app's whole-theme palette.",
-   "dependencies": [
-    "@kobalte/core"
-   ],
-   "registryDependencies": [
-    "theme",
-    "utils",
-    "icons"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/palette-picker.tsx",
      "type": "registry:ui"
     }
    ],

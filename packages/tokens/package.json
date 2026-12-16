@@ -4,8 +4,7 @@
   "type": "module",
   "license": "MIT",
   "exports": {
-    "./styles/*": "./styles/*",
-    "./palettes.json": "./palettes.json"
+    "./styles/*": "./styles/*"
   },
   "peerDependencies": {
     "tailwindcss": "^4.1.0"

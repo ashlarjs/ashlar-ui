@@ -14,7 +14,7 @@ Principles:
 
 | Package | Contents |
 | --- | --- |
-| `@ashlar-ui/tokens` | `globals.css` (theme tokens, utilities), `theme-accents.css`, `theme-palettes.css`, `typeset.css`, `fonts.css` |
+| `@ashlar-ui/tokens` | `globals.css` (theme tokens, utilities), `theme-accents.css`, `typeset.css`, `fonts.css` |
 | `@ashlar-ui/core` | Shared primitives (`ControlSizeContext`, `useControlSize`) |
 | `@ashlar-ui/ui` | Components (`button`, `segmented-control`, …) and libs (`cn`, motion presets) |
 | `packages/registry` | `registry.json` for the shadcn CLI |

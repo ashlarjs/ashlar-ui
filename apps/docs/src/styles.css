@@ -163,9 +163,3 @@ html[data-glance-embed] [data-docs-layout] > div {
   --hero-a3: oklch(40% 0.1 280);
   --hero-a4: oklch(33% 0.06 205);
 }
-html[data-palette]:not([data-palette="original"]) .hero-aurora {
-  --hero-a1: var(--palette-2);
-  --hero-a2: var(--palette-3);
-  --hero-a3: var(--palette-1);
-  --hero-a4: var(--palette-4);
-}

@@ -76,7 +76,6 @@ const en = {
   signIn: "Sign in",
   account: "Account",
   accent: "Accent",
-  paletteLabel: "Palette",
   palette: { custom: "Custom colour", apply: "Apply", area: "Saturation and brightness", hue: "Hue", hex: "Hex colour", contrast: "Text contrast" },
   theme: "Theme",
   light: "Light",
@@ -199,7 +198,7 @@ const en = {
     ["Yours to edit", "Copy the source in with the shadcn CLI. No wrapper package to fight when your design moves on."],
   ],
   themeTitle: "One set of colours for every component.",
-  themeLede: "Pick a palette and a colour scheme. The whole page, charts and calendar included, reads the same tokens.",
+  themeLede: "Pick an accent and a colour scheme. The whole page, charts and calendar included, reads the same tokens.",
   themeLink: "How theming works",
   proSection: {
     eyebrow: "Full TypeScript source · Zero runtime lock-in",
