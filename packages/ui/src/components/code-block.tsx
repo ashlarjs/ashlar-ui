@@ -1,6 +1,6 @@
 import { Tabs as KTabs } from "@kobalte/core/tabs";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createContext, createEffect, createMemo, createSignal, omit, onCleanup, onSettled, useContext } from "solid-js";
+import { For, Show, createContext, createEffect, createMemo, createSignal, omit, onCleanup, onSettled, untrack, useContext } from "solid-js";
 import { animate } from "motion";
 import { CheckIcon, CopyIcon, FileIcon, MaximizeIcon } from "../icons";
 import { cn } from "../lib/utils";
@@ -426,7 +426,8 @@ function CodeBlockContent(props: Pick<CodeBlockProps, "code" | "language" | "htm
     () => props.code,
     () => {
       setRange({ start: 0, end: 60 });
-      if (viewport) syncRange(true);
+      // A one-off re-slice for the new code; the reads are deliberate snapshots.
+      if (viewport) untrack(() => syncRange(true));
     },
   );
 

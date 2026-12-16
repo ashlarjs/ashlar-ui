@@ -92,6 +92,7 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
     const { container } = render(() => (
       <Combobox<City>
         defaultOpen
+        loadDelay={0}
         loadOptions={loadOptions}
         optionValue="value"
         optionTextValue="label"
@@ -129,6 +130,7 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
     const { container } = render(() => (
       <Combobox<City>
         defaultOpen
+        loadDelay={0}
         loadOptions={loadOptions}
         optionValue="value"
         optionTextValue="label"
@@ -175,6 +177,7 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
     const { container } = render(() => (
       <Combobox<City>
         defaultOpen
+        loadDelay={0}
         loadOptions={(q) => {
           const d = deferred<City[]>();
           requests.set(q, d);
@@ -219,6 +222,7 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
     const { container } = render(() => (
       <Combobox<City>
         defaultOpen
+        loadDelay={0}
         loadOptions={loadOptions}
         optionValue="value"
         optionTextValue="label"
@@ -271,6 +275,7 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
     const { container } = render(() => (
       <Combobox<City>
         defaultOpen
+        loadDelay={0}
         loadOptions={loadOptions}
         optionValue="value"
         optionTextValue="label"
@@ -319,6 +324,7 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
     const { container } = render(() => (
       <Combobox<City>
         defaultOpen
+        loadDelay={0}
         loadOptions={(q) => {
           const d = deferred<City[]>();
           requests.push({ q, d });
@@ -369,6 +375,7 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
     render(() => (
       <Combobox<City>
         defaultOpen
+        loadDelay={0}
         loadOptions={(_q, _signal) => {
           const r = region();
           const d = deferred<City[]>();
@@ -408,6 +415,7 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
       const { container } = render(() => (
         <Combobox<City>
           defaultOpen
+          loadDelay={0}
           loadOptions={(_q, _signal) => {
             const d = deferred<City[]>();
             requests.push(d);
@@ -451,5 +459,43 @@ describe("Combobox (Solid 2.0 native async loadOptions)", () => {
     });
 
     expect(found.map((d) => `${d.code}: ${d.message.split("\n")[0]}`)).toEqual([]);
+  });
+});
+
+describe("Combobox loadDelay", () => {
+  it("asks once after a pause in typing, and at once when cleared", async () => {
+    const loadOptions = vi.fn(async (q: string, _signal: AbortSignal) => CITIES.filter((c) => c.label.toLowerCase().includes(q)));
+    const { container } = render(() => (
+      <Combobox<City>
+        defaultOpen
+        loadDelay={40}
+        loadOptions={loadOptions}
+        optionValue="value"
+        optionTextValue="label"
+        optionLabel="label"
+      >
+        <ComboboxInput aria-label="City" />
+        <ComboboxContent />
+      </Combobox>
+    ));
+
+    await settle();
+    expect(loadOptions.mock.calls.map((c) => c[0])).toEqual([""]);
+
+    const input = getInput(container);
+    typeQuery(input, "b");
+    typeQuery(input, "be");
+    typeQuery(input, "ber");
+    await settle();
+    expect(loadOptions.mock.calls.map((c) => c[0])).toEqual([""]);
+
+    await new Promise((r) => setTimeout(r, 60));
+    await settle();
+    expect(loadOptions.mock.calls.map((c) => c[0])).toEqual(["", "ber"]);
+    expect(itemLabels()).toEqual(["Berlin"]);
+
+    typeQuery(input, "");
+    await settle();
+    expect(loadOptions.mock.calls.map((c) => c[0])).toEqual(["", "ber", ""]);
   });
 });

@@ -1,5 +1,5 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createSignal, omit, onSettled } from "solid-js";
+import { createEffect, createSignal, omit, onSettled, untrack } from "solid-js";
 import { GRAIN_TILE, mountShaderField, onThemeChange, resolveColors, type ShaderField } from "../lib/shader-field";
 import { cn } from "../lib/utils";
 
@@ -364,7 +364,8 @@ export function Eclipse(props: EclipseProps) {
 
   createEffect(
     () => [palette().join("|"), shape(), props.stars, props.speed, props.paused] as const,
-    () => refresh(),
+    // The compute above tracks every input; refresh reads them again as a snapshot.
+    () => untrack(refresh),
   );
 
   onSettled(() => {
