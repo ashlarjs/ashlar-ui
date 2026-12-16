@@ -22,7 +22,7 @@ export default function ContextMenuDemo() {
   const [sort, setSort] = createSignal("recent")
   return (
     <ContextMenu>
-      <ContextMenuTrigger class="flex h-40 w-full max-w-sm flex-col items-center justify-center gap-1 rounded-2xl bg-muted/50 text-sm text-muted-foreground shadow-well">
+      <ContextMenuTrigger class="flex h-40 w-full max-w-sm flex-col items-center justify-center gap-1 rounded-2xl bg-well text-sm text-muted-foreground shadow-well">
         <FolderIcon class="size-5" />
         Right-click (or long-press) the trip folder
       </ContextMenuTrigger>

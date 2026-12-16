@@ -120,6 +120,10 @@
   /* App chrome: the window band/sidebar tone and the hairline of the inset content panel. */
   --color-shell: var(--shell);
   --color-shell-border: var(--shell-border);
+  /* The surface ladder: canvas (the page), surface (raised panels), well (areas set into a surface). */
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-well: var(--well);
   /* gen-theme:inline:end */
   /* Keyboard focus (see "Keyboard focus" below): border-focus, bg-focus-highlight. */
   --color-focus: var(--focus-border);
@@ -207,6 +211,18 @@
   --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 700;
+}
+
+/*
+ * Layout spacing by relationship, on the 4px grid (gap-related, p-group, mt-section, py-page…).
+ * Proximity: space inside a group is always smaller than space between groups, and a nested
+ * container's padding never exceeds its parent's. Controls keep their own 2px steps inside.
+ */
+@theme {
+  --spacing-related: 0.5rem;
+  --spacing-group: 1rem;
+  --spacing-section: 2rem;
+  --spacing-page: 3rem;
 }
 
 /* gen-theme:tokens:start (tooling/scripts/gen-theme.mjs; do not edit) */
@@ -298,6 +314,15 @@
   /* Shell band (sidebar chrome, rail, tile wells) and its hairline border. */
   --shell: oklch(97.6% 0 0);
   --shell-border: oklch(10% 0 0 / 0.035);
+  /*
+   * The surface ladder, all solid so a level looks the same on any parent: canvas is the page,
+   * surface the panels raised off it, well the areas set into a surface (columns, stat tiles,
+   * tracks, trays; pair with shadow-well). Inside a well, raise again with surface.
+   * Translucent fills (fill-hover/-active/-strong) are for states, never to paint a region.
+   */
+  --canvas: oklch(98.3% 0 0);
+  --surface: var(--card);
+  --well: oklch(96% 0 0);
   /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
   --tag-default-text: oklch(10% 0 0);
   --tag-default-bg: transparent;
@@ -430,6 +455,10 @@
   /* Shell band (sidebar chrome, rail, tile wells) and its hairline border. */
   --shell: oklch(18% 0 0);
   --shell-border: oklch(98.5% 0 0 / 0.04);
+  --canvas: var(--background);
+  --surface: var(--card);
+  /* Below both card (22.5%) and popover (18.2%), so a well reads as set in on either. */
+  --well: oklch(16% 0 0);
   /* Tags and highlights: per colour, text, a highlight background and a pill fill; text is ≥ 4.5:1 on all three. They never follow the accent. */
   --tag-default-text: oklch(98.5% 0 0);
   --tag-default-bg: transparent;
@@ -471,7 +500,7 @@
   --skeuo-raised-hover: none;
   --skeuo-pressed: none;
   --skeuo-primary: none;
-  --skeuo-well: none;
+  --skeuo-well: inset 0 0 0 1px oklch(98.5% 0 0 / 0.05);
   --skeuo-surface: none;
   --skeuo-chip: none;
 }

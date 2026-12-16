@@ -33,7 +33,7 @@ export default function BottomSheetDemo() {
         <BottomSheetBody>
           <ol class="flex flex-col gap-2">
             <For each={stops}>{(stop) => (
-              <li class="flex items-start gap-3 rounded-2xl bg-muted/50 p-3 shadow-well">
+              <li class="flex items-start gap-3 rounded-2xl bg-well p-3 shadow-well">
                 <stop.icon class="mt-0.5 size-4 shrink-0 text-muted-foreground" />
                 <div class="flex flex-col gap-0.5">
                   <span class="font-medium">{stop.title}</span>

@@ -47,7 +47,7 @@ export interface SegmentedControlProps<V extends string> {
   class?: string;
 }
 
-const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-auto bg-secondary/80 scrollbar-none", {
+const track = cva("relative isolate max-w-full items-center gap-0.5 overflow-x-auto bg-well scrollbar-none", {
   variants: {
     size: {
       xs: "frame-control-sm frame-p-0.5",

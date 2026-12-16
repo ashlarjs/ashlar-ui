@@ -169,7 +169,7 @@ export default function GenerativeUIDemo() {
       </Show>
 
       <Show when={actions().length > 0}>
-        <div class="flex flex-col gap-1.5 rounded-xl border border-border bg-secondary/40 px-3.5 py-2.5">
+        <div class="flex flex-col gap-1.5 rounded-xl bg-well px-3.5 py-2.5 shadow-well">
           <div class="flex items-center justify-between">
             <span class="text-ui-xs font-medium text-muted-foreground">Host onAction log</span>
             <button

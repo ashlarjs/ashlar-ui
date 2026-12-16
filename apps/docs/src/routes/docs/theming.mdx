@@ -61,6 +61,14 @@ Every radius is a multiple of `--radius`, capped at `--radius-max`. Containers u
 
 <Swatches part="radius" />
 
+## Spacing
+
+Layout spacing is named by how closely things relate, not by size: `related`, `group`, `section` and `page`, all on the 4px grid. Use them as any Tailwind spacing, such as `gap-related`, `p-group`, `mt-section` or `px-page`.
+
+Two rules keep layouts readable. Space inside a group is always smaller than the space between groups, so related things read as one. And a nested container's padding never exceeds its parent's. Inside controls, the numeric scale still applies, including its 2px steps.
+
+<Swatches part="spacing" />
+
 ## Type
 
 A desktop UI scale: 13px (`text-ui`) is the default for controls and body text in app screens.

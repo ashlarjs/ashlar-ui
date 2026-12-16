@@ -30,8 +30,8 @@ export const tabsListVariants = cva(
   {
     variants: {
       variant: {
-        default: "gap-0.5 rounded-full bg-secondary/80 p-1",
-        pill: "gap-0.5 rounded-full bg-secondary/80 p-1",
+        default: "gap-0.5 rounded-full bg-well p-1",
+        pill: "gap-0.5 rounded-full bg-well p-1",
         underline:
           "gap-1 shadow-[inset_0_-1px_0_var(--border)] data-[orientation=vertical]:gap-0.5 data-[orientation=vertical]:shadow-[inset_1px_0_0_var(--border)]",
         ghost: "gap-0.5",
@@ -98,7 +98,10 @@ const SELECTED_FALLBACK: Record<TabsVariant, string> = {
   ghost: "data-selected:bg-fill-active data-selected:text-foreground",
   default: "data-selected:bg-foreground data-selected:text-background",
   pill: "data-selected:bg-foreground data-selected:text-background",
-  underline: "data-selected:shadow-[inset_0_-2px_0_var(--foreground)] data-[orientation=vertical]:data-selected:shadow-[inset_2px_0_0_var(--foreground)]",
+  // A flat bar like the indicator's, not an inset shadow: a shadow follows the tab's rounded corners
+  // and curls up at both ends.
+  underline:
+    "data-selected:after:pointer-events-none data-selected:after:absolute data-selected:after:rounded-full data-selected:after:bg-foreground data-[orientation=horizontal]:data-selected:after:inset-x-0 data-[orientation=horizontal]:data-selected:after:bottom-0 data-[orientation=horizontal]:data-selected:after:h-0.5 data-[orientation=vertical]:data-selected:after:inset-y-0 data-[orientation=vertical]:data-selected:after:start-0 data-[orientation=vertical]:data-selected:after:w-0.5",
 };
 
 const INDICATOR: Record<TabsVariant, string> = {

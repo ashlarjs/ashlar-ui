@@ -21,7 +21,7 @@ export const cardVariants = cva(
     variants: {
       variant: {
         default: "surface-card",
-        muted: "bg-secondary/60",
+        muted: "bg-well",
         outline: "bg-transparent",
         ghost: "bg-transparent",
         inset: "frame-2xl frame-inset-1 gap-0 rounded-2xl surface-tray p-1",

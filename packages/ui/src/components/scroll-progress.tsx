@@ -120,7 +120,7 @@ function ScrollProgressBar(props: ScrollProgressBarProps) {
           [top() ? "border-top-right-radius" : "border-bottom-right-radius"]: radius(),
         }}
       >
-        <div class="w-full overflow-hidden bg-muted/60" style={{ height: `${thickness()}px` }}>
+        <div class="w-full overflow-hidden bg-well" style={{ height: `${thickness()}px` }}>
           <div
             data-slot="scroll-progress-indicator"
             class="h-full origin-left rounded-r-full bg-primary rtl:origin-right"

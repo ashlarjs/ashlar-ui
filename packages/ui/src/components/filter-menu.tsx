@@ -131,7 +131,7 @@ export function FilterMenu(props: FilterMenuProps) {
           {props.labels?.clearAll ?? "Clear all"}
         </button>
       </div>
-      <div data-slot="filter-menu-chips" class="flex min-h-8 flex-wrap gap-1 rounded-lg bg-muted/60 p-1 shadow-well">
+      <div data-slot="filter-menu-chips" class="flex min-h-8 flex-wrap gap-1 rounded-lg bg-well p-1 shadow-well">
         <Show when={chips().length} fallback={<span class="px-1.5 py-1 text-ui-sm text-muted-foreground">{props.labels?.empty ?? "No filters"}</span>}>
           <For each={chips()}>
             {(c) => (
