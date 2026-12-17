@@ -42,12 +42,13 @@ export default function CardDemo() {
             <CardTitle>Pro</CardTitle>
             <CardDescription>Unlimited agents, priority runs.</CardDescription>
           </CardHeader>
-          <CardContent class="text-2xl font-semibold tabular-nums">
-            $24/mo
+          <CardContent class="flex items-baseline gap-1">
+            <span class="text-3xl font-semibold tracking-tight tabular-nums">$24</span>
+            <span class="text-ui text-muted-foreground">/mo</span>
           </CardContent>
         </CardPanel>
-        <CardFooter class="justify-between py-3">
-          <span class="text-muted-foreground">Billed yearly</span>
+        <CardFooter class="justify-between px-4 py-3">
+          <span class="text-ui-sm text-muted-foreground">Billed yearly</span>
           <Button size="sm">Upgrade</Button>
         </CardFooter>
       </Card>

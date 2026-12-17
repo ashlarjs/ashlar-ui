@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { HAS_PRO, PRO_ROOT } from "../pro.ts";
+import { isTriggerOnlySource } from "./trigger-only.ts";
 
 const SITE = "https://ashlarui.com";
 const root = path.resolve(import.meta.dirname, "..");
@@ -61,13 +62,54 @@ function installPath(f: { path: string; target?: string }): string {
   return rel.startsWith("components/") ? rel.replace(/^components\//, "components/ui/") : rel;
 }
 
-/** The Install section: the CLI line, or each step by hand. */
+const fileLines = (f: { path: string; target?: string }) => ({
+  path: installPath(f),
+  lines: fs.readFileSync(path.join(ashlarUi, f.path), "utf8").trimEnd().split("\n").length,
+});
+
+/** Every registry item `item` builds on, dependencies before dependents, without `item` itself. */
+function closure(item: RegistryItem): RegistryItem[] {
+  const all = registry.items as RegistryItem[];
+  const seen = new Set<string>([item.name]);
+  const out: RegistryItem[] = [];
+  const visit = (name: string) => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    const dep = all.find((i) => i.name === name);
+    if (!dep) return;
+    for (const d of dep.registryDependencies ?? []) visit(d);
+    out.push(dep);
+  };
+  for (const d of item.registryDependencies ?? []) visit(d);
+  return out;
+}
+
+const setupHref = (i: RegistryItem) =>
+  i.name === "theme"
+    ? "/docs/theming"
+    : i.type === "registry:ui" || i.type === "registry:block"
+      ? `/docs/${i.name}`
+      : undefined;
+
+/** The Install section: the CLI line, or each step by hand over the whole dependency tree. */
 function installSection(item: RegistryItem): string {
-  const files = (item.files ?? []).map((f) => ({
-    path: installPath(f),
-    lines: fs.readFileSync(path.join(ashlarUi, f.path), "utf8").trimEnd().split("\n").length,
-  }));
-  return `<Install name="${item.name}" deps={${JSON.stringify(item.dependencies ?? [])}} needs={${JSON.stringify(item.registryDependencies ?? [])}} files={${JSON.stringify(files)}} />`;
+  const setup = closure(item);
+  const deps = [...new Set([item, ...setup].flatMap((i) => i.dependencies ?? []))];
+  const theme = setup.find((i) => i.name === "theme");
+  const globals = theme?.files?.map(installPath).find((p) => p.endsWith("/globals.css")) ?? null;
+  const props = {
+    deps,
+    setup: setup
+      .filter((i) => i.files?.length)
+      .map((i) => {
+        const href = setupHref(i);
+        return { name: i.name, title: i.title, ...(href && { href }), files: i.files!.map(fileLines) };
+      }),
+    files: (item.files ?? []).map(fileLines),
+    globals,
+  };
+  const attrs = Object.entries(props).map(([k, v]) => `${k}={${JSON.stringify(v)}}`).join(" ");
+  return `<Install name="${item.name}" ${attrs} />`;
 }
 
 /** Examples import the workspace packages; on the page they show the paths users install to. */
@@ -86,6 +128,8 @@ const installedSource = (file: string) =>
 
 /** Categories whose studio stage is taller, as on the Astro site. */
 const SPACIOUS = new Set(["Templates", "Blocks", "Charts", "Data", "Effects"]);
+/** Items whose examples already draw a device, so the studio offers no device views around them. */
+const NO_DEVICES = new Set(["device-frame"]);
 
 /** Categories whose default demo is shown again right to left, as on ashlarui.com. */
 const RTL_CATEGORIES = new Set(["Forms", "Navigation", "Overlays", "Data"]);
@@ -179,6 +223,9 @@ function page(item: RegistryItem, doc: ComponentDoc): string {
         ? `description: inlinePlain(${yaml(e.description)}), `
         : "") +
       (e.source ? `source: ${yaml(e.source)}, ` : "") +
+      // Decided here so trigger-only examples are grouped in the server-rendered page (Pro, with
+      // no source, is still measured in the browser).
+      (e.source ? `trigger: ${isTriggerOnlySource(e.source)}, ` : "") +
       // Each page imports only its own demos.
       `load: () => import(${yaml(`${importBase}/${e.file}`)}) },`,
   );
@@ -186,7 +233,7 @@ function page(item: RegistryItem, doc: ComponentDoc): string {
 
   const body: string[] = [];
   if (entries.length) {
-    const spacious = SPACIOUS.has(category) ? " spacious" : "";
+    const spacious = (SPACIOUS.has(category) ? " spacious" : "") + (NO_DEVICES.has(item.name) ? " devices={false}" : "");
     body.push(
       `<div class="not-typeset">\n  <ComponentStudio name="${item.name}"${spacious}${pro ? " pro" : ""} entries={entries} />\n</div>`,
     );

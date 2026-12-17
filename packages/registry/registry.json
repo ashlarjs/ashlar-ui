@@ -7,7 +7,7 @@
    "name": "theme",
    "type": "registry:style",
    "title": "Theme",
-   "description": "Shared design tokens for every component: neutral surfaces, translucent fills, ten accent roles, whole-theme palettes, status colours, chart palette, shadows and concentric radii.",
+   "description": "Shared design tokens for every component: neutral surfaces, translucent fills, ten accent roles, status colours, chart palette, shadows and concentric radii.",
    "dependencies": [
     "tw-animate-css"
    ],
@@ -21,11 +21,6 @@
      "path": "packages/tokens/styles/theme-accents.css",
      "type": "registry:file",
      "target": "src/styles/ashlar/theme-accents.css"
-    },
-    {
-     "path": "packages/tokens/styles/theme-palettes.css",
-     "type": "registry:file",
-     "target": "src/styles/ashlar/theme-palettes.css"
     },
     {
      "path": "packages/tokens/styles/typeset.css",
@@ -230,6 +225,7 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "control-size"
@@ -257,7 +253,8 @@
     "theme",
     "utils",
     "motion",
-    "control-size"
+    "control-size",
+    "tooltip"
    ],
    "files": [
     {
@@ -1067,10 +1064,12 @@
     "@kobalte/core"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
-    "table"
+    "table",
+    "menu"
    ],
    "files": [
     {
@@ -1121,7 +1120,8 @@
     "button",
     "input",
     "table",
-    "solid-table"
+    "solid-table",
+    "menu"
    ],
    "files": [
     {
@@ -2211,6 +2211,7 @@
     "motion"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -2471,6 +2472,27 @@
    }
   },
   {
+   "name": "device-frame",
+   "type": "registry:ui",
+   "title": "Device Frame",
+   "description": "A phone, tablet or desktop window at its real size, scaled to fit, with an iframe screen so breakpoints respond.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "window-frame"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/device-frame.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
    "name": "progress",
    "type": "registry:ui",
    "title": "Progress",
@@ -2618,7 +2640,8 @@
     "utils",
     "icons",
     "button",
-    "presence"
+    "presence",
+    "menu"
    ],
    "files": [
     {
@@ -2666,6 +2689,30 @@
    "files": [
     {
      "path": "packages/ui/src/components/thinking-loader.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "task-status",
+   "type": "registry:ui",
+   "title": "Task Status",
+   "description": "A pill that reports a task stage by stage and opens into the list of steps.",
+   "dependencies": [],
+   "registryDependencies": [
+    "tooltip",
+    "theme",
+    "utils",
+    "icons",
+    "spinner",
+    "thinking-loader"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/task-status.tsx",
      "type": "registry:ui"
     }
    ],
@@ -2724,6 +2771,7 @@
    "description": "One turn of a chat: a question bubble or a reply that streams in line by line.",
    "dependencies": [],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "motion",
@@ -2746,6 +2794,7 @@
    "description": "A message field that grows with the text, with send, stop and a light while the agent works.",
    "dependencies": [],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -2768,6 +2817,7 @@
    "description": "A rail of past chats with unread marks, ages and a menu per row.",
    "dependencies": [],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -2894,6 +2944,7 @@
     "motion"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -3218,6 +3269,26 @@
    }
   },
   {
+   "name": "auto-width",
+   "type": "registry:ui",
+   "title": "Auto Width",
+   "description": "An inline box that eases to the width of its content, so a changing label slides the row instead of jumping.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/auto-width.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
    "name": "pinned-list",
    "type": "registry:ui",
    "title": "Pinned List",
@@ -3226,6 +3297,7 @@
     "motion"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "motion",
@@ -3423,7 +3495,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "motion"
+    "motion",
+    "tooltip"
    ],
    "files": [
     {
@@ -3445,6 +3518,7 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -3563,7 +3637,8 @@
     "utils",
     "icons",
     "kbd",
-    "locale-provider"
+    "locale-provider",
+    "tooltip"
    ],
    "files": [
     {
@@ -3606,6 +3681,7 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils"
    ],
@@ -4305,6 +4381,8 @@
    "title": "Media Bar",
    "description": "A floating playback bar with status, play/pause, skip and stop.",
    "registryDependencies": [
+    "tooltip",
+    "auto-width",
     "bottom-stack",
     "icons"
    ],
@@ -4377,6 +4455,7 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils"
    ],
@@ -4632,29 +4711,6 @@
    }
   },
   {
-   "name": "palette-picker",
-   "type": "registry:ui",
-   "title": "Palette Picker",
-   "description": "Switch the app's whole-theme palette.",
-   "dependencies": [
-    "@kobalte/core"
-   ],
-   "registryDependencies": [
-    "theme",
-    "utils",
-    "icons"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/palette-picker.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Forms"
-   }
-  },
-  {
    "name": "stepper",
    "type": "registry:ui",
    "title": "Stepper",
@@ -4894,6 +4950,7 @@
     "motion"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "motion"
@@ -4967,6 +5024,7 @@
     "@kobalte/core"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -5213,6 +5271,55 @@
    ],
    "meta": {
     "category": "Blocks"
+   }
+  },
+  {
+   "name": "glance",
+   "type": "registry:ui",
+   "title": "Glance",
+   "description": "A Zen Browser-inspired quick-peek window that opens links, code blocks or live views over the current page with a floating action rail.",
+   "dependencies": [
+    "motion"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "icons",
+    "motion",
+    "dialog",
+    "tooltip",
+    "code-block"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/glance.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/glance.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Overlays"
+   }
+  },
+  {
+   "name": "eclipse",
+   "type": "registry:ui",
+   "title": "Eclipse",
+   "description": "A curved planetary limb or sweeping nebula plasma ribbon shader over a grainy cosmic sky.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "shader-field"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/eclipse.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/eclipse.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Effects"
    }
   }
  ]

@@ -401,7 +401,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
       data-zoom={zoom()}
       role="region"
       aria-label={props.label ?? "Gantt chart"}
-      class={cn("flex min-h-0 flex-col overflow-hidden rounded-2xl bg-card text-card-foreground shadow-raised", props.class)}
+      class={cn("flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-raised", props.class)}
     >
       <p id={instructions} class="sr-only">
         Alt and Left or Right move this task a day. Alt, Shift and Left or Right change when it ends.
@@ -519,7 +519,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
             <div class="relative shrink-0" style={{ width: `${width()}px` }}>
               {/* grid */}
               <div aria-hidden="true" class="pointer-events-none absolute inset-0">
-                <For each={weekends()}>{(x) => <div class="absolute inset-y-0 bg-muted/50" style={{ left: `${x}px`, width: `${px()}px` }} />}</For>
+                <For each={weekends()}>{(x) => <div class="absolute inset-y-0 bg-well" style={{ left: `${x}px`, width: `${px()}px` }} />}</For>
                 <For each={ticks().bottom} keyed={(t) => t.x}>{(t) => <div class="absolute inset-y-0 w-px bg-border-subtle" style={{ left: `${t().x}px` }} />}</For>
                 <For each={rows()}>
                   {(r, i) => (

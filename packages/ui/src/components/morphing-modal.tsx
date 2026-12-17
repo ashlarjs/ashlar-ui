@@ -141,7 +141,7 @@ export function MorphingModalContent(props: MorphingModalContentProps) {
         <KDialog.Content
           data-slot="morphing-modal-content"
           class={cn(
-            "pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-3xl bg-popover text-popover-foreground shadow-xl outline-none",
+            "pointer-events-auto relative w-full max-w-sm overflow-hidden rounded-3xl border border-border bg-popover text-popover-foreground shadow-xl outline-none",
             "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-96 data-expanded:slide-in-from-bottom-3 data-expanded:duration-standard data-expanded:ease-ash",
             "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-96 data-closed:duration-quick data-closed:ease-exit motion-reduce:data-expanded:[--tw-enter-scale:1] motion-reduce:data-expanded:[--tw-enter-translate-y:0] motion-reduce:data-closed:[--tw-exit-scale:1] motion-reduce:data-closed:[--tw-exit-translate-y:0]",
             props.class,

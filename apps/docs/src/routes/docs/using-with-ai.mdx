@@ -6,9 +6,14 @@ order: 7
 
 The docs are written to be read by agents as well as people. Every page has a Markdown twin, and the whole site has an index for language models.
 
-## llms.txt
+## llms.txt and llms-full.txt
 
-[`/llms.txt`](/llms.txt) lists every guide and component with a one-line summary and a link to its Markdown. Point your agent at it before it writes UI code.
+Two files follow the [llms.txt](https://llmstxt.org) convention:
+
+| File | What it holds | When to use it |
+| --- | --- | --- |
+| [`/llms.txt`](/llms.txt) | Every guide and component, one line each, with a link to its Markdown | The default. The agent reads the index, then opens only the pages it needs. |
+| [`/llms-full.txt`](/llms-full.txt) | Every page's Markdown in one file, about 750 KB | Tools that load one URL into context and can't follow links. It is too large for most chat windows. |
 
 ```txt
 https://ashlarui.com/llms.txt
@@ -28,9 +33,26 @@ Components are a shadcn registry, so an agent can add them with one command, the
 
 <PmCommand command="pnpm dlx shadcn@latest add https://ashlarui.com/r/segmented-control.json" />
 
-## Agent skill
+To use short names, register the namespace once in `components.json`:
 
-[`skills/ashlar-ui/SKILL.md`](https://github.com/ashlarjs/ashlar-ui/blob/dev/skills/ashlar-ui/SKILL.md) is an agent skill with the rules a model needs to write AshlarUI code: the shared prop contracts, the theme tokens, the motion tokens and the Solid 2 conventions. Copy the folder into your agent's skills directory (for Claude Code, `.claude/skills/`), and the agent loads it when it works on UI.
+```json
+{
+  "registries": {
+    "@ashlar": "https://ashlarui.com/r/{name}.json"
+  }
+}
+```
+
+Then `shadcn add @ashlar/segmented-control` works, and so does the shadcn MCP server: after `pnpm dlx shadcn@latest mcp init`, an agent can search, browse and install AshlarUI components by name through [`/r/registry.json`](/r/registry.json).
+
+## Agent skills
+
+Two agent skills carry the rules a model can't infer from one page:
+
+- [`ashlar-ui`](https://github.com/ashlarjs/ashlar-ui/blob/dev/skills/ashlar-ui/SKILL.md): writing component code. The shared prop contracts, the theme tokens, the motion tokens and the Solid 2 conventions, including its async pitfalls.
+- [`ashlar-design`](https://github.com/ashlarjs/ashlar-ui/blob/dev/skills/ashlar-design/SKILL.md): composing screens. Surfaces, density, page and dashboard structure, and which motion each component uses.
+
+Copy the folders into your agent's skills directory (for Claude Code, `.claude/skills/`), and the agent loads them when it works on UI.
 
 ## A prompt that works
 

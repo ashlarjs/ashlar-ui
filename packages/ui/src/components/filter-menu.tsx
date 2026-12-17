@@ -116,7 +116,7 @@ export function FilterMenu(props: FilterMenuProps) {
     "flex w-full cursor-pointer items-center gap-2 rounded-inner px-2 text-start outline-none transition-colors duration-instant hover:bg-accent focus-key:bg-focus-highlight";
 
   return (
-    <div data-slot="filter-menu" class={cn("flex w-72 flex-col gap-2 frame-lg frame-inset-1 bg-popover p-1 text-popover-foreground shadow-surface", props.class)}>
+    <div data-slot="filter-menu" class={cn("flex w-72 flex-col gap-2 frame-lg frame-inset-1 border border-border bg-popover text-popover-foreground shadow-surface p-1 text-popover-foreground", props.class)}>
       <div class="flex items-center justify-between px-2 pt-1.5">
         <h3 class="text-ui font-semibold">{props.title ?? "Filters"}</h3>
         <button
@@ -131,7 +131,7 @@ export function FilterMenu(props: FilterMenuProps) {
           {props.labels?.clearAll ?? "Clear all"}
         </button>
       </div>
-      <div data-slot="filter-menu-chips" class="flex min-h-8 flex-wrap gap-1 rounded-lg bg-muted/60 p-1 shadow-well">
+      <div data-slot="filter-menu-chips" class="flex min-h-8 flex-wrap gap-1 rounded-lg bg-well p-1 shadow-well">
         <Show when={chips().length} fallback={<span class="px-1.5 py-1 text-ui-sm text-muted-foreground">{props.labels?.empty ?? "No filters"}</span>}>
           <For each={chips()}>
             {(c) => (

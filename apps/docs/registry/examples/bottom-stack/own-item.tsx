@@ -30,7 +30,7 @@ export default function BottomStackOwnItem() {
         </BottomStack>
       </div>
       <Show when={saved()}>
-        <Button variant="outline" size="sm" onClick={() => setSaved(false)}>
+        <Button variant="secondary" size="sm" onClick={() => setSaved(false)}>
           Edit again
         </Button>
       </Show>

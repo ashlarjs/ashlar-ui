@@ -5,7 +5,7 @@ import { Button } from "@ashlar-ui/ui/components/button";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { ArrowRightIcon, SparklesIcon } from "@ashlar-ui/ui/icons";
 import { reducedMotion } from "@ashlar-ui/ui/lib/motion";
-import { withBase } from "@/lib/url";
+import { useLocalize } from "@/lib/i18n";
 
 const SCENES = [
   {
@@ -51,6 +51,7 @@ seed = SwitchField("seed", "Seed sample dataset", "Populate demo metrics on boot
  * left and renders real, interactive AshlarUI components live on the right.
  */
 export default function LandingGenUIShowcase() {
+  const withBase = useLocalize();
   const [sceneId, setSceneId] = createSignal<string>(SCENES[0].id);
   const [streamed, setStreamed] = createSignal<string>(SCENES[0].code);
   const [streaming, setStreaming] = createSignal(false);
@@ -140,7 +141,7 @@ export default function LandingGenUIShowcase() {
           />
           <Button
             size="sm"
-            variant="outline"
+            variant="secondary"
             onClick={() => (streaming() ? (stop(), setStreamed(scene().code)) : replay())}
           >
             {streaming() ? "Finish" : "Replay"}
@@ -156,17 +157,17 @@ export default function LandingGenUIShowcase() {
 
       {/* Split studio: OpenUI Lang stream (left) -> live AshlarUI output (right) */}
       <div class="grid lg:grid-cols-[minmax(0,0.88fr)_minmax(0,1.12fr)]">
-        <div class="flex flex-col border-b border-border/80 bg-shell/75 p-5 lg:border-e lg:border-b-0 sm:p-6">
+        <div class="flex flex-col border-b border-border/80 bg-well p-5 lg:border-e lg:border-b-0 sm:p-6">
           <div class="mb-3 flex items-center justify-between text-ui-xs text-muted-foreground">
             <span class="font-mono uppercase tracking-[0.14em]">Prompt → OpenUI Lang</span>
             <span class="font-mono tabular-nums">
               {streamed().length}/{scene().code.length} chars
             </span>
           </div>
-          <div class="mb-3 rounded-xl bg-card/85 px-3.5 py-2 text-ui-sm text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
+          <div class="mb-3 rounded-xl bg-surface px-3.5 py-2 text-ui-sm text-foreground shadow-[inset_0_0_0_1px_var(--border)]">
             “{scene().prompt}”
           </div>
-          <pre class="min-h-[15rem] flex-1 overflow-x-auto rounded-xl bg-background/85 p-4 font-mono text-ui-xs leading-relaxed break-words whitespace-pre-wrap text-foreground/90 shadow-[inset_0_0_0_1px_var(--border)]">
+          <pre class="min-h-[15rem] flex-1 overflow-x-auto rounded-xl bg-surface p-4 font-mono text-ui-xs leading-relaxed break-words whitespace-pre-wrap text-foreground/90 shadow-[inset_0_0_0_1px_var(--border)]">
             <code>
               {streamed()}
               <Show when={streaming()}>

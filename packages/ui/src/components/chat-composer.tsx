@@ -1,8 +1,9 @@
 import type { JSX } from "@solidjs/web";
 import { Show, createSignal, createUniqueId, omit, untrack } from "solid-js";
 import { ArrowUpIcon, StopIcon } from "../icons";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { GlowBorder } from "./glow-border";
+import { WithTooltip } from "./tooltip";
 
 /*
  * ChatComposer: where a message is written. A pill with a field that grows with the text (Enter
@@ -46,15 +47,15 @@ const circle =
 export function ChatComposerAction(props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   const rest = omit(props, "label", "class", "children");
   return (
-    <button
+    <WithTooltip
       type="button"
+      tip={props.label}
       aria-label={props.label}
-      title={props.label}
       class={cn(circle, "bg-secondary text-muted-foreground hover:bg-foreground/6 hover:text-foreground", props.class)}
       {...rest}
     >
       {props.children}
-    </button>
+    </WithTooltip>
   );
 }
 
@@ -103,7 +104,7 @@ export function ChatComposer(props: ChatComposerProps) {
             onInput={(e) => setValue(e.currentTarget.value)}
             onKeyDown={(e) => {
               // Not mid-composition (IME), so Enter that confirms a candidate doesn't also send.
-              if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+              if (e.key === "Enter" && !e.shiftKey && !composing(e)) {
                 e.preventDefault();
                 submit();
               }
@@ -117,24 +118,26 @@ export function ChatComposer(props: ChatComposerProps) {
           <Show
             when={props.busy && props.onStop}
             fallback={
-              <button
+              <WithTooltip
                 type="submit"
+                tip={props.labels?.send ?? "Send message"}
                 aria-label={props.labels?.send ?? "Send message"}
                 disabled={props.disabled || props.busy || empty()}
                 class={cn(circle, "bg-primary text-primary-foreground hover:bg-primary/90")}
               >
                 <ArrowUpIcon />
-              </button>
+              </WithTooltip>
             }
           >
-            <button
+            <WithTooltip
               type="button"
+              tip={props.labels?.stop ?? "Stop generating"}
               aria-label={props.labels?.stop ?? "Stop generating"}
               onClick={() => props.onStop?.()}
               class={cn(circle, "bg-secondary text-foreground hover:bg-foreground/6")}
             >
               <StopIcon />
-            </button>
+            </WithTooltip>
           </Show>
         </form>
       </GlowBorder>

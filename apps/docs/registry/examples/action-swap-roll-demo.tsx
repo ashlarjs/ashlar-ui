@@ -4,7 +4,7 @@ import { BellFilledIcon, BellIcon } from "@ashlar-ui/ui/icons";
 export default function ActionSwapRollDemo() {
   return (
     <ActionSwapRollButton
-      variant="outline"
+      variant="secondary"
       items={[
         { value: "follow", label: "Follow", icon: <BellIcon /> },
         { value: "following", label: "Following", icon: <BellFilledIcon /> },

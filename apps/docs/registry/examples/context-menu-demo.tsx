@@ -1,5 +1,5 @@
 import { createSignal } from "solid-js"
-import { CopyIcon, EditIcon, FolderIcon, LinkIcon, PinIcon, TrashIcon } from "@ashlar-ui/ui/icons"
+import { CopyIcon, EditIcon, FolderIcon, LinkIcon, PinIcon, SortIcon, TrashIcon } from "@ashlar-ui/ui/icons"
 import {
   ContextMenu,
   ContextMenuCheckboxItem,
@@ -22,7 +22,7 @@ export default function ContextMenuDemo() {
   const [sort, setSort] = createSignal("recent")
   return (
     <ContextMenu>
-      <ContextMenuTrigger class="flex h-40 w-full max-w-sm flex-col items-center justify-center gap-1 rounded-2xl bg-muted/50 text-sm text-muted-foreground shadow-well">
+      <ContextMenuTrigger class="flex h-40 w-full max-w-sm flex-col items-center justify-center gap-2 rounded-2xl bg-fill-hover text-sm text-muted-foreground transition-colors duration-quick ease-ash data-expanded:bg-fill-active data-expanded:text-foreground">
         <FolderIcon class="size-5" />
         Right-click (or long-press) the trip folder
       </ContextMenuTrigger>
@@ -46,11 +46,12 @@ export default function ContextMenuDemo() {
         </ContextMenuGroup>
         <ContextMenuSeparator />
         <ContextMenuCheckboxItem checked={pinned()} onChange={setPinned}>
+          <PinIcon />
           Pin to Home
         </ContextMenuCheckboxItem>
         <ContextMenuSub>
           <ContextMenuSubTrigger>
-            <PinIcon />
+            <SortIcon />
             Sort files by
           </ContextMenuSubTrigger>
           <ContextMenuSubContent>

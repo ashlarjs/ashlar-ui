@@ -141,7 +141,7 @@ export function ConsentBanner(props: ConsentBannerProps) {
       data-slot="consent-banner"
       data-leaving={leaving() ? "" : undefined}
       class={cn(
-        "flex w-full flex-col gap-3 rounded-2xl bg-popover p-4 text-popover-foreground shadow-surface sm:w-sm",
+        "flex w-full flex-col gap-3 rounded-2xl bg-popover text-popover-foreground shadow-surface p-4 text-popover-foreground sm:w-sm",
         "animate-in fade-in-0 slide-in-from-bottom-2 duration-standard ease-ash data-leaving:pointer-events-none data-leaving:animate-out data-leaving:fade-out-0 data-leaving:slide-out-to-top-2 data-leaving:duration-quick data-leaving:ease-exit motion-reduce:[--tw-enter-translate-y:0] motion-reduce:data-leaving:[--tw-exit-translate-y:0]",
         props.class,
       )}
@@ -162,7 +162,7 @@ export function ConsentBanner(props: ConsentBannerProps) {
             Customize
           </Button>
         </Show>
-        <Button variant="outline" size="sm" onClick={() => answer("declined")}>
+        <Button variant="secondary" size="sm" onClick={() => answer("declined")}>
           Decline
         </Button>
         <Button size="sm" onClick={() => answer("accepted")}>

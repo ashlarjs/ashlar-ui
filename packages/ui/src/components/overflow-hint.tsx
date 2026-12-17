@@ -114,7 +114,7 @@ export function OverflowHintContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLD
       <KHoverCard.Content
         data-slot="overflow-hint-content"
         class={cn(
-          "z-50 max-h-48 w-max max-w-[min(20rem,calc(100vw-1rem))] origin-(--kb-hovercard-content-transform-origin) cursor-text overflow-y-auto overscroll-contain rounded-lg bg-popover px-2 py-1 text-ui-sm leading-snug wrap-break-word whitespace-pre-line text-popover-foreground shadow-surface outline-none select-text",
+          "z-50 max-h-48 w-max max-w-[min(20rem,calc(100vw-1rem))] origin-(--kb-hovercard-content-transform-origin) cursor-text overflow-y-auto overscroll-contain rounded-lg border border-border bg-popover text-popover-foreground shadow-surface px-2 py-1 text-ui-sm leading-snug wrap-break-word whitespace-pre-line text-popover-foreground outline-none select-text",
           "data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-98 data-expanded:duration-quick data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-98 data-closed:duration-instant data-closed:ease-exit motion-reduce:data-expanded:[--tw-enter-scale:1] motion-reduce:data-expanded:[--tw-enter-translate-y:0] motion-reduce:data-closed:[--tw-exit-scale:1] motion-reduce:data-closed:[--tw-exit-translate-y:0]",
           props.class,
         )}

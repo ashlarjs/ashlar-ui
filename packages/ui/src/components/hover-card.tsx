@@ -111,7 +111,7 @@ export function HoverCardContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivE
         onPointerEnter={ctx.cancel}
         onPointerLeave={(e: PointerEvent) => e.pointerType !== "touch" && ctx.closeSoon()}
         class={cn(
-          "z-50 flex w-72 max-w-[calc(100vw-1rem)] origin-(--kb-popover-content-transform-origin) flex-col gap-2.5 rounded-xl bg-popover p-3 text-ui text-popover-foreground shadow-surface outline-none",
+          "z-50 flex w-72 max-w-[calc(100vw-1rem)] origin-(--kb-popover-content-transform-origin) flex-col gap-2.5 frame-overlay border border-border surface-overlay shadow-surface p-3 text-ui text-popover-foreground outline-none",
           popupMotion,
           props.class,
         )}

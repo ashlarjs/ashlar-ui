@@ -129,7 +129,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
       <div
         class={cn(
           "grid gap-5 @xl/avatar-generator:grid-cols-[minmax(0,13rem)_minmax(0,1fr)] @2xl/avatar-generator:grid-cols-[minmax(0,15rem)_minmax(0,1fr)]",
-          ghost() ? "bg-transparent" : "rounded-inner bg-card p-4 shadow-raised",
+          ghost() ? "bg-transparent" : "rounded-inner border border-border bg-card p-4 shadow-raised",
         )}
       >
         <div class="flex flex-col gap-3">
@@ -178,7 +178,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                 placeholder="User id, email or name"
                 onInput={(e) => update({ seed: e.currentTarget.value })}
               />
-              <Button variant="outline" onClick={() => reseed(randomSeed())} aria-label="Shuffle seed">
+              <Button variant="secondary" onClick={() => reseed(randomSeed())} aria-label="Shuffle seed">
                 <RefreshIcon data-icon="inline-start" />
                 Shuffle
               </Button>
@@ -252,7 +252,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
           </div>
 
           <div class="mt-auto flex flex-wrap justify-end gap-2 pt-1">
-            <Button variant="outline" onClick={download} class="grow @sm/avatar-generator-controls:grow-0">
+            <Button variant="secondary" onClick={download} class="grow @sm/avatar-generator-controls:grow-0">
               <DownloadIcon data-icon="inline-start" />
               Download SVG
             </Button>

@@ -55,3 +55,22 @@ export function createQueryState<T extends string | number | boolean>(
 
   return [value, setValue];
 }
+
+/**
+ * Writes several query params in one navigation. The router keeps only the last of navigations made
+ * in the same tick, so two setters from createQueryState called back to back would drop the first.
+ * `null` removes a param.
+ */
+export function useSetQuery(): (changes: Record<string, string | null>) => void {
+  const location = useLocation();
+  const navigate = useNavigate();
+  return (changes) => {
+    const next = new URLSearchParams(location.search);
+    for (const [k, v] of Object.entries(changes)) {
+      if (v === null) next.delete(k);
+      else next.set(k, v);
+    }
+    const qs = next.toString();
+    navigate(`${location.pathname}${qs ? `?${qs}` : ""}`, { replace: true, scroll: false });
+  };
+}

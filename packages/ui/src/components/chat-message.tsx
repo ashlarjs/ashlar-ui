@@ -3,6 +3,7 @@ import { For, Show, createMemo, createSignal, omit, onCleanup, onSettled, untrac
 import { CheckIcon, CopyIcon, Volume2Icon, VolumeXIcon } from "../icons";
 import { reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { WithTooltip } from "./tooltip";
 
 /*
  * ChatMessage: one turn in a chat transcript.
@@ -45,7 +46,7 @@ export function ChatMessage(props: ChatMessageProps) {
       when={props.from === "assistant"}
       fallback={
         <div data-slot="chat-message" data-from="user" class={cn("flex justify-end", props.class)} {...rest}>
-          <p class="w-fit max-w-[75%] rounded-2xl bg-card px-3 py-2.5 text-ui break-words whitespace-pre-wrap text-foreground shadow-raised">
+          <p class="w-fit max-w-[75%] rounded-2xl border border-border bg-card px-3 py-2.5 text-ui break-words whitespace-pre-wrap text-foreground shadow-raised">
             {props.text}
           </p>
         </div>
@@ -111,10 +112,10 @@ function Line(props: { text: string; animate: boolean }) {
 export function ChatMessageAction(props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) {
   const rest = omit(props, "label", "class", "children");
   return (
-    <button
+    <WithTooltip
       type="button"
+      tip={props.label}
       aria-label={props.label}
-      title={props.label}
       class={cn(
         "inline-flex size-7 items-center justify-center rounded-control-md text-muted-foreground transition-colors duration-instant outline-none hover:bg-secondary hover:text-foreground focus-key:focus-border disabled:pointer-events-none disabled:opacity-64 [&_svg]:size-3.5",
         props.class,
@@ -122,7 +123,7 @@ export function ChatMessageAction(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
       {...rest}
     >
       {props.children}
-    </button>
+    </WithTooltip>
   );
 }
 

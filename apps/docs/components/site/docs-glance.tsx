@@ -1,32 +1,12 @@
 import { useNavigate } from "@solidjs/router";
-import type { JSX } from "@solidjs/web";
-import type { Component, ParentProps } from "solid-js";
+import type { ParentProps } from "solid-js";
+import { GlanceProvider } from "@ashlar-ui/ui/components/glance";
 
 /*
- * Wraps the docs layout in AshlarUI Pro's GlanceProvider (D-012): Option/Alt + Click on any
- * internal /docs/* link opens a Zen Browser-style quick-peek window with the outer shell chrome
- * stripped (?glance=1), and Expand navigates cleanly via the router. When the Pro checkout is
- * absent, ProGlance renders its children directly.
+ * Wraps the docs layout in GlanceProvider: Option/Alt + Click on any internal /docs/* link opens
+ * a Zen Browser-style quick-peek window with the outer shell chrome stripped (?glance=1), and
+ * Expand navigates cleanly via the router. Also hosts `<CodeBlock glance />` code inspection.
  */
-
-type GlanceTarget = {
-  href?: string;
-  embedHref?: string;
-  title?: string;
-};
-
-type GlanceProviderProps = {
-  children: JSX.Element;
-  match?: (anchor: HTMLAnchorElement, url: URL) => boolean;
-  resolve?: (target: GlanceTarget) => GlanceTarget | undefined;
-  onExpand?: (target: GlanceTarget) => void;
-};
-
-const modules = import.meta.glob<{ GlanceProvider: Component<GlanceProviderProps> }>(
-  "@ashlarui-pro/src/components/glance.tsx",
-  { eager: true },
-);
-const GlanceProvider = Object.values(modules)[0]?.GlanceProvider;
 
 function withGlanceParam(href: string): string {
   try {
@@ -39,7 +19,6 @@ function withGlanceParam(href: string): string {
 }
 
 export function ProGlance(props: ParentProps) {
-  if (!GlanceProvider) return <>{props.children}</>;
   const navigate = useNavigate();
 
   return (

@@ -11,11 +11,12 @@ export default function SliderRange() {
         Price range
         <output class="tabular-nums">${price()[0]} – ${price()[1]}</output>
       </div>
-      <div aria-hidden="true" class="-mb-2 flex h-14 items-end gap-1">
+      {/* Inset by the pill's end caps (half its height), so each bar sits over the values the thumbs reach. */}
+      <div aria-hidden="true" class="mb-2 flex h-14 items-end gap-1 px-4">
         <For each={counts}>
           {(count, i) => (
             <span
-              class="flex-1 rounded-t-sm bg-foreground/10 data-selected:bg-primary/60"
+              class="flex-1 rounded-sm bg-foreground/10 transition-colors duration-quick data-selected:bg-primary/75 dark:data-selected:bg-[color-mix(in_oklab,var(--primary)_55%,var(--muted))]"
               data-selected={i() * 8 >= price()[0]! && i() * 8 < price()[1]! ? "" : undefined}
               style={{ height: `${count * 4}%` }}
             />

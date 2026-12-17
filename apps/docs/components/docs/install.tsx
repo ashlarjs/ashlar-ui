@@ -1,48 +1,92 @@
-import { For, Show, createSignal } from "solid-js";
-import { PmCommand } from "quartzdocs";
-import { CodeCopyButton, codeCopyButtonClass, useCopy } from "@ashlar-ui/ui/components/code-block";
+import { For, Show, createSignal, onCleanup } from "solid-js";
+import { PmCommand, Step, Steps } from "quartzdocs";
+import { AutoHeight } from "@ashlar-ui/ui/components/auto-height";
+import { CodeBlock, CodeCopyButton, codeCopyButtonClass, useCopy } from "@ashlar-ui/ui/components/code-block";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
-import { CheckIcon, CopyIcon } from "@ashlar-ui/ui/icons";
+import { CheckIcon, ChevronRightIcon, CopyIcon } from "@ashlar-ui/ui/icons";
 import { cn } from "@ashlar-ui/ui/lib/utils";
+import { useLocalize } from "@/lib/i18n";
 
 /*
- * The Install section of a component page: the shadcn CLI in one line, or by hand (the
- * registry items it builds on, the npm packages, then each file at its path). File contents
- * come from the page's registry JSON, fetched the first time Manual opens.
+ * The Install section of a component page: the shadcn CLI in one line, or a self-contained
+ * step-by-step manual guide over the whole dependency tree (npm packages, shared registry files,
+ * theme CSS import, and the component's own files). File contents are fetched from `/r/<name>.json`
+ * the first time Manual opens and cached across pages.
  */
 
 const SITE = "https://ashlarui.com";
 
 export type InstallFile = { path: string; lines: number };
+export type InstallSetup = { name: string; title: string; href?: string; files: InstallFile[] };
 
-type RegistryJson = { files: { path: string; content: string }[] };
+type RegistryJson = { files?: { path: string; content?: string }[] };
 
-const UTIL_NEEDS = new Set([
-  "theme", "utils", "icons", "motion", "presence", "control-size", "focus-modality", "glide", "nav-menu", "drawer-motion",
-]);
+const registryCache = new Map<string, Promise<string[]>>();
 
-export function Install(props: { name: string; deps: string[]; needs: string[]; files: InstallFile[] }) {
+function fetchItemFiles(name: string): Promise<string[]> {
+  let req = registryCache.get(name);
+  if (!req) {
+    req = fetch(`/r/${name}.json`)
+      .then((r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json() as Promise<RegistryJson>;
+      })
+      .then((item) => (item.files ?? []).map((f) => f.content ?? ""))
+      .catch((err) => {
+        registryCache.delete(name);
+        throw err;
+      });
+    registryCache.set(name, req);
+  }
+  return req;
+}
+
+function langFor(filePath: string): string {
+  const ext = filePath.split(".").pop()?.toLowerCase();
+  if (ext === "css" || ext === "ts" || ext === "tsx" || ext === "json") return ext;
+  return "tsx";
+}
+
+export function Install(props: {
+  name: string;
+  deps: string[];
+  setup: InstallSetup[];
+  files: InstallFile[];
+  globals: string | null;
+}) {
+  const localize = useLocalize();
   const [mode, setMode] = createSignal<"cli" | "manual">("cli");
-  const [contents, setContents] = createSignal<string[] | null>(null, { ownedWrite: true });
-  let loading = false;
+  const [filesByItem, setFilesByItem] = createSignal<Record<string, string[]>>({}, { ownedWrite: true });
+  const [loadError, setLoadError] = createSignal(false);
+  let loaded = false;
+
+  function loadAll() {
+    if (loaded) return;
+    loaded = true;
+    setLoadError(false);
+    const names = [props.name, ...props.setup.map((s) => s.name)];
+    Promise.all(names.map((n) => fetchItemFiles(n).then((list) => [n, list] as const)))
+      .then((entries) => setFilesByItem(Object.fromEntries(entries)))
+      .catch(() => {
+        loaded = false;
+        setLoadError(true);
+      });
+  }
 
   function open(next: "cli" | "manual") {
     setMode(next);
-    if (next !== "manual" || loading) return;
-    loading = true;
-    fetch(`/r/${props.name}.json`)
-      .then((r) => r.json() as Promise<RegistryJson>)
-      .then((item) => setContents(props.files.map((_, i) => item.files[i]?.content ?? "")))
-      .catch(() => (loading = false));
+    if (next === "manual") loadAll();
   }
 
-  const all = () => {
-    const c = contents();
-    return c ? props.files.map((f, i) => `// ${f.path}\n${c[i]}`).join("\n\n") : "";
+  const contentOf = (itemName: string, index: number) => filesByItem()[itemName]?.[index];
+
+  const allComponentCode = () => {
+    const list = filesByItem()[props.name];
+    return list ? props.files.map((f, i) => `// ${f.path}\n${list[i] ?? ""}`).join("\n\n") : "";
   };
 
   return (
-    <div data-slot="install" class="not-typeset flex flex-col gap-5">
+    <div data-slot="install" class="not-typeset flex flex-col gap-6">
       <SegmentedControl
         ariaLabel="How to install"
         size="sm"
@@ -58,70 +102,224 @@ export function Install(props: { name: string; deps: string[]; needs: string[]; 
         when={mode() === "manual"}
         fallback={<PmCommand command={`pnpm dlx shadcn@latest add ${SITE}/r/${props.name}.json`} />}
       >
-        <div class="flex flex-col gap-7">
-          <Show when={props.needs.length}>
-            <p class="rounded-2xl bg-secondary/70 px-5 py-4 text-ui text-muted-foreground dark:bg-card">
-              Builds on{" "}
-              <For each={props.needs}>
-                {(dep, i) => (
-                  <>
-                    <Show when={i() > 0}>{i() === props.needs.length - 1 ? " and " : ", "}</Show>
-                    <Show
-                      when={!UTIL_NEEDS.has(dep)}
-                      fallback={<span class="font-medium text-foreground">{dep}</span>}
-                    >
-                      <a
-                        href={`/docs/${dep}`}
-                        class="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground"
-                      >
-                        {dep}
-                      </a>
-                    </Show>
-                  </>
-                )}
-              </For>{" "}
-              from the registry. Add them first, with the CLI or by hand the same way; each is set up once per project.
-            </p>
-          </Show>
-          <Show when={props.deps.length}>
-            <section class="flex flex-col gap-3">
-              <h3 class="text-ui-lg font-medium">Install dependencies</h3>
-              <PmCommand command={`pnpm add ${props.deps.join(" ")}`} />
-            </section>
-          </Show>
-          <section class="flex flex-col gap-3">
-            <div class="flex items-center justify-between gap-3">
-              <h3 class="text-ui-lg font-medium">
-                Add {props.files.length} {props.files.length === 1 ? "file" : "files"}
-              </h3>
-              <Show when={props.files.length > 1}>
-                <CopyAll value={all} ready={() => contents() !== null} />
-              </Show>
+        <div class="flex flex-col gap-5">
+          <Show when={loadError()}>
+            <div class="flex items-center justify-between gap-3 rounded-xl bg-warning-subtle px-4 py-3 text-ui">
+              <span>Could not load the source files.</span>
+              <button
+                type="button"
+                onClick={loadAll}
+                class="font-medium underline underline-offset-4"
+              >
+                Retry
+              </button>
             </div>
-            <p class="text-ui text-muted-foreground">
-              Put each file at the same path in your project. The Code tab above shows them in full.
-            </p>
-            <ul class="flex flex-col gap-2">
-              <For each={props.files}>
-                {(file, i) => (
-                  <li class="flex h-13 items-center gap-3 rounded-full ps-5 pe-2 shadow-[inset_0_0_0_1px_var(--border)]">
-                    <span class="min-w-0 flex-1 truncate font-mono text-ui-sm">{file.path}</span>
-                    <span class="shrink-0 text-ui-sm text-muted-foreground tabular-nums">
-                      {file.lines} lines
-                    </span>
-                    <CodeCopyButton
-                      label={`Copy ${file.path}`}
-                      class={cn(codeCopyButtonClass, "shrink-0")}
-                      value={() => contents()?.[i()] ?? ""}
+          </Show>
+          <Steps>
+            <Show when={props.deps.length > 0}>
+              <Step id="install-deps" title="Install dependencies">
+                <PmCommand command={`pnpm add ${props.deps.join(" ")}`} />
+              </Step>
+            </Show>
+            <Show when={props.setup.length > 0}>
+              <Step id="install-shared" title="Add shared files">
+                <p class="text-ui text-muted-foreground">
+                  Skip any file you already added for another component. Paths are relative to{" "}
+                  <code>src/</code> (where <code>@/</code> points).
+                </p>
+                <div class="not-typeset flex flex-col gap-4">
+                  <For each={props.setup}>
+                    {(dep) => (
+                      <div class="flex flex-col gap-2">
+                        <div class="flex items-baseline gap-2 text-ui-sm">
+                          <Show
+                            when={dep.href}
+                            fallback={<span class="font-medium text-foreground">{dep.title}</span>}
+                          >
+                            {(href) => (
+                              <a
+                                href={localize(href())}
+                                class="font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground"
+                              >
+                                {dep.title}
+                              </a>
+                            )}
+                          </Show>
+                          <span class="text-muted-foreground tabular-nums">
+                            {dep.files.length} {dep.files.length === 1 ? "file" : "files"}
+                          </span>
+                        </div>
+                        <ul class="flex flex-col gap-2">
+                          <For each={dep.files}>
+                            {(file, i) => (
+                              <FileRow
+                                file={file}
+                                code={() => contentOf(dep.name, i())}
+                              />
+                            )}
+                          </For>
+                        </ul>
+                      </div>
+                    )}
+                  </For>
+                </div>
+              </Step>
+            </Show>
+            <Show when={props.globals}>
+              {(globals) => (
+                <Step id="install-theme" title="Import the theme stylesheet">
+                  <p class="text-ui text-muted-foreground">
+                    Once per project, import the theme tokens in your app's global stylesheet (for
+                    example <code>src/app.css</code>).
+                  </p>
+                  <CodeBlock
+                    class="not-typeset"
+                    language="css"
+                    showHeader={false}
+                    code={`@import "./${globals()}";`}
+                  />
+                </Step>
+              )}
+            </Show>
+            <Show when={props.files.length > 0}>
+              <Step
+                id="install-component"
+                title={props.files.length === 1 ? "Copy the component" : "Copy the component files"}
+              >
+                <div class="flex items-center justify-between gap-3">
+                  <p class="text-ui text-muted-foreground">
+                    Save {props.files.length === 1 ? "this file" : "these files"} under{" "}
+                    <code>src/</code> at the {props.files.length === 1 ? "path" : "paths"} shown.
+                  </p>
+                  <Show when={props.files.length > 2}>
+                    <CopyAll
+                      value={allComponentCode}
+                      ready={() => filesByItem()[props.name] !== undefined}
                     />
-                  </li>
-                )}
-              </For>
-            </ul>
-          </section>
+                  </Show>
+                </div>
+                <Show
+                  when={props.files.length <= 2}
+                  fallback={
+                    <ul class="not-typeset flex flex-col gap-2">
+                      <For each={props.files}>
+                        {(file, i) => (
+                          <FileRow
+                            file={file}
+                            defaultOpen={i() === 0}
+                            code={() => contentOf(props.name, i())}
+                          />
+                        )}
+                      </For>
+                    </ul>
+                  }
+                >
+                  <div class="not-typeset flex flex-col gap-3">
+                    <For each={props.files}>
+                      {(file, i) => (
+                        <CodeBlock
+                          title={file.path}
+                          language={langFor(file.path)}
+                          code={contentOf(props.name, i()) ?? "// Loading…"}
+                          maxHeight={384}
+                          lineNumbers
+                          glance
+                        />
+                      )}
+                    </For>
+                  </div>
+                </Show>
+              </Step>
+            </Show>
+          </Steps>
         </div>
       </Show>
     </div>
+  );
+}
+
+const PREVIEW_LINES = 28;
+
+/** An expandable file row: click to inspect the highlighted source, or copy directly from the bar. */
+function FileRow(props: {
+  file: InstallFile;
+  code: () => string | undefined;
+  defaultOpen?: boolean;
+}) {
+  const initial = !!props.defaultOpen;
+  const [expanded, setExpanded] = createSignal(initial);
+  const [full, setFull] = createSignal(initial);
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  onCleanup(() => clearTimeout(timer));
+
+  function toggle() {
+    clearTimeout(timer);
+    const next = !expanded();
+    if (!next) setFull(false);
+    setExpanded(next);
+  }
+
+  const displayCode = () => {
+    const src = props.code();
+    if (!src) return "// Loading…";
+    if (full()) return src;
+    const lines = src.split("\n");
+    return lines.length > PREVIEW_LINES ? lines.slice(0, PREVIEW_LINES).join("\n") : src;
+  };
+
+  return (
+    <li class="overflow-hidden rounded-2xl bg-well">
+      <div class="flex h-12 items-center gap-2 pe-2 transition-colors duration-quick hover:bg-fill-hover/50">
+        <button
+          type="button"
+          aria-expanded={expanded() ? "true" : "false"}
+          onClick={toggle}
+          class="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2.5 rounded-s-2xl ps-3.5 pe-1 text-start outline-none focus-key:focus-border"
+        >
+          <ChevronRightIcon
+            class={cn(
+              "size-4 shrink-0 text-muted-foreground transition-transform duration-quick ease-out motion-reduce:transition-none",
+              expanded() && "rotate-90",
+            )}
+          />
+          <span class="min-w-0 flex-1 truncate font-mono text-ui-sm text-foreground">
+            {props.file.path}
+          </span>
+          <span class="shrink-0 text-ui-sm text-muted-foreground tabular-nums">
+            {props.file.lines} lines
+          </span>
+        </button>
+        <CodeCopyButton
+          label={`Copy ${props.file.path}`}
+          class={cn(codeCopyButtonClass, "shrink-0")}
+          value={() => props.code() ?? ""}
+        />
+      </div>
+      <AutoHeight
+        onHeightChange={(h) => {
+          if (h > 0 && expanded()) {
+            clearTimeout(timer);
+            timer = setTimeout(() => expanded() && setFull(true), 16);
+          }
+        }}
+      >
+        <Show when={expanded()}>
+          <div class="border-t border-border [contain:layout_style]">
+            <CodeBlock
+              title={props.file.path}
+              showHeader={false}
+              copyable={false}
+              glance
+              language={full() ? langFor(props.file.path) : undefined}
+              code={displayCode()}
+              maxHeight={320}
+              lineNumbers
+              class="rounded-none bg-transparent shadow-none dark:bg-transparent"
+            />
+          </div>
+        </Show>
+      </AutoHeight>
+    </li>
   );
 }
 

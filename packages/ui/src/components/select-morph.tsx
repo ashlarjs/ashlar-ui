@@ -95,7 +95,7 @@ export function MorphSelectContent(props: MorphSelectContentProps) {
       <KSelect.Content
         data-slot="morph-select-content"
         class={cn(
-          "z-50 w-(--kb-popper-anchor-width) overflow-clip rounded-xl bg-popover text-popover-foreground shadow-surface outline-none",
+          "z-50 w-(--kb-popper-anchor-width) overflow-clip rounded-overlay border border-border surface-overlay shadow-surface outline-none",
           "data-closed:animate-out data-closed:fade-out-0 data-closed:duration-instant motion-reduce:animate-none",
           props.class,
         )}

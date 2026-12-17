@@ -1,4 +1,5 @@
 import { FolderIcon, HomeIcon } from "@ashlar-ui/ui/icons"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@ashlar-ui/ui/components/tooltip"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -13,9 +14,12 @@ export default function BreadcrumbWithIcons() {
     <Breadcrumb>
       <BreadcrumbList>
         <BreadcrumbItem>
-          <BreadcrumbLink href="#" aria-label="Home">
-            <HomeIcon />
-          </BreadcrumbLink>
+          <Tooltip>
+            <TooltipTrigger as={BreadcrumbLink} href="#" aria-label="Home">
+              <HomeIcon />
+            </TooltipTrigger>
+            <TooltipContent>Home</TooltipContent>
+          </Tooltip>
         </BreadcrumbItem>
         <BreadcrumbSeparator />
         <BreadcrumbItem>

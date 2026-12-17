@@ -21,7 +21,7 @@ function Replay(props: { key: number; children: () => any }) {
 function Preview(props: { id: Pattern; run: number }) {
   const [tab, setTab] = createSignal("day");
   return (
-    <div class="flex h-16 w-44 shrink-0 items-center justify-center rounded-lg bg-muted/40">
+    <div class="flex h-16 w-44 shrink-0 items-center justify-center rounded-lg bg-well">
       {props.id === "rise" && (
         <Replay key={props.run}>
           {() => (

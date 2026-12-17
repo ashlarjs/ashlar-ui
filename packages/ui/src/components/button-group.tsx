@@ -10,7 +10,7 @@ import { cn } from "../lib/utils";
  */
 export const buttonGroupVariants = cva(
   "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 " +
-    "has-[>[data-variant=outline]]:relative has-[>[data-variant=outline]]:rounded-control has-[>[data-variant=outline]]:bg-card has-[>[data-variant=outline]]:shadow-raised " +
+    "rounded-control has-[>[data-variant=outline]]:relative has-[>[data-variant=outline]]:bg-card has-[>[data-variant=outline]]:shadow-raised " +
     "has-[>[data-size=sm]]:rounded-control-md has-[>[data-size=xs]]:rounded-control-sm has-[>[data-size=icon-sm]]:rounded-control-md has-[>[data-size=icon-xs]]:rounded-control-sm " +
     "has-[>[data-variant=outline]]:after:pointer-events-none has-[>[data-variant=outline]]:after:absolute has-[>[data-variant=outline]]:after:inset-0 has-[>[data-variant=outline]]:after:rounded-[inherit] has-[>[data-variant=outline]]:after:shadow-border " +
     "has-[>[data-variant=outline]]:[&>[data-variant=outline]]:bg-transparent has-[>[data-variant=outline]]:[&>[data-variant=outline]]:shadow-none has-[>[data-variant=outline]]:[&>[data-variant=outline]]:focus-key:focus-border has-[>[data-variant=outline]]:[&>[data-variant=outline]]:hover:bg-secondary has-[>[data-variant=outline]]:[&>[data-variant=outline]]:aria-expanded:bg-secondary " +
@@ -19,12 +19,13 @@ export const buttonGroupVariants = cva(
     variants: {
       orientation: {
         // Siblings are matched by data-slot, not :first/:last-child, so portal markers beside a trigger don't square its outer corners.
+        // A group of groups is spaced with a gap, so its children keep all four corners.
         horizontal:
-          "[&>[data-slot]~[data-slot]]:rounded-s-none [&>[data-slot]:has(~[data-slot])]:rounded-e-none " +
+          "not-has-[>[data-slot=button-group]]:[&>[data-slot]~[data-slot]]:rounded-s-none not-has-[>[data-slot=button-group]]:[&>[data-slot]:has(~[data-slot])]:rounded-e-none " +
           "has-[>[data-variant=outline]]:[&>[data-slot]:not([data-slot=button-group-separator])+[data-slot]:not([data-slot=button-group-separator])]:border-s " +
           "has-[>[data-variant=outline]]:[&>[data-slot]:not([data-slot=button-group-separator])+[data-slot]:not([data-slot=button-group-separator])]:border-border/50",
         vertical:
-          "flex-col [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]:has(~[data-slot])]:rounded-b-none " +
+          "flex-col not-has-[>[data-slot=button-group]]:[&>[data-slot]~[data-slot]]:rounded-t-none not-has-[>[data-slot=button-group]]:[&>[data-slot]:has(~[data-slot])]:rounded-b-none " +
           "has-[>[data-variant=outline]]:[&>[data-slot]:not([data-slot=button-group-separator])+[data-slot]:not([data-slot=button-group-separator])]:border-t " +
           "has-[>[data-variant=outline]]:[&>[data-slot]:not([data-slot=button-group-separator])+[data-slot]:not([data-slot=button-group-separator])]:border-border/50",
       },

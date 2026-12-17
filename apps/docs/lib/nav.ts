@@ -1,5 +1,7 @@
 /** Recently added components, marked "New" in the header's Components menu. Trim as they settle in. */
 export const NEW = new Set([
+  "device-frame",
+  "task-status",
   "floating-outline",
   "text-type",
   "text-rotate",
@@ -7,6 +9,7 @@ export const NEW = new Set([
   "preview-link",
   "pinned-list",
   "auto-height",
+  "auto-width",
   "kanban",
   "event-calendar",
   "gantt",

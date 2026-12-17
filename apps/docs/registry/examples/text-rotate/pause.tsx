@@ -10,7 +10,7 @@ export default function TextRotatePause() {
       <p class="text-ui-lg">
         Export to <TextRotate class="font-medium" words={["CSV", "Excel", "Parquet", "Google Sheets"]} interval={1800} paused={paused()} />
       </p>
-      <Button size="xs" variant="outline" aria-pressed={paused() ? "true" : "false"} onClick={() => setPaused((p) => !p)}>
+      <Button size="xs" variant="secondary" aria-pressed={paused() ? "true" : "false"} onClick={() => setPaused((p) => !p)}>
         {paused() ? "Play" : "Pause"}
       </Button>
     </div>

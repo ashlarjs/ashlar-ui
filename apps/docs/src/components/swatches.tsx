@@ -86,7 +86,14 @@ const SIZES = [
   { class: "text-ui-lg", label: "14px" },
 ];
 
-export function Swatches(props: { part: "colors" | "shadows" | "radius" | "type" }) {
+const SPACES = [
+  { name: "related", px: 8, use: "Items that belong together: a label and its field, buttons in a row" },
+  { name: "group", px: 16, use: "Between groups, and a card's padding" },
+  { name: "section", px: 32, use: "Between sections of a page or panel" },
+  { name: "page", px: 48, use: "Page margins and the largest breaks" },
+];
+
+export function Swatches(props: { part: "colors" | "shadows" | "radius" | "type" | "spacing" }) {
   return (
     <div data-slot="swatches" class="not-typeset flex flex-col gap-5">
       <Switch>
@@ -140,6 +147,22 @@ export function Swatches(props: { part: "colors" | "shadows" | "radius" | "type"
           <div class="frame-xl frame-p-1.5 inline-flex w-fit gap-1.5 bg-muted">
             <div class="rounded-inner bg-card px-4 py-2 text-ui shadow-raised">rounded-inner</div>
             <div class="rounded-inner bg-card px-4 py-2 text-ui shadow-raised">inside frame-xl</div>
+          </div>
+        </Match>
+        <Match when={props.part === "spacing"}>
+          <div class="flex flex-col gap-2">
+            <For each={SPACES}>
+              {(s) => (
+                <div class="flex items-center gap-4 border-b border-border-subtle pb-2">
+                  <code class="w-28 shrink-0 font-mono text-ui-xs text-muted-foreground">{s.name}</code>
+                  <span class="flex w-12 shrink-0">
+                    <span class="h-4 rounded-xs bg-primary/70" style={{ width: `var(--spacing-${s.name})` }} />
+                  </span>
+                  <span class="w-10 shrink-0 font-mono text-ui-xs tabular-nums text-muted-foreground">{s.px}px</span>
+                  <span class="min-w-0 text-ui-sm text-muted-foreground">{s.use}</span>
+                </div>
+              )}
+            </For>
           </div>
         </Match>
         <Match when={props.part === "type"}>

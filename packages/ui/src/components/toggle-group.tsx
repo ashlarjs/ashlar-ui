@@ -4,6 +4,7 @@ import type { JSX } from "@solidjs/web";
 import { Show, createContext, omit, onSettled, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { trackSelected } from "../lib/glide";
+import { WithTooltip } from "./tooltip";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
 /*
@@ -127,15 +128,22 @@ function ToggleGroupFill(props: { variant: string }) {
   return <span ref={el} aria-hidden="true" data-slot="toggle-group-fill" class={cn("pointer-events-none absolute top-0 left-0 -z-10 rounded-control opacity-0", FILL[props.variant])} />;
 }
 
-export type ToggleGroupItemProps = KobalteAttrs<JSX.ButtonHTMLAttributes<HTMLButtonElement>> & ToggleVariantProps & { value: string };
+export type ToggleGroupItemProps = KobalteAttrs<JSX.ButtonHTMLAttributes<HTMLButtonElement>> &
+  ToggleVariantProps & {
+    value: string;
+    /** Shown on hover and focus. Defaults to `aria-label`, which marks an icon-only item; `false` turns it off. */
+    tooltip?: JSX.Element | false;
+  };
 
 export function ToggleGroupItem(props: ToggleGroupItemProps) {
   const ctx = useContext(ToggleGroupContext);
   const variant = () => props.variant ?? ctx.variant ?? "default";
   const size = () => props.size ?? ctx.size ?? "default";
-  const rest = omit(props, "class", "variant", "size");
+  const rest = omit(props, "class", "variant", "size", "tooltip");
   return (
     <KToggleGroup.Item
+      as={WithTooltip}
+      tip={props.tooltip === false ? undefined : (props.tooltip ?? props["aria-label"])}
       data-slot="toggle-group-item"
       data-variant={variant()}
       data-size={size()}

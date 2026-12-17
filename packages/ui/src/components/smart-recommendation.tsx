@@ -1,11 +1,11 @@
 import { Collapsible as KCollapsible } from "@kobalte/core/collapsible";
-import { DropdownMenu as KMenu } from "@kobalte/core/dropdown-menu";
 import type { JSX } from "@solidjs/web";
 import { For, Show, createMemo, createSignal, omit } from "solid-js";
 import { createExitHold } from "../lib/presence";
 import { CheckIcon, ChevronDownIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "./menu";
 
 /*
  * A suggestion card with a confidence signal, alternatives and one-click accept. Fold it away, pick
@@ -122,47 +122,37 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
             </span>
             <div class="ms-auto flex min-w-0 items-center gap-1.5">
               <Show when={props.options.length > 1 && !done()}>
-                <KMenu placement="top-end" gutter={6}>
-                  <KMenu.Trigger as={Button} variant="ghost" size="sm">
+                <Menu side="top" align="end">
+                  <MenuTrigger as={Button} variant="ghost" size="sm">
                     Alternatives
-                  </KMenu.Trigger>
-                  <KMenu.Portal>
-                    <KMenu.Content class="z-50 min-w-56 origin-(--kb-menu-content-transform-origin) rounded-xl bg-popover p-1 text-popover-foreground shadow-lg outline-none data-closed:animate-out data-closed:fade-out-0 data-closed:duration-quick data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-expanded:duration-standard">
-                      <KMenu.RadioGroup
-                        value={String(at())}
-                        onChange={(v) => {
-                          setChosen(Number(v));
-                          setOpen(true);
-                        }}
-                      >
-                        <For each={props.options}>
-                          {(o, i) => (
-                            <KMenu.RadioItem
-                              value={String(i())}
-                              class="flex cursor-pointer items-center gap-3 rounded-lg px-2.5 py-2 text-ui outline-none select-none data-checked:font-medium data-highlighted:bg-accent"
-                            >
-                              <span class="flex min-w-0 flex-1 items-center gap-2">
-                                <span dir="auto" title={o.label} class="truncate">
-                                  {o.label}
-                                </span>
-                                <Show when={i() === 0}>
-                                  <span class="flex-none rounded-full bg-muted px-1.5 text-ui-2xs font-medium text-muted-foreground">Recommended</span>
-                                </Show>
+                  </MenuTrigger>
+                  <MenuContent class="min-w-64">
+                    <MenuRadioGroup
+                      value={String(at())}
+                      onChange={(v) => {
+                        setChosen(Number(v));
+                        setOpen(true);
+                      }}
+                    >
+                      <For each={props.options}>
+                        {(o, i) => (
+                          <MenuRadioItem value={String(i())} closeOnSelect textValue={o.label} class="gap-3">
+                            <span class="flex min-w-0 flex-1 items-center gap-2">
+                              <span dir="auto" title={o.label} class="truncate">
+                                {o.label}
                               </span>
-                              <span class="sr-only">{SIGNAL_TEXT[level(o.signal)]}</span>
-                              <Bars level={level(o.signal)} class="text-muted-foreground" />
-                              <KMenu.ItemIndicator forceMount class="grid size-4 place-items-center">
-                                <Show when={i() === at()}>
-                                  <CheckIcon class="size-3.5" />
-                                </Show>
-                              </KMenu.ItemIndicator>
-                            </KMenu.RadioItem>
-                          )}
-                        </For>
-                      </KMenu.RadioGroup>
-                    </KMenu.Content>
-                  </KMenu.Portal>
-                </KMenu>
+                              <Show when={i() === 0}>
+                                <span class="flex-none rounded-full bg-muted px-1.5 text-ui-2xs font-medium text-muted-foreground">Recommended</span>
+                              </Show>
+                            </span>
+                            <span class="sr-only">{SIGNAL_TEXT[level(o.signal)]}</span>
+                            <Bars level={level(o.signal)} class="text-muted-foreground" />
+                          </MenuRadioItem>
+                        )}
+                      </For>
+                    </MenuRadioGroup>
+                  </MenuContent>
+                </Menu>
               </Show>
               <Show
                 when={done()}
@@ -180,7 +170,7 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
                   </Button>
                 }
               >
-                <span role="status" class="inline-flex min-w-0 animate-pop items-center gap-1.5 text-ui-sm font-medium text-success-text">
+                <span role="status" class="inline-flex min-w-0 animate-pop items-center gap-1.5 text-ui-sm font-medium text-foreground">
                   <CheckIcon class="size-3.5 flex-none" />
                   <span class="truncate" title={`${cur().label} accepted`}>
                     <bdi>{cur().label}</bdi> accepted

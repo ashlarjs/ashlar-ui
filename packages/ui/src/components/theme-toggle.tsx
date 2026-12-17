@@ -5,6 +5,7 @@ import { MonitorIcon, MoonIcon, SunIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
 import { SegmentedControl } from "./segmented-control";
+import { WithTooltip } from "./tooltip";
 
 /*
  * Light / dark (or light / dark / system) controls that flip the `.dark` class on <html>, store the
@@ -212,8 +213,9 @@ export function ThemeToggle(props: ThemeToggleProps) {
   // The first icon appears without animation; later ones turn in.
   let first = true;
   return (
-    <button
+    <WithTooltip
       type="button"
+      tip={props["aria-label"] ?? label()}
       data-slot="theme-toggle"
       data-mode={tri() ? (t.theme() ?? undefined) : undefined}
       aria-label={props["aria-label"] ?? label()}
@@ -222,7 +224,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
         "relative inline-flex shrink-0 cursor-pointer items-center justify-center overflow-hidden transition-[box-shadow,background-color] duration-instant ease-out outline-none select-none focus-key:focus-border disabled:pointer-events-none disabled:opacity-50",
         props.variant === "ghost"
           ? "size-7 rounded-lg text-foreground hover:bg-secondary [&_svg]:opacity-80"
-          : "size-8 rounded-control bg-card text-secondary-foreground shadow-raised hover:bg-accent hover:shadow-raised-hover",
+          : "size-8 rounded-control border border-border bg-card text-secondary-foreground shadow-raised hover:bg-accent hover:border-border-strong hover:shadow-raised-hover",
         props.class,
       )}
       {...rest}
@@ -238,7 +240,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
           );
         }}
       </Show>
-    </button>
+    </WithTooltip>
   );
 }
 

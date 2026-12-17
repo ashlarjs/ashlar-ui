@@ -1,10 +1,10 @@
 import { isServer } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
-import { Button } from "@ashlar-ui/ui/components/button";
-import { CodeBlock, CodeCopyButton, codeCopyButtonClass, codePanelClass, codeTrayClass, useCopy } from "@ashlar-ui/ui/components/code-block";
+import { CodeBlock, CodeCopyButton, codeActionButtonClass, codeCopyButtonClass, codePanelClass, codeTrayClass, openCodeBlockGlance, useCopy } from "@ashlar-ui/ui/components/code-block";
 import { FileTree, type FileTreeItem } from "@ashlar-ui/ui/components/file-tree";
+import { Menu, MenuContent, MenuItem, MenuTrigger } from "@ashlar-ui/ui/components/menu";
 import { NativeSelect } from "@ashlar-ui/ui/components/native-select";
-import { CheckIcon, ChevronDownIcon, CopyIcon } from "@ashlar-ui/ui/icons";
+import { CheckIcon, ChevronDownIcon, CopyIcon, FileIcon, FolderIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { cn } from "@ashlar-ui/ui/lib/utils";
 
 /*
@@ -81,7 +81,7 @@ export function CodeFiles(props: {
   name: string;
   /** The open example: its path in the tree and its code. */
   example: CodeFile;
-  labels: { expand: string; collapse: string; files: string };
+  labels: { files: string };
 }) {
   const [loaded, setLoaded] = createSignal<{ name: string; files: CodeFile[] }>({ name: "", files: [] }, { ownedWrite: true });
   createEffect(
@@ -117,14 +117,14 @@ export function CodeFiles(props: {
   const current = () => files().find((f) => f.path === open()) ?? props.example;
   const lines = createMemo(() => current().content.trimEnd().split("\n"));
 
-  const [expanded, setExpanded] = createSignal(false);
-  const long = () => lines().length > 24;
-  const visible = () => (long() && !expanded() ? lines().slice(0, 18).join("\n") : current().content);
+  // A long file scrolls inside a capped box instead of being cut off.
+  const capped = () => lines().length > 24;
+  let panel: HTMLDivElement | undefined;
   const all = () => files().map((f) => `// ${f.path}\n${f.content.trimEnd()}\n`).join("\n");
 
   function choose(path: string) {
     if (!files().some((f) => f.path === path)) return;
-    setExpanded(false);
+    panel?.querySelector<HTMLElement>("[data-slot=scroll-area-viewport]")?.scrollTo({ top: 0 });
     // Ensure the chosen file's parent folders are open in the tree.
     const ancestors = folders([path]);
     if (ancestors.some((a) => collapsed().has(a))) {
@@ -137,6 +137,16 @@ export function CodeFiles(props: {
 
   const dir = () => current().path.split("/").slice(0, -1).join("/");
   const base = () => current().path.split("/").pop();
+
+  function openGlance() {
+    openCodeBlockGlance({
+      title: current().path,
+      code: current().content,
+      language: /\.css$/.test(current().path) ? "css" : "tsx",
+      lineNumbers: true,
+      originEl: () => panel,
+    });
+  }
 
   return (
     <div data-slot="code-files" class={cn(codeTrayClass, "@container grid gap-1.5 @xl:grid-cols-[11.5rem_minmax(0,1fr)] @2xl:grid-cols-[12.5rem_minmax(0,1fr)]")}>
@@ -154,7 +164,7 @@ export function CodeFiles(props: {
           setCollapsed(new Set(allFolders().filter((f) => !openSet.has(f))));
         }}
       />
-      <div class={cn(codePanelClass, "flex min-w-0 flex-col")}>
+      <div ref={panel} class={cn(codePanelClass, "flex min-w-0 flex-col")}>
         <div class="flex h-12 items-center gap-3 border-b border-border-subtle ps-2.5 pe-2 @xl:ps-4">
           <Show
             when={files().length > 1}
@@ -182,51 +192,74 @@ export function CodeFiles(props: {
             </div>
           </Show>
           <span class="shrink-0 text-ui-sm text-muted-foreground tabular-nums">{lines().length} lines</span>
-          <Show when={files().length > 1}>
-            <CopyAll value={all} />
-          </Show>
-          <CodeCopyButton value={() => current().content} label={`Copy ${base()}`} class={cn(codeCopyButtonClass, "shrink-0")} />
+          <div class="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              data-slot="code-glance-trigger"
+              aria-label={`Inspect ${base()} in glance`}
+              onClick={openGlance}
+              class={codeActionButtonClass}
+            >
+              <MaximizeIcon class="size-3.5" />
+            </button>
+            <Show
+              when={files().length > 1}
+              fallback={<CodeCopyButton value={() => current().content} label={`Copy ${base()}`} class={cn(codeCopyButtonClass, "shrink-0")} />}
+            >
+              <CopyMenu
+                fileLabel={base() ?? current().path}
+                fileCount={files().length}
+                current={() => current().content}
+                all={all}
+              />
+            </Show>
+          </div>
         </div>
         <CodeBlock
-          code={visible()}
+          title={current().path}
+          code={current().content}
           language={/\.css$/.test(current().path) ? "css" : "tsx"}
           showHeader={false}
           lineNumbers
+          wrap
           copyable={false}
+          maxHeight={capped() ? 384 : undefined}
           class="rounded-none bg-transparent dark:bg-transparent shadow-none! [&_pre]:w-full! [&_.line]:w-full [&_.line]:whitespace-pre-wrap [&_.line]:wrap-anywhere [&_.line]:ps-[calc(2rem+var(--code-gutter))] [&_.line]:before:-ms-[calc(1rem+var(--code-gutter))]"
         />
-        <Show when={long()}>
-          <Button
-            variant="ghost"
-            aria-expanded={expanded() ? "true" : "false"}
-            class="h-10 w-full rounded-none rounded-b-inner border-t border-border-subtle text-muted-foreground hover:text-foreground"
-            onClick={(event) => {
-              if (expanded()) event.currentTarget.closest('[data-slot="code-files"]')?.scrollIntoView({ block: "start" });
-              setExpanded(!expanded());
-            }}
-          >
-            {expanded() ? props.labels.collapse : props.labels.expand}
-            <ChevronDownIcon class={cn("size-3.5", expanded() && "rotate-180")} />
-          </Button>
-        </Show>
       </div>
     </div>
   );
 }
 
-/** A pill that copies every file, each under a comment with its path. */
-function CopyAll(props: { value: () => string }) {
+/** Dropdown to copy either the open file or every file in the tree. */
+function CopyMenu(props: {
+  fileLabel: string;
+  fileCount: number;
+  current: () => string;
+  all: () => string;
+}) {
   const { copied, copy } = useCopy();
   return (
-    <button
-      type="button"
-      onClick={() => copy(props.value())}
-      class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-ui-sm text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] transition-colors duration-quick hover:bg-fill-hover hover:text-foreground @max-lg:hidden"
-    >
-      <Show when={copied()} fallback={<CopyIcon class="size-3.5" />}>
-        <CheckIcon class="size-3.5" />
-      </Show>
-      {copied() ? "Copied" : "Copy all"}
-    </button>
+    <Menu align="end" modal={false}>
+      <MenuTrigger
+        aria-label={copied() ? "Copied" : "Copy code"}
+        class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-2.5 text-ui-sm text-muted-foreground shadow-[inset_0_0_0_1px_var(--border)] outline-none transition-colors duration-quick hover:bg-fill-hover hover:text-foreground focus-key:focus-border data-expanded:bg-fill-hover data-expanded:text-foreground"
+      >
+        <Show when={copied()} fallback={<CopyIcon class="size-3.5" />}>
+          <CheckIcon class="size-3.5" />
+        </Show>
+        <ChevronDownIcon class="size-3 opacity-70" />
+      </MenuTrigger>
+      <MenuContent class="min-w-48">
+        <MenuItem onSelect={() => copy(props.current())}>
+          <FileIcon />
+          <span class="truncate">Copy {props.fileLabel}</span>
+        </MenuItem>
+        <MenuItem onSelect={() => copy(props.all())}>
+          <FolderIcon />
+          <span>Copy all ({props.fileCount} files)</span>
+        </MenuItem>
+      </MenuContent>
+    </Menu>
   );
 }

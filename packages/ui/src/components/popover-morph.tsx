@@ -109,7 +109,7 @@ export function MorphPopoverContent(props: MorphPopoverContentProps) {
         tabindex={-1}
         data-slot="morph-popover-content"
         class={cn(
-          "relative z-50 flex w-72 max-w-[calc(100vw-1rem)] origin-(--kb-popover-content-transform-origin) flex-col gap-3 rounded-2xl bg-popover p-4 text-ui text-popover-foreground shadow-surface outline-none",
+          "relative z-50 flex w-72 max-w-[calc(100vw-1rem)] origin-(--kb-popover-content-transform-origin) flex-col gap-3 rounded-2xl border border-border bg-popover text-popover-foreground shadow-surface p-4 text-ui text-popover-foreground outline-none",
           "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-90 data-closed:duration-quick data-closed:ease-exit motion-reduce:data-expanded:animate-in motion-reduce:data-expanded:fade-in-0",
           props.class,
         )}

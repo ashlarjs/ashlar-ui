@@ -2,12 +2,14 @@ import { Title } from "@solidjs/meta";
 import { useLocation } from "@solidjs/router";
 import { httpStatus } from "@solidjs/web";
 import { DocsShell } from "quartzdocs";
+import { useLocalize } from "@/lib/i18n";
 
 // Matches every URL no other route does, and answers with status 404.
 export const route = { preload: () => httpStatus(404) };
 
 export default function NotFound() {
   const location = useLocation();
+  const localize = useLocalize();
   return (
     <DocsShell>
       <Title>Not found · AshlarUI</Title>
@@ -16,7 +18,7 @@ export default function NotFound() {
         <p class="text-muted-foreground">
           Nothing lives at <code class="font-mono text-foreground">{location.pathname}</code>.
         </p>
-        <a href="/docs" class="text-ui font-medium underline underline-offset-4">
+        <a href={localize("/docs")} class="text-ui font-medium underline underline-offset-4">
           Go to the docs
         </a>
       </section>

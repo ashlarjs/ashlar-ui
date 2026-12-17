@@ -1,9 +1,16 @@
+import { useLocale } from "ashlarjs/i18n";
+import type { Accessor } from "solid-js";
+import { ja, zhHant } from "./i18n-translations";
 import { stripBase, withBase } from "./url";
 
 /*
  * Site languages. English lives at the root; the others under their own prefix (/zh-hant/, /ja/).
  * This covers the site's own words: navigation, page chrome and the landing page. Guides and
  * component docs are written in English for now; pages in other languages say so.
+ *
+ * AshlarJS routes the prefixes (`i18n` in vite.config.ts): /ja/docs/x renders src/routes/docs/x,
+ * and every prerendered page is written once per language. Components read the language from the
+ * URL with useSiteLocale(), useT() and useLocalize().
  */
 
 export const LOCALES = [
@@ -38,7 +45,7 @@ export function localize(path: string, locale: Locale): string {
   if (!path.startsWith("/") || path.startsWith("//")) return path;
   // Raw files (markdown copies, registry JSON, llms.txt) are the same in every language.
   if (/\.(md|json|txt|xml)$/.test(path.split(/[?#]/)[0]!)) return withBase(path);
-  // Blog posts and the account shell are English only.
+  // The blog, the showcase and the account shell are English only.
   if (ENGLISH_ONLY.test(path)) return withBase(path);
   return withBase(`${localeOf(locale).prefix}${path}`);
 }
@@ -47,8 +54,8 @@ export function htmlLang(locale: Locale): string {
   return localeOf(locale).lang;
 }
 
-/** Paths that exist in English only. */
-export const ENGLISH_ONLY = /^\/(?:blog|shell)\//;
+/** Paths that exist in English only: the blog, the showcase and the account shell. */
+export const ENGLISH_ONLY = /^\/(?:blog|showcase|shell)(?:\/|$)/;
 
 /** The same page in every language, for the switcher and hreflang links. */
 export function alternates(url: URL) {
@@ -76,7 +83,6 @@ const en = {
   signIn: "Sign in",
   account: "Account",
   accent: "Accent",
-  paletteLabel: "Palette",
   palette: { custom: "Custom colour", apply: "Apply", area: "Saturation and brightness", hue: "Hue", hex: "Hex colour", contrast: "Text contrast" },
   theme: "Theme",
   light: "Light",
@@ -130,8 +136,8 @@ const en = {
   alsoInstalls: "Also installs",
   preview: "Preview",
   copyExample: "Copy example",
-  expandCode: "Show full code",
-  collapseCode: "Collapse code",
+  allExamples: "All examples",
+  variants: "Variants",
   jumpSection: "Jump to section",
   filterPages: "Filter navigation",
   noPages: "No matching pages",
@@ -147,6 +153,7 @@ const en = {
   desktop: "Desktop",
   tablet: "Tablet",
   mobile: "Mobile",
+  rotate: "Rotate",
   backToComponents: "Back to components",
   example: "Example",
   defaultExample: "Default",
@@ -201,7 +208,7 @@ const en = {
     ["Yours to edit", "Copy the source in with the shadcn CLI. No wrapper package to fight when your design moves on."],
   ],
   themeTitle: "One set of colours for every component.",
-  themeLede: "Pick a palette and a colour scheme. The whole page, charts and calendar included, reads the same tokens.",
+  themeLede: "Pick an accent and a colour scheme. The whole page, charts and calendar included, reads the same tokens.",
   themeLink: "How theming works",
   proSection: {
     eyebrow: "Full TypeScript source · Zero runtime lock-in",
@@ -277,13 +284,55 @@ const en = {
 
 export type Dict = typeof en;
 
-// Only English ships while the site is English-only; the translations wait in
-// i18n-translations.ts until the localized routes are ported.
-const DICTS: Partial<Record<Locale, Dict>> = { en };
+const DICTS: Record<Locale, Dict> = { en, "zh-hant": zhHant, ja };
 
 /** The site's words in a language. */
 export function ui(locale: Locale): Dict {
   return DICTS[locale] ?? en;
+}
+
+/** The current page's language, from its URL prefix. */
+export function useSiteLocale(): Accessor<Locale> {
+  const locale = useLocale();
+  return () => (LOCALES.find((l) => l.code === locale())?.code ?? DEFAULT_LOCALE) as Locale;
+}
+
+/**
+ * The site's words in the current page's language. Read its fields where they render (JSX, a
+ * memo) and they follow the language when the visitor switches it.
+ */
+export function useT(): Dict {
+  return tOf(useSiteLocale());
+}
+
+/**
+ * The site's words in a changing language. Every field read, nested groups included
+ * (`t.showcase.title`), looks the word up again, so it follows `locale` where it is read.
+ */
+export function tOf(locale: () => Locale): Dict {
+  return lazy(() => ui(locale()));
+}
+
+function lazy<T extends object>(read: () => T): T {
+  return new Proxy({} as T, {
+    get(_, key) {
+      const value = (read() as Record<PropertyKey, unknown>)[key];
+      return value && typeof value === "object" && !Array.isArray(value)
+        ? lazy(() => (read() as Record<PropertyKey, object>)[key]!)
+        : value;
+    },
+  });
+}
+
+/** A sidebar group's name (vite.config.ts `groups`) in a language. */
+export function groupLabel(t: Dict, title: string): string {
+  return title === "Getting started" ? t.gettingStarted : (t.cat[title] ?? title);
+}
+
+/** Puts site paths into the current page's language (see localize). */
+export function useLocalize(): (path: string) => string {
+  const locale = useSiteLocale();
+  return (path) => localize(path, locale());
 }
 
 /** Fill "{0}", "{1}"… in a string. */

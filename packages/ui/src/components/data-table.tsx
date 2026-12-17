@@ -1,5 +1,4 @@
 import type { JSX } from "@solidjs/web";
-import { DropdownMenu as KMenu } from "@kobalte/core/dropdown-menu";
 import {
   columnFilteringFeature,
   createFilteredRowModel,
@@ -13,7 +12,6 @@ import {
 } from "@tanstack/table-core";
 import { createEffect, createMemo, createSignal, createUniqueId, For, onSettled, Show, untrack } from "solid-js";
 import {
-  CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
@@ -24,9 +22,10 @@ import {
   XIcon,
 } from "../icons";
 import { createSolidTable, storeReactivityBindings } from "../lib/solid-table";
-import { cn } from "../lib/utils";
+import { cn, composing } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
+import { Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from "./menu";
 import { compareTableValues, Table, type SortState, type TableColumn, type TableRowContext, type TableSize, type TableVariant } from "./table";
 
 /*
@@ -203,23 +202,6 @@ function pageRange(page: number, count: number): (number | "gap")[] {
   return [1, "gap", left, page, right, "gap", count];
 }
 
-/* Kobalte menu surfaces, shared by the toolbar menus and row actions. */
-const menuContent =
-  "z-50 max-h-(--kb-popper-content-available-height) min-w-44 origin-(--kb-menu-content-transform-origin) overflow-y-auto rounded-xl bg-popover p-1 text-popover-foreground shadow-lg outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none";
-const menuItem =
-  "relative flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-fill-hover [&_svg]:size-4 [&_svg]:shrink-0";
-const menuCheckItem = cn(menuItem, "ps-8");
-const menuLabel = "px-2 pt-1.5 pb-1 text-ui-xs font-medium text-muted-foreground";
-const menuSeparator = "-mx-1 my-1 h-px border-0 bg-border";
-
-function MenuCheck() {
-  return (
-    <KMenu.ItemIndicator class="absolute start-2 inline-flex">
-      <CheckIcon class="size-4" />
-    </KMenu.ItemIndicator>
-  );
-}
-
 function FacetCount(props: { children: JSX.Element }) {
   return <span class="-me-0.5 rounded-full bg-fill-active px-1.5 text-ui-xs leading-4.5 font-medium text-foreground tabular-nums">{props.children}</span>;
 }
@@ -234,24 +216,22 @@ type FacetProps<T> = {
 /** One filter's options as checkbox rows, each with its row count. */
 function FacetOptions<T>(props: FacetProps<T>) {
   return (
-    <KMenu.Group>
-      <KMenu.GroupLabel class={menuLabel}>{props.filter.label}</KMenu.GroupLabel>
+    <MenuGroup>
+      <MenuLabel>{props.filter.label}</MenuLabel>
       <For each={props.filter.options}>
         {(o) => (
-          <KMenu.CheckboxItem
-            class={menuCheckItem}
-            closeOnSelect={false}
+          <MenuCheckboxItem
+            textValue={o.label}
             checked={props.value.includes(o.value)}
             onChange={(on) => props.onValueChange(on ? [...props.value, o.value] : props.value.filter((v) => v !== o.value))}
           >
-            <MenuCheck />
             {o.icon}
             <span class="flex-1 truncate">{o.label}</span>
             <span class="text-ui-xs text-muted-foreground tabular-nums">{props.counts.get(o.value) ?? 0}</span>
-          </KMenu.CheckboxItem>
+          </MenuCheckboxItem>
         )}
       </For>
-    </KMenu.Group>
+    </MenuGroup>
   );
 }
 
@@ -528,8 +508,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               type="search"
               size="sm"
               value={query()}
-              onInput={(e) => setQuery(e.currentTarget.value)}
+              onInput={(e) => !composing(e) && setQuery(e.currentTarget.value)}
+              onCompositionEnd={(e) => setQuery(e.currentTarget.value)}
               onKeyDown={(e) => {
+                if (composing(e)) return;
                 if (e.key === "Escape" && query() !== "") {
                   e.preventDefault();
                   setQuery("");
@@ -561,10 +543,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         </Show>
 
         <Show when={filters().length > 0 && collapsed()}>
-          <KMenu placement="bottom-start" gutter={4}>
-            <KMenu.Trigger
+          <Menu>
+            <MenuTrigger
               as={Button}
-              variant="outline"
+              variant="secondary"
               size="sm"
               // Named by its visible "Filter", with the count when there is one (WCAG 2.5.3).
               aria-label={activeFilterCount() ? labels().filterSelection(labels().filter, activeFilterCount()) : undefined}
@@ -574,28 +556,26 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               <Show when={activeFilterCount() > 0}>
                 <FacetCount>{activeFilterCount()}</FacetCount>
               </Show>
-            </KMenu.Trigger>
-            <KMenu.Portal>
-              <KMenu.Content class={cn(menuContent, "w-56")}>
-                <For each={filters()}>
-                  {(f, i) => (
-                    <>
-                      <Show when={i() > 0}>
-                        <KMenu.Separator class={menuSeparator} />
-                      </Show>
-                      <FacetOptions {...facetProps(f)} />
-                    </>
-                  )}
-                </For>
-                <Show when={activeFilterCount() > 0}>
-                  <KMenu.Separator class={menuSeparator} />
-                  <KMenu.Item class={menuItem} onSelect={resetFilters}>
-                    {labels().clearFilters}
-                  </KMenu.Item>
-                </Show>
-              </KMenu.Content>
-            </KMenu.Portal>
-          </KMenu>
+            </MenuTrigger>
+            <MenuContent class="w-56">
+              <For each={filters()}>
+                {(f, i) => (
+                  <>
+                    <Show when={i() > 0}>
+                      <MenuSeparator />
+                    </Show>
+                    <FacetOptions {...facetProps(f)} />
+                  </>
+                )}
+              </For>
+              <Show when={activeFilterCount() > 0}>
+                <MenuSeparator />
+                <MenuItem onSelect={resetFilters}>
+                  {labels().clearFilters}
+                </MenuItem>
+              </Show>
+            </MenuContent>
+          </Menu>
         </Show>
 
         <Show when={(filters().length > 0 || filtering()) && !collapsed()}>
@@ -604,10 +584,10 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               {(f) => {
                 const value = () => facetValue(f.key);
                 return (
-                  <KMenu placement="bottom-start" gutter={4}>
-                    <KMenu.Trigger
+                  <Menu>
+                    <MenuTrigger
                       as={Button}
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
                       aria-label={value().length ? labels().filterSelection(f.label, value().length) : labels().filterBy(f.label)}
                     >
@@ -616,19 +596,17 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
                       <Show when={value().length > 0}>
                         <FacetCount>{value().length}</FacetCount>
                       </Show>
-                    </KMenu.Trigger>
-                    <KMenu.Portal>
-                      <KMenu.Content class={cn(menuContent, "w-52")}>
-                        <FacetOptions {...facetProps(f)} />
-                        <Show when={value().length > 0}>
-                          <KMenu.Separator class={menuSeparator} />
-                          <KMenu.Item class={menuItem} onSelect={() => setFacet(f.key, [])}>
-                            {labels().clearFilter}
-                          </KMenu.Item>
-                        </Show>
-                      </KMenu.Content>
-                    </KMenu.Portal>
-                  </KMenu>
+                    </MenuTrigger>
+                    <MenuContent class="w-52">
+                      <FacetOptions {...facetProps(f)} />
+                      <Show when={value().length > 0}>
+                        <MenuSeparator />
+                        <MenuItem onSelect={() => setFacet(f.key, [])}>
+                          {labels().clearFilter}
+                        </MenuItem>
+                      </Show>
+                    </MenuContent>
+                  </Menu>
                 );
               }}
             </For>
@@ -644,33 +622,28 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
         <div ref={endBox} class="ms-auto flex shrink-0 items-center gap-2">
           {props.toolbar}
           <Show when={hideableColumns().length > 0}>
-            <KMenu placement="bottom-end" gutter={4}>
-              <KMenu.Trigger as={Button} variant="outline" size="sm">
+            <Menu align="end">
+              <MenuTrigger as={Button} variant="secondary" size="sm">
                 <SlidersIcon data-icon="inline-start" />
                 {labels().view}
                 <ChevronDownIcon data-icon="inline-end" class="text-muted-foreground" />
-              </KMenu.Trigger>
-              <KMenu.Portal>
-                <KMenu.Content class={cn(menuContent, "w-48")}>
-                  <KMenu.Group>
-                    <KMenu.GroupLabel class={menuLabel}>{labels().columns}</KMenu.GroupLabel>
-                    <For each={hideableColumns()}>
-                      {(c) => (
-                        <KMenu.CheckboxItem
-                          class={menuCheckItem}
-                          closeOnSelect={false}
-                          checked={!hidden().includes(c.key)}
-                          onChange={(on) => setHidden((h) => (on ? h.filter((k) => k !== c.key) : [...h, c.key]))}
-                        >
-                          <MenuCheck />
-                          {columnName(c)}
-                        </KMenu.CheckboxItem>
-                      )}
-                    </For>
-                  </KMenu.Group>
-                </KMenu.Content>
-              </KMenu.Portal>
-            </KMenu>
+              </MenuTrigger>
+              <MenuContent class="w-48">
+                <MenuGroup>
+                  <MenuLabel>{labels().columns}</MenuLabel>
+                  <For each={hideableColumns()}>
+                    {(c) => (
+                      <MenuCheckboxItem
+                        checked={!hidden().includes(c.key)}
+                        onChange={(on) => setHidden((h) => (on ? h.filter((k) => k !== c.key) : [...h, c.key]))}
+                      >
+                        {columnName(c)}
+                      </MenuCheckboxItem>
+                    )}
+                  </For>
+                </MenuGroup>
+              </MenuContent>
+            </Menu>
           </Show>
         </div>
       </div>
@@ -725,27 +698,24 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
               <span id={pageSizeLabelId} class="whitespace-nowrap">
                 {labels().rowsPerPage}
               </span>
-              <KMenu placement="top-end" gutter={4}>
+              <Menu side="top" align="end">
                 {/* "Rows per page 50": the label, then the visible value. */}
-                <KMenu.Trigger as={Button} variant="outline" size="sm" aria-labelledby={`${pageSizeLabelId} ${pageSizeValueId}`} class="min-w-16 justify-between tabular-nums">
+                <MenuTrigger as={Button} variant="secondary" size="sm" aria-labelledby={`${pageSizeLabelId} ${pageSizeValueId}`} class="min-w-16 justify-between tabular-nums">
                   <span id={pageSizeValueId}>{pageSize()}</span>
                   <ChevronDownIcon data-icon="inline-end" class="text-muted-foreground" />
-                </KMenu.Trigger>
-                <KMenu.Portal>
-                  <KMenu.Content class={cn(menuContent, "min-w-24")}>
-                    <KMenu.RadioGroup value={String(pageSize())} onChange={(v) => table.setPageSize(Number(v))}>
-                      <For each={props.pageSizeOptions ?? [10, 20, 50]}>
-                        {(o) => (
-                          <KMenu.RadioItem value={String(o)} class={cn(menuCheckItem, "tabular-nums")}>
-                            <MenuCheck />
-                            {o}
-                          </KMenu.RadioItem>
-                        )}
-                      </For>
-                    </KMenu.RadioGroup>
-                  </KMenu.Content>
-                </KMenu.Portal>
-              </KMenu>
+                </MenuTrigger>
+                <MenuContent class="min-w-28">
+                  <MenuRadioGroup value={String(pageSize())} onChange={(v) => table.setPageSize(Number(v))}>
+                    <For each={props.pageSizeOptions ?? [10, 20, 50]}>
+                      {(o) => (
+                        <MenuRadioItem value={String(o)} closeOnSelect class="tabular-nums">
+                          {o}
+                        </MenuRadioItem>
+                      )}
+                    </For>
+                  </MenuRadioGroup>
+                </MenuContent>
+              </Menu>
             </div>
             <nav data-slot="data-table-pagination" aria-label={labels().pagination} class="flex min-w-0 items-center gap-1">
               <Button variant="ghost" size="icon-sm" aria-label={labels().previousPage} disabled={page() <= 1} onClick={() => goToPage(page() - 1)}>
@@ -809,32 +779,30 @@ export function DataTableRowActions(props: { actions: readonly DataTableRowActio
   return (
     // Only stops the row's click handler; the button inside is the control.
     <div class="flex justify-end" onClick={(e) => e.stopPropagation()}>
-      <KMenu placement="bottom-end" gutter={4}>
-        <KMenu.Trigger as={Button} variant="ghost" size="icon-xs" aria-label={props.label ?? DATA_TABLE_LABELS.rowActions}>
+      <Menu align="end">
+        <MenuTrigger as={Button} variant="ghost" size="icon-xs" aria-label={props.label ?? DATA_TABLE_LABELS.rowActions}>
           <MoreHorizontalIcon />
-        </KMenu.Trigger>
-        <KMenu.Portal>
-          <KMenu.Content class={menuContent}>
-            <For each={props.actions}>
-              {(action) => (
-                <>
-                  <Show when={action.separatorBefore}>
-                    <KMenu.Separator class={menuSeparator} />
-                  </Show>
-                  <KMenu.Item
-                    class={cn(menuItem, "[&_svg]:text-muted-foreground", action.destructive && "text-destructive-text [&_svg]:text-destructive-text")}
-                    disabled={action.disabled}
-                    onSelect={action.onSelect}
-                  >
-                    {action.icon}
-                    {action.label}
-                  </KMenu.Item>
-                </>
-              )}
-            </For>
-          </KMenu.Content>
-        </KMenu.Portal>
-      </KMenu>
+        </MenuTrigger>
+        <MenuContent>
+          <For each={props.actions}>
+            {(action) => (
+              <>
+                <Show when={action.separatorBefore}>
+                  <MenuSeparator />
+                </Show>
+                <MenuItem
+                  variant={action.destructive ? "destructive" : "default"}
+                  disabled={action.disabled}
+                  onSelect={action.onSelect}
+                >
+                  {action.icon}
+                  {action.label}
+                </MenuItem>
+              </>
+            )}
+          </For>
+        </MenuContent>
+      </Menu>
     </div>
   );
 }

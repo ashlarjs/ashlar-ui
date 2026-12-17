@@ -293,7 +293,7 @@ export function AuthSplit(props: AuthSplitProps) {
                     <div class="grid auto-cols-fr grid-flow-col gap-2.5">
                       <For each={props.providers}>
                         {(p) => (
-                          <Button type="button" variant="outline" size="lg" disabled={busy()} onClick={() => void run(() => props.onProvider?.(p.id), `Could not continue with ${p.label}`)}>
+                          <Button type="button" variant="secondary" size="lg" disabled={busy()} onClick={() => void run(() => props.onProvider?.(p.id), `Could not continue with ${p.label}`)}>
                             {p.icon}
                             {p.label}
                           </Button>

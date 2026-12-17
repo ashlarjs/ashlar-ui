@@ -12,13 +12,12 @@ import {
   FolderIcon,
   GridIcon,
   NavigationIcon,
-  SlidersIcon,
   SparklesIcon,
   TableIcon,
   TerminalIcon,
 } from "@ashlar-ui/ui/icons";
 import type { Component } from "solid-js";
-import { withBase } from "@/lib/url";
+import { useLocalize } from "@/lib/i18n";
 
 type Chip = {
   title: string;
@@ -47,7 +46,6 @@ const ROW_B: Chip[] = [
   { title: "Glance Preview", category: "Pro", href: "/docs/pro", icon: ExternalLinkIcon, pro: true },
   { title: "Chat Composer", category: "Agents", href: "/docs/chat-composer", icon: BotIcon },
   { title: "Live Line Chart", category: "Charts", href: "/docs/live-line-chart", icon: ChartIcon },
-  { title: "Palette Picker", category: "Forms", href: "/docs/palette-picker", icon: SlidersIcon },
   { title: "Query Builder", category: "Pro", href: "/docs/pro", icon: FilterIcon, pro: true },
   { title: "Border Beam", category: "Effects", href: "/docs/border-beam", icon: BoxIcon },
   { title: "P&L Calendar", category: "Pro", href: "/docs/pro", icon: CalendarDaysIcon, pro: true },
@@ -56,6 +54,7 @@ const ROW_B: Chip[] = [
 
 function ChipItem(props: { item: Chip }) {
   const Icon = props.item.icon;
+  const withBase = useLocalize();
   return (
     <a
       href={withBase(props.item.href)}

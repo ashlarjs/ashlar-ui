@@ -5,14 +5,13 @@ order: 3
 ---
 
 import { AccentPicker } from "../../components/accent-picker.tsx";
-import { PalettePicker } from "@ashlar-ui/ui/components/palette-picker";
 import { Swatches } from "../../components/swatches.tsx";
 
 Every component reads these tokens. Change them in one place and every component follows, in both modes.
 
 ## Accent
 
-Ten accent roles swap together: the solid, its hover and pressed states, its label, subtle fills, border, text, ring and selection. Neutral, the default, is near-black in light mode and near-white in dark mode. Selected states stay neutral under every accent; the accent colours primary actions and links.
+The accent is the one colour you choose. Ten roles swap together: the solid, its hover and pressed states, its label, subtle fills, border, text, ring and selection. Neutral, the default, is near-black in light mode and near-white in dark mode. The accent colours primary actions, links, progress and checked controls; selected states in lists, tabs and segmented controls stay neutral under every accent. Surfaces, text and lines never take it, so any accent sits on the same calm page.
 
 <AccentPicker />
 
@@ -22,24 +21,9 @@ Ten accent roles swap together: the solid, its hover and pressed states, its lab
 </html>
 ```
 
-The attribute also works on any element, to give one section its own accent.
+The attribute also works on any element, to give one section its own accent. This picker and the header's swatches share one setting.
 
-## Palettes
-
-A palette changes the whole theme, not just the accent: the page, cards and shell, text, lines, fills and the accent, in light and dark. Each grows from four stops, light to dark, and every role is pushed along them until it meets the same contrast floors as the default. Ten ship with the tokens; `original` is the default theme itself.
-
-<div class="not-typeset max-w-sm">
-  <PalettePicker swatch="tile" />
-</div>
-
-```html
-<html data-palette="aurora-slate">
-  <!-- original | wonder-horizon | keynote-solar | velvet-eclipse | aurora-slate | opera-rose
-       kyoto-dusk | glacier-violet | copper-mirage | emerald-nocturne | titanium-mist -->
-</html>
-```
-
-Like the accent, it also works on one section. A `data-accent` beside a palette wins over the palette's own accent. `bg-silk` paints an element with its palette's stops; the header's theme menu and [Palette Picker](/docs/palette-picker) switch them.
+Each preset is a hue and a chroma. Only the lightness is searched, until every role meets its floor on the page, card and shell: the label on the solid, hover and pressed at least 4.5:1, accent text at least 4.5:1 on the page and on its own subtle fill, and the ring at least 3:1. `packages/tokens/scripts/gen-accents.mjs` writes `theme-accents.css`; add a preset there, not by hand.
 
 ## Colour roles
 
@@ -76,6 +60,14 @@ Each level carries its own hairline, so never add a border on top. Dividers insi
 Every radius is a multiple of `--radius`, capped at `--radius-max`. Containers use `frame-*` with `frame-p-*`, and their children use `rounded-inner`, so nested corners stay concentric at every radius.
 
 <Swatches part="radius" />
+
+## Spacing
+
+Layout spacing is named by how closely things relate, not by size: `related`, `group`, `section` and `page`, all on the 4px grid. Use them as any Tailwind spacing, such as `gap-related`, `p-group`, `mt-section` or `px-page`.
+
+Two rules keep layouts readable. Space inside a group is always smaller than the space between groups, so related things read as one. And a nested container's padding never exceeds its parent's. Inside controls, the numeric scale still applies, including its 2px steps.
+
+<Swatches part="spacing" />
 
 ## Type
 

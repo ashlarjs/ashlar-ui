@@ -85,7 +85,7 @@ const dayTrigger = cn(
   "data-unavailable:cursor-not-allowed data-unavailable:text-muted-foreground/40 data-unavailable:line-through data-unavailable:hover:bg-transparent",
   "data-disabled:cursor-not-allowed data-disabled:text-muted-foreground/40 data-disabled:hover:bg-transparent",
 );
-// Single: the selected day is a filled tile. Range: days between the ends get a tint, the ends are filled.
+// Single: the selected day is a filled tile, 2px clear of its neighbours (range mode keeps no column gap so the band joins). Range: days between the ends get a tint, the ends are filled.
 const singleSelected = "data-selected:animate-pop data-selected:bg-primary data-selected:font-semibold data-selected:text-primary-foreground data-selected:hover:bg-primary focus-key:data-selected:bg-primary data-selected:focus-gap-primary focus-key:data-selected:focus-border-solid";
 const rangeSelected = cn(
   "data-selected:rounded-none data-selected:bg-foreground/8 data-selected:hover:bg-foreground/12",
@@ -220,7 +220,7 @@ export function Calendar(props: CalendarProps) {
                   <div aria-hidden="true" class="flex h-7 items-center justify-center font-semibold">
                     {fmt().format(addMonths(start(), i))}
                   </div>
-                  <KCalendar.Grid offset={{ months: i }} weekDayFormat="narrow" class="border-separate border-spacing-y-0.5">
+                  <KCalendar.Grid offset={{ months: i }} weekDayFormat="narrow" class={cn("border-separate", isRange() ? "border-spacing-y-0.5" : "border-spacing-0.5")}>
                     <KCalendar.GridHeader>
                       <KCalendar.GridHeaderRow>
                         {(day) => <KCalendar.GridHeaderCell class="h-6 w-8 text-ui-xs font-medium text-muted-foreground">{day()}</KCalendar.GridHeaderCell>}
