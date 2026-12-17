@@ -8,6 +8,7 @@ import { createOverlayState, type OverlayStateProps } from "../lib/presence";
 import { PopupGlide } from "../lib/glide";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
+import { VirtualListboxContext, shouldVirtualize, useVirtualListbox } from "../lib/virtual-listbox";
 import { useField, useFieldControl } from "./field";
 
 /*
@@ -100,18 +101,30 @@ export type SelectProps<Option, OptGroup = never> = SelectRootProps<Option, OptG
   invalid?: boolean;
   /** Accessible name when there is no visible label. Goes on the trigger, followed by the current value. */
   "aria-label"?: string;
+  /** Render only the rows in view. Default: on past 100 options. */
+  virtualized?: boolean;
 };
+
+/** Row height per size, the virtualizer's first guess before it measures. */
+export const listboxRowEstimate = (size: ControlSize) => (size === "lg" ? 32 : size === "default" ? 26 : 24);
 
 export function Select<Option, OptGroup = never>(props: SelectProps<Option, NoInfer<OptGroup>>) {
   const outer = useContext(ControlSizeContext);
   const field = useField();
   const text = (o: unknown) => optionText(o, props.optionTextValue as OptionKey<unknown>);
-  const rest = omit(props as SelectProps<Option, OptGroup> & { itemComponent?: unknown }, "size", "invalid", "itemComponent", "gutter", "sameWidth", "aria-label");
+  const rest = omit(props as SelectProps<Option, OptGroup> & { itemComponent?: unknown }, "size", "invalid", "itemComponent", "gutter", "sameWidth", "aria-label", "virtualized");
   const state = createOverlayState(props as OverlayStateProps);
   const ItemComponent = (p: { item: { rawValue: Option; textValue: string } & object }) =>
     (props.itemComponent as ((p: unknown) => JSX.Element) | undefined)?.(p) ?? <SelectItem item={p.item}>{p.item.textValue}</SelectItem>;
+  const virtualized = createMemo(() => shouldVirtualize(props.virtualized, props.options, props.optionGroupChildren));
+  const virtual = {
+    enabled: virtualized,
+    item: (node: never) => ItemComponent({ item: node }),
+    section: (node: never) => (props.sectionComponent as ((p: unknown) => JSX.Element) | undefined)?.({ section: node }),
+  };
   return (
     <ControlSizeContext value={props.size ?? outer}>
+      <VirtualListboxContext value={virtual}>
       <SelectTextContext value={text}>
         <SelectLabelContext value={() => props["aria-label"]}>
         <KSelect
@@ -123,12 +136,14 @@ export function Select<Option, OptGroup = never>(props: SelectProps<Option, NoIn
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           itemComponent={ItemComponent as any}
           {...(rest as any)}
+          virtualized={virtualized()}
           open={state.open()}
           onOpenChange={state.setOpen}
           forceMount={state.forceMount()}
         />
         </SelectLabelContext>
       </SelectTextContext>
+      </VirtualListboxContext>
     </ControlSizeContext>
   );
 }
@@ -195,6 +210,7 @@ export type SelectContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>
 export function SelectContent(props: SelectContentProps) {
   const size = useControlSize<ControlSize>(() => undefined);
   const rest = omit(props, "class");
+  const virtual = useVirtualListbox(() => listboxRowEstimate(size()));
   return (
     <KSelect.Portal>
       <KSelect.Content
@@ -203,7 +219,9 @@ export function SelectContent(props: SelectContentProps) {
         {...rest}
       >
         <PopupGlide highlight class="bg-accent" />
-        <KSelect.Listbox class="scroll-fade-y max-h-[min(20rem,var(--kb-popper-content-available-height))] overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" />
+        <KSelect.Listbox ref={virtual.ref} scrollToItem={virtual.scrollToItem} class="scroll-fade-y max-h-[min(20rem,var(--kb-popper-content-available-height))] overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {virtual.children}
+        </KSelect.Listbox>
       </KSelect.Content>
     </KSelect.Portal>
   );

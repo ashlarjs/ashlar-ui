@@ -26,7 +26,8 @@ import { createOverlayState, type OverlayStateProps } from "../lib/presence";
 import { PopupGlide } from "../lib/glide";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { useField, useFieldControl } from "./field";
-import { listboxContentClass, selectItemVariants } from "./select";
+import { VirtualListboxContext, shouldVirtualize, useVirtualListbox } from "../lib/virtual-listbox";
+import { listboxContentClass, listboxRowEstimate, selectItemVariants } from "./select";
 
 /*
  * Combobox: a text input that filters a listbox. Options are data, like Select; typing narrows
@@ -98,6 +99,8 @@ export type ComboboxProps<Option, OptGroup = never> = DistributiveOmit<ComboboxR
   size?: ControlSize;
   /** Marks the well invalid. Inside an invalid Field this is on already. */
   invalid?: boolean;
+  /** Render only the rows in view. Default: on past 100 options. */
+  virtualized?: boolean;
 };
 
 type AsyncOptionsResult<Option, OptGroup> =
@@ -131,6 +134,7 @@ export function Combobox<Option, OptGroup = never>(props: ComboboxProps<Option, 
     "loadOptions",
     "loadDelay",
     "onInputChange",
+    "virtualized",
   );
   const state = createOverlayState(props as OverlayStateProps);
   const isAsync = createMemo(() => typeof props.loadOptions === "function");
@@ -202,7 +206,15 @@ export function Combobox<Option, OptGroup = never>(props: ComboboxProps<Option, 
   const ItemComponent = (p: { item: { rawValue: Option; textValue: string } & object }) =>
     (props.itemComponent as ((p: unknown) => JSX.Element) | undefined)?.(p) ?? <ComboboxItem item={p.item}>{p.item.textValue}</ComboboxItem>;
 
-  const renderRoot = (resolvedOptions: () => Array<Option | OptGroup>) => (
+  const renderRoot = (resolvedOptions: () => Array<Option | OptGroup>) => {
+    const virtualized = createMemo(() => shouldVirtualize(props.virtualized, resolvedOptions(), props.optionGroupChildren));
+    const virtual = {
+      enabled: virtualized,
+      item: (node: never) => ItemComponent({ item: node }),
+      section: (node: never) => (props.sectionComponent as ((p: unknown) => JSX.Element) | undefined)?.({ section: node }),
+    };
+    return (
+    <VirtualListboxContext value={virtual}>
     <KCombobox
       gutter={props.gutter ?? 6}
       sameWidth={props.sameWidth ?? true}
@@ -218,12 +230,15 @@ export function Combobox<Option, OptGroup = never>(props: ComboboxProps<Option, 
       itemComponent={ItemComponent as any}
       {...(rest as any)}
       options={resolvedOptions()}
+      virtualized={virtualized()}
       onInputChange={handleInputChange}
       open={state.open()}
       onOpenChange={state.setOpen}
       forceMount={state.forceMount()}
     />
-  );
+    </VirtualListboxContext>
+    );
+  };
 
   return (
     <ControlSizeContext value={props.size ?? outer}>
@@ -341,6 +356,16 @@ export type ComboboxContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElemen
 const listboxClass =
   "peer scroll-fade-y max-h-[min(20rem,var(--kb-popper-content-available-height))] overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] empty:p-0 [&::-webkit-scrollbar]:hidden";
 
+function ComboboxListbox() {
+  const size = useControlSize<ControlSize>(() => undefined);
+  const virtual = useVirtualListbox(() => listboxRowEstimate(size()));
+  return (
+    <KCombobox.Listbox ref={virtual.ref} scrollToItem={virtual.scrollToItem} class={listboxClass}>
+      {virtual.children}
+    </KCombobox.Listbox>
+  );
+}
+
 function AsyncComboboxBody(props: {
   ctx: ComboboxAsyncState;
   emptyText?: JSX.Element;
@@ -359,7 +384,7 @@ function AsyncComboboxBody(props: {
             {props.loadingText ?? "Loading…"}
           </span>
         </Show>
-        <KCombobox.Listbox class={listboxClass} />
+        <ComboboxListbox />
         <p data-slot="combobox-empty" class="hidden px-3 py-6 text-center text-ui text-muted-foreground peer-empty:block">
           {props.emptyText ?? "No results"}
         </p>
@@ -384,7 +409,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
           when={asyncCtx}
           fallback={
             <>
-              <KCombobox.Listbox class={listboxClass} />
+              <ComboboxListbox />
               <p data-slot="combobox-empty" class="hidden px-3 py-6 text-center text-ui text-muted-foreground peer-empty:block">
                 {props.emptyText ?? "No results"}
               </p>

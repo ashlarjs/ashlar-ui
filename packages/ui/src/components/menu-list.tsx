@@ -1,7 +1,8 @@
 import type { JSX } from "@solidjs/web";
-import { Show, createContext, createEffect, createSignal, createUniqueId, omit, onSettled, useContext, type Accessor } from "solid-js";
+import { Show, createContext, createEffect, createSignal, createUniqueId, omit, onSettled, useContext, type Accessor, untrack } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
+import { VirtualItems, mergeEntries, type VirtualSource } from "../lib/virtual-items";
 
 /**
  * A keyboard-navigable list that does not take focus: the highlight is driven by a
@@ -19,7 +20,14 @@ export type MenuListHandle = {
   select: () => boolean;
 };
 
-type MenuListContextValue = { id: string; active: Accessor<string | undefined>; setActive: (value: string) => void };
+type MenuListContextValue = {
+  id: string;
+  active: Accessor<string | undefined>;
+  setActive: (value: string) => void;
+  /** A MenuListVirtualItems block joins the keyboard order; returns the unregister. */
+  registerSource: (source: VirtualSource) => () => void;
+  refresh: () => void;
+};
 
 const MenuListContext = createContext<MenuListContextValue>();
 
@@ -67,10 +75,15 @@ export function MenuList(props: MenuListProps) {
     props.onActiveValueChange?.(value);
   };
 
+  // Virtual blocks render only the rows in view, so they report their full order themselves.
+  const sources = new Set<VirtualSource>();
+  const entries = () => mergeEntries(itemsOf(root), (el) => el.dataset.value ?? "", sources);
+  const sourceOf = (value: string) => [...sources].find((s) => s.values().includes(value));
+
   // Keep a highlight on an item that exists (first one when the list changes under it).
   const sync = () => {
-    const items = itemsOf(root);
-    if (items.length && !items.some((el) => el.dataset.value === active())) setActive(items[0].dataset.value ?? "");
+    const items = entries();
+    if (items.length && !items.some((e) => e.value === active())) setActive(items[0].value);
   };
   onSettled(() => {
     sync();
@@ -79,30 +92,38 @@ export function MenuList(props: MenuListProps) {
     return () => mo.disconnect();
   });
 
-  createEffect(active, () => {
-    root?.querySelector<HTMLElement>('[data-slot="menu-list-item"][data-highlighted]')?.scrollIntoView({ block: "nearest" });
+  createEffect(active, (value) => {
+    if (value === undefined) return;
+    // The sources' value lists are memos: read them as they are now, without subscribing.
+    untrack(() => {
+      const source = sourceOf(value);
+      if (source) source.reveal(value);
+      else root?.querySelector<HTMLElement>('[data-slot="menu-list-item"][data-highlighted]')?.scrollIntoView({ block: "nearest" });
+    });
   });
 
   const move = (delta: number) => {
-    const items = itemsOf(root);
+    const items = entries();
     if (!items.length) return;
-    const i = items.findIndex((el) => el.dataset.value === active());
+    const i = items.findIndex((e) => e.value === active());
     let next = i + delta;
     if (i === -1) next = delta > 0 ? 0 : items.length - 1;
     else if (props.loop !== false) next = (next + items.length) % items.length;
     else next = Math.max(0, Math.min(items.length - 1, next));
-    setActive(items[next].dataset.value ?? "");
+    setActive(items[next].value);
   };
 
   const select = () => {
-    const el = itemsOf(root).find((item) => item.dataset.value === active());
-    if (!el) return false;
-    el.click();
+    const value = active();
+    const entry = entries().find((e) => e.value === value);
+    if (!entry) return false;
+    if (entry.el) entry.el.click();
+    else sourceOf(entry.value)?.select(entry.value);
     return true;
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
-    const items = itemsOf(root);
+    const items = entries();
     switch (event.key) {
       case "ArrowDown":
         move(1);
@@ -111,10 +132,10 @@ export function MenuList(props: MenuListProps) {
         move(-1);
         return true;
       case "Home":
-        if (items[0]) setActive(items[0].dataset.value ?? "");
+        if (items[0]) setActive(items[0].value);
         return items.length > 0;
       case "End":
-        if (items.length) setActive(items[items.length - 1].dataset.value ?? "");
+        if (items.length) setActive(items[items.length - 1].value);
         return items.length > 0;
       case "Enter":
       case "Tab":
@@ -127,7 +148,22 @@ export function MenuList(props: MenuListProps) {
   props.handle?.({ onKeyDown, move, select });
 
   return (
-    <MenuListContext value={{ id, active, setActive }}>
+    <MenuListContext
+      value={{
+        id,
+        active,
+        setActive,
+        registerSource: (source) => {
+          sources.add(source);
+          sync();
+          return () => {
+            sources.delete(source);
+            sync();
+          };
+        },
+        refresh: sync,
+      }}
+    >
       <div
         ref={root}
         role="listbox"
@@ -192,6 +228,46 @@ export function MenuListItem(props: MenuListItemProps) {
       )}
       {...rest}
     />
+  );
+}
+
+export type MenuListVirtualItemsProps<T> = {
+  /** Every item; only the rows in view render. */
+  items: readonly T[];
+  /** The row's value; give its MenuListItem the same `value`. */
+  value: (item: T) => string;
+  /** Items the arrow keys skip; give their MenuListItem `disabled` too. */
+  disabled?: (item: T) => boolean;
+  /** Renders one row as a `MenuListItem`. */
+  children: (item: T) => JSX.Element;
+  /** Row height before measuring. Default 26. */
+  estimateSize?: number;
+  class?: string;
+};
+
+/**
+ * Thousands of rows in a MenuList (a mention picker over every member): only the ones in view
+ * render, and the arrow keys, Home/End and Enter still reach every row.
+ *
+ *   <MenuListVirtualItems items={people} value={(p) => p.id}>
+ *     {(p) => <MenuListItem value={p.id} onSelect={() => mention(p)}>{p.name}</MenuListItem>}
+ *   </MenuListVirtualItems>
+ */
+export function MenuListVirtualItems<T>(props: MenuListVirtualItemsProps<T>) {
+  const ctx = useMenuListContext();
+  return (
+    <VirtualItems
+      items={props.items}
+      value={props.value}
+      disabled={props.disabled}
+      estimateSize={props.estimateSize ?? 26}
+      register={ctx.registerSource}
+      onValuesChange={ctx.refresh}
+      rowSelector={(v) => `[data-slot="menu-list-item"][data-value="${v}"]`}
+      class={cn("flex flex-col", props.class)}
+    >
+      {props.children}
+    </VirtualItems>
   );
 }
 

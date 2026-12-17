@@ -109,5 +109,15 @@ import { Label } from "@/components/ui/label"`,
         },
       ],
     },
+    {
+      name: "CheckboxIndicator",
+      description: "The checkbox's look without the control: no input, no focus, hidden from assistive tech. For rows that are themselves the control, such as a multiple-selection `List`.",
+      props: [
+        { name: "checked", type: "boolean" },
+        { name: "indeterminate", type: "boolean" },
+        { name: "disabled", type: "boolean" },
+        { name: "size", type: `"sm" | "default" | "lg"`, default: `"default"` },
+      ],
+    },
   ],
 } satisfies ComponentDoc;

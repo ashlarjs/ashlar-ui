@@ -36,6 +36,7 @@ export default {
     { id: "with-icons", title: "With Icons", description: "A custom `itemComponent` and value renderer." },
     { id: "controlled", title: "Controlled", description: "Use when other UI reacts to the choice." },
     { id: "disabled", title: "Disabled" },
+    { id: "long-list", title: "Long List", description: "Past 100 options only the rows in view render, so 400 time zones open as fast as four." },
   ],
   api: [
     {
@@ -50,6 +51,7 @@ export default {
         { name: "itemComponent", type: "Component<{ item }>", description: "Renders one row; return a `SelectItem`. Defaults to the option's text." },
         { name: "size", type: `"xs" | "sm" | "default" | "lg"`, description: "Sizes the trigger and the rows together." },
         { name: "invalid", type: "boolean", description: "Destructive ring on the trigger. On already inside an invalid Field." },
+        { name: "virtualized", type: "boolean", default: "options > 100", description: "Render only the rows in view. Off keeps every row in the DOM, e.g. for find-in-page." },
       ],
     },
     { name: "SelectTrigger", extends: "button", props: [{ name: "size", type: `"xs" | "sm" | "default" | "lg"`, description: "Overrides the inherited size." }], dataAttributes: [{ name: "data-expanded", description: "Present while open." }] },

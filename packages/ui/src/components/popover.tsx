@@ -85,14 +85,20 @@ export function focusFirstIn(el: HTMLElement) {
   watch.observe(el, { attributes: true, attributeFilter: ["data-closed"] });
 }
 
-export function PopoverContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>>) {
-  const rest = omit(props, "class", "children", "onPointerEnter", "onPointerLeave");
+export function PopoverContent(
+  props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & {
+    /** Runs as focus returns on close; `preventDefault()` keeps focus where it is. */
+    onCloseAutoFocus?: (event: Event) => void;
+  },
+) {
+  const rest = omit(props, "class", "children", "onPointerEnter", "onPointerLeave", "onCloseAutoFocus", "onFocusOut");
   const hover = useHoverPopup(props);
   return (
     <KPopover.Portal>
       <KPopover.Content
-        // Runs on every open, when the popup element is created.
-        ref={focusFirstIn}
+        // Runs on every open, when the popup element is created. A hover-open popup leaves focus
+        // where it was (the user may be typing elsewhere); a press pins it and focus stays on the trigger.
+        ref={(el: HTMLElement) => !hover.byHover() && focusFirstIn(el)}
         tabindex={-1}
         data-slot="popover-content"
         class={cn(
@@ -102,6 +108,8 @@ export function PopoverContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivEle
         )}
         onPointerEnter={hover.onPointerEnter}
         onPointerLeave={hover.onPointerLeave}
+        onCloseAutoFocus={hover.onCloseAutoFocus}
+        onFocusOut={hover.onFocusOut}
         {...rest}
       >
         <PopupGlide />
