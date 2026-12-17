@@ -39,7 +39,7 @@ export default function AppShellDemo() {
         </AppShellHeader>
         <AppShellSidebar>
           <AppShellSidebarHeader>
-            <SearchButton class="w-full group-data-[state=collapsed]/sidebar:hidden" />
+            <SearchButton class="group-data-[state=collapsed]/sidebar:hidden" />
           </AppShellSidebarHeader>
           <AppShellSidebarContent>
             <AppShellSidebarGroup>
@@ -82,7 +82,7 @@ export default function AppShellDemo() {
           <AppShellMainHeader>
             <span class="text-ui font-medium capitalize">{page().replace("-", " · ")}</span>
           </AppShellMainHeader>
-          <div class="flex flex-1 flex-col gap-2 p-4 text-ui text-muted-foreground">
+          <div class="flex flex-1 flex-col gap-2 px-3 pt-1 pb-3 text-ui text-muted-foreground">
             <p>Press ⌘B (Ctrl+B) or the sidebar button to collapse the sidebar to an icon rail.</p>
           </div>
         </AppShellMain>

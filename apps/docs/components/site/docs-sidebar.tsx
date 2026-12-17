@@ -6,6 +6,7 @@ import { FolderIcon } from "@ashlar-ui/ui/icons";
 import { Demo } from "@/components/docs/demo";
 import { demoLoader } from "@/components/docs/demos";
 import proItems from "@/content/pro-items.json";
+import { getItem } from "@/lib/docs";
 import { groupLabel, localize, ui, unlocalize, useSiteLocale, type Locale } from "@/lib/i18n";
 
 /*
@@ -19,6 +20,7 @@ type SidebarPage = {
   title: string;
   href: string;
   end?: () => JSX.Element;
+  description?: string;
   previews?: readonly { title: string; render: () => JSX.Element }[];
 };
 type SidebarSection = { id: string; title: string; icon?: () => JSX.Element; links: readonly SidebarPage[] };
@@ -58,6 +60,8 @@ const makeSections = (locale: Locale): SidebarSection[] => sidebarGroups().map((
         title: page.title,
         href: localize(page.url, locale),
         end: PRO.has(page.url) ? ProBadge : undefined,
+        // The registry's one-line summary under the preview. It is English only.
+        description: locale === "en" ? getItem(name)?.description : undefined,
         // The demo, scaled down into the preview's 20rem × 11rem stage.
         previews: load
           ? [{ title: page.title, render: () => <div class="scale-[0.8]"><Demo id={name} load={load} /></div> }]

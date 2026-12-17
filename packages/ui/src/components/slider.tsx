@@ -1,5 +1,5 @@
 import { Slider as KSlider, useSliderContext } from "@kobalte/core/slider";
-import { For, Show, createEffect, createMemo, createSignal } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js";
 import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { cn } from "../lib/utils";
 import { useField } from "./field";
@@ -98,6 +98,29 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
     return Array.from({ length: count }, (_, i) => min() + (stepped ? step() * i : (span() * i) / (count - 1)));
   });
 
+  // Ticks within a thumb's reach fade out: one just past the grip's edge would peek out as a
+  // half dot. Measured, so it holds for every size, orientation, variant and thumb shape.
+  let track!: HTMLDivElement;
+  const [reach, setReach] = createSignal({ len: 0, px: 0 }, { ownedWrite: true });
+  onSettled(() => {
+    const measure = () =>
+      untrack(() => {
+        const v = vertical();
+        const grip = track.querySelector<HTMLElement>("[data-slot=slider-grip]");
+        const g = grip ? (v ? grip.offsetHeight : grip.offsetWidth) : 0;
+        // Half the grip, half a dot, and a 2px gap.
+        setReach({ len: v ? track.clientHeight : track.clientWidth, px: g / 2 + 4 });
+      });
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    measure();
+    return () => observer.disconnect();
+  });
+  const covered = (tick: number) => {
+    const { len, px } = reach();
+    return len > 0 && values().some((v) => (Math.abs(tick - v) / span()) * len < px);
+  };
+
   // Kobalte's Slider reads the value once, in its body. Mount it once the value is there, so a
   // pending async value suspends instead; the memo stays true after that, so it never remounts.
   const ready = createMemo(() => (values(), true));
@@ -134,6 +157,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
           )}
         >
           <KSlider.Track
+            ref={track}
             data-slot="slider-track"
             onPointerDown={() => setPointerFocus(true)}
             class={cn(
@@ -170,10 +194,11 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
                     aria-hidden="true"
                     data-slot="slider-tick"
                     data-active={active() ? "" : undefined}
+                    data-covered={covered(tick) ? "" : undefined}
                     data-value={tick}
                     style={{ [vertical() ? "bottom" : "inset-inline-start"]: `${pct()}%` }}
                     class={cn(
-                      "pointer-events-none absolute rounded-full",
+                      "pointer-events-none absolute rounded-full transition-opacity duration-quick ease-ash data-covered:opacity-0",
                       !contained() && (tick === min() || tick === max()) && "invisible",
                       contained() ? "size-1 bg-foreground/25 data-active:bg-card/60 dark:data-active:bg-foreground/55" : "size-0.75 bg-foreground/40 data-active:bg-primary-foreground/80",
                       vertical() ? "left-1/2 -translate-x-1/2 translate-y-1/2" : "top-1/2 -translate-x-1/2 -translate-y-1/2 rtl:translate-x-1/2",
