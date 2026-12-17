@@ -606,6 +606,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/item";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/kanban";
       page: true;
       $component: FileRouteLazyRef;
@@ -631,6 +637,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/line-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/list";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1513,6 +1525,22 @@ declare module "virtual:file-routes" {
         {
           path: "/halo";
           id: "/(components)/halo";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/item";
+          id: "/(components)/item";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/list";
+          id: "/(components)/list";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

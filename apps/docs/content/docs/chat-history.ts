@@ -8,12 +8,19 @@ export default {
     "Unread is a dot with hidden text, not colour alone.",
     "Each row's menu button is named after the chat and shows on hover or keyboard focus.",
     "Rename edits in place: Enter saves, Escape cancels.",
+    "A virtualized list renders only the rows in view, so Tab walks the rendered rows; scroll to reach the rest.",
   ],
   usage: {
     imports: `import { ChatHistory } from "@/components/ui/chat-history"`,
     code: `<ChatHistory threads={threads()} activeId={id()} onSelect={open} onNewChat={start} />`,
   },
-  examples: [],
+  examples: [
+    {
+      id: "long-list",
+      title: "Long list",
+      description: "Two thousand threads. Past 100, only the rows in view render.",
+    },
+  ],
   api: [
     {
       name: "ChatHistory",
@@ -29,6 +36,7 @@ export default {
         { name: "disabled", type: "boolean", description: "Block switching, e.g. while a reply streams." },
         { name: "footer", type: "JSX.Element", description: "Pinned under the list." },
         { name: "labels", type: "ChatHistoryLabels" },
+        { name: "virtualized", type: "boolean", default: "threads > 100", description: "Render only the rows in view." },
       ],
     },
   ],

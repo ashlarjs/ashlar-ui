@@ -37,6 +37,11 @@ export default {
       title: "Plain",
       description: `\`variant="plain"\` drops the popup surface, for use inside your own card.`,
     },
+    {
+      id: "long-list",
+      title: "Long List",
+      description: "`MenuListVirtualItems` renders only the rows in view: a mention picker over 2,000 people, driven from a field through the handle.",
+    },
   ],
   api: [
     {
@@ -134,6 +139,17 @@ export default {
       name: "MenuListEmpty",
       extends: "div",
       props: [],
+    },
+    {
+      name: "MenuListVirtualItems",
+      description: "Rows from data, rendered only while in view. The keyboard order includes rows that are not rendered.",
+      props: [
+        { name: "items", type: "T[]", required: true, description: "Every item; filter them yourself." },
+        { name: "value", type: "(item: T) => string", required: true, description: "The row's value; give its MenuListItem the same `value`." },
+        { name: "disabled", type: "(item: T) => boolean", description: "Items the arrow keys skip; mark their MenuListItem `disabled` too." },
+        { name: "children", type: "(item: T) => JSX.Element", required: true, description: "Renders one row as a `MenuListItem`." },
+        { name: "estimateSize", type: "number", default: "26", description: "Row height before rows are measured." },
+      ],
     },
   ],
 } satisfies ComponentDoc;

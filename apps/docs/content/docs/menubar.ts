@@ -46,6 +46,11 @@ export default {
       id: "radio-items",
       title: "Radio Items",
     },
+    {
+      id: "open-on-hover",
+      title: "Open on Hover",
+      description: "`openOnHover` opens a menu when the pointer rests on its trigger and closes the bar shortly after the pointer leaves. A click pins the menu open; touch and keyboard still open by press.",
+    },
   ],
   notes: [
     {
@@ -58,7 +63,12 @@ export default {
       name: "Menubar",
       extends: "Menubar",
       extendsHref: "https://kobalte.dev/docs/core/components/menubar",
-      props: [],
+      props: [
+        { name: "openOnHover", type: "boolean", default: "false", description: "Open a menu while the pointer rests on its trigger; close shortly after it leaves the trigger and menu. A press pins it open." },
+        { name: "openDelay", type: "number", default: "150", description: "With `openOnHover`: ms the pointer rests on a trigger before its menu opens." },
+        { name: "closeDelay", type: "number", default: "300", description: "With `openOnHover`: ms the menu stays after the pointer leaves." },
+        { name: "value / onValueChange", type: "string | null", description: "The open menu's `value`, controlled. Give each `MenubarMenu` a `value` to use it." },
+      ],
     },
     {
       name: "MenubarMenu",

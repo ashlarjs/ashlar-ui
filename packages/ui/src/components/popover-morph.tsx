@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { createContext, omit, useContext } from "solid-js";
 import { animate } from "motion";
 import { XIcon } from "../icons";
+import { HoverOpenContext, createHoverOpen, useHoverPopup, withHoverTrigger, type HoverOpenProps } from "../lib/hover-open";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { createOverlayState } from "../lib/presence";
 import { cn, type KobalteAttrs } from "../lib/utils";
@@ -13,6 +14,7 @@ import { focusFirstIn } from "./popover";
  * Popover (8px side offset, centred by default); while it opens, the panel's clip
  * starts as an exact copy of the trigger box and expands across the gap into the
  * popover surface. The Popover primitive handles focus, Escape, outside press and ARIA.
+ * `openOnHover` opens it while the pointer rests on the trigger, like Popover.
  *
  * shortcut: closing fades and scales towards the trigger instead of folding back into it,
  * because the primitive unmounts on CSS animations only; upgrade when it exposes an exit hook.
@@ -32,11 +34,12 @@ export type MorphPopoverProps = {
   align?: "start" | "center" | "end";
   /** Gap between trigger and panel in px. Default 8. */
   sideOffset?: number;
-};
+} & HoverOpenProps;
 
 export function MorphPopover(props: MorphPopoverProps) {
   let trigger: HTMLElement | undefined;
   const state = createOverlayState(props);
+  const hover = createHoverOpen(props, state.open, state.setOpen);
   const placement = () => {
     const side = props.side ?? "bottom";
     const align = props.align ?? "center";
@@ -44,28 +47,32 @@ export function MorphPopover(props: MorphPopoverProps) {
   };
   return (
     <MorphContext value={{ trigger: () => trigger, setTrigger: (el) => (trigger = el) }}>
-      <KPopover
-        open={state.open()}
-        onOpenChange={state.setOpen}
-        forceMount={state.forceMount()}
-        placement={placement()}
-        gutter={props.sideOffset ?? 8}
-        overflowPadding={8}
-        sameWidth={false}
-        // Close parts take their name from their text, not a generic "Dismiss".
-        translations={{ dismiss: "" }}
-      >
-        {props.children}
-      </KPopover>
+      <HoverOpenContext value={hover}>
+        <KPopover
+          open={state.open()}
+          onOpenChange={hover.setOpen}
+          forceMount={state.forceMount()}
+          placement={placement()}
+          gutter={props.sideOffset ?? 8}
+          overflowPadding={8}
+          sameWidth={false}
+          // Close parts take their name from their text, not a generic "Dismiss".
+          translations={{ dismiss: "" }}
+        >
+          {props.children}
+        </KPopover>
+      </HoverOpenContext>
     </MorphContext>
   );
 }
+
+const Trigger = withHoverTrigger(KPopover.Trigger);
 
 export function MorphPopoverTrigger(props: KobalteAttrs<JSX.ButtonHTMLAttributes<HTMLButtonElement>>) {
   const ctx = useContext(MorphContext);
   const rest = omit(props, "class");
   return (
-    <KPopover.Trigger
+    <Trigger
       ref={(el: HTMLElement) => ctx?.setTrigger(el)}
       data-slot="morph-popover-trigger"
       class={cn(
@@ -80,15 +87,18 @@ export function MorphPopoverTrigger(props: KobalteAttrs<JSX.ButtonHTMLAttributes
 export type MorphPopoverContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> & {
   /** Corner radius of the trigger shape the panel starts from, in px. Default 10. */
   triggerRadius?: number;
+  /** Runs as focus returns on close; `preventDefault()` keeps focus where it is. */
+  onCloseAutoFocus?: (event: Event) => void;
 };
 
 export function MorphPopoverContent(props: MorphPopoverContentProps) {
   const ctx = useContext(MorphContext);
-  const rest = omit(props, "class", "children", "triggerRadius");
+  const rest = omit(props, "class", "children", "triggerRadius", "onPointerEnter", "onPointerLeave", "onCloseAutoFocus", "onFocusOut");
+  const hover = useHoverPopup(props);
   let body!: HTMLDivElement;
-  // Runs on every open, when the panel element is created.
+  // Runs on every open, when the panel element is created. A hover-open panel leaves focus where it was.
   const onPanel = (panel: HTMLDivElement) => {
-    focusFirstIn(panel);
+    if (!hover.byHover()) focusFirstIn(panel);
     const t = ctx?.trigger();
     if (!t || reducedMotion()) return;
     // Measure after the positioner has placed the panel.
@@ -113,6 +123,10 @@ export function MorphPopoverContent(props: MorphPopoverContentProps) {
           "data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-90 data-closed:duration-quick data-closed:ease-exit motion-reduce:data-expanded:animate-in motion-reduce:data-expanded:fade-in-0",
           props.class,
         )}
+        onPointerEnter={hover.onPointerEnter}
+        onPointerLeave={hover.onPointerLeave}
+        onCloseAutoFocus={hover.onCloseAutoFocus}
+        onFocusOut={hover.onFocusOut}
         {...rest}
       >
         <div ref={body} data-slot="morph-popover-body" class="contents">

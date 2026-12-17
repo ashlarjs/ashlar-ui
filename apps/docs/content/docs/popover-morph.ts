@@ -10,7 +10,7 @@ export default {
     "Lists of actions: use Menu.",
   ],
   accessibility: [
-    "Same as Popover: a non-modal `dialog` named by its title, with focus moved inside on open.",
+    "Same as Popover: a non-modal `dialog` named by its title, with focus moved inside on open. Opened on hover, focus stays where it was.",
     "Esc or a press outside closes it and focus returns to the trigger.",
     "With reduced motion the panel only fades.",
   ],
@@ -40,6 +40,11 @@ export default {
     {
       id: "placement",
       title: "Placement",
+    },
+    {
+      id: "open-on-hover",
+      title: "Open on Hover",
+      description: "The panel grows out of the trigger while the pointer rests on it; a click keeps it open.",
     },
   ],
   notes: [
@@ -85,6 +90,24 @@ export default {
           name: "sideOffset",
           type: "number",
           default: "8",
+        },
+        {
+          name: "openOnHover",
+          type: "boolean",
+          default: "false",
+          description: "Open while the pointer rests on the trigger and close shortly after it leaves trigger and panel. A press pins it open. Touch and keyboard still open it by press.",
+        },
+        {
+          name: "openDelay",
+          type: "number",
+          default: "150",
+          description: "With `openOnHover`: ms the pointer rests on the trigger before it opens.",
+        },
+        {
+          name: "closeDelay",
+          type: "number",
+          default: "300",
+          description: "With `openOnHover`: ms it stays after the pointer leaves.",
         },
       ],
     },

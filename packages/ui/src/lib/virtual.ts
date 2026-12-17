@@ -4,6 +4,9 @@ import {
   elementScroll,
   observeElementOffset,
   observeElementRect,
+  observeWindowOffset,
+  observeWindowRect,
+  windowScroll,
   type VirtualItem,
   type VirtualizerOptions,
 } from "@tanstack/virtual-core";
@@ -15,8 +18,26 @@ export type ElementVirtualizerOptions = Omit<
   VirtualizerOptions<HTMLElement, HTMLElement>,
   "observeElementRect" | "observeElementOffset" | "scrollToFn" | "getScrollElement"
 > & {
-  getScrollElement: () => HTMLElement | null | undefined;
+  /** The element that scrolls, or `window` for a list in the page's own scroll. */
+  getScrollElement: () => HTMLElement | Window | null | undefined;
 };
+
+// One virtualizer for either kind of scroller: virtual-core picks its observers once, but the
+// scroll element is only known once the list mounts.
+type Scroller = HTMLElement;
+const isWindow = (el: unknown): el is Window => typeof window !== "undefined" && el === window;
+const observeRect: VirtualizerOptions<Scroller, HTMLElement>["observeElementRect"] = (instance, cb) =>
+  isWindow(instance.scrollElement)
+    ? observeWindowRect(instance as unknown as Virtualizer<Window, HTMLElement>, cb)
+    : observeElementRect(instance, cb);
+const observeOffset: VirtualizerOptions<Scroller, HTMLElement>["observeElementOffset"] = (instance, cb) =>
+  isWindow(instance.scrollElement)
+    ? observeWindowOffset(instance as unknown as Virtualizer<Window, HTMLElement>, cb)
+    : observeElementOffset(instance, cb);
+const scrollTo: VirtualizerOptions<Scroller, HTMLElement>["scrollToFn"] = (offset, options, instance) =>
+  isWindow(instance.scrollElement)
+    ? windowScroll(offset, options, instance as unknown as Virtualizer<Window, HTMLElement>)
+    : elementScroll(offset, options, instance);
 
 /**
  * A `@tanstack/virtual-core` virtualizer for an element that scrolls. `options` is read in a memo,
@@ -31,11 +52,11 @@ export function createVirtualizer(options: () => ElementVirtualizerOptions) {
   const bump = () => setTick((n) => n + 1);
 
   const resolve = (o: ElementVirtualizerOptions): VirtualizerOptions<HTMLElement, HTMLElement> => ({
-    observeElementRect,
-    observeElementOffset,
-    scrollToFn: elementScroll,
+    observeElementRect: observeRect,
+    observeElementOffset: observeOffset,
+    scrollToFn: scrollTo,
     ...o,
-    getScrollElement: () => o.getScrollElement() ?? null,
+    getScrollElement: () => (o.getScrollElement() ?? null) as Scroller | null,
     onChange: (instance, sync) => {
       bump();
       o.onChange?.(instance, sync);

@@ -1030,6 +1030,38 @@
    ]
   },
   {
+   "name": "virtual-listbox",
+   "type": "registry:lib",
+   "title": "Virtual Listbox",
+   "description": "Renders only the rows in view in a Kobalte listbox (Select, Combobox), keeping focus and keyboard order.",
+   "dependencies": [],
+   "registryDependencies": [
+    "virtual"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/virtual-listbox.tsx",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
+   "name": "virtual-items",
+   "type": "registry:lib",
+   "title": "Virtual Items",
+   "description": "Renders only the rows in view inside a scrolling ancestor or the page. DOM-driven lists (Command, MenuList) get the full order for their keyboard handling; List and the feeds use it directly.",
+   "dependencies": [],
+   "registryDependencies": [
+    "virtual"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/virtual-items.tsx",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
    "name": "solid-table",
    "type": "registry:lib",
    "title": "Solid Table",
@@ -2421,6 +2453,49 @@
    }
   },
   {
+   "name": "item",
+   "type": "registry:ui",
+   "title": "Item",
+   "description": "A row of content: media, a title and description, actions at the end.",
+   "dependencies": [
+    "class-variance-authority"
+   ],
+   "registryDependencies": [
+    "theme",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/item.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "list",
+   "type": "registry:ui",
+   "title": "List",
+   "description": "Rows from data, selectable from the keyboard, virtualized past 100.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "virtual-items"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/list.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
    "name": "timeline",
    "type": "registry:ui",
    "title": "Timeline",
@@ -2746,7 +2821,8 @@
     "motion",
     "icons",
     "text-shimmer",
-    "thinking-loader"
+    "thinking-loader",
+    "virtual-items"
    ],
    "files": [
     {
@@ -2835,7 +2911,8 @@
     "theme",
     "utils",
     "icons",
-    "menu"
+    "menu",
+    "virtual-items"
    ],
    "files": [
     {
@@ -4251,7 +4328,8 @@
     "utils",
     "icons",
     "motion",
-    "presence"
+    "presence",
+    "hover-open"
    ],
    "files": [
     {
@@ -4300,7 +4378,8 @@
     "utils",
     "icons",
     "presence",
-    "motion"
+    "motion",
+    "virtual-items"
    ],
    "files": [
     {
@@ -4321,7 +4400,8 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
-    "utils"
+    "utils",
+    "virtual-items"
    ],
    "files": [
     {
@@ -4449,7 +4529,8 @@
     "icons",
     "field",
     "presence",
-    "motion"
+    "motion",
+    "virtual-listbox"
    ],
    "files": [
     {
@@ -4832,7 +4913,8 @@
     "icons",
     "field",
     "select",
-    "presence"
+    "presence",
+    "virtual-listbox"
    ],
    "files": [
     {
@@ -5097,7 +5179,8 @@
     "date-picker",
     "field",
     "select",
-    "presence"
+    "presence",
+    "virtual-listbox"
    ],
    "files": [
     {

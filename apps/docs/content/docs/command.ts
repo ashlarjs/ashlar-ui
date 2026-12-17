@@ -40,6 +40,8 @@ export default {
 │   ├── CommandGroup
 │   │   └── CommandItem
 │   │       └── CommandShortcut
+│   ├── CommandVirtualItems (rows from data)
+│   │   └── CommandItem
 │   └── CommandSeparator
 └── CommandFooter`,
   examples: [
@@ -55,6 +57,11 @@ export default {
     },
     { id: "own-search", title: "Your own search", description: "Set `shouldFilter={false}` and filter the items yourself, for example from a server." },
     { id: "on-select", title: "Acting on a choice", description: "`onSelect` runs on click and on Enter. Disabled items are skipped by the arrows." },
+    {
+      id: "long-list",
+      title: "Long List",
+      description: "`CommandVirtualItems` renders only the rows in view: 5,000 files filter and scroll as fast as five, and the arrow keys and Enter still reach every row.",
+    },
   ],
   notes: [
     {
@@ -152,6 +159,17 @@ export default {
           name: "data-selected",
           description: "Present on the highlighted item.",
         },
+      ],
+    },
+    {
+      name: "CommandVirtualItems",
+      description: "Rows from data, rendered only while in view. Filters with the Command's `filter`; keyboard order includes rows that are not rendered.",
+      props: [
+        { name: "items", type: "T[]", required: true, description: "Every item." },
+        { name: "value", type: "(item: T) => string", required: true, description: "The row's value; give its CommandItem the same `value`." },
+        { name: "keywords", type: "(item: T) => string[]", description: "Extra words that match an item." },
+        { name: "children", type: "(item: T) => JSX.Element", required: true, description: "Renders one row as a `CommandItem`." },
+        { name: "estimateSize", type: "number", default: "32", description: "Row height before rows are measured." },
       ],
     },
     {

@@ -4,6 +4,22 @@ description: Updates to AshlarUI.
 order: 9
 ---
 
+## v0.4.0 — 2026-12-17
+
+### Added
+
+- **Item**: a row of content (media, title and description, actions), with plain, muted and outline variants, a dense size, and link or button rows. `ItemGroup` and `ItemSeparator` stack them.
+- **List**: rows from data, usually Items. With `selectionMode` (single or multiple) or `onAction` it is a keyboard listbox: arrows, Page Up/Down, Home/End, Enter, Space and ⌘A. Without either it is a plain list with an `empty` state. Past 100 rows only the ones in view render.
+- **Virtual lists**: long lists render only the rows in view.
+  - **Select**, **Combobox** and **Multi Select** do this past 100 options (`virtualized` to choose), as does **Time Picker** with a fine step. Opening still scrolls to the selection, and typeahead, Home/End and the arrow keys reach every option.
+  - **Command** gets `CommandVirtualItems` and **Menu List** gets `MenuListVirtualItems`, for thousands of items alongside static ones. Keyboard navigation and Enter work on rows not yet rendered.
+  - **Chat History** does this past 100 threads, and **Agent Log** past 100 steps, inside its scrolling container or the page. A step scrolled back into view doesn't animate again.
+- **Menubar** and **Popover Morph**: `openOnHover`, with `openDelay` and `closeDelay`. Hovering across a hover-open menubar moves to the next menu, and a click pins a menu open.
+
+### Fixed
+
+- **Popover**, **Menu**: opened on hover, they leave focus where it was, and give it back there when they close, even if the pointer focused an item on the way.
+
 ## v0.3.0 — 2026-12-17
 
 ### Added
