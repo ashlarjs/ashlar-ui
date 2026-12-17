@@ -5,6 +5,7 @@ import { MonitorIcon, MoonIcon, SunIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
 import { SegmentedControl } from "./segmented-control";
+import { WithTooltip } from "./tooltip";
 
 /*
  * Light / dark (or light / dark / system) controls that flip the `.dark` class on <html>, store the
@@ -212,8 +213,9 @@ export function ThemeToggle(props: ThemeToggleProps) {
   // The first icon appears without animation; later ones turn in.
   let first = true;
   return (
-    <button
+    <WithTooltip
       type="button"
+      tip={props["aria-label"] ?? label()}
       data-slot="theme-toggle"
       data-mode={tri() ? (t.theme() ?? undefined) : undefined}
       aria-label={props["aria-label"] ?? label()}
@@ -238,7 +240,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
           );
         }}
       </Show>
-    </button>
+    </WithTooltip>
   );
 }
 

@@ -182,7 +182,7 @@ function Reactivity(props: { l: FiguresLabels["reactivity"]; figure: string }) {
           </For>
           <div
             aria-live="polite"
-            class="flex h-8 items-center justify-between gap-2 bg-secondary/40 px-3 font-mono text-[11px] text-muted-foreground tabular-nums"
+            class="flex h-8 items-center justify-between gap-2 bg-well px-3 font-mono text-[11px] text-muted-foreground tabular-nums"
           >
             <span>{props.l.renders.replace("{0}", String(treeRenders))}</span>
             <span class={cn(patches() > 0 && "text-foreground")}>{props.l.patches.replace("{0}", String(patches()))}</span>
@@ -354,7 +354,7 @@ function Tokens(props: { l: FiguresLabels["tokens"]; figure: string }) {
         <div
           style={vars()}
           class={cn(
-            "flex w-full items-center justify-between gap-3 rounded-xl bg-background/60 px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--border)]",
+            "flex w-full items-center justify-between gap-3 rounded-xl bg-surface px-4 py-3.5 shadow-[inset_0_0_0_1px_var(--border)]",
             // Controls draw squircle corners, which stay a rounded square at any radius: a pill
             // needs the circular arc back.
             radius() === "round" && "[&_*]:[corner-shape:round]!",

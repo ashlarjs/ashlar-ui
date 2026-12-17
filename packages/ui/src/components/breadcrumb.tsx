@@ -6,6 +6,7 @@ import { ChevronRightIcon, MoreHorizontalIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { NavMenu, NavMenuContent, NavMenuItem, NavMenuTrigger } from "../lib/nav-menu";
 import { useLocale } from "./locale-provider";
+import { WithTooltip } from "./tooltip";
 
 /*
  * The trail from the top of a hierarchy to the page you are on. Compose the parts yourself, or
@@ -171,6 +172,8 @@ export function BreadcrumbEllipsis(props: BreadcrumbEllipsisProps) {
     >
       <NavMenu placement="bottom-start" gutter={4}>
         <NavMenuTrigger
+          as={WithTooltip}
+          tip={props.label ?? locale.labels.showHiddenBreadcrumbs}
           data-slot="breadcrumb-ellipsis"
           aria-label={props.label ?? locale.labels.showHiddenBreadcrumbs}
           class={cn(

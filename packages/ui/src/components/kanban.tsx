@@ -371,7 +371,7 @@ export function Kanban<T extends KanbanItemBase>(props: KanbanProps<T>) {
                 data-over={over() && !blocked() ? "" : undefined}
                 data-blocked={blocked() ? "" : undefined}
                 aria-label={columnName(column.id)}
-                class="flex max-h-full w-72 shrink-0 snap-start flex-col rounded-2xl bg-muted/60 shadow-well transition-[background-color,box-shadow] duration-standard ease-ash data-over:bg-muted data-blocked:shadow-[inset_0_0_0_1px_var(--destructive-border)]"
+                class="flex max-h-full w-72 shrink-0 snap-start flex-col rounded-2xl bg-well shadow-well transition-[background-color,box-shadow] duration-standard ease-ash data-over:bg-fill-active data-blocked:shadow-[inset_0_0_0_1px_var(--destructive-border)]"
               >
                 <header data-slot="kanban-column-header" class="flex h-10 shrink-0 items-center gap-2 px-3 text-ui font-medium">
                   <Show when={column.icon}>
@@ -403,7 +403,7 @@ export function Kanban<T extends KanbanItemBase>(props: KanbanProps<T>) {
                           data-placeholder={placeholder() ? "" : undefined}
                           data-lifted={isLifted() ? "" : undefined}
                           class={cn(
-                            "relative shrink-0 cursor-grab touch-none rounded-xl border border-border bg-card p-3 text-ui text-card-foreground shadow-raised outline-none select-none",
+                            "relative shrink-0 cursor-grab touch-none rounded-xl border border-border bg-surface p-3 text-ui text-card-foreground shadow-raised outline-none select-none",
                             "transition-[box-shadow,transform] duration-standard ease-ash hover:border-border-strong hover:shadow-raised-hover focus-key:focus-border",
                             "data-lifted:z-10 data-lifted:-rotate-1 data-lifted:shadow-surface motion-reduce:data-lifted:rotate-0",
                             "data-placeholder:bg-transparent data-placeholder:shadow-[inset_0_0_0_1.5px_var(--border)] data-placeholder:[&>*]:invisible",

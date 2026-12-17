@@ -47,9 +47,12 @@ export type SliderProps<V extends number | number[] = number | number[]> = {
   getThumbLabel?: (index: number) => string;
   /** Thumb and track size. An `xs` inherited from a Field maps to `sm`. */
   size?: ControlSize;
-  /** `default`: a thin track under a raised thumb. `contained`: a thick track with the thumb inside it. */
-  variant?: "default" | "contained";
-  /** Draw a narrow grip for precise positioning, or a round knob. */
+  /**
+   * `contained` (the default): a thick track with the thumb inside it. `line`: a thin track under a
+   * raised thumb. `default` is the old name for `line`.
+   */
+  variant?: "contained" | "line" | "default";
+  /** On a `line` slider: a narrow grip for precise positioning, or a round knob. Contained thumbs are always round. */
   thumbShape?: "round" | "bar";
   class?: string;
   "aria-label"?: string;
@@ -73,8 +76,11 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
   const [inner, setInner] = createSignal(() => toArray(props.defaultValue, min()));
   const values = () => (props.value !== undefined ? toArray(props.value, min()) : inner());
   const out = (v: number[]) => (range() ? v : v[0]) as V;
-  const contained = () => props.variant === "contained";
-  const bar = () => props.thumbShape === "bar";
+  // Contained unless asked otherwise.
+  const variant = () => (props.variant === "default" ? "line" : (props.variant ?? "contained"));
+  const contained = () => variant() === "contained";
+  // A bar grip only reads against a thin line.
+  const bar = () => props.thumbShape === "bar" && !contained();
   const dims = () => sliderSizes[size()];
   const box = () => containedSizes[size()];
   const axis = () => (vertical() ? 1 : 0);
@@ -101,7 +107,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
       <KSlider
         data-slot="slider"
         data-size={size()}
-        data-variant={props.variant ?? "default"}
+        data-variant={variant()}
         value={values()}
         onChange={(v: number[]) => {
           setInner(v);

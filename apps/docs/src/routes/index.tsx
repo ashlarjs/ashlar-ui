@@ -170,7 +170,7 @@ const jsonLd = [
 function ProList(props: { title: string; lede: string; items: ReturnType<typeof proBlocks> }) {
   const localize = useLocalize();
   return (
-    <div class="flex h-full flex-col overflow-hidden rounded-xl bg-background/60 shadow-[inset_0_0_0_1px_var(--border)]">
+    <div class="flex h-full flex-col overflow-hidden rounded-xl bg-surface shadow-[inset_0_0_0_1px_var(--border)]">
       <div class="px-5 pt-5 pb-3">
         <h3 class="text-base font-semibold tracking-tight">{props.title}</h3>
         <p class="mt-1 min-h-[2lh] text-ui-sm text-pretty text-muted-foreground">{props.lede}</p>
@@ -217,7 +217,7 @@ export default function Home() {
   const localize = useLocalize();
   const data = createMemo(() => homeData(locale()));
   return (
-    <div class="min-h-svh bg-background">
+    <div class="min-h-svh bg-canvas">
       <Title>AshlarUI · Dense, calm, accessible components for SolidJS 2</Title>
       <Meta name="description" content={fmt(t.heroLede, count)} />
       <script type="application/ld+json" innerHTML={JSON.stringify(jsonLd)} />
@@ -311,7 +311,7 @@ export default function Home() {
           <div
             aria-label="Interactive component stage"
             role="region"
-            class="relative z-10 -mt-[max(0px,calc(100svh-39rem))] rounded-t-[2rem] border-t border-border/60 bg-background shadow-[0_-24px_60px_-20px_rgb(0_0_0/0.35)]"
+            class="relative z-10 -mt-[max(0px,calc(100svh-39rem))] rounded-t-[2rem] border-t border-border/60 bg-canvas shadow-[0_-24px_60px_-20px_rgb(0_0_0/0.35)]"
           >
             <div class={rail + " pt-8 pb-14 lg:pb-20"}>
               <LandingHeroBento locale={locale()} />
@@ -319,7 +319,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section aria-label="Component ticker" class="border-y border-border/60 bg-background py-5">
+        <section aria-label="Component ticker" class="border-y border-border/60 bg-canvas py-5">
           <LandingMarquee />
         </section>
 

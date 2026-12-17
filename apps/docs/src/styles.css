@@ -24,11 +24,25 @@ html[data-glance-embed] [data-docs-layout] > div {
 
 /* ── From the Astro site's globals.css: the component studio, the landing accent scene and the custom accent. ── */
 
+/* The page sits on the canvas token; demo stages are surfaces on it (white in light). */
+:root {
+  --stage: var(--surface);
+}
+.dark {
+  --stage: var(--shell);
+}
+body,
+[data-docs-layout],
+[data-docs-main],
+[data-site-header]:not([data-transparent]) {
+  background-color: var(--canvas);
+}
+
 /* Fade the dot grid behind the demo so small controls stay legible. */
 .studio-stage {
-  background-color: var(--shell);
+  background-color: var(--stage);
   background-image:
-    radial-gradient(ellipse at center, var(--shell) 12%, transparent 75%),
+    radial-gradient(ellipse at center, var(--stage) 12%, transparent 75%),
     radial-gradient(var(--border) 0.75px, transparent 0.9px);
   background-size:
     auto,

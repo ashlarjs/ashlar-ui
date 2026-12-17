@@ -1,10 +1,10 @@
 import { Card, CardContent, CardDescription, CardHeader, CardPanel, CardTitle } from "@ashlar-ui/ui/components/card"
 
-const variants = ["default", "outline", "ghost"] as const
+const variants = ["default", "muted", "outline"] as const
 
 export default function CardVariants() {
   return (
-    <div class="grid w-full max-w-2xl grid-cols-2 items-start gap-3">
+    <div class="grid w-full max-w-2xl grid-cols-2 gap-3">
       {variants.map((variant) => (
         <Card variant={variant}>
           <CardHeader>

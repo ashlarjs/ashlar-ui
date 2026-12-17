@@ -1,3 +1,4 @@
+import { Button } from "@ashlar-ui/ui/components/button";
 import { createSignal } from "solid-js";
 import { BellIcon, CloudIcon, FileIcon, HomeIcon, InboxIcon, PlusIcon, ServerIcon, SettingsIcon, SparklesIcon } from "@ashlar-ui/ui/icons";
 import { NavMenuItem } from "@ashlar-ui/ui/lib/nav-menu";
@@ -51,13 +52,9 @@ export default function AppShellDemo() {
             <AppShellSidebarGroup>
               <AppShellSidebarGroupLabel
                 action={
-                  <button
-                    type="button"
-                    aria-label="New service"
-                    class="grid size-6 cursor-pointer place-items-center rounded-sm text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-key:focus-border"
-                  >
-                    <PlusIcon class="size-3.5" />
-                  </button>
+                  <Button variant="ghost" size="icon-xs" aria-label="New service" class="text-muted-foreground hover:text-foreground">
+                    <PlusIcon />
+                  </Button>
                 }
               >
                 Services

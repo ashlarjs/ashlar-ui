@@ -10,6 +10,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { HAS_PRO, PRO_ROOT } from "../pro.ts";
+import { isTriggerOnlySource } from "./trigger-only.ts";
 
 const SITE = "https://ashlarui.com";
 const root = path.resolve(import.meta.dirname, "..");
@@ -222,6 +223,9 @@ function page(item: RegistryItem, doc: ComponentDoc): string {
         ? `description: inlinePlain(${yaml(e.description)}), `
         : "") +
       (e.source ? `source: ${yaml(e.source)}, ` : "") +
+      // Decided here so trigger-only examples are grouped in the server-rendered page (Pro, with
+      // no source, is still measured in the browser).
+      (e.source ? `trigger: ${isTriggerOnlySource(e.source)}, ` : "") +
       // Each page imports only its own demos.
       `load: () => import(${yaml(`${importBase}/${e.file}`)}) },`,
   );

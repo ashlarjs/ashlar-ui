@@ -136,6 +136,8 @@ const en = {
   alsoInstalls: "Also installs",
   preview: "Preview",
   copyExample: "Copy example",
+  allExamples: "All examples",
+  variants: "Variants",
   jumpSection: "Jump to section",
   filterPages: "Filter navigation",
   noPages: "No matching pages",

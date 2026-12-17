@@ -65,7 +65,7 @@ export default function Showcase() {
                   href={site.url}
                   rel="external"
                   aria-label={`Visit ${site.name}`}
-                  class="block overflow-hidden border-b border-border/70 bg-secondary/40 outline-none focus-key:bg-focus-highlight lg:border-e lg:border-b-0"
+                  class="block overflow-hidden border-b border-border/70 bg-well outline-none focus-key:bg-focus-highlight lg:border-e lg:border-b-0"
                 >
                   {/* Both screenshots are in the page; the theme decides which one shows. */}
                   <img

@@ -11,7 +11,7 @@ export default function ActionSwapRollTextExample() {
       <span class="text-ui">
         Status: <ActionSwapRollText value={steps[i()]} class="font-medium">{steps[i()]}</ActionSwapRollText>
       </span>
-      <Button size="sm" variant="outline" onClick={() => setI((i() + 1) % steps.length)}>
+      <Button size="sm" variant="secondary" onClick={() => setI((i() + 1) % steps.length)}>
         Next
       </Button>
     </div>

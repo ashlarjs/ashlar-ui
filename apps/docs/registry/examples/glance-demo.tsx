@@ -216,7 +216,7 @@ export default function GlanceDemo() {
 
         <Show when={promoted()}>
           {(dest) => (
-            <div class="flex items-center justify-between gap-2 rounded-xl bg-secondary/70 px-3.5 py-2 text-ui-sm text-foreground">
+            <div class="flex items-center justify-between gap-2 rounded-xl bg-well px-3.5 py-2 text-ui-sm text-foreground">
               <span class="inline-flex items-center gap-1.5 truncate">
                 <ArrowUpRightIcon class="size-3.5 shrink-0 text-muted-foreground" />
                 Promoted to <strong class="font-medium">{dest()}</strong>

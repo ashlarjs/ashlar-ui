@@ -7,6 +7,7 @@ import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
 import { ScrollArea } from "./scroll-area";
 import { TabsList, TabsTab } from "./tabs";
+import { WithTooltip } from "./tooltip";
 
 /*
  * Code surfaces. Pass `code` and `language` and the block highlights itself with shiki in the
@@ -21,10 +22,10 @@ import { TabsList, TabsTab } from "./tabs";
  */
 /** The tray, without a border; its corners are concentric with the panel inside. */
 export const codeTrayClass =
-  "frame-2xl frame-p-1.5 overflow-hidden bg-secondary/70 text-ui text-foreground dark:bg-card";
+  "frame-2xl frame-p-1.5 overflow-hidden bg-well text-ui text-foreground dark:bg-card";
 /** The inset panel, without a border: a raised white card on the light tray, a darker flat well in dark mode. */
 export const codePanelClass =
-  "min-w-0 overflow-hidden rounded-inner bg-card shadow-raised dark:bg-background/70 dark:shadow-none";
+  "min-w-0 overflow-hidden rounded-inner bg-surface shadow-raised dark:bg-background/70 dark:shadow-none";
 /** The round copy button on a tray. */
 export const codeCopyButtonClass = "size-8 rounded-full shadow-[inset_0_0_0_1px_var(--border)] hover:bg-fill-active";
 /** Standalone icon button matching CodeCopyButton's pill style (centered glyph + focus ring). */
@@ -143,7 +144,8 @@ export function CodeCopyButton(props: CodeCopyButtonProps) {
   const { copied, copy } = useCopy();
   let first = true;
   return (
-    <button
+    <WithTooltip
+      tip={copied() ? "Copied" : (props.label ?? "Copy code")}
       type="button"
       data-slot="code-copy-button"
       data-copied={copied() ? "" : undefined}
@@ -173,7 +175,7 @@ export function CodeCopyButton(props: CodeCopyButtonProps) {
       <span class="sr-only" aria-live="polite">
         {copied() ? "Copied" : ""}
       </span>
-    </button>
+    </WithTooltip>
   );
 }
 
@@ -587,7 +589,7 @@ export function CodeBlock(props: CodeBlockProps) {
           ref={(el) => (figureEl = el)}
           data-slot="code-block"
           class={cn(
-            "group/code relative m-0 frame-2xl frame-inset-1.5 overflow-hidden bg-secondary/70 text-ui text-foreground dark:bg-card",
+            "group/code relative m-0 frame-2xl frame-inset-1.5 overflow-hidden bg-well text-ui text-foreground dark:bg-card",
             (props.copyable !== false || props.glance) && "pointer-coarse:[&>[data-slot=scroll-area]]:me-12",
             props.class,
           )}

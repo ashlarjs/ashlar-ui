@@ -9,10 +9,10 @@ export default function AutoHeightList() {
   return (
     <div class="flex w-80 max-w-full flex-col gap-3">
       <div class="flex gap-2">
-        <Button size="xs" variant="outline" disabled={items().length === pool.length} onClick={() => setItems((l) => [...l, pool[l.length]])}>
+        <Button size="xs" variant="secondary" disabled={items().length === pool.length} onClick={() => setItems((l) => [...l, pool[l.length]])}>
           Add
         </Button>
-        <Button size="xs" variant="outline" disabled={items().length === 0} onClick={() => setItems((l) => l.slice(0, -1))}>
+        <Button size="xs" variant="secondary" disabled={items().length === 0} onClick={() => setItems((l) => l.slice(0, -1))}>
           Remove
         </Button>
       </div>

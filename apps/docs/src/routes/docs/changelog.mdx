@@ -4,6 +4,37 @@ description: Updates to AshlarUI.
 order: 9
 ---
 
+## v0.2.0 — 2026-12-17
+
+### Added
+
+- **Docs**: a Customize drawer in the header, in place of the theme menu: accent and mode, interface and heading fonts, radius, panel radius and material (solid or frosted), corner shape and the dark page tone, applied live and copied as CSS for your own `globals.css`.
+- **Eclipse**: a shader background, now the landing page's hero.
+- **Device Frame**, **Task Status** and **Auto Width** (a box that eases to its content's width).
+- **Glance** moves into the library, opening with a container transform.
+- **Command**: `size="palette"` for a search palette, `CommandFooter`, and a highlight that glides between rows.
+- **Bottom Sheet**: a floating mode and eight more examples, from handle-only to nested sheets and a scaled background.
+- **Menu**: `DropdownMenu` names for the same parts, for anyone coming from shadcn/ui.
+- **Card**: `variant="muted"`, a quiet secondary fill.
+- **Tokens**: spacing tokens, a surface ladder, `--radius-overlay`, and `surface-overlay` with `--overlay-alpha` and `--overlay-backdrop` to frost every floating panel at once.
+
+### Changed
+
+- **Theming**: the accent is the only colour choice; palettes are removed.
+- **Slider**: contained by default; the thin track is `variant="line"`.
+- **Card**: `variant="ghost"` is replaced by `muted`.
+- **Popups**: Menu, Context Menu, Select, Combobox, the pickers, Popover, Hover Card and the Command palette share one radius and surface. Data Table, Table Editable and Smart Recommendation use the shared Menu.
+- **Dark mode**: a `#171717` page with flat, tonal surfaces and no heavy shadows; floating bars, buttons and tooltips drop their borders.
+- **Tooltips**: every icon button has one, shown after a 1s pause.
+- **Docs**: examples that are a single trigger share one panel; a typed install command and a calmer Components menu.
+
+### Fixed
+
+- **Tabs**: the indicator stays put when the tabs are rebuilt.
+- **Text inputs**: IME composition no longer commits early.
+- **Navigation Menu**: a closed, prewarmed menu no longer blocks clicks.
+- **Contrast**: dark destructive text meets 4.5:1 on its selected segment.
+
 ## v0.1.0 — 2026-12-11
 
 ### Added

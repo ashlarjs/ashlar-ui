@@ -13,7 +13,7 @@ export default function ConsentBannerRemember() {
       <Show when={answer()}>
         <div class="flex items-center gap-3 text-ui text-muted-foreground">
           <span>Stored answer: {answer()}</span>
-          <Button variant="outline" size="sm" onClick={() => clearConsent(KEY)}>
+          <Button variant="secondary" size="sm" onClick={() => clearConsent(KEY)}>
             Ask again
           </Button>
         </div>

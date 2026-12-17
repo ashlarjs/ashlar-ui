@@ -39,7 +39,7 @@ function AnalyticsStage(props: { labels: Labels }) {
     }),
   );
   return (
-    <div data-demo class="flex h-full flex-col rounded-2xl bg-shell shadow-surface">
+    <div data-demo class="flex h-full flex-col rounded-2xl bg-surface shadow-raised">
       <div class="flex items-center justify-between px-4 py-3">
         <div class="flex items-center gap-2 text-ui font-semibold tracking-tight">
           <span class="size-2 rounded-full bg-primary" />
@@ -56,7 +56,7 @@ function AnalyticsStage(props: { labels: Labels }) {
       <div class="flex flex-1 flex-col px-4 pb-4">
         <div class="mb-4 grid grid-cols-3 gap-2.5">
           {metrics().map((m) => (
-            <div class="rounded-xl bg-secondary/50 px-3 py-2.5">
+            <div class="rounded-xl bg-well px-3 py-2.5 shadow-well">
               <div class="text-ui-xs text-muted-foreground">{m.name}</div>
               <div class="mt-1 flex flex-wrap items-center gap-x-1.5 text-base font-semibold tracking-tight tabular-nums sm:text-xl">
                 {m.total}
@@ -133,7 +133,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
         <div
           class={
             "relative isolate overflow-hidden rounded-2xl lg:col-span-8 " +
-            (mode() === "agent" ? "bg-shell p-2.5 sm:p-4" : "")
+            (mode() === "agent" ? "bg-surface p-2.5 shadow-raised sm:p-4" : "")
           }
         >
           <Show when={mode() === "agent"}>
@@ -143,7 +143,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
             <AnalyticsStage labels={labels} />
           </Show>
           <Show when={mode() === "board"}>
-            <div class="overflow-x-auto rounded-2xl bg-shell p-3 shadow-surface lg:[&_[data-slot=kanban-column]]:min-w-0 lg:[&_[data-slot=kanban-column]]:flex-1">
+            <div class="overflow-x-auto rounded-2xl bg-surface p-3 shadow-raised lg:[&_[data-slot=kanban-column]]:min-w-0 lg:[&_[data-slot=kanban-column]]:flex-1">
               <KanbanDemo />
             </div>
           </Show>
@@ -152,13 +152,13 @@ export default function LandingHeroBento(props: { locale: Locale }) {
         {/* Right rail: two tactile play-in-place borderless Bento modules (4 cols) */}
         <div class="grid gap-3.5 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-1">
           {/* Cell 01: Live Token & Accent Studio */}
-          <div data-demo class="flex flex-col justify-between rounded-2xl bg-shell p-5 dark:bg-card/85">
+          <div data-demo class="flex flex-col justify-between rounded-2xl bg-surface p-5 shadow-raised">
             <div class="flex items-center justify-between font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
               <span>01 / {t.accent}</span>
               <ThemeSwitch locale={props.locale} />
             </div>
             <div class="my-4 flex flex-col gap-3">
-              <AccentPicker size="tile" locale={props.locale} class="[&_.accent-sample]:[--focus-border-solid:var(--shell)] dark:[&_.accent-sample]:[--focus-border-solid:var(--card)]" />
+              <AccentPicker size="tile" locale={props.locale} class="[&_.accent-sample]:[--focus-border-solid:var(--surface)]" />
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <Button size="sm">Deploy</Button>
                 <Button size="sm" variant="secondary">Inspect</Button>
@@ -171,13 +171,13 @@ export default function LandingHeroBento(props: { locale: Locale }) {
           </div>
 
           {/* Cell 02: Live Agent & Motion Telemetry */}
-          <div data-demo class="flex flex-col justify-between rounded-2xl bg-shell p-5 dark:bg-card/85">
+          <div data-demo class="flex flex-col justify-between rounded-2xl bg-surface p-5 shadow-raised">
             <div class="flex items-center justify-between font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
               <span>02 / AGENT STATE</span>
               <span class="tabular-nums text-foreground/80">60fps</span>
             </div>
             <div class="my-4 flex flex-col gap-3">
-              <div class="flex items-center justify-between rounded-xl bg-secondary/60 px-3.5 py-2.5">
+              <div class="flex items-center justify-between rounded-xl bg-well px-3.5 py-2.5 shadow-well">
                 <div class="min-w-0">
                   <Show
                     when={liveRun()}

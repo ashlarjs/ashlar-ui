@@ -4,6 +4,7 @@ import { animate } from "motion";
 import { PinFilledIcon, PinIcon } from "../icons";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { WithTooltip } from "./tooltip";
 
 /*
  * A list with a "Pinned" section on top. Pinning an item glides it from its place into the pinned
@@ -192,8 +193,9 @@ export type PinToggleProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "
 export function PinToggle(props: PinToggleProps) {
   const rest = omit(props, "pinned", "label", "reveal", "class");
   return (
-    <button
+    <WithTooltip
       type="button"
+      tip={props.label ? (props.pinned ? "Unpin" : "Pin") : "Pin"}
       data-pin-toggle=""
       data-pinned={props.pinned ? "" : undefined}
       aria-pressed={props.pinned ? "true" : "false"}
@@ -210,6 +212,6 @@ export function PinToggle(props: PinToggleProps) {
       <Show when={props.pinned} fallback={<PinIcon class="size-3.5" />}>
         <PinFilledIcon class="size-3.5" />
       </Show>
-    </button>
+    </WithTooltip>
   );
 }

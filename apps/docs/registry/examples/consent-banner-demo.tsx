@@ -24,7 +24,7 @@ export default function ConsentBannerDemo() {
         </BottomStack>
       </div>
       <Show when={answer()}>
-        <Button variant="outline" size="sm" onClick={() => setAnswer(null)}>
+        <Button variant="secondary" size="sm" onClick={() => setAnswer(null)}>
           {answer()}. Ask again
         </Button>
       </Show>

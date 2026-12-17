@@ -214,7 +214,7 @@ export default function HeroApp(props: { class?: string; caption?: string }) {
             </SimpleTable>
           </div>
 
-          <aside class="flex min-h-[22rem] flex-col gap-3 border-border bg-shell/60 p-3 max-md:border-t md:border-s">
+          <aside class="flex min-h-[22rem] flex-col gap-3 border-border bg-well p-3 max-md:border-t md:border-s">
             <header class="flex items-center gap-2">
               <Avatar kind="agent" name="Lumen agent" size="sm" working={agent.phase() === "working"} />
               <span class="text-ui font-medium">Agent</span>
