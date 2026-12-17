@@ -25,7 +25,7 @@ export default function TextTypeOnce() {
       </div>
       <Button
         size="xs"
-        variant="outline"
+        variant="secondary"
         class="self-start"
         onClick={() => {
           setDone(false);

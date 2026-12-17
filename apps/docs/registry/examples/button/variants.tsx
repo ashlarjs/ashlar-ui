@@ -5,7 +5,7 @@ const VARIANTS = ["default", "secondary", "outline", "ghost", "destructive", "li
 
 export default function ButtonVariants() {
   return (
-    <div class="flex flex-wrap items-center gap-2">
+    <div class="flex flex-wrap items-center justify-center gap-2">
       <For each={VARIANTS}>{(v) => <Button variant={v}>{v[0]!.toUpperCase() + v.slice(1)}</Button>}</For>
     </div>
   );

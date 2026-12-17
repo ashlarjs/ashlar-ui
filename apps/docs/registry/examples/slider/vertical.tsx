@@ -8,7 +8,7 @@ export default function SliderVertical() {
       <For each={bands}>
         {(band) => (
           <div class="flex flex-col items-center gap-5 text-ui-sm text-muted-foreground">
-            <Slider orientation="vertical" thumbShape="bar" defaultValue={band.gain}
+            <Slider orientation="vertical" defaultValue={band.gain}
               min={-12} max={12} ticks={7} aria-label={band.label}
               showValue formatValue={(v) => `${v} dB`} class="h-40" />
             {band.label}

@@ -225,6 +225,7 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "control-size"
@@ -1063,10 +1064,12 @@
     "@kobalte/core"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
-    "table"
+    "table",
+    "menu"
    ],
    "files": [
     {
@@ -1117,7 +1120,8 @@
     "button",
     "input",
     "table",
-    "solid-table"
+    "solid-table",
+    "menu"
    ],
    "files": [
     {
@@ -2207,6 +2211,7 @@
     "motion"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -2635,7 +2640,8 @@
     "utils",
     "icons",
     "button",
-    "presence"
+    "presence",
+    "menu"
    ],
    "files": [
     {
@@ -2697,6 +2703,7 @@
    "description": "A pill that reports a task stage by stage and opens into the list of steps.",
    "dependencies": [],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -2764,6 +2771,7 @@
    "description": "One turn of a chat: a question bubble or a reply that streams in line by line.",
    "dependencies": [],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "motion",
@@ -2786,6 +2794,7 @@
    "description": "A message field that grows with the text, with send, stop and a light while the agent works.",
    "dependencies": [],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -2808,6 +2817,7 @@
    "description": "A rail of past chats with unread marks, ages and a menu per row.",
    "dependencies": [],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -2934,6 +2944,7 @@
     "motion"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -3258,6 +3269,26 @@
    }
   },
   {
+   "name": "auto-width",
+   "type": "registry:ui",
+   "title": "Auto Width",
+   "description": "An inline box that eases to the width of its content, so a changing label slides the row instead of jumping.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "motion"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/auto-width.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Motion"
+   }
+  },
+  {
    "name": "pinned-list",
    "type": "registry:ui",
    "title": "Pinned List",
@@ -3266,6 +3297,7 @@
     "motion"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "motion",
@@ -3486,6 +3518,7 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",
@@ -3604,7 +3637,8 @@
     "utils",
     "icons",
     "kbd",
-    "locale-provider"
+    "locale-provider",
+    "tooltip"
    ],
    "files": [
     {
@@ -3647,6 +3681,7 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils"
    ],
@@ -4346,6 +4381,8 @@
    "title": "Media Bar",
    "description": "A floating playback bar with status, play/pause, skip and stop.",
    "registryDependencies": [
+    "tooltip",
+    "auto-width",
     "bottom-stack",
     "icons"
    ],
@@ -4418,6 +4455,7 @@
     "class-variance-authority"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils"
    ],
@@ -4912,6 +4950,7 @@
     "motion"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "motion"
@@ -4985,6 +5024,7 @@
     "@kobalte/core"
    ],
    "registryDependencies": [
+    "tooltip",
     "theme",
     "utils",
     "icons",

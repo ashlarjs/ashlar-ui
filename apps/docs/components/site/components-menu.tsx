@@ -38,6 +38,9 @@ const PRO = new Set(proItems.map((i) => i.name));
 /** Compact Forms demos that fit the three-row preview grid. */
 const FEATURED_FORMS = ["button", "segmented-control", "rating", "input", "input-otp", "switch", "checkbox", "slider", "number-input"];
 
+/** Effects shown as a card on the page rather than as a surface: these keep their margin. */
+const CONTAINED_EFFECTS = new Set(["border-beam", "spotlight"]);
+
 type MenuItem = { name: string; title: string; href: string; pro: boolean; isNew: boolean };
 
 /*
@@ -75,13 +78,16 @@ const proBadge = (locale: Locale) => () => (
   </span>
 );
 
-// Fit large examples without changing the layout that determines their natural size.
-function MenuPreview(props: { item: MenuItem; width: string }) {
+// Fit large examples without changing the layout that determines their natural size. Effects are
+// surfaces, so they cover the frame (slightly overscanned to crop their own rounded corners).
+function MenuPreview(props: { item: MenuItem; width: string; cover?: boolean }) {
   let frame!: HTMLDivElement;
   let content!: HTMLDivElement;
   onSettled(() => {
     const observer = new ResizeObserver(() => {
-      const scale = Math.min(1, (frame.clientWidth * 0.92) / content.offsetWidth, frame.clientHeight / content.offsetHeight);
+      const fw = frame.clientWidth / content.offsetWidth;
+      const fh = frame.clientHeight / content.offsetHeight;
+      const scale = props.cover ? Math.max(fw, fh) * 1.04 : Math.min(1, fw * 0.92, fh);
       if (Number.isFinite(scale)) content.style.transform = `scale(${scale})`;
     });
     observer.observe(frame);
@@ -89,8 +95,8 @@ function MenuPreview(props: { item: MenuItem; width: string }) {
     return () => observer.disconnect();
   });
   return (
-    <div ref={frame} class="flex h-[90%] w-full items-center justify-center">
-      <div ref={content} class={"flex shrink-0 items-center justify-center " + props.width}>
+    <div ref={frame} class={"flex w-full items-center justify-center " + (props.cover ? "h-full" : "h-[90%]")}>
+      <div ref={content} class={"flex shrink-0 items-center justify-center " + (props.cover ? "w-max" : props.width)}>
         <Demo id={props.item.name} load={demoLoader(props.item.name)} />
       </div>
     </div>
@@ -139,7 +145,7 @@ const makeCategories = (locale: Locale) => {
               <Demo id={e.name} load={demoLoader(e.name)} options={e.name === "heatmap" ? { gap: 1 } : undefined} />
             </div>
           ) : (
-            <MenuPreview item={e} width={width} />
+            <MenuPreview item={e} width={width} cover={id === "effects" && !CONTAINED_EFFECTS.has(e.name)} />
           ),
       };
     }),

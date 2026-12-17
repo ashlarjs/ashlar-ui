@@ -178,7 +178,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                 placeholder="User id, email or name"
                 onInput={(e) => update({ seed: e.currentTarget.value })}
               />
-              <Button variant="outline" onClick={() => reseed(randomSeed())} aria-label="Shuffle seed">
+              <Button variant="secondary" onClick={() => reseed(randomSeed())} aria-label="Shuffle seed">
                 <RefreshIcon data-icon="inline-start" />
                 Shuffle
               </Button>
@@ -252,7 +252,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
           </div>
 
           <div class="mt-auto flex flex-wrap justify-end gap-2 pt-1">
-            <Button variant="outline" onClick={download} class="grow @sm/avatar-generator-controls:grow-0">
+            <Button variant="secondary" onClick={download} class="grow @sm/avatar-generator-controls:grow-0">
               <DownloadIcon data-icon="inline-start" />
               Download SVG
             </Button>

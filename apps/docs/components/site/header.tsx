@@ -6,6 +6,7 @@ import { DevStatus } from "@/components/site/dev-status";
 import { NavigationMenuHighlight } from "@ashlar-ui/ui/components/navigation-menu";
 import { LocaleProvider } from "@ashlar-ui/ui/components/locale-provider";
 import { LocaleSwitcher } from "@ashlar-ui/ui/components/locale-switcher";
+import { Customizer } from "@/components/site/customizer";
 import { alternates, unlocalize, useLocalize, useSiteLocale, useT } from "@/lib/i18n";
 
 /*
@@ -78,6 +79,9 @@ function AccountLink(props: { linkClass: string }) {
 }
 
 export const HeaderEnd: HeaderSlots["HeaderEnd"] = ACCOUNT ? AccountLink : undefined;
+
+/** The token customizer takes the theme menu's place: accent and mode are in it, with the rest of the tokens. */
+export const ThemeMenu: HeaderSlots["ThemeMenu"] = Customizer;
 
 /** The language menu: the same page in each language it exists in, labelled in the page's own. */
 export const HeaderActions: HeaderSlots["HeaderActions"] = () => {

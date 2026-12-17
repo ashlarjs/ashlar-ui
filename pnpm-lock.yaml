@@ -48,8 +48,8 @@ importers:
         specifier: 14.13.0
         version: 14.13.0
       quartzdocs:
-        specifier: ^0.2.0
-        version: 0.2.0(dce8230caf7e71d38a104fa9262490bd)
+        specifier: ^0.3.0
+        version: 0.3.0(dce8230caf7e71d38a104fa9262490bd)
       solid-js:
         specifier: ^2.0.5
         version: 2.0.5
@@ -3094,8 +3094,8 @@ packages:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
 
-  quartzdocs@0.2.0:
-    resolution: {integrity: sha512-byobrE8X69lcOmTYvJjUvATfEBB3o8Ea81bP+Yfc2sNV6996x0sRonz9Xnnlpn3R4K/IaSOVMgGsgZh06HHZHQ==}
+  quartzdocs@0.3.0:
+    resolution: {integrity: sha512-2d9gJ2z/GoN0jb+SnzH10t8kCjjNJFizDtBfypHKZE3s6u5j4FaCmg0I7HmAUxFihAxzVN3aM00OysWI+r+nZA==}
     hasBin: true
     peerDependencies:
       '@solidjs/meta': ^2.0.0
@@ -6369,7 +6369,7 @@ snapshots:
 
   punycode@2.3.1: {}
 
-  quartzdocs@0.2.0(dce8230caf7e71d38a104fa9262490bd):
+  quartzdocs@0.3.0(dce8230caf7e71d38a104fa9262490bd):
     dependencies:
       '@fontsource-variable/geist-mono': 5.3.1
       '@fontsource-variable/inter': 5.3.2

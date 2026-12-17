@@ -4,7 +4,7 @@ export default {
   whenToUse: [
     "Setting a value where the rough position matters more than the exact number: volume, opacity, zoom.",
     "A price or date window with two thumbs (pass an array).",
-    "A few stepped levels shown as dots (`ticks`, `variant=\"contained\"`).",
+    "A few stepped levels shown as dots (`ticks`).",
   ],
   whenNotToUse: [
     "Exact numbers people type: use NumberInput.",
@@ -17,12 +17,12 @@ export default {
   ],
   usage: {
     imports: `import { Slider } from "@/components/ui/slider"`,
-    code: `<Slider defaultValue={60} thumbShape="bar" ticks={11} showValue aria-label="Volume" />`,
+    code: `<Slider defaultValue={60} showValue aria-label="Volume" />`,
   },
   examples: [
     { id: "range", title: "Range" },
     { id: "ticks", title: "Ticks", description: "Stepped values with dots and a value bubble." },
-    { id: "contained", title: "Contained" },
+    { id: "line", title: "Line", description: "A thin track under a raised thumb, with a round knob or a `bar` grip." },
     { id: "vertical", title: "Vertical" },
     { id: "sizes", title: "Sizes" },
   ],
@@ -41,8 +41,8 @@ export default {
         { name: "showValue", type: `boolean | "drag" | "always"`, description: "Use true for hover, focus and drag, or `drag` when a separate readout already shows the value." },
         { name: "formatValue", type: "(value: number) => string" },
         { name: "getThumbLabel", type: "(index: number) => string" },
-        { name: "thumbShape", type: `"round" | "bar"`, default: `"round"`, description: "Use a narrow grip to see the exact position over a tick." },
-        { name: "variant", type: `"default" | "contained"`, default: `"default"` },
+        { name: "thumbShape", type: `"round" | "bar"`, default: `"round"`, description: "On a `line` slider, a narrow grip shows the exact position over a tick." },
+        { name: "variant", type: `"contained" | "line"`, default: `"contained"`, description: "`line` is a thin track under a raised thumb." },
         { name: "size", type: `"sm" | "default" | "lg"`, default: `"default"` },
         { name: "orientation", type: `"horizontal" | "vertical"`, default: `"horizontal"` },
       ],

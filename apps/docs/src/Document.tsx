@@ -4,6 +4,7 @@ import { documentLocale } from "ashlarjs/i18n";
 import { commandGroupScript } from "@ashlar-ui/ui/components/command-copy";
 import { htmlLang, type Locale } from "../lib/i18n";
 import { themeScript } from "../lib/theme";
+import { tokensScript } from "../lib/customizer";
 
 export default function Document(props: ParentProps) {
   return (
@@ -14,6 +15,8 @@ export default function Document(props: ParentProps) {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         {/* Theme, accent and package manager before paint: the same keys as the theme menu, the pickers and PmCommand. */}
         <script innerHTML={themeScript} />
+        {/* Tokens the reader set in the Customize drawer. */}
+        <script innerHTML={tokensScript} />
         <script innerHTML={commandGroupScript("package-manager")} />
         <script
           innerHTML={

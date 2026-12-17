@@ -26,7 +26,7 @@ const copyButton = codeCopyButtonClass;
 export const commandCopyVariants = cva("flex h-11 w-full min-w-0 items-center gap-2 rounded-full ps-4.5 pe-1.5 text-ui text-foreground", {
   variants: {
     variant: {
-      default: "bg-secondary/70 dark:bg-card",
+      default: "bg-well dark:bg-card",
       floating: "bg-card/80 shadow-xl backdrop-blur-xl",
       /** Inside your own frame: the row is just the command line. */
       plain: "bg-transparent",

@@ -2,6 +2,7 @@ import { ToggleButton as KToggle } from "@kobalte/core/toggle-button";
 import type { JSX } from "@solidjs/web";
 import { omit, onSettled } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
+import { WithTooltip } from "./tooltip";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
 /*
@@ -15,7 +16,7 @@ export const toolbarVariants = cva("flex items-center gap-0.5 outline-none data-
   variants: {
     variant: {
       default: "",
-      floating: "frame-xl frame-p-1 w-fit border border-border bg-popover text-popover-foreground shadow-surface",
+      floating: "frame-xl frame-p-1 w-fit bg-popover text-popover-foreground shadow-surface",
       inset: "frame-lg frame-p-0.5 w-fit bg-muted shadow-well",
     },
   },
@@ -100,12 +101,21 @@ export function ToolbarGroup(props: JSX.HTMLAttributes<HTMLDivElement>) {
 type ItemSize = {
   /** `icon` (square, default) or `label` (text and icon, a little more padding). */
   size?: "icon" | "label";
+  /** Shown on hover and focus. Defaults to `aria-label`, which marks an icon-only item; `false` turns it off. */
+  tooltip?: JSX.Element | false;
+};
+
+/** An icon item's tooltip: its `aria-label`, unless one is given or turned off. */
+const itemTip = (props: ItemSize & { "aria-label"?: unknown }) => {
+  if (props.tooltip === false) return undefined;
+  const label = typeof props["aria-label"] === "string" ? props["aria-label"] : undefined;
+  return props.tooltip ?? ((props.size ?? "icon") === "icon" ? label : undefined);
 };
 
 /** A toolbar action. Give icon-only buttons an `aria-label`. */
 export function ToolbarButton(props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & ItemSize) {
-  const rest = omit(props, "class", "size");
-  return <button type="button" data-toolbar-item="" data-slot="toolbar-button" data-size={props.size ?? "icon"} class={cn(itemClass, props.class)} {...rest} />;
+  const rest = omit(props, "class", "size", "tooltip");
+  return <WithTooltip tip={itemTip(props)} type="button" data-toolbar-item="" data-slot="toolbar-button" data-size={props.size ?? "icon"} class={cn(itemClass, props.class)} {...rest} />;
 }
 
 export type ToolbarToggleProps = KobalteAttrs<Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "onChange" | "type" | "disabled">> &
@@ -118,8 +128,8 @@ export type ToolbarToggleProps = KobalteAttrs<Omit<JSX.ButtonHTMLAttributes<HTML
 
 /** A pressed / unpressed item (bold, italic) inside the toolbar's focus loop. */
 export function ToolbarToggle(props: ToolbarToggleProps) {
-  const rest = omit(props, "class", "size");
-  return <KToggle data-toolbar-item="" data-slot="toolbar-toggle" data-size={props.size ?? "icon"} class={cn(itemClass, props.class)} {...rest} />;
+  const rest = omit(props, "class", "size", "tooltip");
+  return <KToggle as={WithTooltip} tip={itemTip(props)} data-toolbar-item="" data-slot="toolbar-toggle" data-size={props.size ?? "icon"} class={cn(itemClass, props.class)} {...rest} />;
 }
 
 export function ToolbarLink(props: JSX.AnchorHTMLAttributes<HTMLAnchorElement>) {
