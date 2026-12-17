@@ -78,10 +78,10 @@ Card variant="inset"
         },
         {
           name: "variant",
-          type: `"default" | "outline" | "ghost" | "inset"`,
+          type: `"default" | "muted" | "outline" | "inset"`,
           default: `"default"`,
           description:
-            "`outline` is a 1px border with no fill or shadow, `ghost` has no surface, and `inset` turns the card into a tinted frame (4px padding) that holds a `CardPanel`.",
+            "`muted` uses a quiet secondary fill, `outline` is a 1px border with no fill or shadow, and `inset` turns the card into a tray frame (6px padding) that holds a `CardPanel`.",
         },
       ],
       dataAttributes: [

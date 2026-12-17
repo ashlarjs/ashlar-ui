@@ -666,7 +666,7 @@
     --radius: 1rem;
     --radius-max: 2.2rem;
   }
-  :is([class*="rounded"], [class*="frame-"], .shell-inset, .shell-cap):not(.rounded-full):not(.rounded-l-full):not(.rounded-r-full):not(.rounded-none),
+  :is([class*="rounded"], [class*="frame-"], .shell-inset, .shell-cap, .surface-card, .surface-panel, .surface-popover):not(.rounded-full):not(.rounded-l-full):not(.rounded-r-full):not(.rounded-none),
   :is([class*="before:rounded"], [class*="before:frame-"]):not([class*="before:rounded-full"]):not([class*="before:rounded-none"])::before,
   :is([class*="after:rounded"], [class*="after:frame-"]):not([class*="after:rounded-full"]):not([class*="after:rounded-none"])::after {
     corner-shape: squircle;
@@ -934,20 +934,23 @@
 }
 
 @utility surface-tray {
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   --frame-b: 1px;
-  background-color: color-mix(in oklab, var(--secondary) 65%, transparent);
+  background-color: color-mix(in oklab, var(--secondary) 75%, transparent);
   color: var(--foreground);
   &:where(.dark, .dark *) {
-    background-color: color-mix(in oklab, var(--card) 55%, var(--background));
+    background-color: var(--card);
   }
 }
 
 @utility surface-panel {
   border-radius: var(--frame-inner-1, var(--radius-xl));
-  border: 1px solid var(--border);
+  border: 0;
   background-color: var(--card);
   color: var(--card-foreground);
+  &:where(.dark, .dark *) {
+    background-color: color-mix(in oklab, var(--background) 80%, var(--card));
+  }
 }
 
 @utility surface-popover {

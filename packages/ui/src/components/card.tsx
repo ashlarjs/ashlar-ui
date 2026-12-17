@@ -5,11 +5,11 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 
 /**
- * `variant="inset"` is the two-layer card: a quiet tinted frame (4px padding) that holds a raised
+ * `variant="inset"` is the two-layer card: a quiet tinted frame (6px padding) that holds an inset
  * CardPanel. Use it to present something (a demo, image, code, a featured plan); keep dense dashboard
- * cards on the default variant. Radii stay concentric: the frame publishes radius − 4px and the panel
- * takes it (`rounded-inner`). `outline` is a hairline with no fill or shadow (cards on a card), `ghost`
- * is spacing only. `size` sets the shared spacing (sm 12px, default 16px, lg 24px) every part reads.
+ * cards on the default variant. Radii stay concentric: the frame publishes radius − 6px and the panel
+ * takes it (`rounded-inner`). `muted` uses a quiet secondary fill, and `outline` is a hairline with
+ * no fill or shadow (cards on a card). `size` sets the shared spacing (sm 14px, default 20px, lg 24px) every part reads.
  * `interactive` is for a card that is one link or button as a whole (`as="a"`): the shadow steps up on
  * hover and keyboard focus shows the ring.
  */
@@ -23,8 +23,7 @@ export const cardVariants = cva(
         default: "surface-card",
         muted: "bg-well",
         outline: "bg-transparent",
-        ghost: "bg-transparent",
-        inset: "frame-2xl frame-inset-1 gap-0 rounded-2xl surface-tray p-1",
+        inset: "frame-2xl frame-inset-1.5 gap-0 rounded-2xl surface-tray p-1.5 dark:bg-card!",
       },
       bordered: {
         true: "border border-border",
@@ -60,7 +59,7 @@ export type CardProps = JSX.HTMLAttributes<HTMLElement> &
 export function Card(props: CardProps) {
   const rest = omit(props, "class", "variant", "bordered", "size", "interactive", "selected", "as");
   const Tag = dynamic(() => props.as ?? "div");
-  const bordered = () => props.bordered ?? props.variant !== "ghost";
+  const bordered = () => props.bordered ?? true;
   return (
     <Tag
       data-slot="card"
@@ -95,7 +94,7 @@ function part(slot: string, base: string) {
 /** The clean inner surface of an inset Card. */
 export const CardPanel = part(
   "card-panel",
-  "flex flex-col gap-(--card-spacing) overflow-hidden surface-panel py-(--card-spacing)",
+  "flex flex-1 flex-col gap-(--card-spacing) overflow-hidden border-0! surface-panel py-[calc(var(--card-spacing)-var(--frame-p))] dark:bg-[color-mix(in_oklab,var(--background)_80%,var(--card))]!",
 );
 export const CardHeader = part(
   "card-header",
