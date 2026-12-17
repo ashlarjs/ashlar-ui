@@ -74,11 +74,19 @@ export type MenuContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>> 
 };
 
 export function MenuContent(props: MenuContentProps) {
-  const rest = omit(props, "class", "children", "onPointerEnter", "onPointerLeave");
+  const rest = omit(props, "class", "children", "onPointerEnter", "onPointerLeave", "onCloseAutoFocus", "onFocusOut");
   const hover = useHoverPopup(props);
   return (
     <KMenu.Portal>
-      <KMenu.Content data-slot="menu-content" class={cn(menuSurface, "data-closed:pointer-events-none", props.class)} onPointerEnter={hover.onPointerEnter} onPointerLeave={hover.onPointerLeave} {...rest}>
+      <KMenu.Content
+        data-slot="menu-content"
+        class={cn(menuSurface, "data-closed:pointer-events-none", props.class)}
+        onPointerEnter={hover.onPointerEnter}
+        onPointerLeave={hover.onPointerLeave}
+        onCloseAutoFocus={hover.onCloseAutoFocus}
+        onFocusOut={hover.onFocusOut}
+        {...rest}
+      >
         <MenuGlide />
         {props.children}
       </KMenu.Content>

@@ -38,6 +38,7 @@ export default {
         { name: "onChange", type: "(value: Option[]) => void", description: "Called on every pick and removal." },
         { name: "closeOnSelection", type: "boolean", default: "false", description: "Close the list after each pick." },
         { name: "size", type: `"sm" | "default" | "lg"`, description: "Sizes the well, chips and rows. `xs` maps to `sm`." },
+        { name: "virtualized", type: "boolean", default: "options > 100", description: "Render only the rows in view. Off keeps every row in the DOM, e.g. for find-in-page." },
       ],
     },
     {

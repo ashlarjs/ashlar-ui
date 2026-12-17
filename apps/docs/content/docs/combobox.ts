@@ -49,6 +49,7 @@ export default {
       description:
         "Pass `loadOptions` to drive the list from Solid 2's async graph: superseded keystrokes abort via `signal`, previous results stay visible and interactive (`data-pending`) while a new query is in flight, and errors recover with Retry.",
     },
+    { id: "long-list", title: "Long List", description: "Past 100 options only the rows in view render, so filtering 400 time zones stays instant." },
   ],
   notes: [
     {
@@ -70,6 +71,7 @@ export default {
         { name: "itemComponent", type: "Component<{ item }>", description: "Renders one row; return a `ComboboxItem`." },
         { name: "size", type: `"xs" | "sm" | "default" | "lg"`, description: "Sizes the input and the rows together." },
         { name: "invalid", type: "boolean", description: "Destructive ring on the well. On already inside an invalid Field." },
+        { name: "virtualized", type: "boolean", default: "options > 100", description: "Render only the rows in view. Off keeps every row in the DOM, e.g. for find-in-page." },
       ],
     },
     {

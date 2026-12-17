@@ -31,7 +31,7 @@ export default {
       props: [
         { name: "value / defaultValue", type: "string | null", description: `"HH:mm", 24 h.` },
         { name: "onChange", type: "(value: string | null) => void", description: "Called when a time is picked or typed." },
-        { name: "step", type: "number", default: "15", description: "Minutes between listed times." },
+        { name: "step", type: "number", default: "15", description: "Minutes between listed times. Past 100 times (a step under 15) only the rows in view render." },
         { name: "min / max", type: "string", description: `Earliest and latest time, "HH:mm".` },
         { name: "hourCycle", type: "12 | 24", description: "Display clock. The locale's by default." },
         { name: "locale", type: "string", description: "How times are written; its AM/PM words can be typed." },

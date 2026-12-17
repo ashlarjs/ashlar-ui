@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show, createSignal, omit, onSettled } from "solid-js";
 import { CircleDotIcon, EditIcon, MoreHorizontalIcon, PlusIcon, TrashIcon } from "../icons";
 import { cn, composing } from "../lib/utils";
+import { VirtualItems } from "../lib/virtual-items";
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
 import { WithTooltip } from "./tooltip";
 
@@ -15,7 +16,11 @@ import { WithTooltip } from "./tooltip";
  *     onRename={rename} onToggleUnread={toggle} onDelete={remove} />
  *
  * Leave out a handler and its menu entry goes with it; with none, rows have no menu.
+ *
+ * Past 100 threads only the rows in view render (`virtualized` to choose).
  */
+
+const VIRTUAL_THRESHOLD = 100;
 
 export type ChatThread = {
   id: string;
@@ -53,12 +58,14 @@ export type ChatHistoryProps = Omit<JSX.HTMLAttributes<HTMLElement>, "onSelect" 
   /** Pinned under the list: an account strip, an export button. */
   footer?: JSX.Element;
   labels?: ChatHistoryLabels;
+  /** Render only the rows in view. Default: on past 100 threads. */
+  virtualized?: boolean;
 };
 
 export function ChatHistory(props: ChatHistoryProps) {
   const rest = omit(
     props,
-    "threads", "activeId", "onSelect", "onNewChat", "onRename", "onToggleUnread", "onDelete", "disabled", "footer", "labels", "class",
+    "threads", "activeId", "onSelect", "onNewChat", "onRename", "onToggleUnread", "onDelete", "disabled", "footer", "labels", "virtualized", "class",
   );
   // Ages render after hydration, from one clock for the whole list.
   const [now, setNow] = createSignal<number | undefined>();
@@ -91,9 +98,26 @@ export function ChatHistory(props: ChatHistoryProps) {
           when={props.threads.length}
           fallback={<p class="px-2 text-ui-sm text-muted-foreground">{props.labels?.empty ?? "Chats you start show up here."}</p>}
         >
-          <ul class="flex flex-col gap-0.5">
-            <For each={props.threads}>{(thread) => <ThreadRow thread={thread} parent={props} now={now()} />}</For>
-          </ul>
+          <Show
+            when={props.virtualized ?? props.threads.length > VIRTUAL_THRESHOLD}
+            fallback={
+              <ul class="flex flex-col gap-0.5">
+                <For each={props.threads}>{(thread) => <ThreadRow thread={thread} parent={props} now={now()} />}</For>
+              </ul>
+            }
+          >
+            {/* Padding, not a gap, between rows: the virtualizer measures each row's own box. */}
+            <VirtualItems
+              list
+              items={props.threads}
+              value={(thread) => thread.id}
+              estimateSize={30}
+              rowSelector={(id) => `[data-thread-id="${id}"]`}
+              class="flex flex-col [&>[data-slot=chat-history-thread]]:pb-0.5"
+            >
+              {(thread) => <ThreadRow thread={thread} parent={props} now={now()} />}
+            </VirtualItems>
+          </Show>
         </Show>
       </div>
       <Show when={props.footer}>

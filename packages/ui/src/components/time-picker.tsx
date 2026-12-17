@@ -4,10 +4,11 @@ import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { ClockIcon, ChevronsUpDownIcon } from "../icons";
 import { createOverlayState } from "../lib/presence";
 import { cn } from "../lib/utils";
+import { VirtualListboxContext, shouldVirtualize, useVirtualListbox } from "../lib/virtual-listbox";
 import { ComboboxItem, comboboxWellClass, wellButtonClass } from "./combobox";
 import { useStableLocale } from "./date-picker";
 import { useField, useFieldControl } from "./field";
-import { listboxContentClass } from "./select";
+import { listboxContentClass, listboxRowEstimate } from "./select";
 
 /*
  * TimePicker: an editable combobox for a time of day. The list offers times every `step`
@@ -195,9 +196,16 @@ export function TimePicker(props: TimePickerProps) {
   // the value is there, so a pending async value suspends instead; the memo stays true after that.
   const ready = createMemo(() => (value(), true));
 
+  // A one-minute step lists 1,440 times: past 100, only the rows in view render.
+  const virtualized = createMemo(() => shouldVirtualize(undefined, options()));
+  const itemComponent = (p: { item: { rawValue: string } }) => <ComboboxItem item={p.item}>{label(p.item.rawValue)}</ComboboxItem>;
+  const virtual = { enabled: virtualized, item: (node: never) => itemComponent({ item: node }) };
+
   return (
     <Show when={ready()}>
+      <VirtualListboxContext value={virtual}>
       <KCombobox<string>
+        virtualized={virtualized()}
         open={state.open()}
         onOpenChange={state.setOpen}
         forceMount={state.forceMount()}
@@ -222,7 +230,7 @@ export function TimePicker(props: TimePickerProps) {
         required={props.required || field?.required()}
         validationState={props.invalid || field?.invalid() ? "invalid" : undefined}
         name={props.name}
-        itemComponent={(p) => <ComboboxItem item={p.item}>{label(p.item.rawValue)}</ComboboxItem>}
+        itemComponent={itemComponent}
         class={cn("min-w-36", props.class)}
       >
         <TimeControl />
@@ -231,10 +239,24 @@ export function TimePicker(props: TimePickerProps) {
         </Show>
         <KCombobox.Portal>
           <KCombobox.Content class={cn(listboxContentClass(s()), "origin-(--kb-combobox-content-transform-origin)")}>
-            <KCombobox.Listbox class="max-h-60 overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" />
+            <TimeListbox size={s()} />
           </KCombobox.Content>
         </KCombobox.Portal>
       </KCombobox>
+      </VirtualListboxContext>
     </Show>
+  );
+}
+
+function TimeListbox(props: { size: ControlSize }) {
+  const virtual = useVirtualListbox(() => listboxRowEstimate(props.size));
+  return (
+    <KCombobox.Listbox
+      ref={virtual.ref}
+      scrollToItem={virtual.scrollToItem}
+      class="max-h-60 overflow-y-auto overscroll-contain p-1 outline-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+    >
+      {virtual.children}
+    </KCombobox.Listbox>
   );
 }
