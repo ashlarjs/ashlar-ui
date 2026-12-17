@@ -107,6 +107,20 @@
    ]
   },
   {
+   "name": "hover-open",
+   "type": "registry:lib",
+   "title": "Hover Open",
+   "description": "Opens a Popover or Menu while its trigger is hovered; a press pins it open.",
+   "dependencies": [],
+   "registryDependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/hover-open.tsx",
+     "type": "registry:lib"
+    }
+   ]
+  },
+  {
    "name": "picker",
    "type": "registry:lib",
    "title": "Picker popover",
@@ -4030,7 +4044,8 @@
     "utils",
     "icons",
     "presence",
-    "motion"
+    "motion",
+    "hover-open"
    ],
    "files": [
     {
@@ -4054,7 +4069,8 @@
     "utils",
     "icons",
     "presence",
-    "motion"
+    "motion",
+    "hover-open"
    ],
    "files": [
     {

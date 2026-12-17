@@ -47,6 +47,11 @@ export default {
       title: "Align",
     },
     {
+      id: "open-on-hover",
+      title: "Open on Hover",
+      description: "Use for a glance that may lead to an action; a click keeps it open.",
+    },
+    {
       id: "controlled",
       title: "Controlled",
       description: "Use when the popover should close after a form submits.",
@@ -114,6 +119,24 @@ export default {
           type: "boolean",
           default: "false",
           description: "Trap focus and block the page while open.",
+        },
+        {
+          name: "openOnHover",
+          type: "boolean",
+          default: "false",
+          description: "Open while the pointer rests on the trigger and close shortly after it leaves trigger and popup. A press pins it open. Touch and keyboard still open it by press.",
+        },
+        {
+          name: "openDelay",
+          type: "number",
+          default: "150",
+          description: "With `openOnHover`: ms the pointer rests on the trigger before it opens.",
+        },
+        {
+          name: "closeDelay",
+          type: "number",
+          default: "300",
+          description: "With `openOnHover`: ms it stays after the pointer leaves.",
         },
       ],
     },

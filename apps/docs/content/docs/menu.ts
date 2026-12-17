@@ -63,6 +63,11 @@ export default {
       id: "inset",
       title: "Inset",
     },
+    {
+      id: "open-on-hover",
+      title: "Open on Hover",
+      description: "Use for site navigation, where pointing at a heading should show its links.",
+    },
   ],
   notes: [
     {
@@ -116,6 +121,25 @@ export default {
           name: "modal",
           type: "boolean",
           default: "true",
+          description: "Block the page while open. Defaults to false with `openOnHover`.",
+        },
+        {
+          name: "openOnHover",
+          type: "boolean",
+          default: "false",
+          description: "Open while the pointer rests on the trigger and close shortly after it leaves trigger and popup. A press pins it open. Touch and keyboard still open it by press.",
+        },
+        {
+          name: "openDelay",
+          type: "number",
+          default: "150",
+          description: "With `openOnHover`: ms the pointer rests on the trigger before it opens.",
+        },
+        {
+          name: "closeDelay",
+          type: "number",
+          default: "300",
+          description: "With `openOnHover`: ms it stays after the pointer leaves.",
         },
       ],
     },
