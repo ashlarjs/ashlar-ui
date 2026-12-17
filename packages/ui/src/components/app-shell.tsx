@@ -220,7 +220,8 @@ export function AppShell(props: AppShellProps) {
           variant() === "page"
             ? "min-h-svh grid-rows-[auto_1fr]"
             : cn(
-                "grid-rows-[auto_minmax(0,1fr)] overflow-hidden shadow-raised",
+                // Dark mode has no visible shadow, so the window is a focal panel with a hairline instead.
+                "grid-rows-[auto_minmax(0,1fr)] overflow-hidden shadow-raised dark:border dark:border-border dark:frame-border",
                 layout() === "split" ? "frame-xl frame-inset-2 bg-background" : "frame-2xl frame-inset-2 bg-shell",
               ),
           props.class,
@@ -535,7 +536,16 @@ export function AppShellMainHeader(props: AppShellMainHeaderProps) {
     <Show
       when={shell.variant === "page" && shell.layout === "inset"}
       fallback={
-        <header data-slot="app-shell-inset-header" class="sticky top-0 z-30 shrink-0 border-b border-border/70 bg-background/95 backdrop-blur-sm" {...rest}>
+        <header
+          data-slot="app-shell-inset-header"
+          class={cn(
+            "sticky top-0 z-30 shrink-0",
+            // Floating: the main area sits on the shell itself, so the header takes the shell tone
+            // and needs no rule. Otherwise it is a band over the page surface.
+            shell.layout === "floating" ? "bg-shell" : "border-b border-border/70 bg-background/95 backdrop-blur-sm",
+          )}
+          {...rest}
+        >
           {inner()}
         </header>
       }
@@ -554,7 +564,10 @@ export function AppShellMainHeader(props: AppShellMainHeaderProps) {
 
 export function AppShellSidebarHeader(props: JSX.HTMLAttributes<HTMLDivElement>) {
   const rest = omit(props, "class");
-  return <div data-slot="app-shell-sidebar-header" class={cn("flex shrink-0 flex-col gap-1.5", props.class)} {...rest} />;
+  return <div
+      data-slot="app-shell-sidebar-header"
+      // A search button fills the sidebar, not its 16rem header width (which would overflow it).
+      class={cn("flex shrink-0 flex-col gap-1.5 [&>[data-slot=search-button]]:w-full", props.class)} {...rest} />;
 }
 
 export function AppShellSidebarContent(props: JSX.HTMLAttributes<HTMLDivElement> & { /** `false` inside an outer scroller. Default true. */ scrollable?: boolean }) {
