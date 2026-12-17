@@ -5,6 +5,8 @@ import { drawerHandleClass, drawerMotion, drawerScrimClass, type Polymorphic } f
 import { cn } from "../lib/utils";
 
 type SheetContextValue = {
+  modal: () => boolean;
+  contained: () => boolean;
   floating: () => boolean;
   snapPoints: () => number[];
   snap: () => number;
@@ -37,11 +39,19 @@ export type BottomSheetProps = {
   fadeFromIndex?: number;
   /** Draw the element marked `data-drawer-wrapper` back behind the sheet, as phones do. */
   scaleBackground?: boolean;
+  /** Hold focus, show the backdrop and pin the page. False leaves the page live underneath, with no backdrop. Default true. */
+  modal?: boolean;
+  /** Only the handle starts a drag, so content such as a map or slider keeps its own touches. Default false. */
+  handleOnly?: boolean;
+  /** Opened from inside another sheet: the parent scales back and follows this sheet's drag. */
+  nested?: boolean;
   /**
    * Hold the sheet off the screen edges with every corner rounded, as a card that floats. Without
    * `snapPoints` it also sizes to its content and eases to each new height as the content changes.
    */
   floating?: boolean;
+  /** Mount into this element and measure heights against it instead of the window, so the sheet stays inside a panel. */
+  container?: HTMLElement;
 };
 
 /**
@@ -58,10 +68,14 @@ export function BottomSheet(props: BottomSheetProps) {
     props.onSnapChange?.(i);
   };
   const motion = drawerMotion();
+  const Root = props.nested ? D.NestedRoot : D.Root;
   return (
-    <SheetContext value={{ floating: () => !!props.floating, snapPoints: sorted, snap, setSnap }}>
-      <D.Root
+    <SheetContext value={{ modal: () => props.modal !== false, contained: () => !!props.container, floating: () => !!props.floating, snapPoints: sorted, snap, setSnap }}>
+      <Root
         direction="bottom"
+        modal={props.modal}
+        handleOnly={props.handleOnly}
+        container={props.container}
         open={props.open}
         defaultOpen={props.defaultOpen}
         onOpenChange={(o) => {
@@ -83,7 +97,7 @@ export function BottomSheet(props: BottomSheetProps) {
         transitionEasing={motion.transitionEasing}
       >
         {props.children}
-      </D.Root>
+      </Root>
     </SheetContext>
   );
 }
@@ -101,10 +115,11 @@ export function BottomSheetContent(props: BottomSheetContentProps) {
   const sheet = useSheet();
   const rest = omit(props, "class", "children", "showHandle");
   const tallest = () => sheet.snapPoints()[sheet.snapPoints().length - 1];
-  // No snap points: the content sets the height.
+  // No snap points: the content sets the height. In a container, heights are fractions of it, not the viewport.
   const height = () => {
     const t = tallest();
-    return t === undefined ? undefined : `${t * 100}dvh`;
+    if (t === undefined) return undefined;
+    return sheet.contained() ? `${t * 100}%` : `${t * 100}dvh`;
   };
   const inner = () => (
     <>
@@ -116,7 +131,9 @@ export function BottomSheetContent(props: BottomSheetContentProps) {
   );
   return (
     <D.Portal>
-      <D.Overlay data-slot="bottom-sheet-backdrop" class={drawerScrimClass} />
+      <Show when={sheet.modal()}>
+        <D.Overlay data-slot="bottom-sheet-backdrop" class={cn(drawerScrimClass, sheet.contained() && "absolute")} />
+      </Show>
       <Show
         when={sheet.floating()}
         fallback={
@@ -124,7 +141,8 @@ export function BottomSheetContent(props: BottomSheetContentProps) {
             data-slot="bottom-sheet-content"
             style={{ height: height() }}
             class={cn(
-              "fixed inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-xl flex-col rounded-t-[min(calc(var(--radius)*2.8),var(--radius-max))] border-x border-t border-border bg-popover text-popover-foreground shadow-xl outline-none",
+              sheet.contained() ? "absolute" : "fixed",
+              "inset-x-0 bottom-0 z-50 mx-auto flex w-full max-w-xl flex-col rounded-t-[min(calc(var(--radius)*2.8),var(--radius-max))] bg-popover text-popover-foreground shadow-xl outline-none",
               // Runs on below the viewport, so a pull past the tallest height shows sheet, not page.
               "after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-[50vh] after:bg-popover",
               props.class,
@@ -140,7 +158,10 @@ export function BottomSheetContent(props: BottomSheetContentProps) {
           data-slot="bottom-sheet-content"
           data-floating=""
           style={{ height: height() }}
-          class="fixed inset-x-0 bottom-0 z-50 mx-auto flex max-h-full w-full max-w-md flex-col px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none"
+          class={cn(
+            sheet.contained() ? "absolute" : "fixed",
+            "inset-x-0 bottom-0 z-50 mx-auto flex max-h-full w-full max-w-md flex-col px-2 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] outline-none",
+          )}
           {...rest}
         >
           <div

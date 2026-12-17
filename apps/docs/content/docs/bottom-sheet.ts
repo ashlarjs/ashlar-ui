@@ -13,6 +13,7 @@ export default {
     "The sheet is a modal `dialog` named by `BottomSheetTitle`; focus is trapped inside.",
     "The handle is a button: pressing it cycles the snap heights, and its label says what it does.",
     "Esc, a backdrop press or a drag down closes it unless `dismissible` is false.",
+    "A non-modal sheet (`modal={false}`) neither traps focus nor hides the page from assistive tech; give it a visible way to close.",
   ],
   usage: {
     imports: `import { BottomSheet, BottomSheetBody, BottomSheetContent, BottomSheetHeader, BottomSheetTitle, BottomSheetTrigger } from "@/components/ui/bottom-sheet"`,
@@ -52,6 +53,46 @@ export default {
     {
       id: "without-handle",
       title: "Without Handle",
+    },
+    {
+      id: "scrolling-content",
+      title: "Scrolling Content",
+      description: "BottomSheetBody scrolls; the handle and header still drag the sheet.",
+    },
+    {
+      id: "form",
+      title: "Form",
+      description: "Inputs inside a sheet. On a phone the sheet lifts above the on-screen keyboard.",
+    },
+    {
+      id: "handle-only",
+      title: "Handle Only",
+      description: "`handleOnly` leaves drags inside the sheet to its content, here two sliders.",
+    },
+    {
+      id: "nested",
+      title: "Nested",
+      description: "A sheet with `nested`, opened from inside another, scales its parent back and follows its drag.",
+    },
+    {
+      id: "non-modal",
+      title: "Non-modal",
+      description: "`modal={false}`: no backdrop, no focus trap, and the page behind keeps working.",
+    },
+    {
+      id: "always-visible",
+      title: "Always Visible",
+      description: "Non-modal, not dismissible and mounted in a `container`, the sheet lives inside one panel and rests at its lowest height.",
+    },
+    {
+      id: "fade-from-index",
+      title: "Fade From Index",
+      description: "With `fadeFromIndex={1}` the backdrop is clear at the lowest height and darkens as the sheet rises.",
+    },
+    {
+      id: "scaled-background",
+      title: "Scaled Background",
+      description: "`scaleBackground` draws the element marked `data-drawer-wrapper` back behind the sheet.",
     },
     {
       id: "dynamic",
@@ -130,10 +171,33 @@ export default {
           description: "Draw the element marked `data-drawer-wrapper` back behind the sheet, as phones do.",
         },
         {
+          name: "modal",
+          type: "boolean",
+          default: "true",
+          description: "Hold focus, show the backdrop and pin the page. False leaves the page live underneath, with no backdrop.",
+        },
+        {
+          name: "handleOnly",
+          type: "boolean",
+          default: "false",
+          description: "Only the handle starts a drag, so content such as a map or slider keeps its own touches.",
+        },
+        {
+          name: "nested",
+          type: "boolean",
+          default: "false",
+          description: "Opened from inside another sheet: the parent scales back and follows this sheet's drag.",
+        },
+        {
           name: "floating",
           type: "boolean",
           default: "false",
           description: "Stand off the screen edges with every corner rounded. Without `snapPoints` the sheet sizes to its content and follows it as it changes.",
+        },
+        {
+          name: "container",
+          type: "HTMLElement",
+          description: "Mount into this element and measure heights against it instead of the window, so the sheet stays inside a panel.",
         },
       ],
     },
