@@ -36,7 +36,7 @@
       "EFFECT_WRITES_OWN_SOURCE",
       "STRICT_READ_UNTRACKED"
     ],
-    "slider/contained.tsx": [
+    "slider/line.tsx": [
       "EFFECT_RELAY_TEAR",
       "EFFECT_WRITES_OWN_SOURCE",
       "STRICT_READ_UNTRACKED"

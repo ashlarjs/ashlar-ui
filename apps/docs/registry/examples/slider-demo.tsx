@@ -15,7 +15,7 @@ export default function SliderDemo() {
       <Button variant="ghost" size="icon" class="rounded-full" onClick={toggleMute} aria-label={volume() ? "Mute" : "Unmute"}>
         {volume() ? <Volume2Icon class="size-5" /> : <VolumeXIcon class="size-5" />}
       </Button>
-      <Slider value={volume()} onChange={setVolume} thumbShape="bar" ticks={11}
+      <Slider value={volume()} onChange={setVolume} ticks={11}
         showValue="drag" formatValue={(v) => `${v}%`} aria-label="Volume" />
       <output class="w-11 shrink-0 text-end group-has-[[data-dragging]]:opacity-0">
         {volume()}%</output>
