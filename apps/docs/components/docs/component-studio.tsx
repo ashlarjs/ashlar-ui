@@ -26,6 +26,8 @@ export type StudioEntry = {
   description?: string;
   /** The example's code; absent for Pro items, whose source never reaches the build. */
   source?: string;
+  /** Whether the preview is only trigger buttons, decided from the source at generate time. */
+  trigger?: boolean;
   load: DemoLoader;
 };
 
@@ -129,7 +131,9 @@ export default function ComponentStudio(props: StudioProps) {
     },
   );
 
-  // Trigger-only examples share the stage. Learn which they are once the page is idle.
+  // Trigger-only examples share the stage. Most are known from the source (generate time), so the
+  // server-rendered tabs are already grouped; the rest (Pro) are measured once the page is idle.
+  for (const e of untrack(() => props.entries)) if (e.trigger !== undefined) triggerOnly.set(e.key, e.trigger);
   const candidates = () => props.entries.filter(mayBeTrigger);
   const [triggersKnown, setTriggersKnown] = createSignal(
     props.entries.length < 2 || props.entries.every((e) => triggerOnly.has(e.key)),
@@ -630,7 +634,9 @@ function TriggerPanel(props: {
           <div class="flex min-w-0 flex-col items-center gap-related">
             {/* Grows with the demo: a row of triggers can wrap at narrow widths, and a fixed height
                 let it spill over the name below. Names in a row line up at the bottom. */}
-            <div class="flex min-h-10 flex-1 items-center justify-center">
+            {/* Full width, so the demo's max-w-full caps it at the column: on a phone a long row
+                wraps inside the panel instead of overflowing it. */}
+            <div class="flex min-h-10 w-full flex-1 items-center justify-center">
               <div data-trigger-demo class="w-max max-w-full">
                 <Demo id={item.key} load={item.load} options={props.options(item.key)} />
               </div>
