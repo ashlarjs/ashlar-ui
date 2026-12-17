@@ -1,5 +1,4 @@
 import type { JSX } from "@solidjs/web";
-import { DropdownMenu as KMenu } from "@kobalte/core/dropdown-menu";
 import { createMemo, createSignal, createUniqueId, flush, For, omit, Show, untrack } from "solid-js";
 import {
   ArrowDownIcon,
@@ -13,6 +12,7 @@ import {
   TrashIcon,
 } from "../icons";
 import { cn, composing } from "../lib/utils";
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from "./menu";
 import {
   Table,
   createControllableState,
@@ -151,12 +151,6 @@ function parseDraft(draft: string, column: EditableColumn | undefined): Editable
   return Number.isFinite(n) ? n : draft;
 }
 
-/* Menu surface for the row and column handles. */
-const menuContent =
-  "z-50 min-w-40 origin-(--kb-menu-content-transform-origin) rounded-xl border border-border bg-popover text-popover-foreground shadow-surface p-1 text-popover-foreground outline-none data-expanded:animate-in data-expanded:fade-in-0 data-expanded:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95 motion-reduce:animate-none";
-const menuItem =
-  "flex h-8 cursor-default items-center gap-2 rounded-lg px-2 text-ui outline-none select-none data-disabled:pointer-events-none data-disabled:opacity-50 data-highlighted:bg-fill-hover [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:text-muted-foreground";
-const menuDestructive = "text-destructive-text [&_svg]:text-destructive-text";
 const handleTrigger =
   "flex cursor-pointer items-center justify-center text-muted-foreground opacity-0 outline-none transition-[opacity,background-color,box-shadow] duration-150 hover:bg-fill-hover focus-key:opacity-100 focus-key:focus-border data-expanded:bg-fill-hover data-expanded:opacity-100";
 
@@ -173,19 +167,18 @@ function HandleMenu(props: {
   // back to the trigger as it closes. Escape still returns focus to the trigger.
   let chose = false;
   return (
-    <KMenu placement={props.placement} gutter={4} onOpenChange={(open) => open && (chose = false)}>
-      <KMenu.Trigger as={WithTooltip} tip={props.label} data-no-drag aria-label={props.label} class={cn(handleTrigger, props.class)}>
+    <Menu side={props.placement === "right-start" ? "right" : "bottom"} align={props.placement === "right-start" ? "start" : "end"} sideOffset={4} onOpenChange={(open) => open && (chose = false)}>
+      <MenuTrigger as={WithTooltip} tip={props.label} data-no-drag aria-label={props.label} class={cn(handleTrigger, props.class)}>
         {props.trigger}
-      </KMenu.Trigger>
-      <KMenu.Portal>
-        <KMenu.Content class={menuContent} onCloseAutoFocus={(e) => chose && e.preventDefault()}>
+      </MenuTrigger>
+      <MenuContent class="min-w-44" onCloseAutoFocus={(e) => chose && e.preventDefault()}>
           <For each={props.actions()}>
             {(action) => (
               <>
                 <Show when={action.separatorBefore}>
-                  <KMenu.Separator class="-mx-1 my-1 h-px border-0 bg-border" />
+                  <MenuSeparator />
                 </Show>
-                <KMenu.Item class={cn(menuItem, action.destructive && menuDestructive)} disabled={action.disabled}
+                <MenuItem variant={action.destructive ? "destructive" : "default"} disabled={action.disabled}
                   onSelect={() => {
                     chose = true;
                     action.onSelect();
@@ -193,13 +186,12 @@ function HandleMenu(props: {
                 >
                   {action.icon}
                   {action.label}
-                </KMenu.Item>
+                </MenuItem>
               </>
             )}
           </For>
-        </KMenu.Content>
-      </KMenu.Portal>
-    </KMenu>
+      </MenuContent>
+    </Menu>
   );
 }
 
