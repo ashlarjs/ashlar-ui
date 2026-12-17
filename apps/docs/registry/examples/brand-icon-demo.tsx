@@ -47,7 +47,7 @@ export default function BrandIconDemo() {
     <div class="grid w-full max-w-md grid-cols-2 gap-2 sm:grid-cols-4">
       <For each={MARKS}>
         {(item) => (
-          <div class="flex flex-col items-center justify-center gap-2 rounded-lg border bg-card px-2 py-3">
+          <div class="flex flex-col items-center justify-center gap-2 rounded-lg bg-card px-2 py-3">
             <BrandIcon icon={item.icon} name={item.name} size={20} />
             <span class="truncate text-ui-xs text-muted-foreground">{item.name}</span>
           </div>
