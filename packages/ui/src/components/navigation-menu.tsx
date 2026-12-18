@@ -234,7 +234,7 @@ export function NavigationMenuTrigger(props: KobalteAttrs<JSX.ButtonHTMLAttribut
   return (
     <KNav.Trigger data-slot="navigation-menu-trigger" class={cn("group/trigger", triggerClass, props.class)} {...(rest as object)}>
       {props.children}
-      <ChevronDownIcon class="size-3.5 text-muted-foreground transition-transform duration-quick ease-ash group-data-expanded/trigger:rotate-180 motion-reduce:transition-none" />
+      <ChevronDownIcon class="size-3.5 opacity-60 transition-transform duration-quick ease-ash group-data-expanded/trigger:rotate-180 motion-reduce:transition-none" />
     </KNav.Trigger>
   );
 }
