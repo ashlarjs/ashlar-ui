@@ -88,5 +88,35 @@
       "category": "Navigation",
       "pro": true
     }
+  },
+  {
+    "name": "tour",
+    "type": "registry:ui",
+    "title": "Tour",
+    "description": "A guided walkthrough: the page dims around each step's element and a card beside it explains what it does.",
+    "meta": {
+      "category": "Overlays",
+      "pro": true
+    }
+  },
+  {
+    "name": "hints",
+    "type": "registry:ui",
+    "title": "Hints",
+    "description": "Pulsing beacons on parts of the page; each opens a card that explains it.",
+    "meta": {
+      "category": "Overlays",
+      "pro": true
+    }
+  },
+  {
+    "name": "onboarding-checklist",
+    "type": "registry:ui",
+    "title": "Onboarding Checklist",
+    "description": "A launcher with progress that opens a list of first tasks.",
+    "meta": {
+      "category": "Overlays",
+      "pro": true
+    }
   }
 ]

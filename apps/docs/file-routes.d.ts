@@ -576,6 +576,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/hints";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/hover-card";
       page: true;
       $component: FileRouteLazyRef;
@@ -745,6 +751,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/number-ticker";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/onboarding-checklist";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1242,6 +1254,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/tour";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/trade-entry";
       page: true;
       $component: FileRouteLazyRef;
@@ -1563,6 +1581,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/tour";
+          id: "/(components)/tour";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/alert";
           id: "/(components)/alert";
           page: true;
@@ -1597,6 +1623,14 @@ declare module "virtual:file-routes" {
         {
           path: "/gauge";
           id: "/(components)/gauge";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/hints";
+          id: "/(components)/hints";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3117,6 +3151,14 @@ declare module "virtual:file-routes" {
         {
           path: "/range-slider-inline";
           id: "/(components)/range-slider-inline";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/onboarding-checklist";
+          id: "/(components)/onboarding-checklist";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
