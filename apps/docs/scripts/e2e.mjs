@@ -82,16 +82,21 @@ check("live demo is interactive", (await second.getAttribute("aria-checked")) ==
 await page.goto(base + "/docs/button?device=mobile&example=sizes", { waitUntil: "networkidle" });
 check(
   "studio reads ?device and ?example after hydration",
-  (await page.locator("[data-device=mobile]").count()) === 1 &&
-    (await page.getByRole("button", { name: /Sizes/ }).getAttribute("aria-pressed")) === "true",
+  // device=mobile draws the phone frame.
+  (await page.locator("[data-device=phone]").count()) === 1 &&
+    (await page.getByRole("tab", { name: /Sizes/ }).getAttribute("aria-selected")) === "true",
 );
-await page.getByRole("button", { name: /Variants/ }).click();
-await page.waitForURL(/example=variants/);
-check("studio writes the example to the URL", page.url().includes("example=variants"));
-await page.getByRole("tab", { name: "Code" }).click();
+// The studio keeps the example in the query with history.replaceState, which fires no load event.
+// Variants is the default (first) tab, so choosing it drops ?example=.
+await page.getByRole("tab", { name: /Variants/ }).click();
+await page.waitForFunction(() => !location.search.includes("example="));
+await page.getByRole("tab", { name: /Sizes/ }).click();
+await page.waitForFunction(() => location.search.includes("example=sizes"));
+check("studio writes the example to the URL", page.url().includes("example=sizes"));
+await page.getByRole("radio", { name: "Code" }).click();
 check(
   "studio shows the example source with installed imports",
-  (await page.locator("#preview [role=tabpanel]").innerText()).includes("@/components/ui/button"),
+  (await page.locator("#preview").innerText()).includes("@/components/ui/button"),
 );
 
 await page.evaluate(() => (window.__marker = 1));
@@ -193,7 +198,10 @@ check(
   (await (await fetch(base + "/ja/docs/installation")).text()).includes('href="/ja/docs/theming"'),
 );
 await page.goto(base + "/ja/docs/button", { waitUntil: "networkidle" });
-const nextPage = page.locator('nav[aria-label="Pagination"] a').last();
+// The pager closes the article; its name is translated (ページ送り), so find it by place.
+const pager = page.locator("main article > nav").last();
+check("pager is named in Japanese", (await pager.getAttribute("aria-label")) === "ページ送り");
+const nextPage = pager.locator("a").last();
 const nextHref = await nextPage.getAttribute("href");
 await nextPage.click();
 await page.waitForURL((u) => u.pathname === nextHref);
