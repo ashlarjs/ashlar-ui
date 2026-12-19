@@ -20,10 +20,11 @@ import { pickerPopoverClass } from "../lib/picker";
 import {
   plainSpaces,
   useFocusDayOnOpen,
-  useStableLocale,
 } from "./date-picker";
 import { useField, useFieldControl } from "./field";
 import { selectTriggerVariants } from "./select";
+import { useFormatLocale, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 export type { DateRange };
 
@@ -59,13 +60,7 @@ export type DateRangePickerProps = {
   invalid?: boolean;
   /** Submits `<name>-from` and `<name>-to` as YYYY-MM-DD. */
   name?: string;
-  labels?: {
-    clear?: string;
-    done?: string;
-    pickStart?: string;
-    pickEnd?: string;
-    presets?: string;
-  };
+  labels?: Partial<UiMessages["dateRangePicker"]>;
   class?: string;
   "aria-label"?: string;
 };
@@ -87,7 +82,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const size = useControlSize(() => props.size);
   const field = useField();
   const control = useFieldControl();
-  const locale = useStableLocale(() => props.locale);
+  const locale = useFormatLocale(() => props.locale);
+  const labels = useLabels("dateRangePicker", () => props.labels);
   const months = () => props.numberOfMonths ?? 2;
   const [open, setOpen] = createSignal(untrack(() => !!props.defaultOpen));
   const [inner, setInner] = createSignal<DateRange>(
@@ -114,8 +110,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
     );
   const summary = () => {
     const r = range();
-    if (!r.from) return props.labels?.pickStart ?? "Select a start date";
-    if (!r.to) return props.labels?.pickEnd ?? "Select an end date";
+    if (!r.from) return labels().pickStart;
+    if (!r.to) return labels().pickEnd;
     let s = formatRange(r, locale(), { month: "short", day: "numeric" });
     if (props.unit !== null) {
       const n = dayNum(r.to) - dayNum(r.from);
@@ -174,7 +170,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
             !text() && "text-muted-foreground",
           )}
         >
-          {text() || props.placeholder || "Pick dates"}
+          {text() || props.placeholder || labels().placeholder}
         </span>
         <ChevronsUpDownIcon class="text-muted-foreground" />
       </KPopover.Trigger>
@@ -199,7 +195,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
             <Show when={props.presets?.length}>
               <div
                 role="group"
-                aria-label={props.labels?.presets ?? "Presets"}
+                aria-label={labels().presets}
                 class="flex flex-col gap-0.5 border-border pe-2 max-sm:flex-row max-sm:flex-wrap sm:border-e"
               >
                 <For each={props.presets}>
@@ -266,10 +262,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
                     onClick={() => set({})}
                     class="inline-flex h-8 cursor-pointer items-center rounded-lg px-3 text-ui-sm font-medium text-muted-foreground outline-none transition-colors duration-instant hover:bg-muted hover:text-foreground focus-key:focus-border disabled:pointer-events-none disabled:opacity-50"
                   >
-                    {props.labels?.clear ?? "Clear"}
+                    {labels().clear}
                   </button>
                   <KPopover.CloseButton class="inline-flex h-8 cursor-pointer items-center rounded-lg bg-primary px-3 text-ui-sm font-medium text-primary-foreground outline-none transition-colors duration-instant hover:bg-primary/90 focus-gap-primary focus-key:focus-border-solid">
-                    {props.labels?.done ?? "Done"}
+                    {labels().done}
                   </KPopover.CloseButton>
                 </div>
               </div>

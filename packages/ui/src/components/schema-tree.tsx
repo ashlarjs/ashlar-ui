@@ -4,6 +4,8 @@ import { Tabs as KTabs } from "@kobalte/core/tabs";
 import { Badge } from "./badge";
 import { ChevronDownIcon } from "../icons";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * The properties of a JSON Schema as a table that nests: object and array rows expand to their
@@ -53,33 +55,7 @@ export type SchemaRowContext = {
   schema: SchemaNode;
 };
 
-export type SchemaTreeLabels = {
-  property: string;
-  type: string;
-  description: string;
-  required: string;
-  readOnly: string;
-  deprecated: string;
-  allowedValues: string;
-  default: string;
-  oneOf: string;
-  anyOf: string;
-  option: (n: number) => string;
-};
-
-const DEFAULT_LABELS: SchemaTreeLabels = {
-  property: "Property",
-  type: "Type",
-  description: "Description",
-  required: "Required",
-  readOnly: "Read-only",
-  deprecated: "Deprecated",
-  allowedValues: "Allowed values",
-  default: "Default",
-  oneOf: "One of",
-  anyOf: "Any of",
-  option: (n) => `Option ${n}`,
-};
+export type SchemaTreeLabels = UiMessages["schemaTree"];
 
 export type SchemaTreeProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> & {
   schema: SchemaNode;
@@ -248,7 +224,7 @@ export function SchemaTree(props: SchemaTreeProps) {
     "schema", "defaultExpandDepth", "layout", "renderName", "renderType", "renderDescription", "descriptionFormat", "labels", "class",
   );
   const layout = () => props.layout ?? "auto";
-  const labels = createMemo(() => ({ ...DEFAULT_LABELS, ...props.labels }));
+  const labels = useLabels("schemaTree", () => props.labels);
   const chevronColumn = createMemo(() => anyExpandable(props.schema));
   const root = createMemo(() => unwrap(props.schema));
   const ctx: TreeCtx = {

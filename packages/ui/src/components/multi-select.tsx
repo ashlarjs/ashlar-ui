@@ -9,6 +9,7 @@ import { cn, type KobalteAttrs } from "../lib/utils";
 import { Combobox, comboboxWellClass, wellButtonClass } from "./combobox";
 import { useFieldControl } from "./field";
 import { optionText } from "./select";
+import { useLabels } from "./locale-provider";
 
 /*
  * MultiSelect: a Combobox in multiple mode. Picks show as removable chips in the well, the
@@ -63,6 +64,7 @@ function chipText(option: unknown) {
 
 /** The inset well with the chosen values as raised chips and the search input after them. */
 export function MultiSelectTrigger(props: MultiSelectTriggerProps) {
+  const labels = useLabels("multiSelect");
   const inherited = useControlSize<ControlSize>(() => props.size);
   const size = (): MultiSelectSize => (inherited() === "xs" ? "sm" : (inherited() as MultiSelectSize));
   const c = () => sizeClass[size()];
@@ -103,7 +105,7 @@ export function MultiSelectTrigger(props: MultiSelectTriggerProps) {
             class={cn("min-w-16 flex-1 bg-transparent px-2 outline-none placeholder:text-muted-foreground/72", c().input)}
             {...(rest as any)}
           />
-          <KCombobox.Trigger aria-label={props.triggerLabel ?? "Show options"} class={cn(wellButtonClass, "absolute", c().trigger)}>
+          <KCombobox.Trigger aria-label={props.triggerLabel ?? labels().showOptions} class={cn(wellButtonClass, "absolute", c().trigger)}>
             <ChevronsUpDownIcon size={16} />
           </KCombobox.Trigger>
         </>

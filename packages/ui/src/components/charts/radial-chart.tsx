@@ -3,6 +3,7 @@ import { arc as d3arc } from "d3-shape";
 import { scaleBand, scaleRadial } from "d3-scale";
 import { chartColor, chartVars, formatNumber, num, type Row } from "./chart";
 import { createItemHover, createReveal, ItemChartFrame, ItemTooltip } from "./frame";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface RadialChartProps {
   /** One row per bar, drawn clockwise from the top. */
@@ -27,6 +28,8 @@ export interface RadialChartProps {
 
 /** Bars arranged around a circle, for cyclic categories such as hours of the day or months. */
 export function RadialChart(props: RadialChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
   const items = createMemo(() =>
     props.data.map((row, i) => ({
@@ -36,13 +39,13 @@ export function RadialChart(props: RadialChartProps) {
       i,
     })),
   );
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   return (
     <ItemChartFrame
       hover={hover}
       count={items().length}
       describe={(i) => (items()[i] ? `${items()[i].name}: ${fmt(items()[i].value)}` : "")}
-      aria-label={props["aria-label"] ?? "Radial bar chart"}
+      aria-label={props["aria-label"] ?? labels().radial}
       height={props.height}
       aspectRatio={props.aspectRatio}
       class={props.class}

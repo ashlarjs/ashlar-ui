@@ -5,7 +5,7 @@ import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { SearchIcon, XIcon } from "../icons";
 import { cn, composing } from "../lib/utils";
 import { useFieldControl } from "./field";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 import { Spinner } from "./spinner";
 
 /*
@@ -46,7 +46,7 @@ export type SearchFieldProps = Omit<JSX.InputHTMLAttributes<HTMLInputElement>, "
 };
 
 export function SearchField(props: SearchFieldProps) {
-  const locale = useLocale();
+  const labels = useLabels("searchField");
   const field = useFieldControl();
   const size = useControlSize<ControlSize>(() => props.size);
   const [own, setOwn] = createSignal(props.defaultValue ?? "");
@@ -69,7 +69,7 @@ export function SearchField(props: SearchFieldProps) {
         aria-describedby={field["aria-describedby"]}
         aria-invalid={field["aria-invalid"]}
         aria-busy={props.loading ? "true" : undefined}
-        placeholder={props.placeholder ?? locale.labels.searchPlaceholder}
+        placeholder={props.placeholder ?? labels().searchPlaceholder}
         autocomplete="off"
         spellcheck={false}
         class={cn(
@@ -100,7 +100,7 @@ export function SearchField(props: SearchFieldProps) {
             <button
               type="button"
               tabindex={-1}
-              aria-label={locale.labels.clearSearch}
+              aria-label={labels().clearSearch}
               class={cn("grid shrink-0 cursor-pointer place-items-center rounded-control-sm text-muted-foreground hover:bg-secondary hover:text-foreground [&_svg]:size-3.5", btn())}
               onClick={() => {
                 set("");

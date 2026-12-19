@@ -3,7 +3,7 @@ import { createSignal, Show } from "solid-js";
 import { ArrowRightIcon, ChevronsUpDownIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { NavMenu, NavMenuContent, NavMenuItem, NavMenuSeparator, NavMenuTrigger } from "../lib/nav-menu";
-import { useLocale } from "./locale-provider";
+import { useFormatLocale, useLabels } from "./locale-provider";
 
 /*
  * The signed-in user at the foot of an app sidebar (or in a top bar): avatar, name and email,
@@ -80,24 +80,25 @@ function UserAvatar(props: { name: string; image?: string; class?: string }) {
 }
 
 function SetupProgress(props: UserMenuSetup) {
-  const locale = useLocale();
+  const labels = useLabels("userMenu");
+  const locale = useFormatLocale();
   const total = () => Math.max(0, Number.isFinite(props.total) ? props.total : 0);
   const done = () => Math.min(total(), Math.max(0, Number.isFinite(props.done) ? props.done : 0));
   const ratio = () => (total() > 0 ? done() / total() : 0);
-  const nf = () => new Intl.NumberFormat(locale.locale);
+  const nf = () => new Intl.NumberFormat(locale());
   return (
     <>
       <NavMenuSeparator />
       <div data-slot="user-menu-setup" class="flex flex-col gap-1.5 px-2 pt-1 pb-1.5">
         <div class="flex items-center justify-between text-ui-sm">
-          <span class="text-muted-foreground">{locale.labels.profileSetup}</span>
+          <span class="text-muted-foreground">{labels().profileSetup}</span>
           <span class="tabular-nums text-muted-foreground">
             {nf().format(done())}/{nf().format(total())}
           </span>
         </div>
         <span
           role="progressbar"
-          aria-label={locale.labels.profileSetup}
+          aria-label={labels().profileSetup}
           aria-valuemin={0}
           aria-valuemax={total()}
           aria-valuenow={done()}
@@ -112,7 +113,7 @@ function SetupProgress(props: UserMenuSetup) {
       </div>
       <Show when={props.next && done() < total()}>
         <NavMenuItem onSelect={() => props.onContinue?.()}>
-          <span class="min-w-0 flex-1 truncate">{locale.labels.nextStep(props.next!)}</span>
+          <span class="min-w-0 flex-1 truncate">{labels().nextStep(props.next!)}</span>
           <ArrowRightIcon class="rtl:-scale-x-100" />
         </NavMenuItem>
       </Show>
@@ -121,7 +122,7 @@ function SetupProgress(props: UserMenuSetup) {
 }
 
 export function UserMenu(props: UserMenuProps) {
-  const locale = useLocale();
+  const labels = useLabels("userMenu");
   const variant = () => props.variant ?? "row";
   const compact = () => props.collapsed || variant() === "compact";
   return (
@@ -130,7 +131,7 @@ export function UserMenu(props: UserMenuProps) {
         data-slot="user-menu"
         // Expanded, the visible name and email name the trigger (WCAG 2.5.3); compact or collapsed, only the
         // avatar shows, so it needs a label.
-        aria-label={compact() ? (props["aria-label"] ?? locale.labels.accountMenu(props.name)) : undefined}
+        aria-label={compact() ? (props["aria-label"] ?? labels().accountMenu(props.name)) : undefined}
         class={cn(
           "flex min-w-0 cursor-pointer items-center rounded-inner text-start text-ui outline-none transition-colors duration-instant hover:bg-secondary focus-key:focus-border data-expanded:bg-secondary",
           compact() ? (variant() === "compact" ? "size-8 justify-center" : "h-10 w-full justify-center") : "h-11 w-full gap-2.5 px-2",

@@ -28,6 +28,7 @@ import { cn, type KobalteAttrs } from "../lib/utils";
 import { useField, useFieldControl } from "./field";
 import { VirtualListboxContext, shouldVirtualize, useVirtualListbox } from "../lib/virtual-listbox";
 import { listboxContentClass, listboxRowEstimate, selectItemVariants } from "./select";
+import { useLabels } from "./locale-provider";
 
 /*
  * Combobox: a text input that filters a listbox. Options are data, like Select; typing narrows
@@ -277,6 +278,7 @@ export type ComboboxInputProps = KobalteAttrs<JSX.InputHTMLAttributes<HTMLInputE
 
 /** The searchable input in an inset well, with clear and open buttons. */
 export function ComboboxInput(props: ComboboxInputProps) {
+  const labels = useLabels("combobox");
   const size = useControlSize(() => props.size);
   const field = useFieldControl();
   const asyncCtx = useContext(ComboboxAsyncContext);
@@ -322,7 +324,7 @@ export function ComboboxInput(props: ComboboxInputProps) {
             <button
               type="button"
               data-slot="combobox-clear"
-              aria-label={props.clearLabel ?? "Clear selection"}
+              aria-label={props.clearLabel ?? labels().clear}
               class={cn(wellButtonClass, "animate-pop", c().button)}
               onClick={() => state.clear()}
             >
@@ -330,7 +332,7 @@ export function ComboboxInput(props: ComboboxInputProps) {
             </button>
           </Show>
           <Show when={props.showTrigger !== false}>
-            <KCombobox.Trigger data-slot="combobox-trigger" aria-label={props.triggerLabel ?? "Show options"} class={cn(wellButtonClass, c().button)}>
+            <KCombobox.Trigger data-slot="combobox-trigger" aria-label={props.triggerLabel ?? labels().showOptions} class={cn(wellButtonClass, c().button)}>
               <KCombobox.Icon class="flex">
                 <ChevronsUpDownIcon size={iconSize()} />
               </KCombobox.Icon>
@@ -371,6 +373,7 @@ function AsyncComboboxBody(props: {
   emptyText?: JSX.Element;
   loadingText?: JSX.Element;
 }) {
+  const labels = useLabels("combobox");
   return (
     <Show when={props.ctx.options()}>
       <div
@@ -381,12 +384,12 @@ function AsyncComboboxBody(props: {
       >
         <Show when={props.ctx.pending()}>
           <span role="status" class="sr-only">
-            {props.loadingText ?? "Loading…"}
+            {props.loadingText ?? labels().loading}
           </span>
         </Show>
         <ComboboxListbox />
         <p data-slot="combobox-empty" class="hidden px-3 py-6 text-center text-ui text-muted-foreground peer-empty:block">
-          {props.emptyText ?? "No results"}
+          {props.emptyText ?? labels().empty}
         </p>
       </div>
     </Show>
@@ -394,6 +397,7 @@ function AsyncComboboxBody(props: {
 }
 
 export function ComboboxContent(props: ComboboxContentProps) {
+  const labels = useLabels("combobox");
   const size = useControlSize<ControlSize>(() => undefined);
   const asyncCtx = useContext(ComboboxAsyncContext);
   const rest = omit(props, "class", "emptyText", "loadingText", "errorText", "retryText");
@@ -411,7 +415,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
             <>
               <ComboboxListbox />
               <p data-slot="combobox-empty" class="hidden px-3 py-6 text-center text-ui text-muted-foreground peer-empty:block">
-                {props.emptyText ?? "No results"}
+                {props.emptyText ?? labels().empty}
               </p>
             </>
           }
@@ -425,7 +429,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
                   class="flex flex-col items-center gap-2 px-3 py-5 text-center text-ui text-muted-foreground"
                 >
                   <span>
-                    {typeof props.errorText === "function" ? props.errorText(err()) : (props.errorText ?? "Couldn't load options.")}
+                    {typeof props.errorText === "function" ? props.errorText(err()) : (props.errorText ?? labels().error)}
                   </span>
                   <button
                     type="button"
@@ -434,7 +438,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
                     onClick={() => ctx().retry()}
                   >
                     <RefreshIcon size={14} />
-                    {props.retryText ?? "Retry"}
+                    {props.retryText ?? labels().retry}
                   </button>
                 </div>
               )}
@@ -447,7 +451,7 @@ export function ComboboxContent(props: ComboboxContentProps) {
                     class="flex items-center justify-center gap-2 px-3 py-6 text-ui text-muted-foreground"
                   >
                     <LoaderIcon size={14} class="animate-spin" />
-                    <span>{props.loadingText ?? "Loading…"}</span>
+                    <span>{props.loadingText ?? labels().loading}</span>
                   </div>
                 }
               >

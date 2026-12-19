@@ -1,5 +1,5 @@
 import { Popover as KPopover } from "@kobalte/core/popover";
-import { Show, createEffect, createSignal, onSettled, untrack } from "solid-js";
+import { Show, createEffect, createSignal, untrack } from "solid-js";
 import {
   useControlSize,
   type ControlSize,
@@ -11,6 +11,7 @@ import { cn } from "../lib/utils";
 import { Calendar, isoKey } from "./calendar";
 import { useField, useFieldControl } from "./field";
 import { selectTriggerVariants } from "./select";
+import { useFormatLocale, useLabels } from "./locale-provider";
 
 /** Moves focus to the calendar's tabbable day each time the popover opens. */
 export function useFocusDayOnOpen(open: () => boolean) {
@@ -27,13 +28,9 @@ export function useFocusDayOnOpen(open: () => boolean) {
   return (el: HTMLElement) => (content = el);
 }
 
-/** en-US on the server and the first client render, so hydration prints the same text. */
+/** @deprecated Use `useFormatLocale` from `./locale-provider`, which also reads the LocaleProvider. */
 export function useStableLocale(locale: () => string | undefined) {
-  const [mounted, setMounted] = createSignal(false);
-  onSettled(() => {
-    setMounted(true);
-  });
-  return () => locale() ?? (mounted() ? undefined : "en-US");
+  return useFormatLocale(locale);
 }
 
 /** ICU versions differ on thin and narrow no-break spaces; print plain ones. */
@@ -73,7 +70,8 @@ export function DatePicker(props: DatePickerProps) {
   const size = useControlSize(() => props.size);
   const field = useField();
   const control = useFieldControl();
-  const locale = useStableLocale(() => props.locale);
+  const locale = useFormatLocale(() => props.locale);
+  const labels = useLabels("datePicker");
   const [open, setOpen] = createSignal(untrack(() => !!props.defaultOpen));
   const [inner, setInner] = createSignal<Date | null>(
     untrack(() => props.defaultValue ?? null),
@@ -135,7 +133,7 @@ export function DatePicker(props: DatePickerProps) {
             !text() && "text-muted-foreground",
           )}
         >
-          {text() || props.placeholder || "Pick a date"}
+          {text() || props.placeholder || labels().placeholder}
         </span>
         <ChevronsUpDownIcon class="text-muted-foreground" />
       </KPopover.Trigger>

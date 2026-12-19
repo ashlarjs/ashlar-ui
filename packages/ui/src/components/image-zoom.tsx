@@ -8,6 +8,7 @@ import { MinusIcon, PlusIcon, XIcon } from "../icons";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { useLabels } from "./locale-provider";
 
 /*
  * Pan and zoom for any surface, and an image that opens full screen, growing out of its thumbnail.
@@ -261,23 +262,24 @@ export type ZoomToolbarProps = JSX.HTMLAttributes<HTMLDivElement> & {
 
 /** Zoom out, zoom in and close, for the top corner of a full-screen viewer. */
 export function ZoomToolbar(props: ZoomToolbarProps) {
+  const labels = useLabels("imageZoom");
   const rest = omit(props, "zoom", "class", "onClose", "zoomInLabel", "zoomOutLabel", "closeLabel");
   return (
     <div data-slot="zoom-toolbar" class={cn("flex items-center gap-1", props.class)} {...rest}>
-      <Button variant="glass" size="icon-sm" aria-label={props.zoomOutLabel ?? "Zoom out"} disabled={props.zoom.view().scale <= 1} onClick={() => props.zoom.zoomOut()}>
+      <Button variant="glass" size="icon-sm" aria-label={props.zoomOutLabel ?? labels().zoomOut} disabled={props.zoom.view().scale <= 1} onClick={() => props.zoom.zoomOut()}>
         <MinusIcon />
       </Button>
       <Button
         variant="glass"
         size="icon-sm"
-        aria-label={props.zoomInLabel ?? "Zoom in"}
+        aria-label={props.zoomInLabel ?? labels().zoomIn}
         disabled={props.zoom.view().scale >= props.zoom.maxZoom}
         onClick={() => props.zoom.zoomIn()}
       >
         <PlusIcon />
       </Button>
       <Show when={props.onClose}>
-        <Button variant="glass" size="icon-sm" aria-label={props.closeLabel ?? "Close"} onClick={() => props.onClose!()}>
+        <Button variant="glass" size="icon-sm" aria-label={props.closeLabel ?? labels().close} onClick={() => props.onClose!()}>
           <XIcon />
         </Button>
       </Show>

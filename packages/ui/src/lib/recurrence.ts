@@ -1,4 +1,5 @@
 import { addDays, addMonths, diffDays, minutesOfDay, sameDay, startOfWeek } from "./dates";
+import { en, type UiMessages } from "../components/locales/en";
 
 /*
  * Repeating events, a small subset of iCalendar RRULE: daily, weekly (optionally on chosen
@@ -84,14 +85,17 @@ export function shiftLike(base: Date, from: Date, to: Date) {
   return new Date(+addDays(base, diffDays(from, to)) + (minutesOfDay(to) - minutesOfDay(from)) * 60_000);
 }
 
-/** "Every week on Mon, Wed", "Every 2 days", "Every month". */
-export function describeRecurrence(rule: Recurrence, locale?: string) {
+/**
+ * "Every week on Mon, Wed", "Every 2 days", "Every month", in the words given (the LocaleProvider's
+ * `recurrence` set, from `useLabels("recurrence")`; English by default).
+ */
+export function describeRecurrence(rule: Recurrence, locale?: string, words: UiMessages["recurrence"] = en.recurrence) {
   const every = rule.interval ?? 1;
-  const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[rule.freq];
-  let text = every === 1 ? `Every ${unit}` : `Every ${every} ${unit}s`;
+  const text = words[rule.freq](every);
   if (rule.freq === "weekly" && rule.byWeekday?.length) {
     const fmt = new Intl.DateTimeFormat(locale, { weekday: "short" });
-    text += ` on ${[...rule.byWeekday].sort((a, b) => a - b).map((d) => fmt.format(new Date(2024, 0, 7 + d))).join(", ")}`;
+    const days = [...rule.byWeekday].sort((a, b) => a - b).map((d) => fmt.format(new Date(2024, 0, 7 + d)));
+    return words.onDays(text, new Intl.ListFormat(locale, { style: "short", type: "unit" }).format(days));
   }
   return text;
 }

@@ -6,6 +6,7 @@ import { cn } from "../lib/utils";
 import { VirtualItems } from "../lib/virtual-items";
 import { TextShimmer } from "./text-shimmer";
 import { ThinkingLoader } from "./thinking-loader";
+import { useLabels } from "./locale-provider";
 
 /*
  * AgentLog: what an agent did, drawing itself down the page. Each step blurs in as it lands and a
@@ -210,6 +211,7 @@ function Row(props: { step: AgentLogStep; first: boolean; last: boolean; nested?
 }
 
 export function AgentLog(props: AgentLogProps) {
+  const labels = useLabels("agentLog");
   const rest = omit(props, "steps", "running", "workingLabel", "pace", "onComplete", "virtualized", "class");
   const [ready, setReady] = createSignal(false);
   onSettled(() => {
@@ -257,7 +259,7 @@ export function AgentLog(props: AgentLogProps) {
         <StepList steps={steps()} virtualized={virtualized()} />
         <Show when={props.running}>
           <div class="py-1">
-            <ThinkingLoader variant="plain" size="sm" indicator="stars" phases={[props.workingLabel ?? "Working"]} />
+            <ThinkingLoader variant="plain" size="sm" indicator="stars" phases={[props.workingLabel ?? labels().working]} />
           </div>
         </Show>
       </LogContext>

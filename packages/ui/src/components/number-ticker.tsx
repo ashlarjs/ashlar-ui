@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show, createEffect, createMemo, createSignal, omit, onCleanup, onSettled, untrack } from "solid-js";
 import { DURATION, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { useFormatLocale } from "./locale-provider";
 
 /*
  * An odometer: every digit is a small column that rolls to its new value, up when the number grows
@@ -16,7 +17,7 @@ import { cn } from "../lib/utils";
 
 export type NumberTickerProps = Omit<JSX.HTMLAttributes<HTMLSpanElement>, "children"> & {
   value: number;
-  /** Locale for Intl.NumberFormat (defaults to the runtime locale). */
+  /** Locale for Intl.NumberFormat. Defaults to the LocaleProvider's, else en-US until mounted, then the browser's. */
   locale?: string;
   /** Intl.NumberFormat options: currency, percent, compact, fraction digits… */
   format?: Intl.NumberFormatOptions;
@@ -59,7 +60,8 @@ type Roll = { pos: number; from: number; to: number };
 export function NumberTicker(props: NumberTickerProps) {
   const rest = omit(props, "value", "locale", "format", "startOnView", "delay", "duration", "stagger", "digitClass", "class");
   // NaN or ∞ (no data yet, a division by zero) shows a dash instead of the raw word.
-  const text = createMemo(() => (Number.isFinite(props.value) ? new Intl.NumberFormat(props.locale, props.format).format(props.value) : "–"));
+  const locale = useFormatLocale(() => props.locale);
+  const text = createMemo(() => (Number.isFinite(props.value) ? new Intl.NumberFormat(locale(), props.format).format(props.value) : "–"));
   const parts = createMemo(() => split(text()));
   const byKey = createMemo(() => new Map(parts().map((p) => [p.key, p])));
   // Keys are strings, so <For> keeps each column's element while its key lives.

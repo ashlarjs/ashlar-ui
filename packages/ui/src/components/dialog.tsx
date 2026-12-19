@@ -7,6 +7,7 @@ import { XIcon } from "../icons";
 import { backdropMotion, dialogMotion } from "../lib/motion";
 import { createOverlayState } from "../lib/presence";
 import { cn, type KobalteAttrs } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 function DialogRoot(props: { children: JSX.Element; open?: boolean; defaultOpen?: boolean; onOpenChange?: (open: boolean) => void; modal?: boolean; forceMount?: boolean }) {
   const state = createOverlayState(props);
@@ -43,6 +44,7 @@ export type DialogContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivElement>
 };
 
 export function DialogContent(props: DialogContentProps) {
+  const labels = useLabels("dialog");
   const rest = omit(props, "class", "children", "showClose", "closeLabel", "size", "closeOnBackdrop");
   return (
     <KDialog.Portal>
@@ -71,7 +73,7 @@ export function DialogContent(props: DialogContentProps) {
             <div data-slot="dialog-close-row" class="sticky top-0 z-10 order-first -mb-4 flex h-0 shrink-0 justify-end">
               <KDialog.CloseButton
                 data-slot="dialog-close"
-                aria-label={props.closeLabel ?? "Close"}
+                aria-label={props.closeLabel ?? labels().close}
                 class="-me-1.5 -mt-1.5 inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-popover text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-key:focus-border"
               >
                 <XIcon size={16} />

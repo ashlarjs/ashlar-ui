@@ -3,6 +3,7 @@ import { curveLinearClosed, lineRadial } from "d3-shape";
 import { chartColor, chartVars, formatNumber, num, type Row } from "./chart";
 import { createItemHover, createReveal, ItemChartFrame, ItemTooltip } from "./frame";
 import { Legend } from "./legend";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface RadarSeries {
   dataKey: string;
@@ -33,11 +34,13 @@ export interface RadarChartProps {
 
 /** Several measures per series on spokes around a circle, e.g. two strategies' risk profiles. */
 export function RadarChart(props: RadarChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
   const axisKey = () => props.axisKey ?? "axis";
   const series = createMemo(() => props.series.map((s, i) => ({ ...s, label: s.label ?? s.dataKey, color: s.color ?? chartColor(i) })));
   const max = createMemo(() => props.max ?? Math.max(1e-9, ...props.data.flatMap((row) => props.series.map((s) => num(row[s.dataKey]) || 0))));
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   const describe = (i: number) => {
     const row = props.data[i];
     if (!row) return "";
@@ -50,7 +53,7 @@ export function RadarChart(props: RadarChartProps) {
       hover={hover}
       count={props.data.length}
       describe={describe}
-      aria-label={props["aria-label"] ?? "Radar chart"}
+      aria-label={props["aria-label"] ?? labels().radar}
       height={props.height}
       aspectRatio={props.aspectRatio}
       class={props.class}

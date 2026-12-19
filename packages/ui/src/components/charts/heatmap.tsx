@@ -1,7 +1,8 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
 import { cn } from "../../lib/utils";
-import { chartVars, createParentSize, formatLongDate, formatNumber, isFiniteNumber, num, toDate, type Row } from "./chart";
+import { chartVars, createParentSize, formatDate, formatLongDate, formatNumber, isFiniteNumber, num, toDate, type Row } from "./chart";
 import { Legend } from "./legend";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface HeatmapProps {
   /** One row per day: `date` and `value` (keys configurable). Missing days draw empty. */
@@ -30,8 +31,6 @@ export interface HeatmapProps {
 }
 
 const DAY_MS = 86_400_000;
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const monthFmt = new Intl.DateTimeFormat("en-US", { month: "short" });
 
 function dayKey(d: Date) {
   return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
@@ -39,6 +38,8 @@ function dayKey(d: Date) {
 
 /** A contribution-style calendar: one cell per day, weeks as columns, shaded by value. */
 export function Heatmap(props: HeatmapProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   let box: HTMLDivElement | undefined;
   const size = createParentSize(() => box);
   const [active, setActive] = createSignal<number | null>(null);
@@ -110,11 +111,11 @@ export function Heatmap(props: HeatmapProps) {
     const level = Math.max(1, Math.ceil((v / (extent().max || 1)) * levels()));
     return shade(props.color ?? "var(--chart-1)", Math.min(levels(), level));
   };
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   const describe = (i: number) => {
     const d = days()[i];
     if (!d) return "";
-    return `${formatLongDate(d.date)}: ${d.value == null ? "no value" : fmt(d.value)}`;
+    return `${formatLongDate(d.date, locale())}: ${d.value == null ? labels().noValue : fmt(d.value)}`;
   };
 
   const months = createMemo(() => {
@@ -124,7 +125,7 @@ export function Heatmap(props: HeatmapProps) {
       if (d.row !== 0) continue;
       const m = d.date.getMonth();
       if (m !== prev) {
-        out.push({ col: d.col, label: monthFmt.format(d.date) });
+        out.push({ col: d.col, label: formatDate(d.date, locale(), { month: "short" }) });
         prev = m;
       }
     }
@@ -160,14 +161,14 @@ export function Heatmap(props: HeatmapProps) {
     if (props.scale === "diverging") {
       const { min, max } = extent();
       return [
-        { key: "loss", label: `Loss to ${f(min)}`, color: shade(props.negativeColor ?? chartVars.negative, levels()) },
-        { key: "none", label: "None", color: "var(--fill-active)" },
-        { key: "gain", label: `Gain to ${f(max)}`, color: shade(props.positiveColor ?? chartVars.positive, levels()) },
+        { key: "loss", label: labels().lossTo(f(min)), color: shade(props.negativeColor ?? chartVars.negative, levels()) },
+        { key: "none", label: labels().none, color: "var(--fill-active)" },
+        { key: "gain", label: labels().gainTo(f(max)), color: shade(props.positiveColor ?? chartVars.positive, levels()) },
       ];
     }
     return [
-      { key: "low", label: "Less", color: shade(props.color ?? "var(--chart-1)", 1) },
-      { key: "high", label: `More (to ${f(extent().max)})`, color: shade(props.color ?? "var(--chart-1)", levels()) },
+      { key: "low", label: labels().less, color: shade(props.color ?? "var(--chart-1)", 1) },
+      { key: "high", label: labels().moreTo(f(extent().max)), color: shade(props.color ?? "var(--chart-1)", levels()) },
     ];
   };
 
@@ -177,7 +178,7 @@ export function Heatmap(props: HeatmapProps) {
         ref={box}
         role="group"
         aria-roledescription="calendar heatmap"
-        aria-label={props["aria-label"] ?? "Calendar heatmap"}
+        aria-label={props["aria-label"] ?? labels().heatmap}
         tabindex={0}
         onKeyDown={onKeyDown}
         onBlur={() => fromKeyboard() && setActive(null)}
@@ -199,7 +200,7 @@ export function Heatmap(props: HeatmapProps) {
             <For each={[1, 3, 5]}>
               {(r) => (
                 <text x={0} y={labelH + r * step() + cell() / 2} dominant-baseline="middle" class="fill-muted-foreground text-ui-2xs">
-                  {WEEKDAYS[(r + weekStart()) % 7]}
+                  {formatDate(new Date(2024, 0, 7 + ((r + weekStart()) % 7)), locale(), { weekday: "short" })}
                 </text>
               )}
             </For>
@@ -236,7 +237,7 @@ export function Heatmap(props: HeatmapProps) {
                     top: `${labelH + c().row * step() - 6}px`,
                   }}
                 >
-                  <span class="text-muted-foreground">{formatLongDate(c().date)}</span>{" "}
+                  <span class="text-muted-foreground">{formatLongDate(c().date, locale())}</span>{" "}
                   <span class="font-medium tabular-nums">{c().value == null ? "–" : fmt(c().value!)}</span>
                 </div>
               );

@@ -1,8 +1,10 @@
 import { Calendar as KCalendar } from "@kobalte/core/calendar";
 import type { JSX } from "@solidjs/web";
-import { For, Show, createEffect, createMemo, createSignal, omit, onSettled, untrack } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from "solid-js";
 import { ChevronLeftIcon, ChevronRightIcon } from "../icons";
 import { cn } from "../lib/utils";
+import { useFormatLocale, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * A month grid for picking one date or a range, built on Kobalte's Calendar. Arrow keys move by
@@ -50,12 +52,12 @@ type CommonProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onChange"> & {
   isDateDisabled?: (date: Date) => boolean;
   /** 0 = Sunday … 6 = Saturday. Defaults to the locale's. */
   weekStartsOn?: number;
-  /** BCP 47 locale for month and weekday names. Defaults to en-US until mounted, then the browser's. */
+  /** BCP 47 locale for month and weekday names. Defaults to the LocaleProvider's, else en-US until mounted, then the browser's. */
   locale?: string;
   /** Show the trailing and leading days of neighbouring months (single month only). Default true. */
   showOutsideDays?: boolean;
   /** Names of the month arrows. */
-  labels?: { previousMonth?: string; nextMonth?: string };
+  labels?: Partial<UiMessages["calendar"]>;
 };
 
 export type CalendarSingleProps = CommonProps & {
@@ -96,12 +98,9 @@ const rangeSelected = cn(
 
 export function Calendar(props: CalendarProps) {
   const isRange = () => props.mode === "range";
-  // en-US on the server and the first client render, so hydration prints the same text.
-  const [mounted, setMounted] = createSignal(false);
-  onSettled(() => {
-    setMounted(true);
-  });
-  const locale = () => withWeekStart(props.locale ?? (mounted() ? undefined : "en-US"), props.weekStartsOn);
+  const labels = useLabels("calendar", () => props.labels);
+  const formatLocale = useFormatLocale(() => props.locale);
+  const locale = () => withWeekStart(formatLocale(), props.weekStartsOn);
   const count = () => props.numberOfMonths ?? 1;
   const hideOutside = () => props.showOutsideDays === false || count() > 1;
 
@@ -172,7 +171,7 @@ export function Calendar(props: CalendarProps) {
     onChange,
   };
 
-  const fmt = createMemo(() => new Intl.DateTimeFormat(props.locale ?? (mounted() ? undefined : "en-US"), { month: "long", year: "numeric" }));
+  const fmt = createMemo(() => new Intl.DateTimeFormat(formatLocale(), { month: "long", year: "numeric" }));
   const offsets = createMemo(() => Array.from({ length: count() }, (_, i) => i));
 
   const rest = omit(
@@ -208,10 +207,10 @@ export function Calendar(props: CalendarProps) {
             }}
             {...rest}
           >
-            <KCalendar.PrevTrigger aria-label={props.labels?.previousMonth ?? "Previous month"} class={cn(navButton, "absolute start-0 top-0 z-10")}>
+            <KCalendar.PrevTrigger aria-label={labels().previousMonth} class={cn(navButton, "absolute start-0 top-0 z-10")}>
               <ChevronLeftIcon class="rtl:rotate-180" />
             </KCalendar.PrevTrigger>
-            <KCalendar.NextTrigger aria-label={props.labels?.nextMonth ?? "Next month"} class={cn(navButton, "absolute end-0 top-0 z-10")}>
+            <KCalendar.NextTrigger aria-label={labels().nextMonth} class={cn(navButton, "absolute end-0 top-0 z-10")}>
               <ChevronRightIcon class="rtl:rotate-180" />
             </KCalendar.NextTrigger>
             <For each={offsets()}>

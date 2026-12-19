@@ -5,6 +5,7 @@ import { rowExitMotion } from "../lib/motion";
 import { removeWithExit } from "../lib/presence";
 import { cn } from "../lib/utils";
 import { useFieldControl } from "./field";
+import { useLabels } from "./locale-provider";
 
 /*
  * A drop zone with a file list. Drop files or click (or press Enter or Space) to browse. Files
@@ -72,6 +73,7 @@ function iconFor(file: File) {
 }
 
 export function FileUpload(props: FileUploadProps) {
+  const labels = useLabels("fileUpload");
   const field = useFieldControl();
   const [own, setOwn] = createSignal<File[]>(props.defaultValue ?? []);
   const [dragging, setDragging] = createSignal(false);
@@ -191,7 +193,7 @@ export function FileUpload(props: FileUploadProps) {
                   </span>
                   <button
                     type="button"
-                    aria-label={`Remove ${f.name}`}
+                    aria-label={labels().remove(f.name)}
                     class="grid size-6 shrink-0 cursor-pointer place-items-center rounded-control-sm text-muted-foreground hover:bg-secondary hover:text-foreground [&_svg]:size-3.5"
                     onClick={(e) => void removeWithExit(e.currentTarget.closest("li"), () => commit(files().filter((x) => x !== f)))}
                   >

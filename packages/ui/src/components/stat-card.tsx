@@ -3,6 +3,7 @@ import { Show, createContext, createEffect, createMemo, createSignal, omit, useC
 import { ArrowDownIcon, ArrowUpIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { Badge, type BadgeProps } from "./badge";
+import { useLabels } from "./locale-provider";
 
 /*
  * One KPI: a label, a big number, how it moved and a sparkline of the trend.
@@ -100,6 +101,7 @@ export type StatCardDeltaProps = Omit<BadgeProps, "children" | "variant" | "coun
 };
 
 export function StatCardDelta(props: StatCardDeltaProps) {
+  const labels = useLabels("statCard");
   const rest = omit(props, "class", "value", "unit", "invert", "precision", "aria-label");
   const { setTone } = useContext(StatCardContext);
   const tone = (): Tone => (props.value === 0 ? "neutral" : props.value > 0 !== !!props.invert ? "positive" : "negative");
@@ -113,7 +115,7 @@ export function StatCardDelta(props: StatCardDeltaProps) {
       size="sm"
       variant={tone() === "positive" ? "success" : tone() === "negative" ? "destructive" : "outline"}
       class={cn("tabular-nums", props.class)}
-      aria-label={props["aria-label"] ?? `${props.value >= 0 ? "Up" : "Down"} ${text()}`}
+      aria-label={props["aria-label"] ?? (props.value >= 0 ? labels().up : labels().down)(text())}
       {...rest}
     >
       <Show when={props.value !== 0}>{props.value > 0 ? <ArrowUpIcon /> : <ArrowDownIcon />}</Show>

@@ -16,6 +16,8 @@ type Item = (typeof registry.items)[number] & { registryDependencies?: string[] 
 const REWRITES: [RegExp, string][] = [
   // nav-menu is a lib in the workspace but installs beside the components (its registry target).
   [/(["'])(?:\.\.\/)+lib\/nav-menu\1/g, '"@/components/ui/nav-menu"'],
+  // A lib that reads the English dictionary (recurrence) reaches it beside the components.
+  [/(["'])(?:\.\.\/)+components\/locales\/([\w-]+)\1/g, '"@/components/ui/locales/$2"'],
   // Every other lib installs under the consumer's `@/lib`, wherever the importing file sits.
   [/(["'])(?:\.\.\/)+lib\/([\w-]+)\1/g, '"@/lib/$2"'],
   // Site-only guard: strict-tokens.css drops Tailwind's default palette, which an app still needs.

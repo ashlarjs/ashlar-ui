@@ -5,6 +5,8 @@ import { cn } from "../lib/utils";
 import { Spinner } from "./spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 import { ThinkingLoader, type LoadingIndicator, type ThinkingIndicator } from "./thinking-loader";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * TaskStatus: a task reporting its progress stage by stage. Collapsed it is one pill showing the
@@ -48,7 +50,7 @@ export type TaskStatusProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children
   /** Called as the pointer or focus enters and leaves, e.g. to keep a self-hiding status on screen meanwhile. */
   onHoverChange?: (hovered: boolean) => void;
   /** Strings for translation. */
-  labels?: { steps?: string; step?: (index: number, total: number) => string };
+  labels?: Partial<UiMessages["taskStatus"]>;
 };
 
 const POSITIONS: Record<TaskStatusPosition, string> = {
@@ -77,6 +79,7 @@ function StepMark(props: { state: TaskStepState }) {
 }
 
 export function TaskStatus(props: TaskStatusProps) {
+  const labels = useLabels("taskStatus", () => props.labels);
   const rest = omit(props, "steps", "position", "doneLabel", "indicator", "open", "defaultOpen", "onOpenChange", "hint", "onHoverChange", "labels", "class");
   const listId = createUniqueId();
   const [inner, setInner] = createSignal(untrack(() => props.defaultOpen) ?? false);
@@ -98,7 +101,7 @@ export function TaskStatus(props: TaskStatusProps) {
   const state = () => (failed() ? "error" : finished() ? "done" : "active");
   const hint = () =>
     props.hint ??
-    (failed()?.detail ? failed()!.detail! : (props.labels?.step ?? ((i, n) => `Step ${i} of ${n}`))(current() + 1, props.steps.length));
+    (failed()?.detail ? failed()!.detail! : labels().step(current() + 1, props.steps.length));
   const opensDown = () => !!props.position?.startsWith("top");
   const align = () => (props.position?.endsWith("right") ? "end" : props.position?.endsWith("center") ? "center" : "start");
   const tipSide = () => (props.position?.startsWith("top") ? "bottom" : "top");
@@ -135,7 +138,7 @@ export function TaskStatus(props: TaskStatusProps) {
           <ol
             id={listId}
             data-slot="task-status-steps"
-            aria-label={props.labels?.steps ?? "Steps"}
+            aria-label={labels().steps}
             aria-hidden={open() ? undefined : "true"}
             inert={!open()}
             data-open={open() ? "" : undefined}
@@ -208,7 +211,7 @@ export function TaskStatus(props: TaskStatusProps) {
               phases={props.steps.map((s) => s.label)}
               phase={current()}
               done={finished()}
-              doneLabel={props.doneLabel ?? "Done"}
+              doneLabel={props.doneLabel ?? labels().done}
             />
           </Show>
           <ChevronUpIcon

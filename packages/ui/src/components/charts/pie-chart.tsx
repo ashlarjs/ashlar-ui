@@ -3,6 +3,7 @@ import { arc as d3arc, pie as d3pie, type PieArcDatum } from "d3-shape";
 import { chartColor, formatNumber, num, type Row } from "./chart";
 import { createItemHover, createReveal, ItemChartFrame, ItemTooltip } from "./frame";
 import { Legend } from "./legend";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface PieChartProps {
   /** One row per slice. */
@@ -40,6 +41,8 @@ type Slice = { name: string; value: number; color: string; i: number };
 
 /** Parts of a whole as slices; with `innerRadius` it becomes a donut with the total in the middle. */
 export function PieChart(props: PieChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
   const nameKey = () => props.nameKey ?? "name";
   const valueKey = () => props.valueKey ?? "value";
@@ -52,7 +55,7 @@ export function PieChart(props: PieChartProps) {
     })),
   );
   const total = createMemo(() => items().reduce((s, d) => s + d.value, 0));
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   const pct = (v: number) => `${total() ? ((v / total()) * 100).toFixed(1) : "0"}%`;
   const describe = (i: number) => {
     const d = items()[i];
@@ -64,7 +67,7 @@ export function PieChart(props: PieChartProps) {
       hover={hover}
       count={items().length}
       describe={describe}
-      aria-label={props["aria-label"] ?? "Pie chart"}
+      aria-label={props["aria-label"] ?? labels().pie}
       height={props.height}
       aspectRatio={props.aspectRatio}
       class={props.class}
@@ -139,7 +142,7 @@ export function PieChart(props: PieChartProps) {
                   {activeItem() ? fmt(activeItem()!.value) : (props.centerLabel ?? fmt(total()))}
                 </span>
                 <span class="max-w-[60%] truncate text-ui-xs text-muted-foreground">
-                  {activeItem() ? `${activeItem()!.name} · ${pct(activeItem()!.value)}` : (props.centerCaption ?? "Total")}
+                  {activeItem() ? `${activeItem()!.name} · ${pct(activeItem()!.value)}` : (props.centerCaption ?? labels().total)}
                 </span>
               </div>
             </Show>

@@ -47,10 +47,10 @@ export function XAxis(props: XAxisProps) {
     }
     if (chart.xKind === "linear") {
       const s = scale as ScaleLinear<number, number>;
-      return (props.numTicks != null ? s.ticks(count) : readableTicks((c) => s.ticks(c), count, width)).map((t) => ({ key: String(t), x: s(t), label: props.formatTick ? props.formatTick(t) : formatCompact(t) }));
+      return (props.numTicks != null ? s.ticks(count) : readableTicks((c) => s.ticks(c), count, width)).map((t) => ({ key: String(t), x: s(t), label: props.formatTick ? props.formatTick(t) : formatCompact(t, chart.locale()) }));
     }
     const s = scale as ScaleTime<number, number>;
-    return (props.numTicks != null ? s.ticks(count) : readableTicks((c) => s.ticks(c), count, width)).map((t) => ({ key: String(+t), x: s(t), label: props.formatTick ? props.formatTick(t) : formatShortDate(t) }));
+    return (props.numTicks != null ? s.ticks(count) : readableTicks((c) => s.ticks(c), count, width)).map((t) => ({ key: String(+t), x: s(t), label: props.formatTick ? props.formatTick(t) : formatShortDate(t, chart.locale()) }));
   });
   const hoverX = createMemo(() => {
     if (props.hoverFade === false || chart.xKind === "band") return null;
@@ -107,7 +107,7 @@ export function YAxis(props: YAxisProps) {
     return (props.tickValues ?? scale.ticks(props.numTicks ?? 5)).map((v) => ({ v, y: scale(v) }));
   });
   const right = () => props.orientation === "right";
-  const format = (v: number) => (props.formatValue ? props.formatValue(v) : formatCompact(v));
+  const format = (v: number) => (props.formatValue ? props.formatValue(v) : formatCompact(v, chart.locale()));
   return (
     <g
       data-slot="chart-y-axis"

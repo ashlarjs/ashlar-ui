@@ -1,7 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { children as resolveChildren, createMemo, omit } from "solid-js";
 import { FileIcon, FolderIcon, FolderOpenIcon } from "../icons";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 import { TreeView, treeViewVariants, type TreeNode } from "./tree-view";
 
 /*
@@ -159,7 +159,7 @@ export type FileTreeProps = Omit<JSX.HTMLAttributes<HTMLUListElement>, "children
 };
 
 export function FileTree(props: FileTreeProps) {
-  const locale = useLocale();
+  const labels = useLabels("fileTree");
   const rest = omit(
     props,
     "children", "items", "value", "defaultValue", "onValueChange", "expanded", "defaultExpanded", "onExpandedChange",
@@ -190,7 +190,7 @@ export function FileTree(props: FileTreeProps) {
       indent={props.indent}
       variant={props.variant}
       size={props.size}
-      aria-label={props["aria-label"] ?? props.label ?? locale.labels.files}
+      aria-label={props["aria-label"] ?? props.label ?? labels().files}
       class={props.class}
       {...rest}
     />

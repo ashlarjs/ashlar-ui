@@ -37,6 +37,8 @@ import {
   type YDomain,
   type YDomainOverride,
 } from "./chart-utils";
+import { useFormatLocale, useLabels } from "../locale-provider";
+import type { UiMessages } from "../locale-provider";
 
 export * from "./chart-utils";
 
@@ -151,6 +153,10 @@ export interface ChartContextValue {
   formatXShort: (value: unknown) => string;
   formatValue: (value: number, series?: ResolvedSeries, row?: Row) => string;
   container: Accessor<HTMLDivElement | undefined>;
+  /** The locale numbers and dates are formatted in (the LocaleProvider's, by default). */
+  locale: Accessor<string>;
+  /** The chart words from the LocaleProvider. */
+  labels: Accessor<UiMessages["chart"]>;
 }
 
 const ChartContext = createContext<ChartContextValue | null>(null);
@@ -285,6 +291,8 @@ const DEFAULT_X_KEY: Record<XKind, string> = { time: "date", band: "name", linea
 export function CartesianChart(props: CartesianChartProps & { options: CartesianRootOptions }) {
   const id = createUniqueId().replace(/[^a-zA-Z0-9_-]/g, "");
   const xKind = untrack(() => props.options.xKind);
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   let container: HTMLDivElement | undefined;
   const [containerEl, setContainerEl] = createSignal<HTMLDivElement>();
   let plot: HTMLDivElement | undefined;
@@ -535,21 +543,23 @@ export function CartesianChart(props: CartesianChartProps & { options: Cartesian
   // --- formatting ------------------------------------------------------------------------------
   const formatX = (v: unknown) => {
     if (props.formatX) return props.formatX(v);
-    if (v instanceof Date) return formatLongDate(v);
+    if (v instanceof Date) return formatLongDate(v, locale());
     return String(v);
   };
   const formatXShort = (v: unknown) => {
     if (props.formatXShort) return props.formatXShort(v);
     if (props.formatX) return props.formatX(v);
-    return v instanceof Date ? formatShortDate(v) : String(v);
+    return v instanceof Date ? formatShortDate(v, locale()) : String(v);
   };
   const formatValue = (v: number, s?: ResolvedSeries, row?: Row) => {
     if (s?.formatValue && row) return s.formatValue(v, row);
-    return props.formatValue ? props.formatValue(v) : formatNumber(v);
+    return props.formatValue ? props.formatValue(v) : formatNumber(v, locale());
   };
 
   const ctx: ChartContextValue = {
     id,
+    locale,
+    labels,
     data,
     renderData,
     width: size.width,
@@ -616,7 +626,7 @@ export function describeRow(ctx: ChartContextValue, index: number): string {
     .filter((s) => s.tooltip !== false)
     .map((s) => {
       const v = num(row[s.dataKey]);
-      return `${s.label} ${isFiniteNumber(v) ? ctx.formatValue(v, s, row) : "no value"}`;
+      return `${s.label} ${isFiniteNumber(v) ? ctx.formatValue(v, s, row) : ctx.labels().noValue}`;
     });
   return `${ctx.formatX(ctx.xValue(row))}: ${parts.join(", ")}`;
 }
@@ -706,7 +716,7 @@ function ChartSurface(props: {
         data-slot="chart-plot"
         role="group"
         aria-roledescription="chart"
-        aria-label={props.frame["aria-label"] ?? "Chart"}
+        aria-label={props.frame["aria-label"] ?? props.ctx.labels().chart}
         aria-description={props.frame["aria-description"]}
         tabindex={0}
         onPointerMove={onPointerMove}

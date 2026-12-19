@@ -3,6 +3,7 @@ import { For, Show, createMemo, createSignal, onSettled, type Accessor, type Set
 import { CheckCircleIcon, InfoIcon, LoaderIcon, WarningIcon, XCircleIcon, XIcon } from "../icons";
 import { reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * Toasts as a pile. At rest the newest toast sits in front and up to two older ones peek out
@@ -255,6 +256,7 @@ export function Toaster(props: ToasterProps) {
 const MODS: Record<string, string> = { altKey: "Alt", ctrlKey: "Ctrl", metaKey: "⌘", shiftKey: "Shift" };
 
 function ToastRegion(props: ToasterProps) {
+  const labels = useLabels("toast");
   const pos = () => props.position ?? "bottom-right";
   const top = () => pos().startsWith("top");
   const limit = () => props.limit ?? 3;
@@ -308,7 +310,7 @@ function ToastRegion(props: ToasterProps) {
   const hotkeyLabel = () => hotkey().map((k) => MODS[k] ?? k.replace(/^Key/, "")).join("+");
 
   return (
-    <section aria-label={`${props.label ?? "Notifications"} (${hotkeyLabel()})`} data-slot="toast-region">
+    <section aria-label={labels().region(props.label ?? labels().notifications, hotkeyLabel())} data-slot="toast-region">
       <ol
         ref={list}
         data-slot="toast-viewport"
@@ -351,6 +353,7 @@ function ToastRegion(props: ToasterProps) {
 }
 
 function ToastItem(props: { rec: Rec; top: boolean; limit: number; expanded: boolean; frontHeight: number; swipeDir: number }) {
+  const labels = useLabels("toast");
   const r = props.rec;
   const d = () => r.data();
   const icon = () => d().icon ?? typeIcon(d().type);
@@ -505,7 +508,7 @@ function ToastItem(props: { rec: Rec; top: boolean; limit: number; expanded: boo
         </div>
         <button
           type="button"
-          aria-label="Close"
+          aria-label={labels().close}
           data-slot="toast-close"
           onClick={() => leave(r)}
           class="absolute end-3 top-3 inline-flex size-6 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border [&_svg]:size-3.5!"

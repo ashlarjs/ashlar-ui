@@ -28,7 +28,7 @@ This is Solid, not React. There are no hooks, no `useState`, no `useEffect`, no 
 - Read initial values for uncontrolled state with `untrack(() => props.defaultValue)`.
 - No `batch` or `createComputed`. IDs from `createUniqueId()`.
 - Animate with `motion`'s vanilla `animate()` on refs, never a React binding.
-- Text that depends on the browser's locale prints `en-US` until mounted (`onSettled`), so server and first client render match.
+- Format dates and numbers with `useFormatLocale(() => props.locale)`: the provider's locale, else `en-US` until mounted and the browser's after, so server and first client render match.
 
 ## Build for Solid 2.0, not a React port
 
@@ -73,13 +73,24 @@ Every component follows these, so they read the same across the library.
 | `invalid`, `disabled`, `required` | Booleans. Inside a `Field` they are read from the Field too. |
 | `class` | Merged last with `cn()`, so callers can override. |
 | `aria-label` | The accessible name when there is no visible label. It goes on the **interactive element** (the trigger, the input), never on a wrapper. A trigger that shows a value reads as "Name, Value". |
-| `labels` | An object of strings for built-in controls (`{ show, hide }`, `{ previousMonth, nextMonth }`), for translation. |
+| `labels` | Per-instance override of the component's built-in words, typed `Partial<UiMessages["<namespace>"]>`. It wins over `LocaleProvider`. See Words and locale below. |
 | `name` | Submits through a native or hidden input in the format the docs state (dates are `YYYY-MM-DD`). |
 | `data-slot` | Every rendered part carries `data-slot="<component>-<part>"` for styling and tests. |
 
 ### Field
 
 Wrap form controls in `<Field>` with a `<FieldLabel>`, `<FieldDescription>` and `<FieldError>`. A control joins the Field through `useFieldControl()` (its `id`, `aria-describedby`, `aria-invalid`, `disabled`, `required`) and `useField()` (`labelId`, `invalid()`). When a primitive sets its own `aria-labelledby` (Kobalte's Select points it at the value), add `field.labelId` to it, or the Field's `<label for>` is overridden.
+
+### Words and locale
+
+Every built-in word comes from `LocaleProvider` (`components/locale-provider.tsx`, built on `@solid-primitives/i18n`). Never hardcode English in a component.
+
+- `components/locales/en.ts` is the source of truth: one flat namespace per component, named after its file in camelCase (`date-picker.tsx` → `datePicker`). Words with a value are typed functions (`pageOf: (page: number, count: number) => …`), never string concatenation in the component.
+- Read words with `const labels = useLabels("datePicker", () => props.labels)`, then `labels().clear`. It stays reactive when the language changes.
+- Format dates and numbers with `const locale = useFormatLocale(() => props.locale)` and `Intl.*(locale(), …)`. Never call `toLocaleString()` or `Intl` without a locale.
+- A new word goes into `locales/en.ts` and every other file in `locales/` (`ja`, `zh-hant`, `zh-hans`). `locale-provider.test.tsx` fails when a locale misses a key.
+- A component with built-in words lists `locale-provider` in its registry `registryDependencies`.
+- Users set the language with `<LocaleProvider locale="ja" messages={ja}>`. Nested providers merge key by key. `useI18n()` gives `{ locale, dir, messages, t }` for app code.
 
 ### The Kobalte boundary
 
@@ -146,6 +157,7 @@ Rules:
 
 1. `packages/ui/src/components/<name>.tsx`, following the contracts above.
 2. A registry item in `packages/registry/registry.json` (category, dependencies, files).
-3. Docs: `apps/docs/content/docs/<name>.ts` plus examples in `apps/docs/registry/examples/<name>-demo.tsx` and `<name>/*.tsx`.
-4. `pnpm typecheck && pnpm build`, then check the page in the browser.
-5. Third-party code is credited only in `THIRD_PARTY_NOTICES.md`.
+3. Built-in words: a namespace in `components/locales/en.ts` and every other locale file, read with `useLabels`.
+4. Docs: `apps/docs/content/docs/<name>.ts` plus examples in `apps/docs/registry/examples/<name>-demo.tsx` and `<name>/*.tsx`.
+5. `pnpm typecheck && pnpm test && pnpm build`, then check the page in the browser.
+6. Third-party code is credited only in `THIRD_PARTY_NOTICES.md`.

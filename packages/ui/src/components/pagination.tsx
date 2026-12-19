@@ -4,7 +4,7 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon, MoreHorizontalIcon 
 import { trackSelected } from "../lib/glide";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
-import { useLocale } from "./locale-provider";
+import { useFormatLocale, useLabels } from "./locale-provider";
 
 /*
  * Page controls for a list or table.
@@ -54,7 +54,7 @@ export type PaginationProps = Omit<JSX.HTMLAttributes<HTMLElement>, "children"> 
 };
 
 export function Pagination(props: PaginationProps) {
-  const locale = useLocale();
+  const labels = useLabels("pagination");
   const rest = omit(props, "class", "page", "pageCount", "onPageChange", "siblings", "compact", "disabled", "size", "aria-label");
   const size = () => props.size ?? "default";
   const dims = () => SIZES[size()];
@@ -100,7 +100,7 @@ export function Pagination(props: PaginationProps) {
       <Button
         variant="ghost"
         size={dims().button}
-        aria-label={dir < 0 ? locale.labels.previousPage : locale.labels.nextPage}
+        aria-label={dir < 0 ? labels().previousPage : labels().nextPage}
         // aria-disabled, not disabled: the arrow keeps focus at the first or last page.
         aria-disabled={off() ? "true" : undefined}
         class="aria-disabled:cursor-default aria-disabled:opacity-64 aria-disabled:hover:bg-transparent"
@@ -117,7 +117,7 @@ export function Pagination(props: PaginationProps) {
       data-slot="pagination"
       data-size={size()}
       data-disabled={props.disabled ? "" : undefined}
-      aria-label={props["aria-label"] ?? locale.labels.pagination}
+      aria-label={props["aria-label"] ?? labels().pagination}
       aria-busy={props.disabled ? "true" : undefined}
       class={cn("flex min-w-0 max-w-full items-center gap-1", props.compact === "auto" && "w-full", props.class)}
       {...rest}
@@ -127,7 +127,7 @@ export function Pagination(props: PaginationProps) {
         when={!compact()}
         fallback={
           <span class={cn("px-2 whitespace-nowrap text-muted-foreground tabular-nums", size() === "sm" ? "text-ui-xs" : "text-ui")} aria-live="polite">
-            {locale.labels.pageOf(current(), count())}
+            {labels().pageOf(current(), count())}
           </span>
         }
       >
@@ -144,7 +144,7 @@ export function Pagination(props: PaginationProps) {
                     variant="ghost"
                     size={dims().button}
                     data-page={p}
-                    aria-label={locale.labels.page(p)}
+                    aria-label={labels().page(p)}
                     aria-current={p === current() ? "page" : undefined}
                     disabled={props.disabled}
                     onClick={() => go(p, true)}
@@ -176,14 +176,15 @@ export type PaginationSummaryProps = Omit<JSX.HTMLAttributes<HTMLParagraphElemen
 
 /** "21–30 of 248 results", announced politely as it changes. */
 export function PaginationSummary(props: PaginationSummaryProps) {
-  const locale = useLocale();
+  const labels = useLabels("pagination");
   const rest = omit(props, "class", "page", "pageSize", "total", "noun");
+  const locale = useFormatLocale();
   const text = () => {
-    const noun = props.noun ?? locale.labels.results;
+    const noun = props.noun ?? labels().results;
     const from = props.total === 0 ? 0 : (props.page - 1) * props.pageSize + 1;
     const to = Math.min(props.total, props.page * props.pageSize);
-    const nf = new Intl.NumberFormat(locale.locale);
-    return props.total === 0 ? locale.labels.noItems(noun) : locale.labels.itemRange(nf.format(from), nf.format(to), nf.format(props.total), noun);
+    const nf = new Intl.NumberFormat(locale());
+    return props.total === 0 ? labels().noItems(noun) : labels().itemRange(nf.format(from), nf.format(to), nf.format(props.total), noun);
   };
   return (
     <p data-slot="pagination-summary" aria-live="polite" class={cn("text-ui text-muted-foreground tabular-nums", props.class)} {...rest}>
@@ -206,7 +207,7 @@ export type PaginationPageSizeProps = {
 
 /** Rows-per-page choice: a native select, so phones open their own picker. */
 export function PaginationPageSize(props: PaginationPageSizeProps) {
-  const locale = useLocale();
+  const labels = useLabels("pagination");
   const id = createUniqueId();
   const size = () => props.size ?? "default";
   return (
@@ -216,7 +217,7 @@ export function PaginationPageSize(props: PaginationPageSizeProps) {
       class={cn("flex items-center gap-2 text-muted-foreground", size() === "sm" ? "text-ui-xs" : "text-ui", props.class)}
     >
       <label for={id} class="whitespace-nowrap">
-        {props.label ?? locale.labels.rowsPerPage}
+        {props.label ?? labels().rowsPerPage}
       </label>
       <span class="relative inline-flex">
         <select

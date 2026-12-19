@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { Show, createContext, createMemo, createSignal, omit, useContext } from "solid-js";
 import { drawerHandleClass, drawerMotion, drawerScrimClass, type Polymorphic } from "../lib/drawer-motion";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 type SheetContextValue = {
   modal: () => boolean;
@@ -181,6 +182,7 @@ export function BottomSheetContent(props: BottomSheetContentProps) {
  * next height and from the tallest back down to the first; a sheet with one height closes instead.
  */
 export function BottomSheetHandle(props: JSX.HTMLAttributes<HTMLDivElement>) {
+  const labels = useLabels("bottomSheet");
   const sheet = useSheet();
   const drawer = useDrawer();
   const rest = omit(props, "class", "aria-label");
@@ -200,7 +202,7 @@ export function BottomSheetHandle(props: JSX.HTMLAttributes<HTMLDivElement>) {
         preventCycle
         role="button"
         tabindex={0}
-        aria-label={(props["aria-label"] as string | undefined) ?? (multiple() ? (top() ? "Collapse sheet" : "Expand sheet") : "Close sheet")}
+        aria-label={(props["aria-label"] as string | undefined) ?? (multiple() ? (top() ? labels().collapse : labels().expand) : labels().close)}
         class={cn(drawerHandleClass, "outline-none focus-key:focus-border")}
         onPointerDown={(e: PointerEvent) => {
           downAt = performance.now();

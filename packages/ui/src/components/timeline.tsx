@@ -3,6 +3,7 @@ import { dynamic } from "@solidjs/web";
 import { Show, children, createMemo, omit } from "solid-js";
 import { LinkIcon } from "../icons";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * A vertical schedule: a time column, a dot on a hairline, the content and an optional trailing
@@ -133,6 +134,7 @@ function slugify(text: string) {
 
 /** The entry's title. */
 export function TimelineTitle(props: TimelineTitleProps) {
+  const labels = useLabels("timeline");
   const rest = omit(props, "class", "as", "anchor", "id", "children");
   const Tag = dynamic(() => props.as ?? "div");
   const resolved = children(() => props.children);
@@ -150,7 +152,7 @@ export function TimelineTitle(props: TimelineTitleProps) {
       <Show when={props.anchor && anchorId()}>
         <a
           href={`#${anchorId()}`}
-          aria-label={`Link to ${text() || anchorId()}`}
+          aria-label={labels().linkTo(String(text() || anchorId()))}
           data-slot="timeline-anchor"
           class="ms-1 inline-flex size-6 items-center justify-center rounded-md align-middle text-muted-foreground opacity-0 outline-none transition-[opacity,color,background-color] duration-quick group-hover/timeline-title:opacity-100 hover:bg-muted hover:text-foreground focus-key:opacity-100 focus-key:focus-border pointer-coarse:opacity-48 [&_svg]:size-4"
         >

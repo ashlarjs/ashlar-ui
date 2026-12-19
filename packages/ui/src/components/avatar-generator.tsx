@@ -19,6 +19,7 @@ import {
 } from "./generated-avatar";
 import { Input, inputVariants } from "./input";
 import { SegmentedControl } from "./segmented-control";
+import { useLabels } from "./locale-provider";
 
 /*
  * A playground for generated avatars: a seed field with shuffle, backdrop, silhouette, expression,
@@ -69,6 +70,7 @@ export type AvatarGeneratorProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onC
 const selectClass = cn(inputVariants({ size: "sm" }), "cursor-pointer appearance-auto pe-1");
 
 export function AvatarGenerator(props: AvatarGeneratorProps) {
+  const labels = useLabels("avatarGenerator");
   const rest = omit(props, "class", "defaultSeed", "defaultBackground", "variant", "onValueChange");
   const ghost = () => props.variant === "ghost";
   const [state, setState] = createSignal<AvatarGeneratorState>({
@@ -140,14 +142,14 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
               ghost() ? "bg-transparent" : "bg-secondary",
             )}
           >
-            <GeneratedAvatarImage {...state()} title={`Avatar for ${state().seed}`} class="size-38" />
+            <GeneratedAvatarImage {...state()} title={labels().avatarFor(state().seed)} class="size-38" />
           </div>
-          <div class="flex items-center justify-center gap-2 @xl/avatar-generator:justify-between @xl/avatar-generator:gap-0" role="group" aria-label="Variations">
+          <div class="flex items-center justify-center gap-2 @xl/avatar-generator:justify-between @xl/avatar-generator:gap-0" role="group" aria-label={labels().variations}>
             <For each={Array.from({ length: VARIATIONS }, (_, i) => `${state().seed}-${i + 1}`)}>
               {(seed) => (
                 <button
                   type="button"
-                  aria-label={`Use seed ${seed}`}
+                  aria-label={labels().useSeed(seed)}
                   onClick={() => reseed(seed)}
                   class="cursor-pointer rounded-full outline-none transition-opacity duration-quick ease-ash hover:opacity-80 focus-key:focus-border"
                 >
@@ -167,7 +169,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
         <div class="@container/avatar-generator-controls flex min-w-0 flex-col gap-4">
           <div class="flex flex-col gap-1.5">
             <label for={id} class="text-ui font-medium">
-              Seed
+              {labels().seed}
             </label>
             <div class="flex gap-2">
               <Input
@@ -175,23 +177,23 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                 value={state().seed}
                 spellcheck={false}
                 autocomplete="off"
-                placeholder="User id, email or name"
+                placeholder={labels().seedPlaceholder}
                 onInput={(e) => update({ seed: e.currentTarget.value })}
               />
-              <Button variant="secondary" onClick={() => reseed(randomSeed())} aria-label="Shuffle seed">
+              <Button variant="secondary" onClick={() => reseed(randomSeed())} aria-label={labels().shuffleSeed}>
                 <RefreshIcon data-icon="inline-start" />
-                Shuffle
+                {labels().shuffle}
               </Button>
             </div>
-            <p class="text-ui-sm text-pretty text-muted-foreground">The same seed always draws the same avatar.</p>
+            <p class="text-ui-sm text-pretty text-muted-foreground">{labels().seedHint}</p>
           </div>
 
           <div class="flex flex-col gap-1.5">
-            <span class="text-ui font-medium">Backdrop</span>
+            <span class="text-ui font-medium">{labels().backdrop}</span>
             <SegmentedControl
               block
               size="sm"
-              ariaLabel="Backdrop"
+              ariaLabel={labels().backdrop}
               value={state().background}
               options={getAvatarBackdrops()}
               onChange={(background) => update({ background })}
@@ -199,7 +201,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
           </div>
 
           <div class="grid gap-2 @2xs/avatar-generator-controls:grid-cols-2 @2xs/avatar-generator-controls:gap-y-3">
-            <Field label="Silhouette" for={`${id}-silhouette`}>
+            <Field label={labels().silhouette} for={`${id}-silhouette`}>
               <select
                 id={`${id}-silhouette`}
                 class={selectClass}
@@ -210,7 +212,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                 <For each={getAvatarSilhouettes()}>{(item) => <option value={item.value}>{item.label}</option>}</For>
               </select>
             </Field>
-            <Field label="Expression" for={`${id}-expression`}>
+            <Field label={labels().expression} for={`${id}-expression`}>
               <select
                 id={`${id}-expression`}
                 class={selectClass}
@@ -220,7 +222,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                 <For each={getAvatarExpressions()}>{(item) => <option value={item.value}>{item.label}</option>}</For>
               </select>
             </Field>
-            <Field label="Tone" for={`${id}-tone`}>
+            <Field label={labels().tone} for={`${id}-tone`}>
               <select
                 id={`${id}-tone`}
                 class={selectClass}
@@ -231,7 +233,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                 <For each={getAvatarTones()}>{(item) => <option value={item.value}>{item.label}</option>}</For>
               </select>
             </Field>
-            <Field label="Hue" for={`${id}-hue`}>
+            <Field label={labels().hue} for={`${id}-hue`}>
               <div class="flex h-7 min-w-0 items-center gap-2">
                 <input
                   id={`${id}-hue`}
@@ -244,7 +246,7 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
                   class="min-w-0 flex-1 cursor-pointer rounded-sm accent-foreground focus-key:focus-border"
                 />
                 <span class="w-8 shrink-0 text-end text-ui-xs text-muted-foreground tabular-nums">{resolved().hue}°</span>
-                <Button variant="ghost" size="icon-xs" disabled={state().hue === undefined} onClick={() => update({ hue: undefined })} aria-label="Reset hue">
+                <Button variant="ghost" size="icon-xs" disabled={state().hue === undefined} onClick={() => update({ hue: undefined })} aria-label={labels().resetHue}>
                   <RefreshIcon />
                 </Button>
               </div>
@@ -254,14 +256,14 @@ export function AvatarGenerator(props: AvatarGeneratorProps) {
           <div class="mt-auto flex flex-wrap justify-end gap-2 pt-1">
             <Button variant="secondary" onClick={download} class="grow @sm/avatar-generator-controls:grow-0">
               <DownloadIcon data-icon="inline-start" />
-              Download SVG
+              {labels().download}
             </Button>
             <Button onClick={copy} aria-live="polite" class="grow @sm/avatar-generator-controls:grow-0">
               <span class="relative inline-grid shrink-0 place-items-center *:col-start-1 *:row-start-1 *:transition-[opacity,scale,filter] *:duration-standard *:ease-ash">
                 <CheckIcon class={!copied() ? "opacity-0 motion-safe:scale-25 motion-safe:blur-xs" : undefined} />
                 <CopyIcon class={copied() ? "opacity-0 motion-safe:scale-25 motion-safe:blur-xs" : undefined} />
               </span>
-              {copied() ? "Copied" : "Copy code"}
+              {copied() ? labels().copied : labels().copy}
             </Button>
           </div>
         </div>
