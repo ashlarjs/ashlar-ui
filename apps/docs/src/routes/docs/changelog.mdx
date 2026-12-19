@@ -4,6 +4,21 @@ description: Updates to AshlarUI.
 order: 9
 ---
 
+## v0.6.0 — 2026-12-19
+
+### Breaking
+
+- **Locale Provider**: one locale now drives every component. `<LocaleProvider locale="ja" messages={ja}>` sets every component's built-in words (aria-labels, "Page 2 of 9", "Clear"), the locale its dates and numbers are formatted in, and the reading direction of its keyboard behaviour. It is built on `@solid-primitives/i18n`, the library Kobalte uses.
+  - Removed: `useLocale`, `LocaleLabels`, `localeLabels` and the provider's `labels` prop. Use `messages` for words, `useLabels` and `useI18n` in your own components.
+  - The built-in `zh-CN` set is replaced by full **Traditional Chinese** and **Simplified Chinese** translations, installed as `locale-zh-hant` and `locale-zh-hans`. **Japanese** is `locale-ja`.
+  - `LocaleText` takes a dotted `path` (`"outline.backToTop"`) instead of `label`.
+  - Components with a `labels` prop take the same keys as their part of the provider's messages, typed `Partial<UiMessages["<component>"]>`.
+
+### Added
+
+- **Docs**: a new Internationalization guide covering setup, following the router, changing a few words, adding a language and building your own components. The Locale Provider page has examples for dates, overrides, loading a language on demand and your own components.
+- **Docs**: the site's Traditional Chinese and Japanese pages now show component words, including the docs pager and outline, in the page's language.
+
 ## v0.5.1 — 2026-12-19
 
 ### Changed
