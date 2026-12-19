@@ -5,6 +5,8 @@ import { StarIcon, ThumbsDownIcon, ThumbsUpIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useField } from "./field";
 import { WithTooltip } from "./tooltip";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * Rating: stars from 1 to `max`, or thumbs up and down. Read-only stars show an average to the
@@ -44,7 +46,7 @@ export type RatingThumbsProps = Common & {
   defaultValue?: "up" | "down" | null;
   onChange?: (value: "up" | "down" | null) => void;
   /** Names and tooltips of the buttons. */
-  labels?: { up?: string; down?: string };
+  labels?: Partial<UiMessages["rating"]>;
 };
 
 export type RatingProps = RatingStarsProps | RatingThumbsProps;
@@ -56,9 +58,10 @@ export function Rating(props: RatingProps) {
 const filled = "[&_path]:fill-current";
 
 function Stars(props: RatingStarsProps) {
+  const labels = useLabels("rating");
   const field = useField();
   const max = () => Math.min(50, Math.max(1, props.max ?? 5));
-  const label = (v: number) => (props.getValueLabel ? props.getValueLabel(v, max()) : `${v} out of ${max()}`);
+  const label = (v: number) => (props.getValueLabel ? props.getValueLabel(v, max()) : labels().valueOf(v, max()));
   const [inner, setInner] = createSignal<number | null>(() => props.value ?? props.defaultValue ?? null);
   const value = () => (props.value !== undefined ? props.value : inner());
   const set = (v: number | null) => {
@@ -74,7 +77,7 @@ function Stars(props: RatingStarsProps) {
       <div
         role="img"
         data-slot="rating"
-        aria-label={value() == null ? "No rating" : label(shown())}
+        aria-label={value() == null ? labels().noRating : label(shown())}
         class={cn("inline-flex flex-wrap items-center gap-0.5", props.class)}
       >
         <For each={Array.from({ length: max() }, (_, i) => i)}>
@@ -101,7 +104,7 @@ function Stars(props: RatingStarsProps) {
       onChange={(v: number) => set(v > 0 ? v : null)}
       name={props.name}
       disabled={props.disabled || field?.disabled()}
-      aria-label={props["aria-label"] ?? (props["aria-labelledby"] || field ? undefined : "Rating")}
+      aria-label={props["aria-label"] ?? (props["aria-labelledby"] || field ? undefined : labels().rating)}
       aria-labelledby={props["aria-labelledby"] ?? field?.labelId}
       class={cn("group/rating inline-flex", props.class)}
     >
@@ -144,6 +147,7 @@ function Stars(props: RatingStarsProps) {
 }
 
 function Thumbs(props: RatingThumbsProps) {
+  const labels = useLabels("rating", () => props.labels);
   const field = useField();
   const [inner, setInner] = createSignal<"up" | "down" | null>(() => props.value ?? props.defaultValue ?? null);
   const value = () => (props.value !== undefined ? props.value : inner());
@@ -152,8 +156,8 @@ function Thumbs(props: RatingThumbsProps) {
     <KToggleGroup.Item
       as={WithTooltip}
       value={v}
-      aria-label={v === "up" ? (props.labels?.up ?? "Good response") : (props.labels?.down ?? "Bad response")}
-      tip={v === "up" ? (props.labels?.up ?? "Good response") : (props.labels?.down ?? "Bad response")}
+      aria-label={v === "up" ? labels().up : labels().down}
+      tip={v === "up" ? labels().up : labels().down}
       class={cn(
         "inline-flex cursor-pointer items-center justify-center rounded-lg text-muted-foreground outline-none transition-colors duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong focus-key:focus-border data-disabled:pointer-events-none data-disabled:opacity-50 data-pressed:bg-secondary data-pressed:text-foreground",
         thumbSize[size()],
@@ -175,7 +179,7 @@ function Thumbs(props: RatingThumbsProps) {
           props.onChange?.(next);
         }}
         disabled={props.disabled || field?.disabled()}
-        aria-label={props["aria-label"] ?? (props["aria-labelledby"] ? undefined : "Rate this response")}
+        aria-label={props["aria-label"] ?? (props["aria-labelledby"] ? undefined : labels().rateResponse)}
         aria-labelledby={props["aria-labelledby"]}
         class={cn("inline-flex items-center gap-0.5", props.class)}
       >

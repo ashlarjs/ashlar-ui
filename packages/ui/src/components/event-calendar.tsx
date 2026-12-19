@@ -22,6 +22,8 @@ import { tintStyle } from "../lib/tint";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { SegmentedControl } from "./segmented-control";
+import { useFormatLocale, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * A scheduling calendar with month, week, day and agenda views.
@@ -80,7 +82,7 @@ export type EventCalendarProps<T extends CalendarEvent> = {
   views?: EventCalendarView[];
   /** 0 = Sunday … 6 = Saturday. Default 0. */
   weekStartsOn?: number;
-  /** BCP 47 locale for names and times. Defaults to en-US until mounted, then the browser's. */
+  /** BCP 47 locale for names and times. Defaults to the LocaleProvider's, else en-US until mounted, then the browser's. */
   locale?: string;
   /** First and last hour shown in week and day views. Default 0 and 24. */
   startHour?: number;
@@ -103,10 +105,10 @@ export type EventCalendarProps<T extends CalendarEvent> = {
   toolbarEnd?: JSX.Element;
   /** Accessible name. Default "Calendar". */
   label?: string;
+  /** Words for this calendar, on top of the LocaleProvider's. */
+  labels?: Partial<UiMessages["eventCalendar"]>;
   class?: string;
 };
-
-const VIEW_LABEL: Record<EventCalendarView, string> = { month: "Month", week: "Week", day: "Day", agenda: "Agenda" };
 const DRAG_START = 4;
 const HOLD_MS = 350;
 
@@ -168,7 +170,9 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
   const hourH = () => props.hourHeight ?? 48;
   const step = () => props.snapMinutes ?? 15;
   const editable = () => !props.readOnly && (!!props.onEventsChange || props.events === undefined || !!props.onEventChange);
-  const locale = () => props.locale ?? (mounted() ? undefined : "en-US");
+  const locale = useFormatLocale(() => props.locale);
+  const labels = useLabels("eventCalendar", () => props.labels);
+  const recurrenceLabels = useLabels("recurrence");
 
   onSettled(() => {
     setMounted(true);
@@ -241,9 +245,9 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
   const timeFmt = createMemo(() => fmt({ hour: "numeric", minute: "2-digit" }));
   const hourFmt = createMemo(() => fmt({ hour: "numeric" }));
   const time = (d: Date) => timeFmt().format(d);
-  const range = (e: CalendarEvent) => (e.allDay ? "All day" : `${time(e.start)} – ${time(e.end)}`);
+  const range = (e: CalendarEvent) => (e.allDay ? labels().allDay : timeFmt().formatRange(e.start, e.end));
   const eventLabel = (e: CalendarEvent) =>
-    `${e.title}, ${range(e)}${e.recurrence ? `, ${describeRecurrence(e.recurrence, locale()).replace(/^E/, "e")}` : ""}`;
+    labels().event(e.title, range(e), e.recurrence ? describeRecurrence(e.recurrence, locale(), recurrenceLabels()) : undefined);
   const dayLabel = (d: Date) => fmt({ weekday: "long", month: "long", day: "numeric" }).format(d);
 
   const title = createMemo(() => {
@@ -255,9 +259,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
     const a = list[0];
     const b = list[list.length - 1];
     const sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
-    return sameMonth
-      ? `${fmt({ month: "long" }).format(a)} ${a.getDate()} – ${b.getDate()}, ${b.getFullYear()}`
-      : `${fmt({ month: "short", day: "numeric" }).format(a)} – ${fmt({ month: "short", day: "numeric", year: "numeric" }).format(b)}`;
+    return fmt(sameMonth ? { month: "long", day: "numeric", year: "numeric" } : { month: "short", day: "numeric", year: "numeric" }).formatRange(a, b);
   });
 
   const go = (dir: -1 | 1) => {
@@ -566,7 +568,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                       >
                         <button
                           type="button"
-                          aria-label={`Open ${dayLabel(day)}`}
+                          aria-label={labels().openDay(dayLabel(day))}
                           data-today={today() ? "" : undefined}
                           class="mb-0.5 inline-flex size-6 shrink-0 cursor-pointer items-center justify-center self-start rounded-full text-ui-xs font-medium tabular-nums outline-none hover:bg-muted focus-key:bg-focus-highlight data-today:bg-foreground data-today:text-background in-data-outside:text-muted-foreground"
                           onClick={() => openDay(day)}
@@ -580,7 +582,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                             class="h-5 shrink-0 cursor-pointer self-start rounded-md px-1.5 text-ui-xs font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-key:focus-border"
                             onClick={() => openDay(day)}
                           >
-                            +{list().length - max() + 1} more
+                            {labels().more(list().length - max() + 1)}
                           </button>
                         </Show>
                       </div>
@@ -637,7 +639,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
               return (
                 <button
                   type="button"
-                  aria-label={`Open ${dayLabel(d)}`}
+                  aria-label={labels().openDay(dayLabel(d))}
                   disabled={view() === "day"}
                   data-today={today() ? "" : undefined}
                   class="group/day flex min-w-0 flex-1 cursor-pointer items-baseline justify-center gap-1.5 py-1.5 text-ui-sm text-muted-foreground outline-none hover:text-foreground focus-key:focus-border disabled:cursor-default"
@@ -654,12 +656,12 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
         </div>
         <Show when={hasAllDay()}>
           <div class="flex max-h-24 shrink-0 overflow-y-auto border-b border-border-subtle [scrollbar-gutter:stable]">
-            <div class="flex w-14 shrink-0 items-start justify-end pe-2 pt-1 text-ui-2xs text-muted-foreground">All day</div>
+            <div class="flex w-14 shrink-0 items-start justify-end pe-2 pt-1 text-ui-2xs text-muted-foreground">{labels().allDay}</div>
             <For each={days()}>
               {(d) => (
                 <div
                   role="group"
-                  aria-label={`${dayLabel(d)}, all day`}
+                  aria-label={labels().allDayOn(dayLabel(d))}
                   data-day={dayKey(d)}
                   class="flex min-w-0 flex-1 flex-col gap-0.5 border-s border-border-subtle p-1"
                 >
@@ -789,7 +791,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
       <div data-slot="event-calendar-agenda" class="min-h-0 flex-1 overflow-y-auto overscroll-y-contain">
         <Show
           when={withEvents().length > 0}
-          fallback={<p class="px-4 py-10 text-center text-ui text-muted-foreground">No events in the next {props.agendaDays ?? 14} days.</p>}
+          fallback={<p class="px-4 py-10 text-center text-ui text-muted-foreground">{labels().noEvents(props.agendaDays ?? 14)}</p>}
         >
           <ol class="flex flex-col">
             <For each={withEvents()}>
@@ -797,7 +799,7 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
                 <li class="flex gap-4 border-b border-border-subtle px-3 py-2.5 last:border-b-0">
                   <button
                     type="button"
-                    aria-label={`Open ${dayLabel(d)}`}
+                    aria-label={labels().openDay(dayLabel(d))}
                     data-today={mounted() && sameDay(d, now()) ? "" : undefined}
                     class="group/day flex w-24 shrink-0 cursor-pointer items-baseline gap-1.5 whitespace-nowrap self-start rounded-md text-start outline-none focus-key:focus-border"
                     onClick={() => openDay(d)}
@@ -850,21 +852,21 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
       data-slot="event-calendar"
       data-view={view()}
       role="region"
-      aria-label={props.label ?? "Calendar"}
+      aria-label={props.label ?? labels().label}
       class={cn("flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-raised data-dragging:cursor-grabbing data-dragging:select-none", props.class)}
     >
       <p id={instructions} class="sr-only">
-        Alt and arrow keys move this event. Alt, Shift and Up or Down change its length.
+        {labels().instructions}
       </p>
       <div data-slot="event-calendar-toolbar" class="flex shrink-0 flex-wrap items-center gap-2 border-b border-border-subtle p-2">
         <Button variant="secondary" size="sm" onClick={() => setDate(new Date())}>
-          Today
+          {labels().today}
         </Button>
         <div class="flex items-center">
-          <Button variant="ghost" size="icon-sm" aria-label={`Previous ${view() === "agenda" ? "days" : view()}`} onClick={() => go(-1)}>
+          <Button variant="ghost" size="icon-sm" aria-label={{ month: labels().previousMonth, week: labels().previousWeek, day: labels().previousDay, agenda: labels().previousDays }[view()]} onClick={() => go(-1)}>
             <ChevronLeftIcon class="rtl:-scale-x-100" />
           </Button>
-          <Button variant="ghost" size="icon-sm" aria-label={`Next ${view() === "agenda" ? "days" : view()}`} onClick={() => go(1)}>
+          <Button variant="ghost" size="icon-sm" aria-label={{ month: labels().nextMonth, week: labels().nextWeek, day: labels().nextDay, agenda: labels().nextDays }[view()]} onClick={() => go(1)}>
             <ChevronRightIcon class="rtl:-scale-x-100" />
           </Button>
         </div>
@@ -875,10 +877,10 @@ export function EventCalendar<T extends CalendarEvent>(props: EventCalendarProps
           <Show when={views().length > 1}>
             <SegmentedControl
               size="sm"
-              ariaLabel="View"
+              ariaLabel={labels().view}
               value={view()}
               onChange={(v) => v && setView(v as EventCalendarView)}
-              options={views().map((v) => ({ value: v, label: VIEW_LABEL[v] }))}
+              options={views().map((v) => ({ value: v, label: labels()[v] }))}
             />
           </Show>
           {props.toolbarEnd}

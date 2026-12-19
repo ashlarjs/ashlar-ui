@@ -2,6 +2,7 @@ import { Resizable as KResizable } from "@kobalte/core/resizable";
 import type { JSX } from "@solidjs/web";
 import { Show, createSignal, omit, onSettled } from "solid-js";
 import { cn, type KobalteAttrs } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * Split panes with draggable dividers, on Kobalte's Resizable (pointer drag, arrow keys, Home and
@@ -122,12 +123,13 @@ export type ResizableHandleProps = KobalteAttrs<Omit<JSX.HTMLAttributes<HTMLButt
  * focused or dragged. Name it with `aria-label` ("Resize the runs list").
  */
 export function ResizableHandle(props: ResizableHandleProps) {
+  const labels = useLabels("resizable");
   const rest = omit(props, "class", "variant", "withHandle", "aria-label");
   return (
     <KResizable.Handle
       data-slot="resizable-handle"
       data-variant={props.variant ?? "line"}
-      aria-label={props["aria-label"] ?? "Resize"}
+      aria-label={props["aria-label"] ?? labels().resize}
       class={cn(
         "group/handle relative z-10 flex shrink-0 touch-none items-center justify-center border-0 bg-border p-0 outline-none select-none data-[variant=hidden]:bg-transparent",
         "data-[orientation=horizontal]:w-px data-[orientation=horizontal]:cursor-col-resize data-[orientation=vertical]:h-px data-[orientation=vertical]:cursor-row-resize",

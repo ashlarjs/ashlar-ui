@@ -6,6 +6,7 @@ import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
 import { SegmentedControl } from "./segmented-control";
 import { WithTooltip } from "./tooltip";
+import { useLabels } from "./locale-provider";
 
 /*
  * Light / dark (or light / dark / system) controls that flip the `.dark` class on <html>, store the
@@ -196,6 +197,7 @@ export type ThemeToggleProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>,
 
 /** Light / dark button with a circular reveal from the click point. */
 export function ThemeToggle(props: ThemeToggleProps) {
+  const labels = useLabels("themeToggle");
   const rest = omit(props, "class", "storageKey", "duration", "onThemeChange", "iconSize", "variant", "modes", "aria-label");
   const t = useTheme(props);
   const tri = () => props.modes === "tri";
@@ -206,9 +208,9 @@ export function ThemeToggle(props: ThemeToggleProps) {
   };
   const label = () => {
     const s = shown();
-    if (s === null) return "Toggle theme";
-    if (tri()) return `Theme: ${MODE_LABEL[s]}. Switch to ${MODE_LABEL[next()]}`;
-    return s === "dark" ? "Switch to light theme" : "Switch to dark theme";
+    if (s === null) return labels().toggle;
+    if (tri()) return labels().current(labels()[s], labels()[next()]);
+    return s === "dark" ? labels().toLight : labels().toDark;
   };
   // The first icon appears without animation; later ones turn in.
   let first = true;
@@ -257,6 +259,7 @@ export type ThemeSwitchProps = UseThemeOptions & {
  * events and reveal as ThemeToggle, so the two stay in sync.
  */
 export function ThemeSwitch(props: ThemeSwitchProps) {
+  const labels = useLabels("themeToggle");
   const t = useTheme(props);
   const current = () => (props.modes === "tri" ? t.theme() : t.resolvedTheme()) ?? ("" as ThemeMode);
   let origin: { x: number; y: number } | undefined;
@@ -272,7 +275,7 @@ export function ThemeSwitch(props: ThemeSwitchProps) {
       }}
     >
       <SegmentedControl<ThemeMode>
-        ariaLabel={props["aria-label"] ?? "Theme"}
+        ariaLabel={props["aria-label"] ?? labels().theme}
         size={props.size ?? "sm"}
         class={props.class}
         value={current()}

@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { AlertCircleIcon, CheckCircleIcon, InfoIcon, WarningIcon, XIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
+import { useLabels } from "./locale-provider";
 
 /*
  * A quiet bordered card: the tone lives on the icon (and on the text for destructive), never on
@@ -204,13 +205,14 @@ export function AlertAction(props: JSX.HTMLAttributes<HTMLDivElement>) {
 
 /** Dismiss button; closes the parent Alert with its exit animation. */
 export function AlertClose(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const labels = useLabels("alert");
   const rest = omit(props, "class", "children", "onClick", "aria-label");
   const { dismiss, size } = useAlert();
   return (
     <button
       type="button"
       data-slot="alert-close"
-      aria-label={props["aria-label"] ?? "Dismiss"}
+      aria-label={props["aria-label"] ?? labels().dismiss}
       onClick={(e) => {
         if (typeof props.onClick === "function") (props.onClick as (e: MouseEvent) => void)(e);
         if (!e.defaultPrevented) dismiss();

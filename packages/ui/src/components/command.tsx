@@ -8,6 +8,7 @@ import { createOverlayState } from "../lib/presence";
 import { backdropMotion, createIndicatorMotion, paletteMotion } from "../lib/motion";
 import { cn, composing } from "../lib/utils";
 import { VirtualItems, mergeEntries, type VirtualSource } from "../lib/virtual-items";
+import { useLabels } from "./locale-provider";
 
 /*
  * A searchable list of actions: inline (a picker inside a popover or a panel) or in a dialog
@@ -481,6 +482,7 @@ export type CommandDialogProps = {
 
 /** The same Command in a centred dialog, for a ⌘K palette. Opening it focuses the input. */
 export function CommandDialog(props: CommandDialogProps) {
+  const labels = useLabels("command");
   // Often opened by a shortcut or a plain button rather than a Trigger part, which the
   // primitive would return focus to; so remember what had focus and return there.
   let returnTo: HTMLElement | null = null;
@@ -540,7 +542,7 @@ export function CommandDialog(props: CommandDialogProps) {
             props.class,
           )}
         >
-          <KDialog.Title class="sr-only">{props.title ?? "Command palette"}</KDialog.Title>
+          <KDialog.Title class="sr-only">{props.title ?? labels().title}</KDialog.Title>
           <Command size={props.size} {...props.commandProps}>
             {props.children}
           </Command>

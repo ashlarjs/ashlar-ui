@@ -4,6 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
 import { Badge } from "./badge";
 import { CodeCopyButton } from "./code-block";
+import { useLabels } from "./locale-provider";
 
 /*
  * An HTTP method (or an event / query operation kind) as a coloured badge, and the method + path
@@ -122,6 +123,7 @@ export type EndpointProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children">
 
 /** The method and path bar at the top of an API reference entry. */
 export function Endpoint(props: EndpointProps) {
+  const labels = useLabels("endpoint");
   const rest = omit(props, "class", "method", "path", "server", "copyValue", "deprecated", "copyable");
   const url = () => joinEndpoint(props.server, props.path);
   return (
@@ -143,7 +145,7 @@ export function Endpoint(props: EndpointProps) {
       </code>
       <Show when={props.deprecated}>
         <Badge size="sm" variant="warning-soft" class="rounded-inner">
-          Deprecated
+          {labels().deprecated}
         </Badge>
       </Show>
       <Show when={props.copyable !== false}>

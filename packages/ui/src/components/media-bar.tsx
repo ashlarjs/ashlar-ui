@@ -5,6 +5,7 @@ import { BottomStackItem } from "./bottom-stack";
 import { WithTooltip } from "./tooltip";
 import { PauseIcon, PlayIcon, SkipBackIcon, SkipForwardIcon, StopIcon } from "../icons";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * A small floating bar for playback you control elsewhere, such as reading a page aloud: a live
@@ -47,13 +48,14 @@ export type MediaBarProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children">
 
 /** A floating playback bar with status, play/pause, skip and stop. */
 export function MediaBar(props: MediaBarProps) {
+  const labels = useLabels("mediaBar");
   const rest = omit(props, "playing", "onPlayingChange", "onStop", "onSkipBack", "onSkipForward", "activity", "status", "current", "total", "placement", "order", "class");
-  const text = () => props.status ?? (props.playing ? ((props.activity ?? "reading") === "reading" ? "Reading aloud" : "Playing") : "Paused");
+  const text = () => props.status ?? (props.playing ? ((props.activity ?? "reading") === "reading" ? labels().readingAloud : labels().playing) : labels().paused);
   const progress = () => props.current != null && props.total != null && props.total > 0;
   const bar = () => (
     <div
       role="region"
-      aria-label="Media controls"
+      aria-label={labels().label}
       data-slot="media-bar"
       data-state={props.playing ? "playing" : "paused"}
       class={cn(
@@ -80,15 +82,15 @@ export function MediaBar(props: MediaBarProps) {
         </span>
       </Show>
       <Show when={props.onSkipBack}>
-        <WithTooltip type="button" data-slot="media-bar-skip-back" tip="Skip back" aria-label="Skip back" class={mediaButton} onClick={() => props.onSkipBack?.()}>
+        <WithTooltip type="button" data-slot="media-bar-skip-back" tip={labels().skipBack} aria-label={labels().skipBack} class={mediaButton} onClick={() => props.onSkipBack?.()}>
           <SkipBackIcon />
         </WithTooltip>
       </Show>
       <WithTooltip
         type="button"
         data-slot="media-bar-toggle"
-        tip={props.playing ? "Pause" : "Play"}
-        aria-label={props.playing ? "Pause" : "Play"}
+        tip={props.playing ? labels().pause : labels().play}
+        aria-label={props.playing ? labels().pause : labels().play}
         class={cn(mediaButton, "grid place-items-center *:col-start-1 *:row-start-1 *:transition-[opacity,scale,filter] *:duration-quick")}
         onClick={() => props.onPlayingChange?.(!props.playing)}
       >
@@ -96,12 +98,12 @@ export function MediaBar(props: MediaBarProps) {
         <PlayIcon class={cn(props.playing && "opacity-0 motion-safe:scale-25 motion-safe:blur-xs")} />
       </WithTooltip>
       <Show when={props.onSkipForward}>
-        <WithTooltip type="button" data-slot="media-bar-skip-forward" tip="Skip forward" aria-label="Skip forward" class={mediaButton} onClick={() => props.onSkipForward?.()}>
+        <WithTooltip type="button" data-slot="media-bar-skip-forward" tip={labels().skipForward} aria-label={labels().skipForward} class={mediaButton} onClick={() => props.onSkipForward?.()}>
           <SkipForwardIcon />
         </WithTooltip>
       </Show>
       <Show when={props.onStop}>
-        <WithTooltip type="button" data-slot="media-bar-stop" tip="Stop" aria-label="Stop" class={mediaButton} onClick={() => props.onStop?.()}>
+        <WithTooltip type="button" data-slot="media-bar-stop" tip={labels().stop} aria-label={labels().stop} class={mediaButton} onClick={() => props.onStop?.()}>
           <StopIcon />
         </WithTooltip>
       </Show>

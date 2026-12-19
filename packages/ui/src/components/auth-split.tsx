@@ -12,6 +12,7 @@ import { LightRays } from "./light-rays";
 import { PasswordInput } from "./password-input";
 import { Separator } from "./separator";
 import { StatCard, StatCardDelta, StatCardFooter, StatCardHeader, StatCardHint, StatCardLabel, StatCardSparkline, StatCardValue } from "./stat-card";
+import { useLabels } from "./locale-provider";
 
 /*
  * A split sign-in screen: a brand panel with a live product preview beside the form, and every view
@@ -67,16 +68,11 @@ export interface AuthSplitProps {
   class?: string;
 }
 
-const TITLES: Record<AuthView, { title: string; sub: string }> = {
-  "sign-in": { title: "Sign in", sub: "Welcome back to your desk." },
-  "sign-up": { title: "Create your account", sub: "Start free. No card needed." },
-  forgot: { title: "Reset your password", sub: "We'll email you a link to choose a new one." },
-  verify: { title: "Two-step verification", sub: "Enter the 6-digit code from your authenticator app." },
-};
 
 const message = (err: unknown, fallback: string) => (err instanceof Error && err.message ? err.message : fallback);
 
 export function AuthSplit(props: AuthSplitProps) {
+  const labels = useLabels("authSplit");
   const [inner, setInner] = createSignal<AuthView>(untrack(() => props.defaultView ?? "sign-in"));
   const view = () => props.view ?? inner();
   const [email, setEmail] = createSignal("");
@@ -119,18 +115,18 @@ export function AuthSplit(props: AuthSplitProps) {
     setNotice("");
     if (tooShort()) return setShowRules(true);
     const handler = view() === "sign-up" ? props.onSignUp : props.onSignIn;
-    const result = await run(() => handler?.(creds()), view() === "sign-up" ? "Could not create the account" : "Could not sign in");
+    const result = await run(() => handler?.(creds()), view() === "sign-up" ? labels().couldNotCreate : labels().couldNotSignIn);
     if (result === "verify") go("verify");
   }
 
   async function submitCode(e?: SubmitEvent) {
     e?.preventDefault();
     if (busy()) return;
-    if (code().length < 6) return setError("Enter all 6 digits.");
+    if (code().length < 6) return setError(labels().enterAllDigits);
     const ok = await run(async () => {
       await props.onVerify?.(code(), creds());
       return true;
-    }, "That code didn't work. Codes change every 30 seconds; try the current one.");
+    }, labels().badCode);
     if (!ok) setCode("");
   }
 
@@ -139,8 +135,8 @@ export function AuthSplit(props: AuthSplitProps) {
     const ok = await run(async () => {
       await props.onResetPassword?.(email().trim());
       return true;
-    }, "Could not send the reset link");
-    if (ok) setNotice(`If ${email().trim()} has an account, a reset link is on its way.`);
+    }, labels().couldNotSendReset);
+    if (ok) setNotice(labels().resetSent(email().trim()));
   }
 
   /** Switches the view in place; pass `view` and `onViewChange` to tie views to URLs. */
@@ -190,10 +186,10 @@ export function AuthSplit(props: AuthSplitProps) {
           <section class="flex w-full max-w-[24rem] flex-col gap-5" aria-labelledby="auth-split-title">
             <div class="text-center">
               <h1 id="auth-split-title" class="text-xl font-semibold tracking-tight">
-                {TITLES[view()].title}
+                {{ "sign-in": labels().signInTitle, "sign-up": labels().signUpTitle, forgot: labels().forgotTitle, verify: labels().verifyTitle }[view()]}
               </h1>
               <p class="mt-1 text-ui text-muted-foreground">
-                {view() === "verify" && email() ? `Enter the 6-digit code for ${email().trim()}.` : TITLES[view()].sub}
+                {view() === "verify" && email() ? labels().verifySubFor(email().trim()) : { "sign-in": labels().signInSub, "sign-up": labels().signUpSub, forgot: labels().forgotSub, verify: labels().verifySub }[view()]}
               </p>
             </div>
 
@@ -205,7 +201,7 @@ export function AuthSplit(props: AuthSplitProps) {
                       maxLength={6}
                       pattern="[0-9]*"
                       name="code"
-                      aria-label="Authenticator code"
+                      aria-label={labels().authenticatorCode}
                       autofocus
                       size="lg"
                       value={code()}
@@ -232,7 +228,7 @@ export function AuthSplit(props: AuthSplitProps) {
                     <FieldError class="text-center">{error()}</FieldError>
                   </Field>
                   <Button type="submit" size="lg" class="w-full" disabled={busy()}>
-                    {busy() ? "Verifying…" : "Verify and sign in"}
+                    {busy() ? labels().verifying : labels().verify}
                   </Button>
                   <Show when={lostDevice() && props.lostDeviceText}>
                     <Alert size="sm">
@@ -245,11 +241,11 @@ export function AuthSplit(props: AuthSplitProps) {
                   <p class="text-center text-ui-sm text-muted-foreground">
                     <Show when={props.lostDeviceText && !lostDevice()}>
                       <button type="button" class="font-medium text-foreground underline underline-offset-4" onClick={() => setLostDevice(true)}>
-                        Lost your authenticator?
+                        {labels().lostDevice}
                       </button>
                       {" · "}
                     </Show>
-                    <NavLink to="sign-in">Back to sign in</NavLink>
+                    <NavLink to="sign-in">{labels().backToSignIn}</NavLink>
                   </p>
                 </form>
               </Match>
@@ -262,26 +258,26 @@ export function AuthSplit(props: AuthSplitProps) {
                       <Alert size="sm">
                         <AlertIcon />
                         <AlertContent>
-                          <AlertDescription>{props.resetHelpText ?? "Ask your workspace owner to reset your password."}</AlertDescription>
+                          <AlertDescription>{props.resetHelpText ?? labels().resetHelp}</AlertDescription>
                         </AlertContent>
                       </Alert>
                       <p class="text-center text-ui-sm text-muted-foreground">
-                        <NavLink to="sign-in">Back to sign in</NavLink>
+                        <NavLink to="sign-in">{labels().backToSignIn}</NavLink>
                       </p>
                     </>
                   }
                 >
                   <form onSubmit={submitReset} class="flex flex-col gap-4">
                     <Field size="lg" required>
-                      <FieldLabel>Email</FieldLabel>
+                      <FieldLabel>{labels().email}</FieldLabel>
                       <Input type="email" autocomplete="email" placeholder="you@company.com" value={email()} onInput={(e) => setEmail(e.currentTarget.value)} />
                     </Field>
                     <Status />
                     <Button type="submit" size="lg" class="w-full" disabled={busy()}>
-                      {busy() ? "Sending…" : "Send reset link"}
+                      {busy() ? labels().sending : labels().sendReset}
                     </Button>
                     <p class="text-center text-ui-sm text-muted-foreground">
-                      Remembered it? <NavLink to="sign-in">Back to sign in</NavLink>
+                      {labels().remembered} <NavLink to="sign-in">{labels().backToSignIn}</NavLink>
                     </p>
                   </form>
                 </Show>
@@ -293,7 +289,7 @@ export function AuthSplit(props: AuthSplitProps) {
                     <div class="grid auto-cols-fr grid-flow-col gap-2.5">
                       <For each={props.providers}>
                         {(p) => (
-                          <Button type="button" variant="secondary" size="lg" disabled={busy()} onClick={() => void run(() => props.onProvider?.(p.id), `Could not continue with ${p.label}`)}>
+                          <Button type="button" variant="secondary" size="lg" disabled={busy()} onClick={() => void run(() => props.onProvider?.(p.id), labels().couldNotContinue(p.label))}>
                             {p.icon}
                             {p.label}
                           </Button>
@@ -308,21 +304,21 @@ export function AuthSplit(props: AuthSplitProps) {
                   </Show>
 
                   <Field size="lg" required>
-                    <FieldLabel>Email</FieldLabel>
+                    <FieldLabel>{labels().email}</FieldLabel>
                     <Input type="email" autocomplete="email" placeholder="you@company.com" value={email()} onInput={(e) => setEmail(e.currentTarget.value)} />
                   </Field>
                   <Field size="lg" required invalid={showRules() && tooShort()}>
                     <FieldLabelRow>
-                      <FieldLabel>Password</FieldLabel>
+                      <FieldLabel>{labels().password}</FieldLabel>
                       <Show when={view() === "sign-in"}>
                         <button type="button" class="text-ui-sm font-medium text-muted-foreground hover:text-foreground hover:underline" onClick={() => go("forgot")}>
-                          Forgot password?
+                          {labels().forgotPassword}
                         </button>
                       </Show>
                     </FieldLabelRow>
                     <PasswordInput
                       autocomplete={view() === "sign-up" ? "new-password" : "current-password"}
-                      placeholder={view() === "sign-up" ? `At least ${minPassword()} characters` : "Your password"}
+                      placeholder={view() === "sign-up" ? labels().newPasswordPlaceholder(minPassword()) : labels().passwordPlaceholder}
                       value={password()}
                       onInput={(e) => setPassword(e.currentTarget.value)}
                       onBlur={() => {
@@ -330,9 +326,9 @@ export function AuthSplit(props: AuthSplitProps) {
                       }}
                     />
                     <Show when={view() === "sign-up"}>
-                      <Show when={showRules() && tooShort()} fallback={<FieldDescription>At least {minPassword()} characters. A passphrase works well.</FieldDescription>}>
+                      <Show when={showRules() && tooShort()} fallback={<FieldDescription>{labels().passwordHint(minPassword())}</FieldDescription>}>
                         <FieldError>
-                          Use at least {minPassword()} characters ({minPassword() - password().length} more).
+                          {labels().passwordTooShort(minPassword(), minPassword() - password().length)}
                         </FieldError>
                       </Show>
                     </Show>
@@ -341,19 +337,19 @@ export function AuthSplit(props: AuthSplitProps) {
                   <Status />
 
                   <Button type="submit" size="lg" class="w-full" disabled={busy()}>
-                    {busy() ? "Please wait…" : view() === "sign-up" ? "Create account" : "Sign in"}
+                    {busy() ? labels().pleaseWait : view() === "sign-up" ? labels().createAccount : labels().signIn}
                   </Button>
 
                   <p class="text-center text-ui-sm text-muted-foreground">
                     <Show
                       when={view() === "sign-up"}
                       fallback={
-                        <Show when={props.onSignUp} fallback={props.signUpClosedText ?? "New here? Ask your workspace owner for an account."}>
-                          New here? <NavLink to="sign-up">Create account</NavLink>
+                        <Show when={props.onSignUp} fallback={props.signUpClosedText ?? labels().signUpClosed}>
+                          {labels().newHere} <NavLink to="sign-up">{labels().createAccount}</NavLink>
                         </Show>
                       }
                     >
-                      Already have an account? <NavLink to="sign-in">Sign in</NavLink>
+                      {labels().haveAccount} <NavLink to="sign-in">{labels().signIn}</NavLink>
                     </Show>
                   </p>
                 </form>

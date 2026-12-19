@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { createMemo, For, omit, Show } from "solid-js";
 import { CheckIcon } from "../icons";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * Features down the side, plans across the top, a mark where they meet.
@@ -73,10 +74,9 @@ const bandRaised = "bg-[color-mix(in_oklab,var(--foreground)_7%,var(--card))]";
 const rowHover = "hover:bg-[color-mix(in_oklab,var(--foreground)_3%,var(--card))]";
 const raisedFill = "bg-[color-mix(in_oklab,var(--foreground)_4%,var(--card))]";
 
-const DEFAULT_MARKS = { included: "Included", notIncluded: "Not included" };
 
 export function ComparisonMark(props: { value: ComparisonValue; labels?: { included: string; notIncluded: string } }) {
-  const labels = () => props.labels ?? DEFAULT_MARKS;
+  const labels = useLabels("comparisonTable", () => props.labels);
   return (
     <Show
       when={props.value !== true}
@@ -100,6 +100,7 @@ export function ComparisonMark(props: { value: ComparisonValue; labels?: { inclu
 }
 
 export function ComparisonTable(props: ComparisonTableProps) {
+  const labels = useLabels("comparisonTable");
   const rest = omit(
     props,
     "plans", "features", "sections", "featureHeader", "highlight", "stickyHeader", "stickyFeatureColumn", "maxHeight",
@@ -132,7 +133,7 @@ export function ComparisonTable(props: ComparisonTableProps) {
                   props.stickyFeatureColumn && "sticky start-0 z-30",
                 )}
               >
-                {props.featureHeader ?? "Feature"}
+                {props.featureHeader ?? labels().feature}
               </th>
               <For each={plans()}>
                 {(plan) => (

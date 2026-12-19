@@ -3,6 +3,7 @@ import { arc as d3arc } from "d3-shape";
 import { cn } from "../../lib/utils";
 import { chartVars, createParentSize, formatNumber } from "./chart";
 import { createReveal } from "./frame";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface GaugeBand {
   /** Upper end of the band. */
@@ -36,6 +37,8 @@ export interface GaugeProps {
 
 /** One value on a dial, e.g. margin used or a risk score. Reads as a `meter`. */
 export function Gauge(props: GaugeProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   let box: HTMLDivElement | undefined;
   const size = createParentSize(() => box);
   const reveal = createReveal(() => size.width() > 0, () => props.animate);
@@ -54,7 +57,7 @@ export function Gauge(props: GaugeProps) {
   });
   const arc = (a0: number, a1: number, r0: number, r1: number) =>
     d3arc().cornerRadius((r1 - r0) / 2)({ innerRadius: r0, outerRadius: r1, startAngle: a0, endAngle: a1 }) ?? "";
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   const cy = () => radius() + 6;
   const needle = () => {
     const a = start() + sweep() * t() * reveal();
@@ -70,7 +73,7 @@ export function Gauge(props: GaugeProps) {
       aria-valuemax={max()}
       aria-valuenow={props.value}
       aria-valuetext={`${fmt(props.value)}${props.label ? ` ${props.label}` : ""}`}
-      aria-label={props["aria-label"] ?? props.label ?? "Gauge"}
+      aria-label={props["aria-label"] ?? props.label ?? labels().gauge}
       data-slot="gauge"
       class={cn("relative aspect-[2/1.3] w-full", props.class)}
     >

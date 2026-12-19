@@ -3,6 +3,7 @@ import { Show, createSignal, omit, onCleanup, onSettled, type Accessor } from "s
 import { BottomStackItem } from "./bottom-stack";
 import { Button } from "./button";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * Asks once whether the site may use analytics or other optional storage. With `storageKey` the
@@ -107,6 +108,7 @@ export type ConsentBannerProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "child
 
 /** A consent card for the bottom of the page, with Decline and Allow. */
 export function ConsentBanner(props: ConsentBannerProps) {
+  const labels = useLabels("consentBanner");
   const rest = omit(props, "children", "text", "policyHref", "storageKey", "open", "onAccept", "onDecline", "onCustomize", "placement", "order", "class");
   const stored = useConsent(() => props.storageKey ?? "");
   const [mounted, setMounted] = createSignal(false);
@@ -137,7 +139,7 @@ export function ConsentBanner(props: ConsentBannerProps) {
   const card = () => (
     <div
       role="region"
-      aria-label="Cookie consent"
+      aria-label={labels().label}
       data-slot="consent-banner"
       data-leaving={leaving() ? "" : undefined}
       class={cn(
@@ -148,25 +150,25 @@ export function ConsentBanner(props: ConsentBannerProps) {
       {...rest}
     >
       <p data-slot="consent-banner-text" class="m-0 text-ui text-pretty text-muted-foreground [&_strong]:font-medium [&_strong]:text-foreground">
-        {props.children ?? props.text ?? "We use analytics to learn how the site is used. Is that okay?"}
+        {props.children ?? props.text ?? labels().text}
         <Show when={props.policyHref}>
           {" "}
           <a data-slot="consent-banner-policy" href={props.policyHref} class={policyLink}>
-            Privacy policy
+            {labels().privacyPolicy}
           </a>
         </Show>
       </p>
       <div data-slot="consent-banner-actions" class="flex flex-wrap items-center justify-end gap-2">
         <Show when={props.onCustomize}>
           <Button variant="ghost" size="sm" class="me-auto" onClick={() => props.onCustomize?.()}>
-            Customize
+            {labels().customize}
           </Button>
         </Show>
         <Button variant="secondary" size="sm" onClick={() => answer("declined")}>
-          Decline
+          {labels().decline}
         </Button>
         <Button size="sm" onClick={() => answer("accepted")}>
-          Allow
+          {labels().allow}
         </Button>
       </div>
     </div>

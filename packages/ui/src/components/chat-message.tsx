@@ -4,6 +4,8 @@ import { CheckIcon, CopyIcon, Volume2Icon, VolumeXIcon } from "../icons";
 import { reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { WithTooltip } from "./tooltip";
+import { useFormatLocale, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * ChatMessage: one turn in a chat transcript.
@@ -18,12 +20,7 @@ import { WithTooltip } from "./tooltip";
  * to replace them, or `actions={false}` to leave them out.
  */
 
-export type ChatMessageLabels = {
-  copy?: string;
-  copied?: string;
-  readAloud?: string;
-  stopReading?: string;
-};
+export type ChatMessageLabels = Partial<UiMessages["chatMessage"]>;
 
 export type ChatMessageProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> & {
   from: "user" | "assistant";
@@ -128,6 +125,7 @@ export function ChatMessageAction(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
 }
 
 function DefaultActions(props: { text: string; labels?: ChatMessageLabels }) {
+  const labels = useLabels("chatMessage", () => props.labels);
   const [copied, setCopied] = createSignal(false);
   const [speaking, setSpeaking] = createSignal(false);
   let timer: number | undefined;
@@ -164,13 +162,13 @@ function DefaultActions(props: { text: string; labels?: ChatMessageLabels }) {
 
   return (
     <>
-      <ChatMessageAction label={copied() ? (props.labels?.copied ?? "Copied") : (props.labels?.copy ?? "Copy message")} onClick={copy}>
+      <ChatMessageAction label={copied() ? labels().copied : labels().copy} onClick={copy}>
         <Show when={copied()} fallback={<CopyIcon />}>
           <CheckIcon />
         </Show>
       </ChatMessageAction>
       <ChatMessageAction
-        label={speaking() ? (props.labels?.stopReading ?? "Stop reading aloud") : (props.labels?.readAloud ?? "Read aloud")}
+        label={speaking() ? labels().stopReading : labels().readAloud}
         onClick={toggleSpeech}
       >
         <Show when={speaking()} fallback={<Volume2Icon />}>
@@ -183,6 +181,7 @@ function DefaultActions(props: { text: string; labels?: ChatMessageLabels }) {
 
 /** A relative time, rendered after hydration so the server's clock can't disagree with the reader's. */
 function Ago(props: { at: Date | number }) {
+  const locale = useFormatLocale();
   const [now, setNow] = createSignal<number | undefined>();
   onSettled(() => {
     setNow(Date.now());
@@ -194,15 +193,15 @@ function Ago(props: { at: Date | number }) {
     <Show when={now()}>
       {(n) => (
         <time datetime={new Date(ms()).toISOString()} class="ms-1 text-ui-xs text-muted-foreground">
-          {relative(ms(), n())}
+          {relative(ms(), n(), locale())}
         </time>
       )}
     </Show>
   );
 }
 
-const rtf = new Intl.RelativeTimeFormat("en-US", { numeric: "auto" });
-function relative(at: number, now: number) {
+function relative(at: number, now: number, locale: string) {
+  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   const s = Math.round((at - now) / 1000);
   if (Math.abs(s) < 45) return rtf.format(0, "second");
   const m = Math.round(s / 60);

@@ -4,7 +4,6 @@ import type { HeaderSlots } from "quartzdocs";
 import { componentPages, ComponentsMenu } from "@/components/site/components-menu";
 import { DevStatus } from "@/components/site/dev-status";
 import { NavigationMenuHighlight } from "@ashlar-ui/ui/components/navigation-menu";
-import { LocaleProvider } from "@ashlar-ui/ui/components/locale-provider";
 import { LocaleSwitcher } from "@ashlar-ui/ui/components/locale-switcher";
 import { Customizer } from "@/components/site/customizer";
 import { alternates, unlocalize, useLocalize, useSiteLocale, useT } from "@/lib/i18n";
@@ -73,7 +72,7 @@ function AccountLink(props: { linkClass: string }) {
   });
   return (
     <a href="/account" data-account-link class={`${props.linkClass} ms-1 max-md:hidden`}>
-      {signedIn() ? t.account : t.signIn}
+      {signedIn() ? t("account") : t("signIn")}
     </a>
   );
 }
@@ -89,11 +88,6 @@ export const HeaderActions: HeaderSlots["HeaderActions"] = () => {
   const locale = useSiteLocale();
   const langs = () => alternates(new URL(location.pathname, "http://x"));
   return (
-    <LocaleProvider
-      locale={locale() === "ja" ? "ja" : locale() === "zh-hant" ? "zh-CN" : "en"}
-      labels={locale() === "zh-hant" ? { language: "語言", languageCurrent: (l: string) => `語言：${l}` } : undefined}
-    >
-      <LocaleSwitcher value={locale()} locales={langs()} size="icon" />
-    </LocaleProvider>
+    <LocaleSwitcher value={locale()} locales={langs()} size="icon" />
   );
 };

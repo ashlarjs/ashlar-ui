@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
-import { For, Show, createEffect, createSignal, omit, untrack } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, omit, untrack } from "solid-js";
 import { cn } from "../lib/utils";
+import { useFormatLocale, useLabels } from "./locale-provider";
 
 /*
  * A checklist with a progress bar, for onboarding ("Getting started") and setup steps.
@@ -29,11 +30,13 @@ export type ProgressTrackerProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "tit
   onChange?: (steps: ProgressStep[]) => void;
 };
 
-const num = new Intl.NumberFormat("en");
 
 export function ProgressTracker(props: ProgressTrackerProps) {
+  const labels = useLabels("progressTracker");
   const rest = omit(props, "title", "steps", "autoPlay", "interval", "onChange", "class");
-  const title = () => props.title ?? "Getting started";
+  const title = () => props.title ?? labels().title;
+  const locale = useFormatLocale();
+  const num = createMemo(() => new Intl.NumberFormat(locale()));
   const initialDone = () => new Set(props.steps.filter((s) => s.done).map((s) => s.id));
   // Derived from the steps, so steps that are still loading suspend instead of being read at
   // mount. A step brings its own done state the first time it appears; after that the toggles win.
@@ -86,9 +89,9 @@ export function ProgressTracker(props: ProgressTrackerProps) {
         </h3>
         <span aria-hidden="true" class="text-ui-sm text-muted-foreground tabular-nums">
           <Show when={count() + 1} keyed>
-            <span class="inline-block animate-rise text-foreground">{num.format(count())}</span>
+            <span class="inline-block animate-rise text-foreground">{num().format(count())}</span>
           </Show>
-          /{num.format(total())}
+          /{num().format(total())}
         </span>
       </div>
       <div class="surface-panel p-1.5">
@@ -98,7 +101,7 @@ export function ProgressTracker(props: ProgressTrackerProps) {
           aria-valuemin={0}
           aria-valuemax={total()}
           aria-valuenow={count()}
-          aria-valuetext={`${num.format(count())} of ${num.format(total())} done`}
+          aria-valuetext={labels().done(num().format(count()), num().format(total()))}
           class="mx-2.5 mt-2 mb-2.5 h-1.5 overflow-hidden rounded-full bg-muted"
         >
           <span

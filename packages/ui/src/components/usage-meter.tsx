@@ -2,6 +2,7 @@ import { Meter as KMeter } from "@kobalte/core/meter";
 import type { JSX } from "@solidjs/web";
 import { Show, createMemo, omit } from "solid-js";
 import { cn, type KobalteAttrs } from "../lib/utils";
+import { useFormatLocale } from "./locale-provider";
 
 /*
  * How much of a quota is used: label, "used / limit" and a bar that turns warning, then
@@ -23,7 +24,7 @@ export type UsageMeterProps = KobalteAttrs<Omit<JSX.HTMLAttributes<HTMLDivElemen
   warnAt?: number;
   /** Share (0–1) where the bar turns destructive. Default 0.9. */
   dangerAt?: number;
-  /** BCP 47 locale for the numbers. Default "en-US". */
+  /** BCP 47 locale for the numbers. Defaults to the LocaleProvider's, else en-US until mounted, then the browser's. */
   locale?: string;
   /** Number format for the readout. */
   formatOptions?: Intl.NumberFormatOptions;
@@ -37,7 +38,8 @@ export function UsageMeter(props: UsageMeterProps) {
   const max = () => props.max ?? 100;
   const share = () => (max() > min() ? Math.min(1, Math.max(0, (props.value - min()) / (max() - min()))) : 0);
   const level = () => (share() >= (props.dangerAt ?? 0.9) ? "danger" : share() >= (props.warnAt ?? 0.75) ? "warn" : "ok");
-  const nf = createMemo(() => new Intl.NumberFormat(props.locale ?? "en-US", props.formatOptions));
+  const locale = useFormatLocale(() => props.locale);
+  const nf = createMemo(() => new Intl.NumberFormat(locale(), props.formatOptions));
   const unit = () => (props.unit ? ` ${props.unit}` : "");
   const text = () =>
     props.readout === "percent" ? `${Math.round(share() * 100)}%` : `${nf().format(props.value)} / ${nf().format(max())}${unit()}`;

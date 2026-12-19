@@ -1,6 +1,7 @@
 import { createMemo, For } from "solid-js";
 import { quantileSorted } from "d3-array";
 import { chartVars, isFiniteNumber, num, useChart, useChartHover, type Row } from "./chart";
+import { useLabels } from "../locale-provider";
 
 export type BoxPlotStats = {
   min: number;
@@ -51,21 +52,21 @@ export function BoxPlot(props: BoxPlotProps) {
   chart.register(() => ({
     dataKey: "median",
     kind: "range",
-    label: props.label ?? "Median",
+    label: props.label ?? chart.labels().median,
     color: props.fill,
     yAxisId: props.yAxisId,
     domainKeys: ["min", "max", "outliers"],
     tooltipRows: (row: Row) => {
       const f = (k: string) => chart.formatValue(num(row[k]));
       const out = [
-        { label: "Max", value: f("max") },
+        { label: chart.labels().max, value: f("max") },
         { label: "Q3", value: f("q3") },
-        { label: "Median", value: f("median"), color: color() },
+        { label: chart.labels().median, value: f("median"), color: color() },
         { label: "Q1", value: f("q1") },
-        { label: "Min", value: f("min") },
+        { label: chart.labels().min, value: f("min") },
       ];
       const o = row.outliers as number[] | undefined;
-      if (o?.length) out.push({ label: "Outliers", value: String(o.length) });
+      if (o?.length) out.push({ label: chart.labels().outliers, value: String(o.length) });
       return out;
     },
   }));

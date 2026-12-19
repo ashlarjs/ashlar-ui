@@ -7,7 +7,7 @@ import { createExitHold } from "../lib/presence";
 import { children as resolveChildren, createContext, createMemo, createSignal, createUniqueId, omit, onSettled, Show, untrack, useContext } from "solid-js";
 import { ChevronDownIcon, ChevronRightIcon, MenuIcon, SidebarIcon, XIcon } from "../icons";
 import { cn } from "../lib/utils";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 import { Tooltip, TooltipContent, TooltipKbd, TooltipTrigger, WithTooltip } from "./tooltip";
 
 /*
@@ -288,11 +288,11 @@ export function AppShellHeader(props: AppShellHeaderProps) {
 
 /** Toggles the sidebar on desktop, or opens the navigation drawer on narrow page shells. */
 export function AppShellTrigger(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
-  const locale = useLocale();
+  const labels = useLabels("appShell");
   const shell = useAppShell();
   const rest = omit(props, "class", "onClick", "aria-label");
   const usesDrawer = () => shell.variant === "page" && shell.isMobile;
-  const label = () => (usesDrawer() ? locale.labels.openNavigation : shell.open ? locale.labels.collapseSidebar : locale.labels.expandSidebar);
+  const label = () => (usesDrawer() ? labels().openNavigation : shell.open ? labels().collapseSidebar : labels().expandSidebar);
   return (
     <WithTooltip
       type="button"
@@ -340,7 +340,7 @@ export type AppShellSidebarProps = Omit<JSX.HTMLAttributes<HTMLElement>, "childr
 
 /** Collapsible sidebar; adapts to the shell's layout. The width change runs at duration-calm. */
 export function AppShellSidebar(props: AppShellSidebarProps) {
-  const locale = useLocale();
+  const labels = useLabels("appShell");
   const shell = useAppShell();
   const rest = omit(props, "side", "collapsible", "mobileTitle", "mobileDrawer", "rail", "panelClass", "class", "children", "aria-label");
   const side = () => props.side ?? "left";
@@ -379,7 +379,7 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
         data-layout={shell.layout}
         data-side={side()}
         data-rail={hasRail() ? "" : undefined}
-        aria-label={props["aria-label"] ?? locale.labels.sidebar}
+        aria-label={props["aria-label"] ?? labels().sidebar}
         style={{ width: width() }}
         class={cn(
           "group/sidebar peer relative row-span-2 row-start-1 shrink-0 self-stretch transition-[width] duration-calm ease-ash motion-reduce:transition-none",
@@ -447,10 +447,10 @@ export function AppShellSidebar(props: AppShellSidebarProps) {
             >
               <div class="flex h-14 shrink-0 items-center gap-2 px-4">
                 <KDialog.Title class="flex min-w-0 flex-1 items-center gap-2 text-ui-lg font-semibold icon-bold">
-                  {props.mobileTitle ?? locale.labels.navigation}
+                  {props.mobileTitle ?? labels().navigation}
                 </KDialog.Title>
                 <KDialog.CloseButton
-                  aria-label={locale.labels.close}
+                  aria-label={labels().close}
                   class="-me-2 inline-flex size-7 items-center justify-center rounded-control-sm text-muted-foreground outline-none hover:bg-fill-hover hover:text-foreground focus-key:focus-border [&_svg]:size-4"
                 >
                   <XIcon />
@@ -863,7 +863,7 @@ export type AppShellRailItemProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElem
 };
 
 export function AppShellRailItem(props: AppShellRailItemProps) {
-  const locale = useLocale();
+  const labels = useLabels("appShell");
   const rail = useContext(RailContext);
   const rest = omit(props, "label", "icon", "shortcut", "active", "badge", "href", "class", "aria-label");
   const tag = dynamic(() => (props.href ? "a" : "button"));
@@ -892,7 +892,7 @@ export function AppShellRailItem(props: AppShellRailItemProps) {
               props.badge === true ? "size-2" : "h-3.5 min-w-3.5 px-1 text-ui-2xs font-semibold tabular-nums",
             )}
           >
-            {props.badge === true ? <span class="sr-only">{locale.labels.newActivity}</span> : (props.badge as number) > 99 ? "99+" : props.badge}
+            {props.badge === true ? <span class="sr-only">{labels().newActivity}</span> : (props.badge as number) > 99 ? "99+" : props.badge}
           </span>
         </Show>
       </TooltipTrigger>

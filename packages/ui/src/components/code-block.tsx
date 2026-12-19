@@ -8,6 +8,7 @@ import { DURATION, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
 import { ScrollArea } from "./scroll-area";
 import { TabsList, TabsTab } from "./tabs";
 import { WithTooltip } from "./tooltip";
+import { useLabels } from "./locale-provider";
 
 /*
  * Code surfaces. Pass `code` and `language` and the block highlights itself with shiki in the
@@ -141,15 +142,16 @@ export type CodeCopyButtonProps = {
 
 /** Small icon button that swaps to a check after copying, and announces it. */
 export function CodeCopyButton(props: CodeCopyButtonProps) {
+  const labels = useLabels("codeBlock");
   const { copied, copy } = useCopy();
   let first = true;
   return (
     <WithTooltip
-      tip={copied() ? "Copied" : (props.label ?? "Copy code")}
+      tip={copied() ? labels().copied : (props.label ?? labels().copy)}
       type="button"
       data-slot="code-copy-button"
       data-copied={copied() ? "" : undefined}
-      aria-label={copied() ? "Copied" : (props.label ?? "Copy code")}
+      aria-label={copied() ? labels().copied : (props.label ?? labels().copy)}
       onClick={async (e) => {
         e.stopPropagation();
         const text = typeof props.value === "function" ? props.value() : props.value;
@@ -524,6 +526,7 @@ export function openCodeBlockGlance(req: CodeBlockGlanceRequest): boolean {
  * title or language the copy button floats on hover.
  */
 export function CodeBlock(props: CodeBlockProps) {
+  const labels = useLabels("codeBlock");
   const rest = omit(props, "class", "code", "language", "showHeader", "title", "icon", "html", "lineNumbers", "highlightLines", "wrap", "copyable", "onCopy", "maxHeight", "glance", "glanceLabel", "onGlance");
   const group = useContext(CodeGroupContext);
   let figureEl: HTMLElement | undefined;
@@ -547,7 +550,7 @@ export function CodeBlock(props: CodeBlockProps) {
     <button
       type="button"
       data-slot="code-glance-trigger"
-      aria-label={props.glanceLabel ?? "Open in glance"}
+      aria-label={props.glanceLabel ?? labels().openInGlance}
       onClick={openGlance}
       class={codeActionButtonClass}
     >
@@ -571,8 +574,8 @@ export function CodeBlock(props: CodeBlockProps) {
 
   // Inside a CodeGroup the group owns the frame, tabs and copy button.
   if (group) {
-    const value = typeof props.title === "string" ? props.title : (props.language ?? "Code");
-    group.register({ value, label: props.title ?? props.language ?? "Code", icon: titleIcon(props.title, props.icon) ?? undefined });
+    const value = typeof props.title === "string" ? props.title : (props.language ?? labels().code);
+    group.register({ value, label: props.title ?? props.language ?? labels().code, icon: titleIcon(props.title, props.icon) ?? undefined });
     onCleanup(() => group.unregister(value));
     return (
       <KTabs.Content value={value} class="outline-none focus-key:focus-border">

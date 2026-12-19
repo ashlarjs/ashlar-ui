@@ -4,6 +4,8 @@ import { ArrowUpIcon, StopIcon } from "../icons";
 import { cn, composing } from "../lib/utils";
 import { GlowBorder } from "./glow-border";
 import { WithTooltip } from "./tooltip";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * ChatComposer: where a message is written. A pill with a field that grows with the text (Enter
@@ -17,7 +19,7 @@ import { WithTooltip } from "./tooltip";
  * the text.
  */
 
-export type ChatComposerLabels = { message?: string; send?: string; stop?: string };
+export type ChatComposerLabels = Partial<UiMessages["chatComposer"]>;
 
 export type ChatComposerProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onSubmit" | "children"> & {
   value?: string;
@@ -60,6 +62,7 @@ export function ChatComposerAction(props: JSX.ButtonHTMLAttributes<HTMLButtonEle
 }
 
 export function ChatComposer(props: ChatComposerProps) {
+  const labels = useLabels("chatComposer", () => props.labels);
   const rest = omit(
     props,
     "value", "defaultValue", "onValueChange", "onSubmit", "busy", "onStop", "placeholder", "disabled", "start", "end", "footer", "labels", "class",
@@ -92,13 +95,13 @@ export function ChatComposer(props: ChatComposerProps) {
         >
           {props.start}
           <label for={id} class="sr-only">
-            {props.labels?.message ?? "Message"}
+            {labels().message}
           </label>
           <textarea
             id={id}
             rows={1}
             value={value()}
-            placeholder={props.placeholder ?? "Ask anything"}
+            placeholder={props.placeholder ?? labels().placeholder}
             disabled={props.disabled}
             autocomplete="off"
             onInput={(e) => setValue(e.currentTarget.value)}
@@ -120,8 +123,8 @@ export function ChatComposer(props: ChatComposerProps) {
             fallback={
               <WithTooltip
                 type="submit"
-                tip={props.labels?.send ?? "Send message"}
-                aria-label={props.labels?.send ?? "Send message"}
+                tip={labels().send}
+                aria-label={labels().send}
                 disabled={props.disabled || props.busy || empty()}
                 class={cn(circle, "bg-primary text-primary-foreground hover:bg-primary/90")}
               >
@@ -131,8 +134,8 @@ export function ChatComposer(props: ChatComposerProps) {
           >
             <WithTooltip
               type="button"
-              tip={props.labels?.stop ?? "Stop generating"}
-              aria-label={props.labels?.stop ?? "Stop generating"}
+              tip={labels().stop}
+              aria-label={labels().stop}
               onClick={() => props.onStop?.()}
               class={cn(circle, "bg-secondary text-foreground hover:bg-foreground/6")}
             >

@@ -7,6 +7,7 @@ import { HoverOpenContext, createHoverOpen, useHoverPopup, withHoverTrigger, typ
 import { PopupGlide } from "../lib/glide";
 import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 type Side = "top" | "bottom" | "left" | "right";
 type Align = "start" | "center" | "end";
@@ -144,11 +145,12 @@ export const PopoverClose = KPopover.CloseButton;
 
 /** Round × button pinned to the popover's top-right corner. */
 export function PopoverCloseButton(props: KobalteAttrs<JSX.ButtonHTMLAttributes<HTMLButtonElement>>) {
+  const labels = useLabels("popover");
   const rest = omit(props, "class", "aria-label");
   return (
     <KPopover.CloseButton
       data-slot="popover-close-button"
-      aria-label={(props["aria-label"] as string | undefined) ?? "Close"}
+      aria-label={(props["aria-label"] as string | undefined) ?? labels().close}
       class={cn(
         "absolute end-2 top-2 inline-flex size-6 cursor-pointer items-center justify-center rounded-inner-or-xs text-muted-foreground transition-colors duration-instant outline-none hover:bg-secondary hover:text-foreground focus-key:focus-border",
         props.class,

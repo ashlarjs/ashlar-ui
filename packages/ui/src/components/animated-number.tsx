@@ -3,6 +3,7 @@ import { createEffect, createMemo, createSignal, omit, onSettled, untrack } from
 import { animate } from "motion";
 import { reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { useFormatLocale } from "./locale-provider";
 
 /*
  * A number that counts to its value, formatted on every frame. Ghost copies of the start and end
@@ -18,7 +19,7 @@ export type AnimatedNumberProps = Omit<JSX.HTMLAttributes<HTMLSpanElement>, "chi
   value: number;
   /** Where the count starts on first reveal. Default 0. */
   from?: number;
-  /** Locale for Intl.NumberFormat (defaults to the runtime locale). */
+  /** Locale for Intl.NumberFormat. Defaults to the LocaleProvider's, else en-US until mounted, then the browser's. */
   locale?: string;
   /** Intl.NumberFormat options: currency, percent, compact, fraction digits… */
   format?: Intl.NumberFormatOptions;
@@ -35,14 +36,15 @@ const fractionDigits = (f: Intl.NumberFormat, value: number) => f.formatToParts(
 
 export function AnimatedNumber(props: AnimatedNumberProps) {
   const rest = omit(props, "value", "from", "locale", "format", "startOnView", "stiffness", "damping", "mass", "class");
-  const formatter = createMemo(() => new Intl.NumberFormat(props.locale, props.format));
+  const locale = useFormatLocale(() => props.locale);
+  const formatter = createMemo(() => new Intl.NumberFormat(locale(), props.format));
   // In-between frames use the target's fraction digits, so a count to 1,842 never flashes
   // "1,234.567" and the width only changes when a whole digit is gained or lost.
   const frameFormatter = createMemo(() => {
     const o = props.format ?? {};
     if (o.maximumSignificantDigits != null || o.minimumSignificantDigits != null) return formatter();
     const digits = fractionDigits(formatter(), props.value);
-    return new Intl.NumberFormat(props.locale, { ...o, minimumFractionDigits: digits, maximumFractionDigits: digits });
+    return new Intl.NumberFormat(locale(), { ...o, minimumFractionDigits: digits, maximumFractionDigits: digits });
   });
 
   const initial = untrack(() => props.from ?? 0);

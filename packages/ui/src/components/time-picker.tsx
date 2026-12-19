@@ -6,9 +6,9 @@ import { createOverlayState } from "../lib/presence";
 import { cn } from "../lib/utils";
 import { VirtualListboxContext, shouldVirtualize, useVirtualListbox } from "../lib/virtual-listbox";
 import { ComboboxItem, comboboxWellClass, wellButtonClass } from "./combobox";
-import { useStableLocale } from "./date-picker";
 import { useField, useFieldControl } from "./field";
 import { listboxContentClass, listboxRowEstimate } from "./select";
+import { useFormatLocale, useLabels } from "./locale-provider";
 
 /*
  * TimePicker: an editable combobox for a time of day. The list offers times every `step`
@@ -82,7 +82,8 @@ export function TimePicker(props: TimePickerProps) {
   const field = useField();
   const control = useFieldControl();
   const size = useControlSize(() => props.size);
-  const locale = useStableLocale(() => props.locale);
+  const locale = useFormatLocale(() => props.locale);
+  const labels = useLabels("timePicker");
   const [inner, setInner] = createSignal<string | null>(() => props.value ?? props.defaultValue ?? null);
   const value = () => (props.value !== undefined ? props.value : inner());
   const set = (v: string | null) => {
@@ -185,7 +186,7 @@ export function TimePicker(props: TimePickerProps) {
           }}
           class={cn("h-full min-w-0 flex-1 bg-transparent tabular-nums outline-none placeholder:text-muted-foreground/72", s() === "xs" ? "text-ui-xs" : s() === "lg" ? "text-ui-lg" : "text-ui")}
         />
-        <KCombobox.Trigger aria-label="Show times" tabindex="-1" class={cn(wellButtonClass, s() === "xs" ? "size-5" : s() === "lg" ? "size-7" : "size-6")}>
+        <KCombobox.Trigger aria-label={labels().showTimes} tabindex="-1" class={cn(wellButtonClass, s() === "xs" ? "size-5" : s() === "lg" ? "size-7" : "size-6")}>
           <ChevronsUpDownIcon size={s() === "xs" ? 14 : 16} />
         </KCombobox.Trigger>
       </KCombobox.Control>

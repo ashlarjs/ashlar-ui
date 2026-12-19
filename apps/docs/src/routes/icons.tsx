@@ -55,7 +55,7 @@ function hexOf(svg: SVGSVGElement) {
 
 export default function Icons() {
   const t = useT();
-  const labels = t.iconLibrary;
+  const labels = t("iconLibrary");
   const setLabel = (set: (typeof sets)[number]) => set.label || labels.outline;
   const [selected, setSelected] = createSignal("prism");
   const [query, setQuery] = createSignal("");
@@ -82,7 +82,7 @@ export default function Icons() {
         : `import { ${name} } from "@/components/ui/icons"\n\n<${name} size={32} color="${color}" />`;
     try {
       await navigator.clipboard.writeText(kind === "svg" ? clone.outerHTML : snippet);
-      setStatus(t.copied);
+      setStatus(t("copied"));
     } catch {
       setStatus(labels.failed);
     }
@@ -92,14 +92,14 @@ export default function Icons() {
 
   return (
     <div class="min-h-svh bg-background">
-      <Title>{`${t.icons} · AshlarUI`}</Title>
+      <Title>{`${t("icons")} · AshlarUI`}</Title>
       <SiteHeader />
       <main
         class="mx-auto max-w-6xl px-5 py-10 sm:px-8 lg:py-16"
         data-accented={accented() ? "" : undefined}
       >
         <div class="flex flex-wrap items-center justify-between gap-5">
-          <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Ashlar {t.icons}</h1>
+          <h1 class="text-4xl font-semibold tracking-tight sm:text-5xl">Ashlar {t("icons")}</h1>
           <label class="flex h-10 w-full items-center gap-2 rounded-xl bg-shell px-3 text-sm text-muted-foreground focus-key-within:bg-focus-highlight focus-key-within:text-foreground sm:w-72">
             <outline.SearchIcon size={17} />
             <Input
@@ -207,7 +207,7 @@ export default function Icons() {
                 </For>
               </ul>
               <div class="my-10 max-w-2xl">
-                <h2 class="mb-4 text-xl font-semibold tracking-tight">{t.install}</h2>
+                <h2 class="mb-4 text-xl font-semibold tracking-tight">{t("install")}</h2>
                 <PmCommand command={`pnpm dlx shadcn@latest add ${SITE}/r/${set.file}.json`} />
               </div>
             </section>
@@ -216,7 +216,7 @@ export default function Icons() {
         <Show when={!found()}>
           <div class="py-16 text-center">
             <p role="status" class="mb-3 text-muted-foreground">
-              {t.searchEmpty}
+              {t("searchEmpty")}
             </p>
             <Button
               variant="ghost"

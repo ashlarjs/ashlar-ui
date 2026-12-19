@@ -3,6 +3,8 @@ import { CheckIcon, ChevronDownIcon, XIcon } from "../icons";
 import { itemExitMotion } from "../lib/motion";
 import { removeWithExit } from "../lib/presence";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * FilterMenu: groups of options (stage, owner, region) that open and close, with the picked
@@ -34,13 +36,14 @@ export type FilterMenuProps = {
   title?: string;
   /** Show the keyboard hints under the list. Default true. */
   hints?: boolean;
-  labels?: { clearAll?: string; remove?: (chip: string) => string; empty?: string };
+  labels?: Partial<UiMessages["filterMenu"]>;
   class?: string;
 };
 
 type Row = { kind: "group"; group: FilterGroup } | { kind: "option"; group: FilterGroup; option: FilterOption };
 
 export function FilterMenu(props: FilterMenuProps) {
+  const labels = useLabels("filterMenu", () => props.labels);
   const [inner, setInner] = createSignal<FilterValue>(() => props.value ?? props.defaultValue ?? {});
   const value = () => props.value ?? inner();
   const [open, setOpen] = createSignal<string[]>(() => props.defaultOpen ?? (props.groups[0] ? [props.groups[0].id] : []));
@@ -57,7 +60,7 @@ export function FilterMenu(props: FilterMenuProps) {
     const cur = value()[g.id] ?? [];
     const on = cur.includes(o.id);
     commit({ ...value(), [g.id]: on ? cur.filter((x) => x !== o.id) : [...cur, o.id] });
-    setAnnounce(`${on ? "Removed" : "Added"} ${g.chipPrefix ?? ""}${o.label}`);
+    setAnnounce((on ? labels().removed : labels().added)(`${g.chipPrefix ?? ""}${o.label}`));
   };
   const isOpen = (g: string) => open().includes(g);
   const setGroup = (g: string, v: boolean) => setOpen((o) => (v ? [...o.filter((x) => x !== g), g] : o.filter((x) => x !== g)));
@@ -118,28 +121,28 @@ export function FilterMenu(props: FilterMenuProps) {
   return (
     <div data-slot="filter-menu" class={cn("flex w-72 flex-col gap-2 frame-lg frame-inset-1 border border-border bg-popover text-popover-foreground shadow-surface p-1 text-popover-foreground", props.class)}>
       <div class="flex items-center justify-between px-2 pt-1.5">
-        <h3 class="text-ui font-semibold">{props.title ?? "Filters"}</h3>
+        <h3 class="text-ui font-semibold">{props.title ?? labels().title}</h3>
         <button
           type="button"
           disabled={!chips().length}
           onClick={() => {
             commit({});
-            setAnnounce("Cleared all filters");
+            setAnnounce(labels().cleared);
           }}
           class="rounded-inner px-1.5 py-0.5 text-ui-sm text-muted-foreground outline-none transition-colors duration-instant hover:text-foreground focus-key:focus-border disabled:opacity-50"
         >
-          {props.labels?.clearAll ?? "Clear all"}
+          {labels().clearAll}
         </button>
       </div>
       <div data-slot="filter-menu-chips" class="flex min-h-8 flex-wrap gap-1 rounded-lg bg-well p-1 shadow-well">
-        <Show when={chips().length} fallback={<span class="px-1.5 py-1 text-ui-sm text-muted-foreground">{props.labels?.empty ?? "No filters"}</span>}>
+        <Show when={chips().length} fallback={<span class="px-1.5 py-1 text-ui-sm text-muted-foreground">{labels().empty}</span>}>
           <For each={chips()}>
             {(c) => (
               <span class={cn("flex h-6 max-w-full animate-pop items-center gap-1 frame-inner frame-inset-0.5 bg-card ps-2 pe-0.5 text-ui-sm font-medium shadow-raised", itemExitMotion)}>
                 <span class="truncate">{c.text}</span>
                 <button
                   type="button"
-                  aria-label={props.labels?.remove?.(c.text) ?? `Remove ${c.text}`}
+                  aria-label={labels().remove(c.text)}
                   onClick={(e) => void removeWithExit(e.currentTarget.parentElement, () => toggle(c.g, c.o))}
                   class="grid size-5 shrink-0 cursor-pointer place-items-center rounded-inner text-muted-foreground outline-none transition-colors duration-instant hover:bg-muted hover:text-foreground focus-key:focus-border"
                 >
@@ -150,7 +153,7 @@ export function FilterMenu(props: FilterMenuProps) {
           </For>
         </Show>
       </div>
-      <div ref={list} role="group" aria-label={props.title ?? "Filters"} class="flex flex-col">
+      <div ref={list} role="group" aria-label={props.title ?? labels().title} class="flex flex-col">
         <For each={props.groups}>
           {(g) => {
             const count = () => value()[g.id]?.length ?? 0;

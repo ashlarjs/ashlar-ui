@@ -6,6 +6,8 @@ import { cn } from "../lib/utils";
 import { createVirtualizer, defaultRangeExtractor } from "../lib/virtual";
 import { Checkbox } from "./checkbox";
 import { Spinner } from "./spinner";
+import { en, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * Virtualized data table: 10k+ rows render only what is on screen. Headers sort on click
@@ -91,38 +93,9 @@ export type TableHandle = {
   element: () => HTMLDivElement | undefined;
 };
 
-export type TableLabels = {
-  noRows: string;
-  loadingRows: string;
-  loadingMore: string;
-  selectAllRows: string;
-  deselectAllRows: string;
-  selectRow: (row: number) => string;
-  resizeColumn: (name: string) => string;
-  reorderHint: string;
-  sortedBy: (column: string, direction: SortDirection) => string;
-  sortingRemoved: string;
-  reorderRow: (row: number) => string;
-  rowMoved: (position: number, total: number) => string;
-  /** Read after a row's name when `onRowClick` is set. */
-  openRowHint: string;
-};
+export type TableLabels = UiMessages["table"];
 
-export const TABLE_LABELS: TableLabels = {
-  noRows: "No rows",
-  loadingRows: "Loading rows",
-  loadingMore: "Loading more…",
-  selectAllRows: "Select all rows",
-  deselectAllRows: "Deselect all rows",
-  selectRow: (n) => `Select row ${n}`,
-  resizeColumn: (name) => `Resize ${name} column`,
-  reorderHint: "Alt plus arrow keys moves the column",
-  sortedBy: (column, direction) => `Sorted by ${column}, ${direction === "desc" ? "descending" : "ascending"}`,
-  sortingRemoved: "Sorting removed",
-  reorderRow: (n) => `Move row ${n}. Up and Down arrow keys move it.`,
-  rowMoved: (position, total) => `Row moved to position ${position} of ${total}`,
-  openRowHint: "Press Enter to open",
-};
+export const TABLE_LABELS: TableLabels = en.table;
 
 export type TableProps<T> = {
   data: readonly T[];
@@ -360,10 +333,11 @@ export function TableSkeletonRow(props: {
 
 /** Default band under the rows while the next page loads. */
 export function TableLoadingFooter(props: { label?: JSX.Element }) {
+  const labels = useLabels("table");
   return (
     <div role="status" class="flex h-full items-center justify-center gap-2.5 text-ui text-muted-foreground">
       <Spinner />
-      {props.label ?? TABLE_LABELS.loadingMore}
+      {props.label ?? labels().loadingMore}
     </div>
   );
 }
@@ -376,7 +350,7 @@ type Entry<T> = { row: T; dataIndex: number; id: string };
 type Drag = { key: string; startX: number; dx: number; active: boolean; target: number; origin: number };
 
 export function Table<T>(props: TableProps<T>) {
-  const labels = createMemo(() => ({ ...TABLE_LABELS, ...props.labels }));
+  const labels = useLabels("table", () => props.labels);
   const role = () => props.role ?? "table";
   const size = () => props.size ?? "default";
   const height = () => props.height ?? 440;
