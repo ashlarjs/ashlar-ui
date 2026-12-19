@@ -1,10 +1,9 @@
-// Traditional Chinese and Japanese strings for lib/i18n.ts, kept out of the
-// bundle until the localized routes (/zh-hant/, /ja/) are ported. Import them
-// into DICTS there to ship them.
+// Traditional Chinese and Japanese strings for lib/i18n.ts. Each is a full SiteMessages,
+// so a word missing here is a type error. Keep `{{ name }}` placeholders as they are in en.
 
-import type { Dict } from "./i18n";
+import type { SiteMessages } from "./i18n";
 
-export const zhHant: Dict = {
+export const zhHant: SiteMessages = {
   docs: "文件",
   components: "元件",
   icons: "圖示",
@@ -45,7 +44,7 @@ export const zhHant: Dict = {
   copied: "已複製",
   morePageActions: "更多頁面操作",
   viewMarkdown: "以 Markdown 檢視",
-  openIn: "在 {0} 中開啟",
+  openIn: "在 {{ name }} 中開啟",
   previous: "上一頁",
   next: "下一頁",
   pagination: "分頁",
@@ -97,17 +96,17 @@ export const zhHant: Dict = {
   share: "分享",
   linkCopied: "已複製連結",
   copyInstall: "複製安裝指令",
-  componentsLede: "共 {0} 個免費元件與區塊，另有 Pro 預覽。點開即可查看範例、安裝指令與 API。",
+  componentsLede: "共 {{ count }} 個免費元件與區塊，另有 Pro 預覽。點開即可查看範例、安裝指令與 API。",
   categories: "分類",
   filterAll: "全部",
   menuAll: "全部元件",
-  menuSummary: "{1}共 {0} 個，每個都可即時預覽",
-  menuSummaryOne: "{1}共 {0} 個，可即時預覽",
-  menuExplore: "探索{0}",
+  menuSummary: "{{ category }}共 {{ count }} 個，每個都可即時預覽",
+  menuSummaryOne: "{{ category }}共 {{ count }} 個，可即時預覽",
+  menuExplore: "探索{{ category }}",
   heroBadge: "看板、行事曆與甘特圖",
   heroTitle: "原生 SolidJS 2 元件庫",
   heroSecond: "專為高密度介面打造。",
-  heroLede: "{0} 個專為 SolidJS 2 原生打造的免費元件與區塊——桌面級資訊密度、純 token 驅動，原始碼直接複製進專案，每一行都由你掌控。",
+  heroLede: "{{ count }} 個專為 SolidJS 2 原生打造的免費元件與區塊——桌面級資訊密度、純 token 驅動，原始碼直接複製進專案，每一行都由你掌控。",
   showcase: {
     "title": "互動範例",
     "analytics": "數據分析",
@@ -134,7 +133,7 @@ export const zhHant: Dict = {
   calendar: { previousMonth: "上個月", nextMonth: "下個月", empty: "尚未選擇日期" },
   liveTitle: "動手試試這些元件",
   liveLede: "切換設定、查看圖表數值，或點選元件名稱閱讀原始碼。",
-  allCount: "全部 {0} 個元件",
+  allCount: "全部 {{ count }} 個元件",
   whyTitle: "為每天長時間使用的工具而設計。",
   whyLede: "下方每個圖例都直接運行在 SolidJS 2 訊號、Kobalte 鍵盤語意與語意化 CSS 變數之上。",
   principles: [
@@ -151,7 +150,7 @@ export const zhHant: Dict = {
     title: "生產級區塊，完整擁有原始碼。",
     lede: "完全以免費的 AshlarUI 基礎元件組合而成，以清晰可讀的 TypeScript 檔案交付。複製進專案後，每一行都能直接檢視並依業務需求調整。",
     explore: "了解 AshlarUI Pro",
-    blocksCount: "{0} 個區塊",
+    blocksCount: "{{ count }} 個區塊",
     ownership: "100% TypeScript 原始碼 · 僅依賴 MIT 授權的 AshlarUI 基礎元件 · 每一行皆可自由修改",
     previewSoon: "即將推出",
     core: {
@@ -191,12 +190,12 @@ export const zhHant: Dict = {
       hint: "即時訊號",
       patchOne: "更新單一訊號",
       burst: "連發 ×4",
-      renders: "元件渲染：{0} 次",
-      patches: "節點更新：{0}",
+      renders: "元件渲染：{{ count }} 次",
+      patches: "節點更新：{{ count }}",
       metrics: { latency: "延遲", throughput: "吞吐量", queue: "佇列", uptime: "可用率" },
     },
-    density: { title: "預設就緊湊", body: "每列 28px。切換成寬鬆尺寸，看看清單有多少內容被擠出畫面。", hint: "點擊", compact: "緊湊", comfortable: "寬鬆", rows: "可顯示 {0} 列 · 每列 {1}px" },
-    keyboard: { title: "鍵盤優先", body: "選取方格後用方向鍵移動。所有複合元件都這樣操作，並附有螢幕閱讀器可讀的名稱。", hint: "方向鍵", position: "第 {0} 列 · 第 {1} 欄" },
+    density: { title: "預設就緊湊", body: "每列 28px。切換成寬鬆尺寸，看看清單有多少內容被擠出畫面。", hint: "點擊", compact: "緊湊", comfortable: "寬鬆", rows: "可顯示 {{ count }} 列 · 每列 {{ size }}px" },
+    keyboard: { title: "鍵盤優先", body: "選取方格後用方向鍵移動。所有複合元件都這樣操作，並附有螢幕閱讀器可讀的名稱。", hint: "方向鍵", position: "第 {{ row }} 列 · 第 {{ column }} 欄" },
     tokens: { title: "一個 token，所有元件", body: "換個色彩角色或圓角。徽章與按鈕讀取同一組變數，所以會一起改變。", hint: "點擊", roles: { primary: "主要", success: "成功", warning: "警告", destructive: "危險" }, radius: "圓角", save: "儲存", cancel: "取消", shipped: "已上線" },
   },
   cat: {
@@ -217,7 +216,7 @@ export const zhHant: Dict = {
   accents: { neutral: "中性", blue: "藍", green: "綠", orange: "橙", rose: "玫瑰", violet: "紫" },
 };
 
-export const ja: Dict = {
+export const ja: SiteMessages = {
   docs: "ドキュメント",
   components: "コンポーネント",
   icons: "アイコン",
@@ -258,7 +257,7 @@ export const ja: Dict = {
   copied: "コピーしました",
   morePageActions: "その他のページ操作",
   viewMarkdown: "Markdown で表示",
-  openIn: "{0} で開く",
+  openIn: "{{ name }} で開く",
   previous: "前へ",
   next: "次へ",
   pagination: "ページ送り",
@@ -310,17 +309,17 @@ export const ja: Dict = {
   share: "共有",
   linkCopied: "リンクをコピーしました",
   copyInstall: "インストールコマンドをコピー",
-  componentsLede: "無料のコンポーネントとブロック {0} 個と、Pro のプレビュー。開くと使用例、インストールコマンド、API を確認できます。",
+  componentsLede: "無料のコンポーネントとブロック {{ count }} 個と、Pro のプレビュー。開くと使用例、インストールコマンド、API を確認できます。",
   categories: "カテゴリ",
   filterAll: "すべて",
   menuAll: "すべてのコンポーネント",
-  menuSummary: "{1}：{0} 件、すべてライブプレビュー",
-  menuSummaryOne: "{1}：{0} 件、ライブプレビュー付き",
-  menuExplore: "{0}を見る",
+  menuSummary: "{{ category }}：{{ count }} 件、すべてライブプレビュー",
+  menuSummaryOne: "{{ category }}：{{ count }} 件、ライブプレビュー付き",
+  menuExplore: "{{ category }}を見る",
   heroBadge: "カンバン、カレンダー、ガントチャート",
   heroTitle: "ネイティブ SolidJS 2 UI",
   heroSecond: "デスクトップ密度の UI へ。",
-  heroLede: "SolidJS 2 ネイティブで設計された {0} 個の無料コンポーネントとブロック。デスクトップ密度とトークン設計で、ソースコードをそのまま自分のリポジトリに取り込めます。",
+  heroLede: "SolidJS 2 ネイティブで設計された {{ count }} 個の無料コンポーネントとブロック。デスクトップ密度とトークン設計で、ソースコードをそのまま自分のリポジトリに取り込めます。",
   showcase: {
     "title": "操作できる例",
     "analytics": "分析",
@@ -347,7 +346,7 @@ export const ja: Dict = {
   calendar: { previousMonth: "前の月", nextMonth: "次の月", empty: "日付未選択" },
   liveTitle: "コンポーネントを試す",
   liveLede: "設定を変えたり、グラフに触れたりしてみましょう。名前を選ぶとコードを確認できます。",
-  allCount: "{0} 個すべてのコンポーネント",
+  allCount: "{{ count }} 個すべてのコンポーネント",
   whyTitle: "一日中使うツールのために。",
   whyLede: "以下の各デモは、SolidJS 2 シグナル、Kobalte のキーボード操作、セマンティック CSS 変数でそのまま動作しています。",
   principles: [
@@ -364,7 +363,7 @@ export const ja: Dict = {
     title: "本番品質のブロックを、自分のコードとして。",
     lede: "無料の AshlarUI プリミティブだけで構成され、読みやすい TypeScript ファイルとして提供されます。リポジトリに取り込み、1 行ずつ自由に調整できます。",
     explore: "AshlarUI Pro を詳しく見る",
-    blocksCount: "{0} ブロック",
+    blocksCount: "{{ count }} ブロック",
     ownership: "100% TypeScript ソース · MIT ライセンスの AshlarUI 部品のみで構築 · すべての行を編集可能",
     previewSoon: "近日公開",
     core: {
@@ -404,12 +403,12 @@ export const ja: Dict = {
       hint: "ライブシグナル",
       patchOne: "1 シグナル更新",
       burst: "連続 ×4",
-      renders: "ツリー描画：{0} 回",
-      patches: "更新ノード：{0}",
+      renders: "ツリー描画：{{ count }} 回",
+      patches: "更新ノード：{{ count }}",
       metrics: { latency: "レイテンシ", throughput: "スループット", queue: "キュー", uptime: "稼働率" },
     },
-    density: { title: "はじめから高密度", body: "行の高さは 28px。ゆったりサイズに切り替えて、リストがどれだけ画面からはみ出すか比べてみてください。", hint: "クリック", compact: "コンパクト", comfortable: "ゆったり", rows: "{0} 行表示 · 1 行 {1}px" },
-    keyboard: { title: "キーボードが先", body: "グリッドにフォーカスして矢印キーで移動。複合部品はすべてこう動き、スクリーンリーダー向けの名前も付いています。", hint: "矢印キー", position: "{0} 行目 · {1} 列目" },
+    density: { title: "はじめから高密度", body: "行の高さは 28px。ゆったりサイズに切り替えて、リストがどれだけ画面からはみ出すか比べてみてください。", hint: "クリック", compact: "コンパクト", comfortable: "ゆったり", rows: "{{ count }} 行表示 · 1 行 {{ size }}px" },
+    keyboard: { title: "キーボードが先", body: "グリッドにフォーカスして矢印キーで移動。複合部品はすべてこう動き、スクリーンリーダー向けの名前も付いています。", hint: "矢印キー", position: "{{ row }} 行目 · {{ column }} 列目" },
     tokens: { title: "トークンひとつで全部品", body: "ロールや角丸を切り替えてみてください。バッジもボタンも同じ変数を読むので、一緒に変わります。", hint: "クリック", roles: { primary: "プライマリ", success: "成功", warning: "警告", destructive: "危険" }, radius: "角丸", save: "保存", cancel: "キャンセル", shipped: "公開済み" },
   },
   cat: {

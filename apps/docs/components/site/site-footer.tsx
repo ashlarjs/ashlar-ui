@@ -1,21 +1,21 @@
 import { createMemo, For } from "solid-js";
 import { ArrowUpRightIcon } from "@ashlar-ui/ui/icons";
 import { AshlarMark } from "./logo";
-import { localize, ui, useSiteLocale, type Locale } from "../../lib/i18n";
+import { localize, translatorFor, useSiteLocale, type Locale } from "../../lib/i18n";
 import { CHANGELOG_HREF, COMPONENTS_HREF, REPO_URL } from "../../lib/pages";
 
 type FooterLink = { label: string; href: string; external?: boolean };
 
 /** The link columns in a language; site paths keep the page's language prefix. */
 const columnsIn = (locale: Locale): { title: string; links: FooterLink[] }[] => {
-  const t = ui(locale);
+  const t = translatorFor(locale);
   const withBase = (path: string) => localize(path, locale);
   return [
   {
     title: "Product",
     links: [
-      { label: t.docs, href: withBase("/docs") },
-      { label: t.components, href: withBase(COMPONENTS_HREF) },
+      { label: t("docs"), href: withBase("/docs") },
+      { label: t("components"), href: withBase(COMPONENTS_HREF) },
       { label: "Blocks", href: withBase("/docs/components#blocks") },
       { label: "Icons", href: withBase("/icons") },
       { label: "AshlarUI Pro", href: withBase("/docs/pro") },
@@ -27,8 +27,8 @@ const columnsIn = (locale: Locale): { title: string; links: FooterLink[] }[] => 
       { label: "Installation", href: withBase("/docs/installation") },
       { label: "Theming", href: withBase("/docs/theming") },
       { label: "Using with AI", href: withBase("/docs/using-with-ai") },
-      { label: t.changelog, href: withBase(CHANGELOG_HREF) },
-      { label: t.blog, href: withBase("/blog") },
+      { label: t("changelog"), href: withBase(CHANGELOG_HREF) },
+      { label: t("blog"), href: withBase("/blog") },
       { label: "Showcase", href: withBase("/showcase") },
     ],
   },
@@ -97,7 +97,7 @@ export function SiteFooter() {
           </For>
         </div>
         <div class="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-t border-border/70 pt-6 text-ui-xs text-muted-foreground">
-          <span>© {year} AshlarUI. {ui(locale()).licensed}</span>
+          <span>© {year} AshlarUI. {translatorFor(locale())("licensed")}</span>
           <span>Built with SolidJS 2 and Quartzdocs.</span>
         </div>
       </div>

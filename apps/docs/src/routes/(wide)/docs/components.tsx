@@ -40,16 +40,16 @@ export default function Components() {
 
   return (
     <DocsShell>
-      <Title>{`${t.components} · AshlarUI`}</Title>
+      <Title>{`${t("components")} · AshlarUI`}</Title>
       <Meta name="description" content={lede} />
       <div class="mx-auto flex w-full max-w-7xl flex-col gap-8 px-5 pt-3 pb-8 sm:px-8 md:ps-2 lg:pe-10 lg:ps-4 lg:pb-10">
         <header class="flex flex-col gap-3">
-          <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{t.components}</h1>
+          <h1 class="text-3xl font-semibold tracking-tight sm:text-4xl">{t("components")}</h1>
           <p class="max-w-2xl text-lg text-muted-foreground">{lede}</p>
         </header>
         <div
           role="toolbar"
-          aria-label={t.categories}
+          aria-label={t("categories")}
           class="sticky top-14 z-10 -mx-2 flex items-center gap-0.5 overflow-x-auto bg-background/90 px-2 py-2 backdrop-blur-xl [scrollbar-width:none]"
         >
           <Button
@@ -59,7 +59,7 @@ export default function Components() {
             class={chip}
             onClick={() => pick("")}
           >
-            {t.filterAll}
+            {t("filterAll")}
             <span class="text-ui-sm text-muted-foreground tabular-nums">{items.length}</span>
           </Button>
           <For each={groups}>
@@ -71,7 +71,7 @@ export default function Components() {
                 class={chip}
                 onClick={() => pick(g.category.toLowerCase())}
               >
-                {t.cat[g.category as keyof typeof t.cat] ?? g.category}
+                {t("cat")[g.category] ?? g.category}
                 <span class="text-ui-sm text-muted-foreground tabular-nums">{g.items.length}</span>
               </Button>
             )}
@@ -119,7 +119,7 @@ export default function Components() {
                         {item.title}
                       </span>
                       <span class="flex gap-1.5 text-ui text-muted-foreground">
-                        <span>{t.cat[category as keyof typeof t.cat] ?? category}</span>
+                        <span>{t("cat")[category] ?? category}</span>
                         <span aria-hidden="true">·</span>
                         <span class="line-clamp-1">{item.description}</span>
                       </span>

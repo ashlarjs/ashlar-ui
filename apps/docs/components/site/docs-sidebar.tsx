@@ -7,7 +7,7 @@ import { Demo } from "@/components/docs/demo";
 import { demoLoader } from "@/components/docs/demos";
 import proItems from "@/content/pro-items.json";
 import { getItem } from "@/lib/docs";
-import { groupLabel, localize, ui, unlocalize, useSiteLocale, type Locale } from "@/lib/i18n";
+import { groupLabel, localize, translatorFor, unlocalize, useSiteLocale, type Locale } from "@/lib/i18n";
 
 /*
  * The docs sidebar from AshlarUI Pro's SidebarIndex (D-012): the docs groups as its sections, a
@@ -51,7 +51,7 @@ const makeSections = (locale: Locale): SidebarSection[] => sidebarGroups().map((
   const Icon = GROUP_ICONS[group.icon as keyof typeof GROUP_ICONS] ?? FolderIcon;
   return {
     id: group.title,
-    title: groupLabel(ui(locale), group.title),
+    title: groupLabel(translatorFor(locale), group.title),
     icon: () => <Icon class="size-4 text-muted-foreground" />,
     links: group.pages.map((page) => {
       const name = page.url.replace(/^\/docs\//, "");
