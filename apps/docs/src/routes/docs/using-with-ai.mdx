@@ -1,6 +1,6 @@
 ---
 title: Using with AI
-description: Give coding agents the docs as Markdown, and let them install components from the registry.
+description: Give coding agents the docs as Markdown, and let them find and install components from the registry or its MCP server.
 order: 7
 ---
 
@@ -43,7 +43,23 @@ To use short names, register the namespace once in `components.json`:
 }
 ```
 
-Then `shadcn add @ashlar/segmented-control` works, and so does the shadcn MCP server: after `pnpm dlx shadcn@latest mcp init`, an agent can search, browse and install AshlarUI components by name through [`/r/registry.json`](/r/registry.json).
+Then `shadcn add @ashlar/segmented-control` works.
+
+## MCP server
+
+The shadcn CLI includes an MCP server that reads every registry in `components.json`. With the `@ashlar` namespace above, your agent can search AshlarUI, read a component's files and dependencies, and get its install command, without you pasting links. It reads the index at [`/r/registry.json`](/r/registry.json), so it always sees the published release.
+
+Set it up once per project, naming your client (`claude`, `cursor`, `vscode`, `codex` or `opencode`):
+
+<PmCommand command="pnpm dlx shadcn@latest mcp init --client claude" />
+
+This adds `shadcn` as a dev dependency and writes the client's MCP config (`.mcp.json` for Claude Code, `.cursor/mcp.json` for Cursor). Restart the agent, then ask in plain words:
+
+```txt
+Find an AshlarUI component for switching between a few settings and add it.
+```
+
+The server finds components and installs them. For usage and examples, the agent should still open the component's Markdown page (`/docs/<name>.md`), which carries every example's source and the API table.
 
 ## Agent skills
 
@@ -58,7 +74,7 @@ Copy the folders into your agent's skills directory (for Claude Code, `.claude/s
 
 ```txt
 Use AshlarUI for UI. Read https://ashlarui.com/llms.txt first.
-Install components with the shadcn command on each component's page; don't hand-write them.
+Install components with the shadcn command on each component's page, or the shadcn MCP server; don't hand-write them.
 This is SolidJS 2: no React APIs, no splitProps/mergeProps (use omit/merge).
 Use the theme tokens (bg-card, text-muted-foreground, shadow-raised); never raw Tailwind colours.
 ```
