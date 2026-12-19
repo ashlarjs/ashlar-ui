@@ -30,6 +30,8 @@ export const proAliases = [
           find: /^@ashlar-ui\/pro\/components\/(.+)$/,
           replacement: `${PRO_DIR}/src/components/$1.tsx`,
         },
+        // Locale files are .ts; match them before the .tsx components.
+        { find: /^@ashlar-ui\/ui\/components\/locales\/(.+)$/, replacement: `${UI}/components/locales/$1.ts` },
         { find: /^@ashlar-ui\/ui\/components\/(.+)$/, replacement: `${UI}/components/$1.tsx` },
         { find: /^@ashlar-ui\/ui\/icons$/, replacement: `${UI}/icons/index.tsx` },
         { find: /^@ashlar-ui\/ui\/lib\/nav-menu$/, replacement: `${UI}/lib/nav-menu.tsx` },
