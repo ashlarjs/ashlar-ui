@@ -2,6 +2,7 @@ import { createMemo, For, Show } from "solid-js";
 import { sankey as d3sankey, sankeyLinkHorizontal, type SankeyLink, type SankeyNode } from "d3-sankey";
 import { chartColor, formatNumber } from "./chart";
 import { createItemHover, createReveal, ItemChartFrame, ItemTooltip } from "./frame";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface SankeyNodeInput {
   id: string;
@@ -35,8 +36,10 @@ type L = SankeyLink<SankeyNodeInput & { color: string; index2: number }, SankeyL
 
 /** Flows between stages as bands whose width is the amount, e.g. capital from accounts into strategies. */
 export function SankeyChart(props: SankeyChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   const labelOf = (id: string) => props.nodes.find((n) => n.id === id)?.label ?? id;
   const describe = (i: number) => {
     const node = props.nodes[i];
@@ -54,7 +57,7 @@ export function SankeyChart(props: SankeyChartProps) {
       hover={hover}
       count={props.nodes.length}
       describe={describe}
-      aria-label={props["aria-label"] ?? "Sankey diagram"}
+      aria-label={props["aria-label"] ?? labels().sankey}
       height={props.height}
       aspectRatio={props.aspectRatio ?? "2 / 1"}
       class={props.class}

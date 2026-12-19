@@ -8,6 +8,7 @@ import { ChevronLeftIcon, XIcon } from "../icons";
 import { reducedMotion } from "../lib/motion";
 import { createOverlayState } from "../lib/presence";
 import { cn, type KobalteAttrs } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * One modal surface with several inner views. Navigating pushes a view onto a
@@ -118,6 +119,7 @@ export type MorphingModalContentProps = KobalteAttrs<JSX.HTMLAttributes<HTMLDivE
 
 /** Put `MorphingModalView`s inside; only the active one renders. */
 export function MorphingModalContent(props: MorphingModalContentProps) {
+  const labels = useLabels("morphingModal");
   const rest = omit(props, "class", "children", "showCloseButton", "closeLabel");
   // Runs on every open, when the content is created. The observer goes with the element.
   const track = (outer: HTMLDivElement) => {
@@ -156,7 +158,7 @@ export function MorphingModalContent(props: MorphingModalContentProps) {
           <Show when={props.showCloseButton !== false}>
             <KDialog.CloseButton
               data-slot="morphing-modal-close"
-              aria-label={props.closeLabel ?? "Close"}
+              aria-label={props.closeLabel ?? labels().close}
               class="absolute end-4 top-4 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border"
             >
               <XIcon size={16} />
@@ -230,6 +232,7 @@ export function MorphingModalDescription(props: KobalteAttrs<JSX.HTMLAttributes<
 
 /** Round back chevron that pops to the previous view. Renders nothing on the first view. */
 export function MorphingModalBack(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const labels = useLabels("morphingModal");
   const ctx = useMorphingModal();
   const rest = omit(props, "class", "onClick", "aria-label");
   return (
@@ -237,7 +240,7 @@ export function MorphingModalBack(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
       <button
         type="button"
         data-slot="morphing-modal-back"
-        aria-label={(props["aria-label"] as string | undefined) ?? "Back"}
+        aria-label={(props["aria-label"] as string | undefined) ?? labels().back}
         onClick={(e) => {
           if (typeof props.onClick === "function") (props.onClick as (e: MouseEvent) => void)(e);
           if (!e.defaultPrevented) ctx.back();

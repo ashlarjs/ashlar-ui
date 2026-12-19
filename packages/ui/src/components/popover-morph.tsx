@@ -8,6 +8,7 @@ import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { createOverlayState } from "../lib/presence";
 import { cn, type KobalteAttrs } from "../lib/utils";
 import { focusFirstIn } from "./popover";
+import { useLabels } from "./locale-provider";
 
 /*
  * A popover whose panel grows out of the trigger's own shape. It is anchored like
@@ -162,11 +163,12 @@ export const MorphPopoverClose = KPopover.CloseButton;
 
 /** Round × button pinned to the panel's top-right corner. */
 export function MorphPopoverCloseButton(props: KobalteAttrs<JSX.ButtonHTMLAttributes<HTMLButtonElement>>) {
+  const labels = useLabels("popoverMorph");
   const rest = omit(props, "class", "aria-label");
   return (
     <KPopover.CloseButton
       data-slot="morph-popover-close-button"
-      aria-label={(props["aria-label"] as string | undefined) ?? "Close"}
+      aria-label={(props["aria-label"] as string | undefined) ?? labels().close}
       class={cn(
         "absolute end-3 top-3 inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors duration-instant outline-none hover:bg-muted hover:text-foreground focus-key:focus-border",
         props.class,

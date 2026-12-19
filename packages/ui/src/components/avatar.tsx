@@ -3,6 +3,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show, children, createContext, createMemo, omit, useContext } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn, type KobalteAttrs } from "../lib/utils";
+import { useFormatLocale, useLabels } from "./locale-provider";
 
 /*
  * A round (or squircle) picture of a person: an image with an initials fallback, five sizes, an
@@ -294,6 +295,8 @@ export type AvatarGroupProps = JSX.HTMLAttributes<HTMLDivElement> & {
 
 /** Overlapping stack. Its `size`, `shape` and `variant` become the default for every `Avatar` inside. */
 export function AvatarGroup(props: AvatarGroupProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("avatar");
   const rest = omit(props, "class", "size", "shape", "variant", "max", "total", "children");
   const size = () => toAvatarSize(props.size ?? "md");
   const resolved = children(() => props.children);
@@ -306,7 +309,7 @@ export function AvatarGroup(props: AvatarGroupProps) {
       <div role="group" data-slot="avatar-group" data-size={size()} data-variant={props.variant ?? "default"} class={cn(avatarGroupVariants({ size: size() }), props.class)} {...rest}>
         {shown()}
         <Show when={more() > 0}>
-          <AvatarGroupCount aria-label={`${new Intl.NumberFormat().format(more())} more`} role="img">
+          <AvatarGroupCount aria-label={labels().more(new Intl.NumberFormat(locale()).format(more()))} role="img">
             {more() > 99 ? "99+" : `+${more()}`}
           </AvatarGroupCount>
         </Show>

@@ -6,6 +6,8 @@ import { tintStyle } from "../lib/tint";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { SegmentedControl } from "./segmented-control";
+import { useFormatLocale, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * A Gantt chart: a task tree beside a timeline of bars, with dependency arrows between them.
@@ -70,12 +72,13 @@ export type GanttProps<T extends GanttTask> = {
   toolbarStart?: JSX.Element;
   /** Accessible name. Default "Gantt chart". */
   label?: string;
+  /** Words for this chart, on top of the LocaleProvider's. */
+  labels?: Partial<UiMessages["gantt"]>;
   class?: string;
 };
 
 const PX_PER_DAY: Record<GanttZoom, number> = { day: 40, week: 18, month: 4.5, quarter: 1.6 };
 const PAD_DAYS: Record<GanttZoom, number> = { day: 4, week: 10, month: 30, quarter: 90 };
-const ZOOM_LABEL: Record<GanttZoom, string> = { day: "Day", week: "Week", month: "Month", quarter: "Quarter" };
 const HEADER = 52;
 const DRAG_START = 4;
 
@@ -99,7 +102,8 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
   const zoom = createMemo(() => props.zoom ?? ownZoom());
   const px = () => PX_PER_DAY[zoom()];
   const rowH = () => props.rowHeight ?? 36;
-  const locale = () => props.locale ?? (mounted() ? undefined : "en-US");
+  const locale = useFormatLocale(() => props.locale);
+  const labels = useLabels("gantt", () => props.labels);
   const fmt = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale(), o);
   const editable = () => !props.readOnly;
 
@@ -214,11 +218,11 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     if (z === "day") {
       for (let d = from; d <= to; d = addDays(d, 1)) push(bottom, d, addDays(d, 1), String(d.getDate()), fmt({ weekday: "long", month: "long", day: "numeric" }).format(d));
     } else if (z === "week") {
-      for (let d = from; d <= to; d = addDays(d, 7)) push(bottom, d, addDays(d, 7), String(d.getDate()), `Week of ${fmt({ month: "long", day: "numeric" }).format(d)}`);
+      for (let d = from; d <= to; d = addDays(d, 7)) push(bottom, d, addDays(d, 7), String(d.getDate()), labels().weekOf(fmt({ month: "long", day: "numeric" }).format(d)));
     } else if (z === "month") {
       for (let m = startOfMonth(from); m <= to; m = addMonths(m, 1)) push(bottom, m, addMonths(m, 1), fmt({ month: "short" }).format(m), fmt({ month: "long", year: "numeric" }).format(m));
     } else {
-      for (let q = from; q <= to; q = addMonths(q, 3)) push(bottom, q, addMonths(q, 3), `Q${Math.floor(q.getMonth() / 3) + 1}`, `Q${Math.floor(q.getMonth() / 3) + 1} ${q.getFullYear()}`);
+      for (let q = from; q <= to; q = addMonths(q, 3)) push(bottom, q, addMonths(q, 3), labels().quarterShort(Math.floor(q.getMonth() / 3) + 1), labels().quarterLong(Math.floor(q.getMonth() / 3) + 1, q.getFullYear()));
     }
     return { top, bottom };
   });
@@ -249,7 +253,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
     props.onTasksChange?.(next);
     props.onTaskChange?.({ task, start, end });
     setAnnouncement(
-      task.milestone ? `${task.name} moved to ${dateLabel(start)}` : `${task.name}: ${dateLabel(start)} to ${dateLabel(addDays(end, -1))}, ${daysOf({ start, end })} days`,
+      task.milestone ? labels().moved(task.name, dateLabel(start)) : labels().span(task.name, dateLabel(start), dateLabel(addDays(end, -1)), daysOf({ start, end })),
     );
     return true;
   };
@@ -400,25 +404,25 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
       data-slot="gantt"
       data-zoom={zoom()}
       role="region"
-      aria-label={props.label ?? "Gantt chart"}
+      aria-label={props.label ?? labels().label}
       class={cn("flex min-h-0 flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-raised", props.class)}
     >
       <p id={instructions} class="sr-only">
-        Alt and Left or Right move this task a day. Alt, Shift and Left or Right change when it ends.
+        {labels().instructions}
       </p>
       <div data-slot="gantt-toolbar" class="flex shrink-0 flex-wrap items-center gap-2 border-b border-border-subtle p-2">
         {props.toolbarStart}
         <Button variant="secondary" size="sm" onClick={() => scrollToToday()}>
-          Today
+          {labels().today}
         </Button>
         <Show when={(props.zooms ?? ["day", "week", "month", "quarter"]).length > 1}>
           <SegmentedControl
             size="sm"
             class="ms-auto"
-            ariaLabel="Zoom"
+            ariaLabel={labels().zoom}
             value={zoom()}
             onChange={(z) => z && setZoom(z as GanttZoom)}
-            options={(props.zooms ?? (["day", "week", "month", "quarter"] as GanttZoom[])).map((z) => ({ value: z, label: ZOOM_LABEL[z] }))}
+            options={(props.zooms ?? (["day", "week", "month", "quarter"] as GanttZoom[])).map((z) => ({ value: z, label: labels()[z] }))}
           />
         </Show>
       </div>
@@ -434,9 +438,9 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
               class="sticky start-0 z-50 flex shrink-0 items-end border-e border-b border-border-subtle bg-card px-3 pb-2 text-ui-xs font-medium text-muted-foreground"
               style={{ width: `${listW()}px` }}
             >
-              <span class="min-w-0 flex-1 truncate">{props.listTitle ?? "Task"}</span>
-              <span class="w-14 shrink-0 text-end">Start</span>
-              <span class="w-10 shrink-0 text-end">Days</span>
+              <span class="min-w-0 flex-1 truncate">{props.listTitle ?? labels().task}</span>
+              <span class="w-14 shrink-0 text-end">{labels().start}</span>
+              <span class="w-10 shrink-0 text-end">{labels().days}</span>
             </div>
             <div class="relative shrink-0 border-b border-border-subtle" style={{ width: `${width()}px` }} aria-hidden="true">
               <For each={ticks().top} keyed={(t) => t.x}>
@@ -466,7 +470,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
           {/* body */}
           <div class="relative flex" style={{ height: `${bodyH()}px` }}>
             <ul
-              aria-label="Tasks"
+              aria-label={labels().tasks}
               class="sticky start-0 z-30 shrink-0 border-e border-border-subtle bg-card"
               style={{ width: `${listW()}px` }}
             >
@@ -483,7 +487,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                       <button
                         type="button"
                         aria-expanded={collapsed().has(row().task.id) ? "false" : "true"}
-                        aria-label={`${collapsed().has(row().task.id) ? "Expand" : "Collapse"} ${row().task.name}`}
+                        aria-label={(collapsed().has(row().task.id) ? labels().expand : labels().collapse)(row().task.name)}
                         class="inline-flex size-5 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-key:focus-border"
                         onClick={() => void toggle(row().task.id)}
                       >
@@ -499,7 +503,7 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
               <div
                 role="separator"
                 aria-orientation="vertical"
-                aria-label="Resize task list"
+                aria-label={labels().resizeList}
                 aria-valuenow={Math.round(listW())}
                 aria-valuemin={MIN_LIST}
                 aria-valuemax={MAX_LIST}
@@ -565,8 +569,8 @@ export function Gantt<T extends GanttTask>(props: GanttProps<T>) {
                   const dragging = () => draft()?.id === row().task.id;
                   const label = () =>
                     row().task.milestone
-                      ? `${row().task.name}, milestone on ${dateLabel(row().start)}`
-                      : `${row().task.name}, ${dateLabel(row().start)} to ${dateLabel(addDays(row().end, -1))}, ${daysOf(row())} days${row().task.progress !== undefined ? `, ${Math.round((row().task.progress ?? 0) * 100)}% done` : ""}`;
+                      ? labels().milestone(row().task.name, dateLabel(row().start))
+                      : labels().bar(row().task.name, dateLabel(row().start), dateLabel(addDays(row().end, -1)), daysOf(row()), row().task.progress !== undefined ? Math.round((row().task.progress ?? 0) * 100) : undefined);
                   return (
                     <Show
                       when={!row().hasChildren}

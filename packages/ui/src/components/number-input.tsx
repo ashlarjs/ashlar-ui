@@ -5,6 +5,8 @@ import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { MinusIcon, PlusIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useField, useFieldControl } from "./field";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * NumberInput: a text field for numbers with − and + at its ends, a quiet prefix and unit,
@@ -37,7 +39,7 @@ export type NumberInputProps = {
   invalid?: boolean;
   /** Submits the plain number (4000, not "4,000"). */
   name?: string;
-  labels?: { decrement?: string; increment?: string };
+  labels?: Partial<UiMessages["numberInput"]>;
   class?: string;
   inputClass?: string;
   "aria-label"?: string;
@@ -54,6 +56,7 @@ const button =
   "inline-flex shrink-0 cursor-pointer items-center justify-center rounded-inner text-muted-foreground outline-none select-none transition-[background-color,color] duration-instant hover:bg-accent hover:text-foreground active:bg-fill-strong focus-key:focus-border disabled:pointer-events-none disabled:opacity-40";
 
 export function NumberInput(props: NumberInputProps) {
+  const labels = useLabels("numberInput", () => props.labels);
   const field = useField();
   const control = useFieldControl();
   const size = useControlSize(() => props.size);
@@ -93,7 +96,7 @@ export function NumberInput(props: NumberInputProps) {
         props.class,
       )}
     >
-      <KNumberField.DecrementTrigger aria-label={props.labels?.decrement ?? "Decrease"} class={cn(button, s().button)}>
+      <KNumberField.DecrementTrigger aria-label={labels().decrement} class={cn(button, s().button)}>
         <MinusIcon />
       </KNumberField.DecrementTrigger>
       <Show when={props.prefix}>
@@ -113,7 +116,7 @@ export function NumberInput(props: NumberInputProps) {
           {props.unit}
         </span>
       </Show>
-      <KNumberField.IncrementTrigger aria-label={props.labels?.increment ?? "Increase"} class={cn(button, s().button)}>
+      <KNumberField.IncrementTrigger aria-label={labels().increment} class={cn(button, s().button)}>
         <PlusIcon />
       </KNumberField.IncrementTrigger>
       <KNumberField.HiddenInput />

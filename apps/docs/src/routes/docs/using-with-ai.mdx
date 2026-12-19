@@ -65,7 +65,7 @@ The server finds components and installs them. For usage and examples, the agent
 
 Two agent skills carry the rules a model can't infer from one page:
 
-- [`ashlar-ui`](https://github.com/ashlarjs/ashlar-ui/blob/dev/skills/ashlar-ui/SKILL.md): writing component code. The shared prop contracts, the theme tokens, the motion tokens and the Solid 2 conventions, including its async pitfalls.
+- [`ashlar-ui`](https://github.com/ashlarjs/ashlar-ui/blob/dev/skills/ashlar-ui/SKILL.md): writing component code. The shared prop contracts, the built-in words and locale rules, the theme tokens, the motion tokens and the Solid 2 conventions, including its async pitfalls.
 - [`ashlar-design`](https://github.com/ashlarjs/ashlar-ui/blob/dev/skills/ashlar-design/SKILL.md): composing screens. Surfaces, density, page and dashboard structure, and which motion each component uses.
 
 Copy the folders into your agent's skills directory (for Claude Code, `.claude/skills/`), and the agent loads them when it works on UI.
@@ -77,6 +77,7 @@ Use AshlarUI for UI. Read https://ashlarui.com/llms.txt first.
 Install components with the shadcn command on each component's page, or the shadcn MCP server; don't hand-write them.
 This is SolidJS 2: no React APIs, no splitProps/mergeProps (use omit/merge).
 Use the theme tokens (bg-card, text-muted-foreground, shadow-raised); never raw Tailwind colours.
+Set the language once with <LocaleProvider locale messages> (see /docs/internationalization.md); don't pass translated labels to every component.
 ```
 
 <Callout title="Solid 2, not React">

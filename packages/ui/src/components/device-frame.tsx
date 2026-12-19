@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { Show, createSignal, omit, onSettled } from "solid-js";
 import { cn } from "../lib/utils";
 import { WindowFrameControls } from "./window-frame";
+import { useLabels } from "./locale-provider";
 
 /*
  * A device around a screen: a phone, a tablet or a desktop window, each at its real size in CSS
@@ -77,6 +78,7 @@ export type DeviceFrameProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "title">
 const morph = "duration-calm ease-ash motion-reduce:transition-none";
 
 export function DeviceFrame(props: DeviceFrameProps) {
+  const labels = useLabels("deviceFrame");
   const rest = omit(props, "class", "device", "orientation", "src", "title", "maxHeight", "frameClass", "children");
   const layout = () => deviceLayout(props);
 
@@ -144,7 +146,7 @@ export function DeviceFrame(props: DeviceFrameProps) {
               style={{ "border-radius": layout().desktop ? screenCorner() : "0px" }}
             >
               <Show when={props.src} fallback={<div class="size-full overflow-auto [container-type:size]">{props.children}</div>}>
-                {(src) => <iframe src={src()} title={props.title ?? "Preview"} class="block size-full border-0 bg-background" />}
+                {(src) => <iframe src={src()} title={props.title ?? labels().preview} class="block size-full border-0 bg-background" />}
               </Show>
             </div>
             <div aria-hidden="true" class={cn("flex shrink-0 items-center justify-center overflow-hidden transition-[height]", morph)} style={{ height: `${layout().bottom}px` }}>

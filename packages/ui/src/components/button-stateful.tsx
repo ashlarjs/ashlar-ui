@@ -3,6 +3,7 @@ import { Show, action, createMemo, createOptimistic, createSignal, omit, onClean
 import { CheckIcon, LoaderIcon, XIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { Button, type ButtonProps } from "./button";
+import { useLabels } from "./locale-provider";
 
 export type ButtonState = "idle" | "loading" | "success" | "error";
 
@@ -45,6 +46,7 @@ export type StatefulButtonProps = Omit<ButtonProps, "children"> & {
  *   <StatefulButton action={() => save(draft())}>Save</StatefulButton>
  */
 export function StatefulButton(props: StatefulButtonProps) {
+  const labels = useLabels("buttonStateful");
   const [running, setRunning] = createOptimistic(false);
   // What the last run ended with. This is feedback shown after the action has settled, which the
   // graph has no value for, so it is a plain signal that a timer returns to idle.
@@ -72,11 +74,11 @@ export function StatefulButton(props: StatefulButtonProps) {
   const label = createMemo(() => props.children);
   const text = () =>
     state() === "loading"
-      ? (props.loadingText ?? "Working…")
+      ? (props.loadingText ?? labels().loading)
       : state() === "success"
-        ? (props.successText ?? "Done")
+        ? (props.successText ?? labels().success)
         : state() === "error"
-          ? (props.errorText ?? "Try again")
+          ? (props.errorText ?? labels().error)
           : label();
   const rest = omit(
     props,

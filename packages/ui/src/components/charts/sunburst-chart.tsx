@@ -2,6 +2,7 @@ import { createMemo, For, Show } from "solid-js";
 import { arc as d3arc } from "d3-shape";
 import { chartColor, formatNumber } from "./chart";
 import { createItemHover, createReveal, ItemChartFrame } from "./frame";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface SunburstNode {
   name: string;
@@ -66,9 +67,11 @@ export function partition(root: SunburstNode): { segments: Segment[]; depth: num
 
 /** A hierarchy as nested rings, e.g. a portfolio by asset class, then sector, then position. */
 export function SunburstChart(props: SunburstChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
   const tree = createMemo(() => partition(props.data));
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   const share = (v: number) => `${tree().total ? ((v / tree().total) * 100).toFixed(1) : 0}%`;
   const describe = (i: number) => {
     const s = tree().segments[i];
@@ -89,7 +92,7 @@ export function SunburstChart(props: SunburstChartProps) {
       hover={hover}
       count={tree().segments.length}
       describe={describe}
-      aria-label={props["aria-label"] ?? "Sunburst chart"}
+      aria-label={props["aria-label"] ?? labels().sunburst}
       height={props.height}
       aspectRatio={props.aspectRatio}
       class={props.class}

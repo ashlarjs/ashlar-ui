@@ -3,6 +3,7 @@ import { arc as d3arc } from "d3-shape";
 import { chartColor, formatNumber, num, type Row } from "./chart";
 import { createItemHover, createReveal, ItemChartFrame } from "./frame";
 import { Legend } from "./legend";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface RingChartProps {
   /** One row per ring, outermost first. */
@@ -28,6 +29,8 @@ type Ring = { name: string; value: number; max: number; color: string; i: number
 
 /** Progress toward several targets as concentric rings, e.g. how much of each risk limit is used. */
 export function RingChart(props: RingChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
   const rings = createMemo<Ring[]>(() =>
     props.data.map((row, i) => {
@@ -44,14 +47,14 @@ export function RingChart(props: RingChartProps) {
   const fmt = (r: Ring) => (props.formatValue ? props.formatValue(r.value, r.max) : `${Math.round((r.value / r.max) * 100)}%`);
   const describe = (i: number) => {
     const r = rings()[i];
-    return r ? `${r.name}: ${fmt(r)} (${formatNumber(r.value)} of ${formatNumber(r.max)})` : "";
+    return r ? `${r.name}: ${fmt(r)} (${labels().ofMax(formatNumber(r.value, locale()), formatNumber(r.max, locale()))})` : "";
   };
   return (
     <ItemChartFrame
       hover={hover}
       count={rings().length}
       describe={describe}
-      aria-label={props["aria-label"] ?? "Ring chart"}
+      aria-label={props["aria-label"] ?? labels().ring}
       height={props.height}
       aspectRatio={props.aspectRatio}
       class={props.class}

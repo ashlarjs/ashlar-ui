@@ -4,7 +4,7 @@ import { animate } from "motion";
 import { XIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { reducedMotion, SPRING_THUMB } from "../lib/motion";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * Horizontal tab bar for documents and panels: closable, reorderable, scrolls sideways with faded
@@ -248,7 +248,7 @@ export type TabStripItemProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "onDrag
 };
 
 export function TabStripItem(props: TabStripItemProps) {
-  const locale = useLocale();
+  const labels = useLabels("tabStrip");
   const ctx = useTabStrip();
   const rest = omit(props, "value", "icon", "closable", "indicator", "disabled", "hint", "class", "children");
   const selected = () => ctx.value === props.value;
@@ -329,14 +329,14 @@ export function TabStripItem(props: TabStripItemProps) {
           {props.children}
         </span>
         <Show when={props.indicator}>
-          <span role="img" aria-label={locale.labels.hasChanges} class="size-1.5 shrink-0 rounded-full bg-foreground/70" />
+          <span role="img" aria-label={labels().hasChanges} class="size-1.5 shrink-0 rounded-full bg-foreground/70" />
         </Show>
       </span>
       <Show when={canClose()}>
         <button
           type="button"
           tabindex={-1}
-          aria-label={locale.labels.closeTab}
+          aria-label={labels().closeTab}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();

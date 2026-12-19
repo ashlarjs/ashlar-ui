@@ -1,7 +1,8 @@
 import { createMemo, createSignal, onSettled, Show, untrack } from "solid-js";
 import { reducedMotion } from "../../lib/motion";
-import { CartesianChart, chartVars, isFiniteNumber, num, toDate, useChart, type CartesianChartProps, type CartesianRootOptions } from "./chart";
+import { CartesianChart, chartVars, formatDate, isFiniteNumber, num, toDate, useChart, type CartesianChartProps, type CartesianRootOptions } from "./chart";
 import { Line, type LineProps } from "./line";
+import { useFormatLocale } from "../locale-provider";
 
 export { Grid, type GridProps } from "./grid";
 export { XAxis, YAxis, type XAxisProps, type YAxisProps } from "./axis";
@@ -14,7 +15,7 @@ export interface LiveLineChartProps extends Omit<CartesianChartProps, "xDomain">
   smooth?: boolean;
 }
 
-const timeFmt = new Intl.DateTimeFormat("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const TIME: Intl.DateTimeFormatOptions = { hour: "2-digit", minute: "2-digit", second: "2-digit" };
 
 const OPTIONS: CartesianRootOptions = {
   xKind: "time",
@@ -27,6 +28,7 @@ const OPTIONS: CartesianRootOptions = {
  * scrolls with the clock and older rows slide out of view (trim them yourself to bound memory).
  */
 export function LiveLineChart(props: LiveLineChartProps) {
+  const locale = useFormatLocale();
   const [now, setNow] = createSignal(Date.now());
   const smooth = () => props.smooth !== false && !reducedMotion();
   onSettled(() => {
@@ -49,7 +51,7 @@ export function LiveLineChart(props: LiveLineChartProps) {
     }
     return [new Date(end - span), new Date(end)];
   });
-  return <CartesianChart formatX={(v) => timeFmt.format(v as Date)} {...props} xDomain={xDomain()} animate={false} options={OPTIONS} />;
+  return <CartesianChart formatX={(v) => formatDate(v as Date, locale(), TIME)} {...props} xDomain={xDomain()} animate={false} options={OPTIONS} />;
 }
 
 export type LiveLineProps = Omit<LineProps, "fadeEdges" | "showHighlight">;

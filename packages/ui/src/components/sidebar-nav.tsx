@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { ChevronRightIcon, SearchIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { Kbd } from "./kbd";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * Compact text navigation for docs and settings sidebars: a search field, collapsible sections,
@@ -79,7 +79,7 @@ export function SidebarNav(props: SidebarNavProps) {
 
 /** A field-shaped button that opens your search (a command palette). Its text defaults to the locale's "Search". */
 export function SidebarNavSearch(props: JSX.ButtonHTMLAttributes<HTMLButtonElement> & { shortcut?: JSX.Element }) {
-  const locale = useLocale();
+  const labels = useLabels("sidebarNav");
   const rest = omit(props, "class", "children", "shortcut");
   const shortcut = createMemo(() => props.shortcut);
   return (
@@ -93,7 +93,7 @@ export function SidebarNavSearch(props: JSX.ButtonHTMLAttributes<HTMLButtonEleme
         {...rest}
       >
         <SearchIcon class="size-3.5 shrink-0" />
-        <span class="flex-1 text-start">{props.children ?? locale.labels.searchPlaceholder}</span>
+        <span class="flex-1 text-start">{props.children ?? labels().searchPlaceholder}</span>
         <Show when={shortcut()}>
           <Kbd size="sm">{shortcut()}</Kbd>
         </Show>
@@ -178,7 +178,7 @@ export function SidebarNavSection(props: SidebarNavSectionProps) {
 }
 
 function SidebarNavFoldSection(props: SidebarNavSectionProps) {
-  const locale = useLocale();
+  const labels = useLabels("sidebarNav");
   const icon = createMemo(() => props.icon);
   const hasBadge = createMemo(() => !!props.badge);
   const isLink = () => props.href !== undefined || props.labelAs !== undefined;
@@ -189,7 +189,7 @@ function SidebarNavFoldSection(props: SidebarNavSectionProps) {
   // a group starts with its chevron slot (16px), so the label sits where an icon row's text does
   const pad = () => (isGroup() ? "gap-1.5 ps-2 pe-2" : icon() ? "gap-2 px-2" : cn("gap-1.5", insetStart));
   const toggleName = () =>
-    props.toggleLabel ?? (typeof props.label === "string" ? locale.labels.toggleNamed(props.label) : locale.labels.toggleSection);
+    props.toggleLabel ?? (typeof props.label === "string" ? labels().toggleNamed(props.label) : labels().toggleSection);
 
   const Icon = (p: { hover: string }) => (
     <Show when={icon()}>

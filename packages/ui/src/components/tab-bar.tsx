@@ -3,7 +3,7 @@ import { dynamic } from "@solidjs/web";
 import { createMemo, createSignal, onSettled, Show, omit } from "solid-js";
 import { reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * Bottom navigation for phones: evenly spaced items, each an icon above its label. The bar pads
@@ -104,7 +104,7 @@ export type TabBarItemProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 
 
 /** One destination. The hover, press and focus ring sit on the round icon pill. */
 export function TabBarItem(props: TabBarItemProps) {
-  const locale = useLocale();
+  const labels = useLabels("tabBar");
   const rest = omit(props, "class", "as", "icon", "activeIcon", "label", "active", "badge");
   const Tag = dynamic(() => props.as ?? "button");
   const icon = createMemo(() => props.icon);
@@ -135,7 +135,7 @@ export function TabBarItem(props: TabBarItemProps) {
               props.badge === true ? "size-2" : "h-3.5 min-w-3.5 px-1 text-ui-2xs font-semibold tabular-nums",
             )}
           >
-            {props.badge === true ? <span class="sr-only">{locale.labels.newActivity}</span> : (props.badge as number) > 99 ? "99+" : props.badge}
+            {props.badge === true ? <span class="sr-only">{labels().newActivity}</span> : (props.badge as number) > 99 ? "99+" : props.badge}
           </span>
         </Show>
       </span>

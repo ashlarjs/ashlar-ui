@@ -8,6 +8,8 @@ import { AutoHeight } from "./auto-height";
 import { Button } from "./button";
 import { Progress } from "./progress";
 import { Textarea } from "./textarea";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * A form that asks one question at a time: a short survey, onboarding or a feedback flow. Each
@@ -59,16 +61,8 @@ export type QuestionnaireProps = {
   /** Shown after completion; receives the answers. */
   children?: (answers: Answers) => JSX.Element;
   /** Labels, for translation. */
-  labels?: Partial<typeof defaultLabels>;
+  labels?: Partial<UiMessages["questionnaire"]>;
   class?: string;
-};
-
-const defaultLabels = {
-  next: "Continue",
-  back: "Back",
-  submit: "Submit",
-  required: "Answer this to continue.",
-  step: (n: number, total: number) => `Question ${n} of ${total}`,
 };
 
 const isAnswered = (q: Question, a: Answer | undefined) =>
@@ -76,7 +70,7 @@ const isAnswered = (q: Question, a: Answer | undefined) =>
 
 export function Questionnaire(props: QuestionnaireProps) {
   const uid = createUniqueId();
-  const labels = () => ({ ...defaultLabels, ...props.labels });
+  const labels = useLabels("questionnaire", () => props.labels);
   const [own, setOwn] = createSignal<Answers>(untrack(() => ({ ...props.defaultAnswers })), { ownedWrite: true });
   const answers = createMemo(() => props.answers ?? own());
   const [index, setIndex] = createSignal(0, { ownedWrite: true });

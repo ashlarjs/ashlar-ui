@@ -195,28 +195,38 @@ export function nearestIndex(sorted: readonly number[], x: number): number {
   return lo;
 }
 
-const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
-const plain = new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 });
+const formatters = new Map<string, Intl.NumberFormat | Intl.DateTimeFormat>();
+function cached<T extends Intl.NumberFormat | Intl.DateTimeFormat>(key: string, make: () => T): T {
+  let f = formatters.get(key) as T | undefined;
+  if (!f) formatters.set(key, (f = make()));
+  return f;
+}
+const numberFormat = (locale: string, kind: string, o: Intl.NumberFormatOptions) => cached(`n:${kind}:${locale}`, () => new Intl.NumberFormat(locale, o));
+const dateFormat = (locale: string, kind: string, o: Intl.DateTimeFormatOptions) => cached(`d:${kind}:${locale}`, () => new Intl.DateTimeFormat(locale, o));
 
-/** 1.2K, 3.4M: for axis ticks. */
-export function formatCompact(v: number): string {
-  return Math.abs(v) >= 10_000 ? compact.format(v) : plain.format(v);
+/** 1.2K, 3.4M: for axis ticks. Pass the chart's `locale()` (en-US by default). */
+export function formatCompact(v: number, locale = "en-US"): string {
+  return Math.abs(v) >= 10_000
+    ? numberFormat(locale, "compact", { notation: "compact", maximumFractionDigits: 1 }).format(v)
+    : formatNumber(v, locale);
 }
 
 /** 12,345.67: for tooltips. */
-export function formatNumber(v: number): string {
-  return plain.format(v);
+export function formatNumber(v: number, locale = "en-US"): string {
+  return numberFormat(locale, "plain", { maximumFractionDigits: 2 }).format(v);
 }
 
-const shortDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric" });
-const longDate = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
-
-export function formatShortDate(d: Date): string {
-  return shortDate.format(d);
+export function formatShortDate(d: Date, locale = "en-US"): string {
+  return dateFormat(locale, "short", { month: "short", day: "numeric" }).format(d);
 }
 
-export function formatLongDate(d: Date): string {
-  return longDate.format(d);
+export function formatLongDate(d: Date, locale = "en-US"): string {
+  return dateFormat(locale, "long", { month: "short", day: "numeric", year: "numeric" }).format(d);
+}
+
+/** Any date format, cached per locale and options. */
+export function formatDate(d: Date, locale: string, o: Intl.DateTimeFormatOptions): string {
+  return dateFormat(locale, JSON.stringify(o), o).format(d);
 }
 
 /** Shallow equality for margins and other small records. */

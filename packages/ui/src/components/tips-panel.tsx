@@ -3,6 +3,7 @@ import { For, Show, createMemo, createSignal, omit } from "solid-js";
 import { CheckCircleIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { useFormatLocale, useLabels } from "./locale-provider";
 
 /*
  * A panel of short tips, each with one action. Taking an action marks the tip as done; the list
@@ -35,9 +36,9 @@ export type TipsPanelProps = Omit<JSX.HTMLAttributes<HTMLElement>, "title"> & {
   closeLabel?: string;
 };
 
-const count = new Intl.NumberFormat("en");
 
 export function TipsPanel(props: TipsPanelProps) {
+  const labels = useLabels("tipsPanel");
   const rest = omit(props, "title", "tips", "onClose", "closeLabel", "class");
   const [done, setDone] = createSignal<Set<string>>(new Set());
   // Tips that share an id still get their own key, so marking one never marks the other.
@@ -51,7 +52,9 @@ export function TipsPanel(props: TipsPanelProps) {
   });
   // Only tips still in the list count.
   const doneCount = () => keyed().filter((k) => done().has(k.key)).length;
-  const title = () => props.title ?? "Tips";
+  const title = () => props.title ?? labels().title;
+  const locale = useFormatLocale();
+  const count = createMemo(() => new Intl.NumberFormat(locale()));
 
   return (
     <section
@@ -65,7 +68,7 @@ export function TipsPanel(props: TipsPanelProps) {
           {title()}
         </h3>
         <span aria-live="polite" class="text-ui-sm text-muted-foreground tabular-nums">
-          {count.format(doneCount())}/{count.format(props.tips.length)} done
+          {labels().progress(count().format(doneCount()), count().format(props.tips.length))}
         </span>
       </header>
       <div class="max-h-105 overflow-y-auto surface-panel">
@@ -102,7 +105,7 @@ export function TipsPanel(props: TipsPanelProps) {
                   >
                     <span role="status" class="inline-flex h-7 animate-pop items-center gap-1.5 text-ui-sm font-medium text-foreground">
                       <CheckCircleIcon class="size-4" />
-                      {tip.doneLabel ?? "Done"}
+                      {tip.doneLabel ?? labels().done}
                     </span>
                   </Show>
                 </li>
@@ -114,7 +117,7 @@ export function TipsPanel(props: TipsPanelProps) {
       <Show when={props.onClose}>
         <footer class="flex justify-end px-1 pt-1.5">
           <Button size="sm" variant="ghost" onClick={() => props.onClose!()}>
-            {props.closeLabel ?? "Close"}
+            {props.closeLabel ?? labels().close}
           </Button>
         </footer>
       </Show>

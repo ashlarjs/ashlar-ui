@@ -14,9 +14,9 @@ export default function Docs(props: ParentProps) {
       <DocsLayout
         sidebar={ProSidebar ? <ProSidebar /> : undefined}
         labels={{
-          onThisPage: t.onThisPage,
-          previous: t.previous,
-          next: t.next,
+          onThisPage: t("onThisPage"),
+          previous: t("previous"),
+          next: t("next"),
           group: (title) => groupLabel(t, title),
         }}
       >

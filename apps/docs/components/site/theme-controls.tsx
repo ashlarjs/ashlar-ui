@@ -18,7 +18,7 @@ export function ThemeSwitch(props: { class?: string; locale?: Locale }) {
   });
   return (
     <SegmentedControl
-      ariaLabel={t.theme}
+      ariaLabel={t("theme")}
       size="sm"
       class={props.class}
       value={mode()}
@@ -27,9 +27,9 @@ export function ThemeSwitch(props: { class?: string; locale?: Locale }) {
         applyTheme(m);
       }}
       options={[
-        { value: "light", ariaLabel: t.light, label: <SunIcon class="size-3.5" /> },
-        { value: "dark", ariaLabel: t.dark, label: <MoonIcon class="size-3.5" /> },
-        { value: "system", ariaLabel: t.system, label: <MonitorIcon class="size-3.5" /> },
+        { value: "light", ariaLabel: t("light"), label: <SunIcon class="size-3.5" /> },
+        { value: "dark", ariaLabel: t("dark"), label: <MoonIcon class="size-3.5" /> },
+        { value: "system", ariaLabel: t("system"), label: <MonitorIcon class="size-3.5" /> },
       ]}
     />
   );
@@ -70,7 +70,7 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "tile
     (e.currentTarget as HTMLElement).querySelectorAll("button")[to]?.focus();
   }
   return (
-    <div role="radiogroup" aria-label={t.accent} onKeyDown={onKeyDown} class={cn("flex items-center gap-1", props.size === "tile" && "min-w-0 flex-1 gap-1.5", props.class)}>
+    <div role="radiogroup" aria-label={t("accent")} onKeyDown={onKeyDown} class={cn("flex items-center gap-1", props.size === "tile" && "min-w-0 flex-1 gap-1.5", props.class)}>
       <For each={ACCENTS}>
         {(a) => {
           const on = () => accent() === a;
@@ -79,8 +79,8 @@ export function AccentPicker(props: { class?: string; size?: "sm" | "lg" | "tile
               role="radio"
               data-focus="self"
               aria-checked={on() ? "true" : "false"}
-              aria-label={t.accents[a] ?? a}
-              title={props.onPreview ? undefined : t.accents[a] ?? a}
+              aria-label={t("accents")[a] ?? a}
+              title={props.onPreview ? undefined : t("accents")[a] ?? a}
               onPointerEnter={(e) => { if (e.pointerType === "mouse") props.onPreview?.(a); }}
               onPointerLeave={() => props.onPreview?.()}
               tabindex={on() || (isCustom(accent()) && a === "neutral") ? 0 : -1}

@@ -6,6 +6,7 @@ import { CheckIcon, ChevronDownIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Menu, MenuContent, MenuRadioGroup, MenuRadioItem, MenuTrigger } from "./menu";
+import { useLabels } from "./locale-provider";
 
 /*
  * A suggestion card with a confidence signal, alternatives and one-click accept. Fold it away, pick
@@ -35,14 +36,12 @@ export type SmartRecommendationProps = Omit<JSX.HTMLAttributes<HTMLElement>, "ti
   defaultOpen?: boolean;
 };
 
-const SIGNAL_TEXT = ["No signal", "Weak signal", "Good signal", "Strong signal"];
 /** Any signal outside 0–3 reads as the nearest valid level, NaN as no signal. */
 const level = (s: unknown) => {
   const n = Math.round(Number(s));
   return Number.isFinite(n) ? Math.min(3, Math.max(0, n)) : 0;
 };
 /** "Incremental sync" → "incremental sync", but "AWS backup" and "S3 sync" keep their capitals. */
-const lowerFirst = (s: string) => (/^\p{Lu}\p{Ll}/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
 
 function Bars(props: { level: number; class?: string }) {
   return (
@@ -66,8 +65,9 @@ const SparkIcon = () => (
 );
 
 export function SmartRecommendation(props: SmartRecommendationProps) {
+  const labels = useLabels("smartRecommendation");
   const rest = omit(props, "title", "options", "onAccept", "onUndo", "defaultOpen", "class");
-  const title = () => props.title ?? "Smart recommendation";
+  const title = () => props.title ?? labels().title;
   // By position, so two options with the same id stay apart.
   const [chosen, setChosen] = createSignal(0);
   const [accepted, setAccepted] = createSignal<number | null>(null);
@@ -97,7 +97,7 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
                 {title()}
               </span>
               <Show when={at() !== 0}>
-                <span class="rounded-full bg-muted px-2 py-0.5 text-ui-xs font-medium text-muted-foreground">Alternative</span>
+                <span class="rounded-full bg-muted px-2 py-0.5 text-ui-xs font-medium text-muted-foreground">{labels().alternative}</span>
               </Show>
               <ChevronDownIcon class="size-4 text-muted-foreground transition-transform duration-standard ease-ash group-data-expanded/head:rotate-180 motion-reduce:transition-none" />
             </KCollapsible.Trigger>
@@ -111,20 +111,20 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
           </KCollapsible>
           <footer class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-2.5 pt-2 pb-1">
             <span
-              title={SIGNAL_TEXT[signal()]}
+              title={[labels().noSignal, labels().weakSignal, labels().goodSignal, labels().strongSignal][signal()]}
               class={cn(
                 "inline-flex items-center gap-2 text-ui-sm",
                 signal() === 3 ? "text-success-text" : signal() === 2 ? "text-foreground" : "text-muted-foreground",
               )}
             >
               <Bars level={signal()} />
-              {SIGNAL_TEXT[signal()]}
+              {[labels().noSignal, labels().weakSignal, labels().goodSignal, labels().strongSignal][signal()]}
             </span>
             <div class="ms-auto flex min-w-0 items-center gap-1.5">
               <Show when={props.options.length > 1 && !done()}>
                 <Menu side="top" align="end">
                   <MenuTrigger as={Button} variant="ghost" size="sm">
-                    Alternatives
+                    {labels().alternatives}
                   </MenuTrigger>
                   <MenuContent class="min-w-64">
                     <MenuRadioGroup
@@ -142,10 +142,10 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
                                 {o.label}
                               </span>
                               <Show when={i() === 0}>
-                                <span class="flex-none rounded-full bg-muted px-1.5 text-ui-2xs font-medium text-muted-foreground">Recommended</span>
+                                <span class="flex-none rounded-full bg-muted px-1.5 text-ui-2xs font-medium text-muted-foreground">{labels().recommended}</span>
                               </Show>
                             </span>
-                            <span class="sr-only">{SIGNAL_TEXT[level(o.signal)]}</span>
+                            <span class="sr-only">{[labels().noSignal, labels().weakSignal, labels().goodSignal, labels().strongSignal][level(o.signal)]}</span>
                             <Bars level={level(o.signal)} class="text-muted-foreground" />
                           </MenuRadioItem>
                         )}
@@ -159,21 +159,21 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
                 fallback={
                   <Button
                     size="sm"
-                    title={`Accept ${lowerFirst(cur().label)}`}
+                    title={labels().accept(cur().label)}
                     class="min-w-0"
                     onClick={() => {
                       setAccepted(at());
                       props.onAccept?.(cur());
                     }}
                   >
-                    <span class="truncate">Accept {lowerFirst(cur().label)}</span>
+                    <span class="truncate">{labels().accept(cur().label)}</span>
                   </Button>
                 }
               >
                 <span role="status" class="inline-flex min-w-0 animate-pop items-center gap-1.5 text-ui-sm font-medium text-foreground">
                   <CheckIcon class="size-3.5 flex-none" />
-                  <span class="truncate" title={`${cur().label} accepted`}>
-                    <bdi>{cur().label}</bdi> accepted
+                  <span class="truncate" title={labels().accepted(cur().label)}>
+                    {labels().accepted(cur().label)}
                   </span>
                 </span>
                 <Button
@@ -184,7 +184,7 @@ export function SmartRecommendation(props: SmartRecommendationProps) {
                     props.onUndo?.(cur());
                   }}
                 >
-                  Undo
+                  {labels().undo}
                 </Button>
               </Show>
             </div>
