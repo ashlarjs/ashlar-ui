@@ -149,7 +149,7 @@ export function Endpoint(props: EndpointProps) {
         </Badge>
       </Show>
       <Show when={props.copyable !== false}>
-        <CodeCopyButton value={props.copyValue ?? url()} label="Copy URL" class="-my-0.5 rounded-inner" />
+        <CodeCopyButton value={props.copyValue ?? url()} label={labels().copyUrl} class="-my-0.5 rounded-inner" />
       </Show>
     </div>
   );

@@ -1,11 +1,12 @@
 import { For, Show, createSignal, onCleanup } from "solid-js";
+import type { JSX } from "@solidjs/web";
 import { PmCommand, Step, Steps } from "quartzdocs";
 import { AutoHeight } from "@ashlar-ui/ui/components/auto-height";
 import { CodeBlock, CodeCopyButton, codeCopyButtonClass, useCopy } from "@ashlar-ui/ui/components/code-block";
 import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { CheckIcon, ChevronRightIcon, CopyIcon } from "@ashlar-ui/ui/icons";
 import { cn } from "@ashlar-ui/ui/lib/utils";
-import { useLocalize } from "@/lib/i18n";
+import { fill, useLocalize, useT } from "@/lib/i18n";
 
 /*
  * The Install section of a component page: the shadcn CLI in one line, or a self-contained
@@ -41,6 +42,11 @@ function fetchItemFiles(name: string): Promise<string[]> {
   return req;
 }
 
+/** A translated sentence with elements in its `{{ name }}` slots, such as inline code. */
+function rich(template: string, parts: Record<string, JSX.Element>): JSX.Element[] {
+  return template.split(/\{\{\s*(\w+)\s*\}\}/).map((piece, i) => (i % 2 ? parts[piece] : piece));
+}
+
 function langFor(filePath: string): string {
   const ext = filePath.split(".").pop()?.toLowerCase();
   if (ext === "css" || ext === "ts" || ext === "tsx" || ext === "json") return ext;
@@ -55,6 +61,7 @@ export function Install(props: {
   globals: string | null;
 }) {
   const localize = useLocalize();
+  const t = useT();
   const [mode, setMode] = createSignal<"cli" | "manual">("cli");
   const [filesByItem, setFilesByItem] = createSignal<Record<string, string[]>>({}, { ownedWrite: true });
   const [loadError, setLoadError] = createSignal(false);
@@ -88,14 +95,14 @@ export function Install(props: {
   return (
     <div data-slot="install" class="not-typeset flex flex-col gap-6">
       <SegmentedControl
-        ariaLabel="How to install"
+        ariaLabel={t("installer.how")}
         size="sm"
         class="self-start"
         value={mode()}
         onChange={(v) => open(v as "cli" | "manual")}
         options={[
-          { value: "cli", label: "CLI" },
-          { value: "manual", label: "Manual" },
+          { value: "cli", label: t("installer.cli") },
+          { value: "manual", label: t("installer.manual") },
         ]}
       />
       <Show
@@ -105,27 +112,26 @@ export function Install(props: {
         <div class="flex flex-col gap-5">
           <Show when={loadError()}>
             <div class="flex items-center justify-between gap-3 rounded-xl bg-warning-subtle px-4 py-3 text-ui">
-              <span>Could not load the source files.</span>
+              <span>{t("installer.loadError")}</span>
               <button
                 type="button"
                 onClick={loadAll}
                 class="font-medium underline underline-offset-4"
               >
-                Retry
+                {t("installer.retry")}
               </button>
             </div>
           </Show>
           <Steps>
             <Show when={props.deps.length > 0}>
-              <Step id="install-deps" title="Install dependencies">
+              <Step id="install-deps" title={t("installer.deps")}>
                 <PmCommand command={`pnpm add ${props.deps.join(" ")}`} />
               </Step>
             </Show>
             <Show when={props.setup.length > 0}>
-              <Step id="install-shared" title="Add shared files">
+              <Step id="install-shared" title={t("installer.shared")}>
                 <p class="text-ui text-muted-foreground">
-                  Skip any file you already added for another component. Paths are relative to{" "}
-                  <code>src/</code> (where <code>@/</code> points).
+                  {rich(t("installer.sharedNote"), { src: <code>src/</code>, alias: <code>@/</code> })}
                 </p>
                 <div class="not-typeset flex flex-col gap-4">
                   <For each={props.setup}>
@@ -146,7 +152,7 @@ export function Install(props: {
                             )}
                           </Show>
                           <span class="text-muted-foreground tabular-nums">
-                            {dep.files.length} {dep.files.length === 1 ? "file" : "files"}
+                            {dep.files.length === 1 ? t("installer.file") : fill(t("installer.files"), { count: dep.files.length })}
                           </span>
                         </div>
                         <ul class="flex flex-col gap-2">
@@ -167,10 +173,9 @@ export function Install(props: {
             </Show>
             <Show when={props.globals}>
               {(globals) => (
-                <Step id="install-theme" title="Import the theme stylesheet">
+                <Step id="install-theme" title={t("installer.theme")}>
                   <p class="text-ui text-muted-foreground">
-                    Once per project, import the theme tokens in your app's global stylesheet (for
-                    example <code>src/app.css</code>).
+                    {rich(t("installer.themeNote"), { file: <code>src/app.css</code> })}
                   </p>
                   <CodeBlock
                     class="not-typeset"
@@ -184,12 +189,11 @@ export function Install(props: {
             <Show when={props.files.length > 0}>
               <Step
                 id="install-component"
-                title={props.files.length === 1 ? "Copy the component" : "Copy the component files"}
+                title={props.files.length === 1 ? t("installer.copyOne") : t("installer.copyMany")}
               >
                 <div class="flex items-center justify-between gap-3">
                   <p class="text-ui text-muted-foreground">
-                    Save {props.files.length === 1 ? "this file" : "these files"} under{" "}
-                    <code>src/</code> at the {props.files.length === 1 ? "path" : "paths"} shown.
+                    {rich(t(props.files.length === 1 ? "installer.saveOne" : "installer.saveMany"), { src: <code>src/</code> })}
                   </p>
                   <Show when={props.files.length > 2}>
                     <CopyAll
@@ -246,6 +250,7 @@ function FileRow(props: {
   code: () => string | undefined;
   defaultOpen?: boolean;
 }) {
+  const t = useT();
   const initial = !!props.defaultOpen;
   const [expanded, setExpanded] = createSignal(initial);
   const [full, setFull] = createSignal(initial);
@@ -286,11 +291,11 @@ function FileRow(props: {
             {props.file.path}
           </span>
           <span class="shrink-0 text-ui-sm text-muted-foreground tabular-nums">
-            {props.file.lines} lines
+            {fill(t("installer.lines"), { count: props.file.lines })}
           </span>
         </button>
         <CodeCopyButton
-          label={`Copy ${props.file.path}`}
+          label={fill(t("installer.copyFile"), { path: props.file.path })}
           class={cn(codeCopyButtonClass, "shrink-0")}
           value={() => props.code() ?? ""}
         />
@@ -325,6 +330,7 @@ function FileRow(props: {
 
 /** A pill button that copies every file, each under a comment with its path. */
 function CopyAll(props: { value: () => string; ready: () => boolean }) {
+  const t = useT();
   const { copied, copy } = useCopy();
   return (
     <button
@@ -336,7 +342,7 @@ function CopyAll(props: { value: () => string; ready: () => boolean }) {
       <Show when={copied()} fallback={<CopyIcon class="size-4" />}>
         <CheckIcon class="size-4" />
       </Show>
-      {copied() ? "Copied" : "Copy all"}
+      {copied() ? t("copied") : t("installer.copyAll")}
     </button>
   );
 }

@@ -15,7 +15,7 @@ import type { JSX } from "@solidjs/web";
 import { ChevronLeftIcon, ChevronRightIcon, CodeIcon, EyeIcon, GridIcon, MonitorIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { Demo, type DemoLoader } from "./demo";
 import { CodeFiles } from "./code-files";
-import { tOf, useSiteLocale, type Locale } from "@/lib/i18n";
+import { tOf, useSiteLocale, useT, type Locale } from "@/lib/i18n";
 import { createQueryState, useSetQuery } from "@/lib/query-state";
 
 /** One thing the stage can show: the main demo or a named example, with its source. */
@@ -413,6 +413,7 @@ function ExampleBar(props: {
   code: (key: string) => void;
   codeLabel: string;
 }) {
+  const t = useT();
   let rootRef: HTMLDivElement | undefined;
   const [gallery, setGallery] = createSignal(false);
   const inGroup = (key: string) => props.group.some((e) => e.key === key);
@@ -478,13 +479,13 @@ function ExampleBar(props: {
       </Tabs>
 
       <div class="flex shrink-0 items-center gap-0.5">
-        <ToolButton label="Previous example" small onClick={() => step(-1)}>
+        <ToolButton label={t("previousExample")} small onClick={() => step(-1)}>
           <ChevronLeftIcon class="size-3.5" />
         </ToolButton>
         <span class="min-w-7 text-center font-mono text-ui-2xs text-muted-foreground tabular-nums select-none">
           {activeIndex() + 1}/{tabs().length}
         </span>
-        <ToolButton label="Next example" small onClick={() => step(1)}>
+        <ToolButton label={t("nextExample")} small onClick={() => step(1)}>
           <ChevronRightIcon class="size-3.5" />
         </ToolButton>
         <span aria-hidden="true" class="mx-1 h-3.5 w-px bg-border" />
