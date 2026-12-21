@@ -6,12 +6,14 @@ import { useControlSize, type ControlSize } from "@ashlar-ui/core/control-size";
 import { cn } from "../lib/utils";
 
 // Box sizes: sm 14px, default 16px, lg 20px. An `xs` inherited from a Field maps to `sm`.
+// Caps scale with `--radius-max` so squircle mode (1.6×) and high `--radius` scale smoothly
+// without turning the box into a circle; `--control-radius-sm` overrides the base radius.
 export const checkboxVariants = cva("", {
   variants: {
     size: {
-      sm: "size-3.5 rounded-[min(calc(var(--radius)*0.375),5px)]",
-      default: "size-4 rounded-[min(calc(var(--radius)*0.5),6px)]",
-      lg: "size-5 rounded-[min(calc(var(--radius)*0.6),8px)]",
+      sm: "size-3.5 rounded-[min(var(--control-radius-sm,calc(var(--radius)*0.375)),calc(var(--radius-max)*0.23))]",
+      default: "size-4 rounded-[min(var(--control-radius-sm,calc(var(--radius)*0.5)),calc(var(--radius-max)*0.275))]",
+      lg: "size-5 rounded-[min(var(--control-radius-sm,calc(var(--radius)*0.6)),calc(var(--radius-max)*0.365))]",
     },
   },
   defaultVariants: { size: "default" },
