@@ -113,6 +113,12 @@ Selected and active states stay **neutral** (`bg-fill-active text-foreground`, o
 
 ## Motion
 
+For a new or revised transition, inspect the mounted part and its owner. In this repo consult the [state guide](../ashlar-design/references/motion.md#choose-by-state) and component map. When working from an installed registry snapshot, check which helpers it exports.
+
+- **State ownership.** Let Solid and Kobalte control open, selected, disabled, focus and ARIA state. Animate their visible consequences. Prefer the component's existing presence and placement hooks. Avoid adding a second transform to the positioning element.
+- **Interruption.** Use named CSS properties for reversible changes. For measured motion, read the current visual position before cancelling, then retarget the stable layout destination. Guard completion callbacks against stale runs. Cancel owned frames, observers and animations on cleanup. A cancelled exit must not hide a reopened surface.
+- **Verification.** Test a reversal before the first motion settles, then unmount. Verify focus restoration, one change per intended activation and no remaining hit blocker. Repeat with reduced motion. Commit state even when no animation or transition event fires.
+
 Tokens live in `packages/tokens/styles/motion.css`; the same values are in `lib/motion.ts` for `animate()`.
 
 | Token | Value | Use |
@@ -128,7 +134,7 @@ Tokens live in `packages/tokens/styles/motion.css`; the same values are in `lib/
 
 Rules:
 
-- Springs settle without bounce for panels and thumbs (`SPRING_THUMB`, `SPRING_PANEL`).
+- Use the component’s existing spring for panels and thumbs. Current Tabs and SegmentedControl use `createIndicatorMotion(SPRING_TABS, …)` for selection.
 - Exits are faster than enters.
 - A press dips the control: buttons `active:scale-97`, icon buttons `active:scale-94`, checkboxes and radios `active:scale-92`; never when disabled or under reduced motion.
 - Every component has motion fitted to what it does, listed per component in `skills/ashlar-design/references/motion.md` (Motion map).

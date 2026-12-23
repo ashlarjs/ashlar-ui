@@ -24,7 +24,7 @@ export default function TableEditableDemo() {
   const hours = createMemo(() => rows().reduce((sum, r) => sum + (typeof r.hours === "number" ? r.hours : 0), 0))
 
   return (
-    <div class="flex w-[min(48rem,calc(100vw-4rem))] flex-col gap-3">
+    <div class="flex w-full min-w-0 max-w-3xl flex-col gap-3">
       <div class="flex items-center justify-between px-1 text-ui text-muted-foreground">
         <span>
           <span class="font-medium text-foreground">Launch checklist</span> · double-click or type to edit

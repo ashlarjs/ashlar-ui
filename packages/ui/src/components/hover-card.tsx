@@ -3,7 +3,6 @@ import type { JSX } from "@solidjs/web";
 import { createContext, createSignal, omit, onCleanup, useContext } from "solid-js";
 import { createExitHold } from "../lib/presence";
 import { PopupGlide } from "../lib/glide";
-import { popupMotion } from "../lib/motion";
 import { cn, type KobalteAttrs } from "../lib/utils";
 
 /*
@@ -51,8 +50,8 @@ export function HoverCard(props: HoverCardProps) {
   onCleanup(cancel);
   const exiting = createExitHold(isOpen);
   const ctx: HoverCtx = {
-    openSoon: () => (isOpen() ? cancel() : later(true, props.openDelay ?? 600)),
-    closeSoon: () => (isOpen() ? later(false, props.closeDelay ?? 300) : cancel()),
+    openSoon: () => (isOpen() ? cancel() : later(true, props.openDelay ?? 350)),
+    closeSoon: () => (isOpen() ? later(false, props.closeDelay ?? 160) : cancel()),
     cancel,
   };
   const placement = () => {
@@ -112,7 +111,8 @@ export function HoverCardContent(props: KobalteAttrs<JSX.HTMLAttributes<HTMLDivE
         onPointerLeave={(e: PointerEvent) => e.pointerType !== "touch" && ctx.closeSoon()}
         class={cn(
           "z-50 flex w-72 max-w-[calc(100vw-1rem)] origin-(--kb-popover-content-transform-origin) flex-col gap-2.5 frame-overlay border border-border surface-overlay shadow-surface p-3 text-ui text-popover-foreground outline-none",
-          popupMotion,
+          "motion-safe:data-expanded:animate-in motion-safe:data-expanded:fade-in-0 motion-safe:data-expanded:duration-150 motion-safe:data-expanded:ease-out",
+          "motion-safe:data-closed:animate-out motion-safe:data-closed:fade-out-0 motion-safe:data-closed:duration-100",
           props.class,
         )}
         {...rest}

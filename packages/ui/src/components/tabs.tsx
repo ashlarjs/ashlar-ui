@@ -154,24 +154,25 @@ export function TabsList(props: TabsListProps) {
   const size = () => props.size ?? "default";
   const variant = () => props.variant ?? "default";
   let hoverEl!: HTMLSpanElement;
-  const moveHover = createIndicatorMotion();
+  const moveHover = createIndicatorMotion({ type: "spring", stiffness: 820, damping: 56, mass: 0.85 });
   const [ready, setReady] = createSignal(false, { ownedWrite: true });
 
   function onPointerOver(e: PointerEvent) {
     if (e.pointerType !== "mouse" || !hoverEl) return;
     const tab = (e.target as HTMLElement).closest<HTMLElement>('[role="tab"]');
+    if (tab && e.relatedTarget instanceof Node && tab.contains(e.relatedTarget)) return;
     if (!tab || tab.matches("[data-selected],[data-disabled]")) {
-      hoverEl.style.opacity = "0";
+      moveHover(hoverEl, null, false);
       return;
     }
     moveHover(hoverEl, { x: tab.offsetLeft, y: tab.offsetTop, width: tab.offsetWidth, height: tab.offsetHeight }, true);
   }
   function onPointerLeave() {
-    if (hoverEl) hoverEl.style.opacity = "0";
+    if (hoverEl) moveHover(hoverEl, null, false);
   }
   /** The pressed tab becomes the selected one: only the chip moves, the hover fill goes at once. */
   function onPointerDown() {
-    if (hoverEl) hoverEl.style.opacity = "0";
+    if (hoverEl) moveHover(hoverEl, null, false);
   }
 
   return (
@@ -204,7 +205,7 @@ export function TabsList(props: TabsListProps) {
           aria-hidden="true"
           data-slot="tabs-hover"
           class={cn(
-            "pointer-events-none absolute top-0 left-0 -z-20 opacity-0 transition-opacity duration-instant",
+            "pointer-events-none absolute top-0 left-0 -z-20 opacity-0 motion-safe:transition-opacity motion-safe:duration-100 motion-safe:ease-out",
             // Fainter than the chip, so the selected tab always reads as the selected one.
             variant() === "ghost" ? "bg-fill-hover/40" : "bg-fill-hover/80",
             variant() === "underline" ? "rounded-lg" : "rounded-full",
@@ -374,7 +375,7 @@ export function TabsPanel(props: TabsPanelProps) {
         "outline-none focus-key:focus-border",
         // Only a panel the reader switched to slides in; the one the page loads with is already there.
         changed() &&
-          "data-selected:animate-in data-selected:fade-in-0 data-selected:slide-in-from-bottom-1 data-selected:duration-quick data-selected:ease-ash motion-reduce:animate-none",
+          "motion-safe:data-selected:animate-in motion-safe:data-selected:fade-in-0 motion-safe:data-selected:duration-100 motion-safe:data-selected:ease-out",
         props.class,
       )}
       {...rest}

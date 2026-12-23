@@ -293,3 +293,36 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
     </Show>
   );
 }
+
+/** Single native thumb for continuous values, including unsnapped timeline durations. */
+export function ContinuousSlider(props: {
+  value: number;
+  min: number;
+  max: number;
+  step: number | "any";
+  "aria-label": string;
+  class?: string;
+  onChange: (value: number) => void;
+}) {
+  const fill = () =>
+    100 * Math.min(1, Math.max(0, (props.value - props.min) / (props.max - props.min || 1)));
+  return (
+    <input
+      type="range"
+      data-slot="continuous-slider"
+      aria-label={props["aria-label"]}
+      min={props.min}
+      max={props.max}
+      step={props.step}
+      value={props.value}
+      onInput={(e) => props.onChange(e.currentTarget.valueAsNumber)}
+      class={cn(
+        "block h-6 w-full cursor-pointer appearance-none rounded-md bg-transparent outline-none focus-key:focus-border [--direction:to_right] rtl:[--direction:to_left] [&::-webkit-slider-runnable-track]:h-1.5 [&::-webkit-slider-runnable-track]:rounded-full [&::-webkit-slider-runnable-track]:bg-(image:--track) [&::-moz-range-track]:h-1.5 [&::-moz-range-track]:rounded-full [&::-moz-range-track]:bg-(image:--track) [&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:size-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-card [&::-webkit-slider-thumb]:shadow-raised [&::-moz-range-thumb]:size-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-card [&::-moz-range-thumb]:shadow-raised forced-colors:appearance-auto",
+        props.class,
+      )}
+      style={{
+        "--track": `linear-gradient(var(--direction), var(--foreground) ${fill()}%, var(--muted) ${fill()}%)`,
+      }}
+    />
+  );
+}

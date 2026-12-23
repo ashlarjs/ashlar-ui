@@ -2763,6 +2763,2827 @@
    }
   },
   {
+   "name": "inline-diff",
+   "type": "registry:ui",
+   "title": "Inline Diff",
+   "description": "Compare two passages and restore one change at a time.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/inline-diff.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "extraction-field",
+   "type": "registry:ui",
+   "title": "Extraction Field",
+   "description": "Check a transcription against its source and undo a correction.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "textarea",
+    "inline-diff"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/extraction-field.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Forms"
+   }
+  },
+  {
+   "name": "task-trail",
+   "type": "registry:ui",
+   "title": "Task Trail",
+   "description": "Follow a running task and expand its recent steps.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/task-trail.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "series-plot",
+   "type": "registry:lib",
+   "title": "Series Plot",
+   "dependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/series-plot.tsx",
+     "type": "registry:lib"
+    }
+   ],
+   "registryDependencies": [
+    "theme"
+   ]
+  },
+  {
+   "name": "span-timeline",
+   "type": "registry:lib",
+   "title": "Span Timeline",
+   "dependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/span-timeline.tsx",
+     "type": "registry:lib"
+    }
+   ],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button",
+    "slider",
+    "segmented-control"
+   ]
+  },
+  {
+   "name": "network-diagram",
+   "type": "registry:lib",
+   "title": "Network diagram layout",
+   "dependencies": [],
+   "files": [
+    {
+     "path": "packages/ui/src/lib/network-diagram.tsx",
+     "type": "registry:lib"
+    }
+   ],
+   "registryDependencies": [
+    "theme"
+   ]
+  },
+  {
+   "name": "agent-activity-log",
+   "type": "registry:ui",
+   "title": "Agent Activity Log",
+   "description": "Follow nested agent events and filter the activity log by owner.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "collapsible",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-activity-log.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-board",
+   "type": "registry:ui",
+   "title": "Agent Board",
+   "description": "Group assignments by owner and identify tasks waiting for sign-off.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "progress",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-board.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-branches",
+   "type": "registry:ui",
+   "title": "Agent Branches",
+   "description": "Trace forks, joins and completed branches in one run.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-branches.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-checkpoints",
+   "type": "registry:ui",
+   "title": "Agent Checkpoints",
+   "description": "Select a saved step to inspect it and request a new run from that checkpoint.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-checkpoints.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-consensus",
+   "type": "registry:ui",
+   "title": "Agent Consensus",
+   "description": "Compare votes across rounds, inspect disagreements and review each rationale.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-consensus.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-crew",
+   "type": "registry:ui",
+   "title": "Agent Crew",
+   "description": "See the context, tools and current assignment of each delegated worker.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-crew.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-cursors",
+   "type": "registry:ui",
+   "title": "Agent Cursors",
+   "description": "Inspect collaborator positions and proposed insertions without editing the document.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-cursors.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-finder",
+   "type": "registry:ui",
+   "title": "Agent Finder",
+   "description": "Browse a nested run and preview the input and output of a selected call.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-finder.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-findings",
+   "type": "registry:ui",
+   "title": "Agent Findings",
+   "description": "Track parallel reviews and filter reported findings by worker.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-findings.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-flame-graph",
+   "type": "registry:ui",
+   "title": "Agent Flame Graph",
+   "description": "Explore a call stack by depth and zoom into any span.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "span-timeline"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-flame-graph.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-fleet",
+   "type": "registry:ui",
+   "title": "Agent Fleet",
+   "description": "Switch between workers and inspect the selected worker’s tasks.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "button",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-fleet.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-graph",
+   "type": "registry:ui",
+   "title": "Agent Graph",
+   "description": "Follow live calls between an agent and its tools.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-graph.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-handoff",
+   "type": "registry:ui",
+   "title": "Agent Handoff",
+   "description": "Compare the information passed between workers and detect dropped context.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-handoff.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-inbox",
+   "type": "registry:ui",
+   "title": "Agent Inbox",
+   "description": "Filter tasks by status, inspect recent steps and act on a request.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "button",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-inbox.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-island",
+   "type": "registry:ui",
+   "title": "Agent Island",
+   "description": "Open a compact live activity panel with caller-controlled actions.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "progress",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-island.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-issue-stack",
+   "type": "registry:ui",
+   "title": "Agent Issue Stack",
+   "description": "Step through an issue queue and inspect the selected issue and owner.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-issue-stack.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-lanes",
+   "type": "registry:ui",
+   "title": "Agent Lanes",
+   "description": "Track concurrent agents, their assignments and handoffs on one time axis.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "span-timeline"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-lanes.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-ledger",
+   "type": "registry:ui",
+   "title": "Agent Ledger",
+   "description": "Check downstream dependencies before requesting an undo.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-ledger.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-loop",
+   "type": "registry:ui",
+   "title": "Agent Loop",
+   "description": "Inspect revisited stages and replay each iteration.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "collapsible",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-loop.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-mailroom",
+   "type": "registry:ui",
+   "title": "Agent Mailroom",
+   "description": "Review messages by destination and redirect uncertain assignments.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-mailroom.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-metro-map",
+   "type": "registry:ui",
+   "title": "Agent Metro Map",
+   "description": "Follow intersecting routes and locate each active stop.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-metro-map.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-monitor",
+   "type": "registry:ui",
+   "title": "Agent Monitor",
+   "description": "Inspect elapsed time, spend and completed steps for the current assignment.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "progress"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-monitor.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-org-chart",
+   "type": "registry:ui",
+   "title": "Agent Org Chart",
+   "description": "Select a team member to trace ownership and escalation paths.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-org-chart.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-overlap-map",
+   "type": "registry:ui",
+   "title": "Agent Overlap Map",
+   "description": "Rank shared work by urgency and inspect the agents involved in each conflict.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-overlap-map.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-plan",
+   "type": "registry:ui",
+   "title": "Agent Plan",
+   "description": "Edit a run plan, reorder steps and follow execution.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button",
+    "progress"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-plan.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-queue",
+   "type": "registry:ui",
+   "title": "Agent Queue",
+   "description": "Compare queue depth with current and completed assignments.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "progress",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-queue.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-recap",
+   "type": "registry:ui",
+   "title": "Agent Recap",
+   "description": "Review activity peaks and open the relevant jobs for a time interval.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "button",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-recap.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-roadmap",
+   "type": "registry:ui",
+   "title": "Agent Roadmap",
+   "description": "Inspect delivery windows and progress by owner.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-roadmap.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-router",
+   "type": "registry:ui",
+   "title": "Agent Router",
+   "description": "Inspect confidence scores and route uncertain requests for review.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-router.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-sequence",
+   "type": "registry:ui",
+   "title": "Agent Sequence",
+   "description": "Step through calls, replies and retries between participants.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-sequence.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-state-machine",
+   "type": "registry:ui",
+   "title": "Agent State Machine",
+   "description": "Follow the current state and count repeated transitions, including self-loops.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-state-machine.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-steering",
+   "type": "registry:ui",
+   "title": "Agent Steering",
+   "description": "Send instructions to a running agent now or queue them for a later step.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-steering.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-task-queue",
+   "type": "registry:ui",
+   "title": "Agent Task Queue",
+   "description": "Review the active task and move queued work forward without moving the running item.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-task-queue.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-time-split",
+   "type": "registry:ui",
+   "title": "Agent Time Split",
+   "description": "Inspect the time spent working, using tools or waiting.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-time-split.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-timing",
+   "type": "registry:ui",
+   "title": "Agent Timing",
+   "description": "Compare active and idle periods on a stepped time axis.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "span-timeline"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-timing.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-trail",
+   "type": "registry:ui",
+   "title": "Agent Trail",
+   "description": "Follow a live sequence of steps with expandable substeps and approvals.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "progress",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-trail.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-tree",
+   "type": "registry:ui",
+   "title": "Agent Tree",
+   "description": "Inspect the cost of a run with collapsible child branches.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-tree.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-workbench",
+   "type": "registry:ui",
+   "title": "Agent Workbench",
+   "description": "Inspect a request and the resources used by the current worker.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-workbench.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "ai-answer",
+   "type": "registry:ui",
+   "title": "AI Answer",
+   "description": "Read a streaming answer, inspect its references and rate the response.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/ai-answer.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "approval-card",
+   "type": "registry:ui",
+   "title": "Approval Card",
+   "description": "Review an action, its risk and a timed decision before responding.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/approval-card.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "approval-gates",
+   "type": "registry:ui",
+   "title": "Approval Gates",
+   "description": "Review pending requests and their changes in order.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "input",
+    "textarea"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/approval-gates.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "autonomy-dial",
+   "type": "registry:ui",
+   "title": "Autonomy Dial",
+   "description": "Set the level of supervision and see which actions need approval.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/autonomy-dial.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "away-summary",
+   "type": "registry:ui",
+   "title": "Away Summary",
+   "description": "Summarize outcomes since the last visit and return to individual tasks.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "progress",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/away-summary.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "belief-trail",
+   "type": "registry:ui",
+   "title": "Belief Trail",
+   "description": "Follow how each piece of evidence shifts a probability.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/belief-trail.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "billing-schedule",
+   "type": "registry:ui",
+   "title": "Billing Schedule",
+   "description": "Configure a billing period, product quantities and discounts.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "input",
+    "select",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/billing-schedule.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "blocked-on-you",
+   "type": "registry:ui",
+   "title": "Blocked on You",
+   "description": "Locate waits for approval and compare time blocked across owners.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/blocked-on-you.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "breakdown-chart",
+   "type": "registry:ui",
+   "title": "Breakdown Chart",
+   "description": "Switch measures and inspect the composition of each stacked column.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/breakdown-chart.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "cache-flow",
+   "type": "registry:ui",
+   "title": "Cache Flow",
+   "description": "Compare cache hits and misses and inspect request volume by source.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/cache-flow.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "case-model",
+   "type": "registry:ui",
+   "title": "Case Model",
+   "description": "Resolve prerequisites and plan optional work as a case advances.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/case-model.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "cited-answer",
+   "type": "registry:ui",
+   "title": "Cited Answer",
+   "description": "Connect a statement to a passage from its source.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/cited-answer.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "collaboration-stream",
+   "type": "registry:ui",
+   "title": "Collaboration Stream",
+   "description": "Read messages by sender and respond to a selected thread.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "textarea",
+    "collapsible",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/collaboration-stream.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "comments-panel",
+   "type": "registry:ui",
+   "title": "Comments Panel",
+   "description": "Filter discussions, post a reply and resolve a thread.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "textarea",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/comments-panel.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "commit-trail",
+   "type": "registry:ui",
+   "title": "Commit Trail",
+   "description": "Inspect revisions, authors, tags and parent links.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "collapsible",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/commit-trail.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "compact-breakdown",
+   "type": "registry:ui",
+   "title": "Compact Breakdown",
+   "description": "Switch reporting periods and compare ranked contributions.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/compact-breakdown.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "computer-use",
+   "type": "registry:ui",
+   "title": "Computer Use",
+   "description": "Preview a sequence of browser actions and request control.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/computer-use.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "confidence-gate",
+   "type": "registry:ui",
+   "title": "Confidence Gate",
+   "description": "Adjust the score that sends an item to human review.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/confidence-gate.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "conflict-radar",
+   "type": "registry:ui",
+   "title": "Conflict Radar",
+   "description": "Choose an edit for each conflict before submitting a merge.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/conflict-radar.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "context-compaction",
+   "type": "registry:ui",
+   "title": "Context Compaction",
+   "description": "Preview context savings and request compaction.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/context-compaction.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "context-map",
+   "type": "registry:ui",
+   "title": "Context Map",
+   "description": "Explore context by weight and inspect individual sources.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/context-map.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "context-relay",
+   "type": "registry:ui",
+   "title": "Context Relay",
+   "description": "Review token limits, handoff notes and outstanding work between sessions.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/context-relay.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "context-window",
+   "type": "registry:ui",
+   "title": "Context Window",
+   "description": "Inspect token usage, remove optional items and request a summary.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/context-window.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "cost-waterfall",
+   "type": "registry:ui",
+   "title": "Cost Waterfall",
+   "description": "Rank priced calls and inspect their contribution to the cumulative total.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/cost-waterfall.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "critical-path",
+   "type": "registry:ui",
+   "title": "Critical Path",
+   "description": "Inspect dependent spans and simulate the effect of changing their duration.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "span-timeline"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/critical-path.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "decision-card",
+   "type": "registry:ui",
+   "title": "Decision Card",
+   "description": "Compare named alternatives and send a decision.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/decision-card.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "decision-loop",
+   "type": "registry:ui",
+   "title": "Decision Loop",
+   "description": "Check a recommendation against explicit policy rules and send feedback.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/decision-loop.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "decision-pipeline",
+   "type": "registry:ui",
+   "title": "Decision Pipeline",
+   "description": "Inspect typed inputs, outputs and cumulative spend at each pipeline stage.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/decision-pipeline.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "decision-table",
+   "type": "registry:ui",
+   "title": "Decision Table",
+   "description": "Evaluate input against ordered rules and inspect the matching result.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/decision-table.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "decision-tree",
+   "type": "registry:ui",
+   "title": "Decision Tree",
+   "description": "Trace choices and their consequences before picking a path.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/decision-tree.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "deep-research-progress",
+   "type": "registry:ui",
+   "title": "Deep Research Progress",
+   "description": "Follow sources as they contribute to sections of a report.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/deep-research-progress.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "delegate-board",
+   "type": "registry:ui",
+   "title": "Delegate Board",
+   "description": "Assign work to available team members and compare their workload.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/delegate-board.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "diff-timeline",
+   "type": "registry:ui",
+   "title": "Diff Timeline",
+   "description": "Track insertions and deletions per revision and inspect affected files.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/diff-timeline.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "experiment-card",
+   "type": "registry:ui",
+   "title": "Experiment Card",
+   "description": "Compare variants by metric and mark the version to use.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/experiment-card.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "fallback-chain",
+   "type": "registry:ui",
+   "title": "Fallback Chain",
+   "description": "See failed attempts before the first successful response.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/fallback-chain.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "fan-out-grid",
+   "type": "registry:ui",
+   "title": "Fan-out Grid",
+   "description": "Scan parallel worker states and open a cell to retry or inspect a result.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/fan-out-grid.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "feedback-memory",
+   "type": "registry:ui",
+   "title": "Feedback Memory",
+   "description": "Turn individual corrections into reviewable guidance.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/feedback-memory.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "flow-builder",
+   "type": "registry:ui",
+   "title": "Flow Builder",
+   "description": "Edit a branching workflow and inspect a test run.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/flow-builder.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "guardrail-funnel",
+   "type": "registry:ui",
+   "title": "Guardrail Funnel",
+   "description": "Inspect traffic retained or blocked at each policy check.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/guardrail-funnel.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "handoff-relay",
+   "type": "registry:ui",
+   "title": "Handoff Relay",
+   "description": "Replay ownership changes and inspect each handoff note.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/handoff-relay.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "handoff-swimlanes",
+   "type": "registry:ui",
+   "title": "Handoff Swimlanes",
+   "description": "Trace handoffs and approval points between participants.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/handoff-swimlanes.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "inference-trace",
+   "type": "registry:ui",
+   "title": "Inference Trace",
+   "description": "Inspect prefill, first token and generation timings for one inference.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/inference-trace.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "integration-picker",
+   "type": "registry:ui",
+   "title": "Integration Picker",
+   "description": "Search services and inspect a connection before selecting it.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "input"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/integration-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Navigation"
+   }
+  },
+  {
+   "name": "integration-settings",
+   "type": "registry:ui",
+   "title": "Integration Settings",
+   "description": "Review connection details and save validated changes.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button",
+    "select",
+    "switch"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/integration-settings.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "judge-bracket",
+   "type": "registry:ui",
+   "title": "Judge Bracket",
+   "description": "Inspect head-to-head comparisons and see how a result was selected.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/judge-bracket.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "kpi-chart",
+   "type": "registry:ui",
+   "title": "KPI Chart",
+   "description": "Inspect aligned time series at a shared point.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "series-plot"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/kpi-chart.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "latency-range",
+   "type": "registry:ui",
+   "title": "Latency Range",
+   "description": "Inspect median and tail response times by period against a service target.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/latency-range.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "mail-compose",
+   "type": "registry:ui",
+   "title": "Mail Compose",
+   "description": "Edit a message with recipients, links and variable text.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "textarea",
+    "input",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/mail-compose.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "memory-graph",
+   "type": "registry:ui",
+   "title": "Memory Graph",
+   "description": "Explore memory sources around a central agent.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/memory-graph.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "memory-panel",
+   "type": "registry:ui",
+   "title": "Memory Panel",
+   "description": "Manage saved memories by category and edit entries in place.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/memory-panel.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "metering-chart",
+   "type": "registry:ui",
+   "title": "Metering Chart",
+   "description": "Track metered usage by day with a running total and an optional live indicator.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/metering-chart.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "model-cascade",
+   "type": "registry:ui",
+   "title": "Model Cascade",
+   "description": "Route scored requests through a sequence of models and inspect escalations.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/model-cascade.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "model-fit",
+   "type": "registry:ui",
+   "title": "Model Fit",
+   "description": "Compare model sizes against available memory at different precisions.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/model-fit.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "model-picker",
+   "type": "registry:ui",
+   "title": "Model Picker",
+   "description": "Compare model capabilities and configure reasoning preferences.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "switch"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/model-picker.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "model-pull",
+   "type": "registry:ui",
+   "title": "Model Pull",
+   "description": "Track layer transfers, verification and remaining time for a model download.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "progress"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/model-pull.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "model-router",
+   "type": "registry:ui",
+   "title": "Model Router",
+   "description": "Switch routing strategies to compare traffic shares and expected unit cost.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/model-router.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "model-usage",
+   "type": "registry:ui",
+   "title": "Model Usage",
+   "description": "Compare model calls, tokens and spend across groups, then open a group to see its models.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/model-usage.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "parallel-attempts",
+   "type": "registry:ui",
+   "title": "Parallel Attempts",
+   "description": "Compare the progress of simultaneous attempts and identify the winner.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/parallel-attempts.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "permission-request",
+   "type": "registry:ui",
+   "title": "Permission Request",
+   "description": "Inspect the scope of a request and grant or revoke access.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/permission-request.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "petri-net",
+   "type": "registry:ui",
+   "title": "Petri Net",
+   "description": "Step through concurrent transitions and inspect token distribution.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/petri-net.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "plan-vs-actual",
+   "type": "registry:ui",
+   "title": "Plan vs Actual",
+   "description": "Compare actual durations with planned time and identify overruns.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/plan-vs-actual.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "project-card",
+   "type": "registry:ui",
+   "title": "Project Card",
+   "description": "Filter project tasks by owner and update their status.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/project-card.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "prompt-history",
+   "type": "registry:ui",
+   "title": "Prompt History",
+   "description": "Return to a previous prompt and explore alternate versions.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "textarea",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/prompt-history.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "prompt-library",
+   "type": "registry:ui",
+   "title": "Prompt Library",
+   "description": "Fill template variables and preview the final instruction before use.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "input"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/prompt-library.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "rate-limit-planner",
+   "type": "registry:ui",
+   "title": "Rate Limit Planner",
+   "description": "Move scheduled work and inspect peaks against the available capacity.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/rate-limit-planner.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "reasoning-summary",
+   "type": "registry:ui",
+   "title": "Reasoning Summary",
+   "description": "Review visible milestones, model labels and duration per step.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/reasoning-summary.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "repo-map",
+   "type": "registry:ui",
+   "title": "Repo Map",
+   "description": "Size files by line count and inspect their assigned workers.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "select"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/repo-map.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "rerank-list",
+   "type": "registry:ui",
+   "title": "Rerank List",
+   "description": "Compare retrieval scores with final rankings and adjust the cutoff.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "slider",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/rerank-list.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "response-stream",
+   "type": "registry:ui",
+   "title": "Response Stream",
+   "description": "Follow a response through generation, interruption and recovery.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "input",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/response-stream.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "review-center",
+   "type": "registry:ui",
+   "title": "Review Center",
+   "description": "Review requests by priority and inspect flagged excerpts before taking action.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/review-center.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "rewind-branches",
+   "type": "registry:ui",
+   "title": "Rewind Branches",
+   "description": "Start a new attempt at a previous branch while preserving earlier paths.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/rewind-branches.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "root-cause-tree",
+   "type": "registry:ui",
+   "title": "Root Cause Tree",
+   "description": "Trace confirmed causes back to a failed operation and dim dismissed hypotheses.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/root-cause-tree.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "run-controls",
+   "type": "registry:ui",
+   "title": "Run Controls",
+   "description": "Pause, resume or redirect an active run from the composer.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "textarea",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/run-controls.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "run-transit",
+   "type": "registry:ui",
+   "title": "Run Transit",
+   "description": "Track a transfer from origin to destination and inspect its stops.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/run-transit.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "run-window",
+   "type": "registry:ui",
+   "title": "Run Window",
+   "description": "Move or resize an execution window on a time scale.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/run-window.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "running-now",
+   "type": "registry:ui",
+   "title": "Running Now",
+   "description": "Expand a live count to inspect tasks and their available actions.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "progress",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/running-now.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "scheduled-runs",
+   "type": "registry:ui",
+   "title": "Scheduled Runs",
+   "description": "Balance scheduled tasks against the available capacity of each session.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/scheduled-runs.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "self-review-loop",
+   "type": "registry:ui",
+   "title": "Self-Review Loop",
+   "description": "Explore revision scores and critiques against a passing threshold.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/self-review-loop.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "setup-guide",
+   "type": "registry:ui",
+   "title": "Setup Guide",
+   "description": "Track completion across expandable onboarding sections.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "progress",
+    "checkbox",
+    "collapsible"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/setup-guide.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Feedback"
+   }
+  },
+  {
+   "name": "source-map",
+   "type": "registry:ui",
+   "title": "Source Map",
+   "description": "Locate extracted fields in the supplied text and inspect missing evidence.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "segmented-control"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/source-map.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "stepper-form",
+   "type": "registry:ui",
+   "title": "Stepper Form",
+   "description": "Validate a multi-step form before moving forward and return to any completed step.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/stepper-form.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "taint-flow",
+   "type": "registry:ui",
+   "title": "Taint Flow",
+   "description": "Inspect the propagation of untrusted content and the points where it is blocked.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/taint-flow.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "threat-model",
+   "type": "registry:ui",
+   "title": "Threat Model",
+   "description": "Flag personal data crossing a trust boundary without redaction.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/threat-model.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "token-budget",
+   "type": "registry:ui",
+   "title": "Token Budget",
+   "description": "Compare run sizes against a token ceiling and inspect the average.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/token-budget.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "token-flow",
+   "type": "registry:ui",
+   "title": "Token Flow",
+   "description": "Compare token volume and cost along each route through a model.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/token-flow.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "token-forecast",
+   "type": "registry:ui",
+   "title": "Token Forecast",
+   "description": "Compare measured usage with a supplied forecast and confidence interval.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/token-forecast.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "tool-access-map",
+   "type": "registry:ui",
+   "title": "Tool Access Map",
+   "description": "Inspect tool activity and replay a selected call through a callback.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "network-diagram",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tool-access-map.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "tool-activity",
+   "type": "registry:ui",
+   "title": "Tool Activity",
+   "description": "Inspect daily tool use in a calendar heatmap.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tool-activity.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "tool-calls-network",
+   "type": "registry:ui",
+   "title": "Tool Calls Network",
+   "description": "Filter and sort model and tool requests, then inspect their timing.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button",
+    "input"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tool-calls-network.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "trace-waterfall",
+   "type": "registry:ui",
+   "title": "Trace Waterfall",
+   "description": "Inspect individual spans, elapsed time and cost on a shared scale.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "span-timeline"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/trace-waterfall.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "trend-chart",
+   "type": "registry:ui",
+   "title": "Trend Chart",
+   "description": "Compare two periods as lines, columns or an area plot.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "series-plot"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/trend-chart.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Display"
+   }
+  },
+  {
+   "name": "voice-session",
+   "type": "registry:ui",
+   "title": "Voice Session",
+   "description": "Inspect a voice session with waveforms, transcripts and playback controls.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/voice-session.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "workflow-run-timeline",
+   "type": "registry:ui",
+   "title": "Workflow Run Timeline",
+   "description": "Review overlapping runs and open phases and approvals.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/workflow-run-timeline.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "writing-assistant",
+   "type": "registry:ui",
+   "title": "Writing Assistant",
+   "description": "Compose with suggested instructions, a live response and voice input.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "textarea",
+    "button"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/writing-assistant.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
    "name": "thinking-loader",
    "type": "registry:ui",
    "title": "Thinking Loader",
