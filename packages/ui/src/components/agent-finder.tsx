@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal } from "solid-js";
 
 export type AgentFinderProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   nodes: readonly { id: string; parent?: string; name: string; input?: string; output?: string }[];
   home: string;
@@ -20,7 +23,10 @@ export function AgentFinder(p: AgentFinderProps) {
       data-visualization=""
       data-slot="agent-finder"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div

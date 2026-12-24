@@ -31,6 +31,7 @@ export default {
           type: "(tokens: number, cost: number) => string",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

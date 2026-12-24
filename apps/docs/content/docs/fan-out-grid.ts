@@ -21,6 +21,7 @@ export default {
           type: "readonly Job[]",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

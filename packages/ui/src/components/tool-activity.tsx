@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { For, createSignal } from "solid-js";
 
 export type ToolActivityProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   tools: readonly { name: string; days: readonly { date: string; calls: number }[] }[];
 };
@@ -12,7 +15,10 @@ export function ToolActivity(p: ToolActivityProps) {
       data-visualization=""
       data-slot="tool-activity"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <For each={p.tools}>

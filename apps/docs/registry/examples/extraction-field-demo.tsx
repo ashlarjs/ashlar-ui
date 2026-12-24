@@ -13,7 +13,6 @@ export default function ExtractionFieldDemo() {
         original="Find the area of the squore."
         value={value()}
         onChange={setValue}
-        labels={{ changes: "Compare edits", restore: "Restore selection", undo: "Undo restore", removed: "Removed", added: "Added", tooLong: "Too long" }}
       />
       <Show when={show()}>
         <blockquote class="rounded-lg bg-muted p-4 font-serif">3. Find the area of the square.</blockquote>

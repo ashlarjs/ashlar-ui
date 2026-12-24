@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Progress } from "./progress";
 import { Button } from "./button";
 import { NativeCollapsible } from "./collapsible";
@@ -17,6 +18,8 @@ type Job = {
 };
 
 export type AgentRecapProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   jobs: readonly Job[];
   period: string;
@@ -30,7 +33,10 @@ export function AgentRecap(p: AgentRecapProps) {
       data-visualization=""
       data-slot="agent-recap"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <span class="text-muted-foreground">{p.period}</span>

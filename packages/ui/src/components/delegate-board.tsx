@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Button } from "./button";
 import { createSignal, createMemo, onCleanup, Show, For } from "solid-js";
@@ -375,9 +376,13 @@ export function DelegateBoard(props: DelegateBoardProps) {
 
   return (
     <section
+      data-slot="delegate-board"
       data-visualization="delegate-board"
       ref={(el) => (boardRef = el)}
-      class={`@container rounded-xl border border-border/70 bg-card p-3 sm:p-4 text-foreground ${props.class ?? ""}`}
+      class={cn(
+        "@container rounded-xl border border-border/70 bg-card p-3 sm:p-4 text-foreground",
+        props.class,
+      )}
     >
       <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
@@ -414,7 +419,7 @@ export function DelegateBoard(props: DelegateBoardProps) {
               <p class="text-ui-sm text-muted-foreground py-1">{props.labels.queueEmpty}</p>
             }
           >
-            <div class="grid gap-1.5">
+            <div class="grid grid-cols-1 gap-1.5">
               <For each={props.queue}>
                 {(task) => {
                   const isDraggingThis = () =>
@@ -426,7 +431,7 @@ export function DelegateBoard(props: DelegateBoardProps) {
                       draggable={props.mode === "manual" && !pointerDrag() ? "true" : "false"}
                       onDragStart={(e) => handleNativeDragStart(e, task)}
                       onDragEnd={handleNativeDragEnd}
-                      class={`inline-flex items-stretch rounded-lg border text-ui-sm transition-colors motion-reduce:transition-none ${
+                      class={`flex min-w-0 items-stretch rounded-lg border text-ui-sm transition-colors motion-reduce:transition-none ${
                         isDraggingThis()
                           ? "border-dashed border-primary/60 bg-muted text-muted-foreground opacity-50"
                           : isSelectedStyle()
@@ -474,7 +479,7 @@ export function DelegateBoard(props: DelegateBoardProps) {
                         aria-pressed={isPicked() ? "true" : "false"}
                         onClick={() => handleTaskClick(task)}
                         onKeyDown={(e) => handleTaskKeyDown(e, task)}
-                        class={`flex items-center gap-2 py-1.5 text-left outline-none focus-key:underline cursor-pointer ${
+                        class={`h-auto min-w-0 flex-1 flex-wrap justify-start gap-x-2 gap-y-0 py-1.5 text-left whitespace-normal outline-none focus-key:underline cursor-pointer ${
                           props.mode === "manual"
                             ? "pl-0.5 pr-2.5 rounded-r-lg"
                             : "px-2.5 rounded-lg"

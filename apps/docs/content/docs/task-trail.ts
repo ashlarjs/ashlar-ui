@@ -33,6 +33,12 @@ export default {
           "type": "number",
           "description": "Start time in Unix milliseconds. Omit it to hide the clock.",
           "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "description": "Classes for the root element.",
+          "required": false
         }
       ]
     }

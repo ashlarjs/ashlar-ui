@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { createSignal, createMemo } from "solid-js";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type AgentOrgChartProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   members: readonly { id: string; label: string; owner?: string; role: string; detail?: string }[];
 };
@@ -17,7 +20,7 @@ export function AgentOrgChart(p: AgentOrgChartProps) {
     return ids;
   });
   return (
-    <div data-slot="agent-org-chart" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="agent-org-chart" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="vertical"

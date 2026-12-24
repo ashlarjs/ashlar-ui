@@ -78,6 +78,7 @@ export default {
           name: "onStop",
           type: "() => void",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

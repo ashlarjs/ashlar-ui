@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { Progress } from "./progress";
 import { Button } from "./button";
 import { Show, For, createSignal } from "solid-js";
 
 export type AgentMailroomProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   requests: readonly {
     id: string;
@@ -28,7 +31,10 @@ export function AgentMailroom(p: AgentMailroomProps) {
       data-visualization=""
       data-slot="agent-mailroom"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-3">
@@ -73,12 +79,7 @@ export function AgentMailroom(p: AgentMailroomProps) {
             <strong>
               {v().label} → {target(v())} · {Math.round(v().score * 100)}%
             </strong>
-            <Progress
-              size="sm"
-
-              value={v().score}
-              max={1}
-            />
+            <Progress size="sm" aria-label={v().label} value={v().score} max={1} />
             <p>{v().reason}</p>
             <div class="flex flex-wrap">
               <For each={routes()}>

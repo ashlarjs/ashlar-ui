@@ -1,6 +1,9 @@
+import { cn } from "../lib/utils";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type AgentOverlapMapProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   agents: readonly DiagramNode[];
   conflicts: readonly {
@@ -14,7 +17,7 @@ export type AgentOverlapMapProps = {
 export function AgentOverlapMap(p: AgentOverlapMapProps) {
   const issues = () => [...p.conflicts].sort((a, b) => b.priority - a.priority);
   return (
-    <div data-slot="agent-overlap-map" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="agent-overlap-map" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="columns"

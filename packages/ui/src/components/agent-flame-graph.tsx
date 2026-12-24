@@ -13,6 +13,8 @@ type Span = {
   tokens?: number;
 };
 export type AgentFlameGraphProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   spans: readonly Span[];
   format: (value: number) => string;
@@ -24,7 +26,7 @@ export type AgentFlameGraphProps = {
 };
 export function AgentFlameGraph(props: AgentFlameGraphProps) {
   return (
-    <div data-slot="agent-flame-graph">
+    <div data-slot="agent-flame-graph" class={props.class}>
       <SpanTimeline mode="flame" {...props} />
     </div>
   );

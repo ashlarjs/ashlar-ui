@@ -1,6 +1,9 @@
+import { cn } from "../lib/utils";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type AgentCrewProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   crew: readonly {
     id: string;
@@ -14,7 +17,7 @@ export type AgentCrewProps = {
 };
 export function AgentCrew(p: AgentCrewProps) {
   return (
-    <div data-slot="agent-crew" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="agent-crew" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="vertical"

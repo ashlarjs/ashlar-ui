@@ -1,6 +1,9 @@
+import { cn } from "../lib/utils";
 import { Show, For, createSignal, createMemo } from "solid-js";
 
 export type CostWaterfallProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   items: readonly { id: string; label: string; amount: number; detail?: string }[];
   format: (amount: number) => string;
@@ -25,7 +28,10 @@ export function CostWaterfall(p: CostWaterfallProps) {
       <section
         data-slot="cost-waterfall"
         aria-label={p.title}
-        class="my-3 grid min-w-0 [overflow-wrap:anywhere] gap-1 rounded-lg bg-muted/40 p-3 text-ui-sm"
+        class={cn(
+          "my-3 grid min-w-0 [overflow-wrap:anywhere] gap-1 rounded-lg bg-muted/40 p-3 text-ui-sm",
+          p.class,
+        )}
       >
         <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
           <strong>{p.title}</strong>

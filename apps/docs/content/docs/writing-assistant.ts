@@ -83,6 +83,7 @@ export default {
           type: "{ title: string; subtitle: string; placeholder: string; send: string; stop: string; dictateStart: string; dictateStop: string; dictatingStatus: string; streamingStatus: string; readyStatus: string; suggestionsLabel: string; applyReply: string; clear: string; emptyPrompt: string; logAria: string; }",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

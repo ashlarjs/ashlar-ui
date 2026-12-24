@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createMemo, For, Show } from "solid-js";
 
@@ -43,6 +44,8 @@ export interface PetriNetLabels {
 }
 
 export interface PetriNetProps {
+  /** Classes for the root element. */
+  class?: string;
   places: readonly PetriPlace[];
   transitions: readonly PetriTransition[];
   selectedTransitionId: string | null;
@@ -114,8 +117,12 @@ export function PetriNet(props: PetriNetProps) {
 
   return (
     <section
+      data-slot="petri-net"
       data-visualization=""
-      class="rounded-xl border border-border/60 bg-card shadow-sm p-4 text-foreground space-y-3"
+      class={cn(
+        "rounded-xl border border-border/60 bg-card shadow-sm p-4 text-foreground space-y-3",
+        props.class,
+      )}
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="space-y-0.5">
@@ -180,7 +187,7 @@ export function PetriNet(props: PetriNetProps) {
         <svg
           viewBox={props.viewBox ?? "0 0 784 260"}
           class="w-full h-auto min-w-[600px]"
-          role="img"
+          role="group"
           aria-label={props.labels.netAriaLabel}
         >
           <defs>
@@ -430,7 +437,7 @@ export function PetriNet(props: PetriNetProps) {
                       const ok = () => have() >= need;
                       return (
                         <span
-                          class={`rounded-lg border border-border bg-card px-2 py-0.5 tabular-nums ${ok() ? "text-success-text" : "text-muted-foreground"}`}
+                          class={`rounded-lg border border-border bg-card px-2 py-0.5 tabular-nums ${ok() ? "text-foreground" : "text-muted-foreground"}`}
                         >
                           {ok() ? "✓" : "○"} {pl()?.label ?? inp.placeId} ({have()}/{need}{" "}
                           {props.labels.tokensUnit})

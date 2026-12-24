@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Button } from "./button";
 import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
@@ -30,6 +31,8 @@ export interface SourceMapLabels {
 }
 
 export interface SourceMapProps {
+  /** Classes for the root element. */
+  class?: string;
   documentTitle?: string;
   documentText: string;
   fields: readonly SourceMapField[];
@@ -166,8 +169,12 @@ export function SourceMap(props: SourceMapProps) {
 
   return (
     <section
+      data-slot="source-map"
       data-visualization=""
-      class="rounded-xl border border-border/60 bg-card shadow-sm p-4 text-ui text-foreground"
+      class={cn(
+        "@container rounded-xl border border-border/60 bg-card shadow-sm p-4 text-ui text-foreground",
+        props.class,
+      )}
     >
       <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5 text-ui-sm">
         <div class="flex flex-wrap items-center gap-2 tabular-nums">
@@ -210,10 +217,10 @@ export function SourceMap(props: SourceMapProps) {
 
       <div
         ref={(el) => (rootRef = el)}
-        class="relative grid grid-cols-1 gap-4 md:grid-cols-[1fr_20rem] md:gap-12"
+        class="relative grid grid-cols-1 gap-4 @2xl:grid-cols-[1fr_20rem] @2xl:gap-12"
       >
         <svg
-          class="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible md:block"
+          class="pointer-events-none absolute inset-0 hidden h-full w-full overflow-visible @2xl:block"
           aria-hidden="true"
         >
           <For each={lines()}>
@@ -324,7 +331,7 @@ export function SourceMap(props: SourceMapProps) {
                   >
                     <div class="flex items-center justify-between gap-2 text-ui-sm">
                       <span class="font-medium text-foreground">{field.label}</span>
-                      <span class="rounded bg-muted px-1.5 py-0.5 text-ui-sm text-muted-foreground">
+                      <span class="rounded bg-muted px-1.5 py-0.5 text-ui-sm text-foreground">
                         {field.typeLabel}
                       </span>
                     </div>

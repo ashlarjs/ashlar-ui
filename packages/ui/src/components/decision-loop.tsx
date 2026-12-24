@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { For } from "solid-js";
 
 export type DecisionLoopProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   event: string;
   decision: string;
@@ -20,7 +23,10 @@ export function DecisionLoop(p: DecisionLoopProps) {
       data-visualization=""
       data-slot="decision-loop"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <span>{p.event}</span>
@@ -29,7 +35,7 @@ export function DecisionLoop(p: DecisionLoopProps) {
       </strong>
       <For each={p.rules}>
         {(r) => (
-          <span class={r.passed ? "text-success-text" : "text-destructive-text"}>
+          <span class={r.passed ? "text-foreground" : "text-destructive-text"}>
             {r.passed ? "✓ " : "× "}
             {r.label}
           </span>

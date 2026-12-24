@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Progress } from "./progress";
 import { NativeCollapsible } from "./collapsible";
@@ -16,14 +17,22 @@ type Job = {
   actions?: readonly Action[];
 };
 
-export type AgentBoardProps = { title: string; jobs: readonly Job[] };
+export type AgentBoardProps = {
+  title: string;
+  jobs: readonly Job[];
+  /** Classes for the root element. */
+  class?: string;
+};
 export function AgentBoard(p: AgentBoardProps) {
   return (
     <section
       data-visualization=""
       data-slot="agent-board"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))]">

@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { ChoiceSelect } from "./select";
 import { For, createSignal } from "solid-js";
 type Action = { label: string; disabled?: boolean; run: () => void };
@@ -14,6 +15,8 @@ type Job = {
 };
 
 export type ProjectCardProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   jobs: readonly Job[];
   all: string;
@@ -29,7 +32,10 @@ export function ProjectCard(p: ProjectCardProps) {
       data-visualization=""
       data-slot="project-card"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex items-center gap-3">

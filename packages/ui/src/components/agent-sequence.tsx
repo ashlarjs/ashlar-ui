@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Event = {
@@ -10,6 +11,8 @@ type Event = {
   untrusted?: boolean;
 };
 export type AgentSequenceProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   actors: readonly string[];
   events: readonly Event[];
@@ -35,7 +38,10 @@ export function AgentSequence(p: AgentSequenceProps) {
       data-visualization=""
       data-slot="agent-sequence"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="overflow-x-auto">

@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Input } from "./input";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For } from "solid-js";
@@ -203,7 +204,7 @@ export function FlowBuilder(props: FlowBuilderProps) {
                       <span class="w-2 h-2 rounded-full bg-primary animate-pulse motion-reduce:animate-none" />
                     </Show>
                     <Show when={nodeDone(node.id)}>
-                      <span class="text-ui-sm text-success-text">✓</span>
+                      <span class="text-ui-sm text-foreground">✓</span>
                     </Show>
                     <Show when={node.kind !== "trigger"}>
                       <Button
@@ -329,9 +330,13 @@ export function FlowBuilder(props: FlowBuilderProps) {
 
   return (
     <section
+      data-slot="flow-builder"
       data-visualization=""
       aria-busy={isRunning() ? "true" : "false"}
-      class={`bg-card text-foreground border border-border rounded-lg p-3.5 flex flex-col gap-3 ${props.class ?? ""}`}
+      class={cn(
+        "bg-card text-foreground border border-border rounded-lg p-3.5 flex flex-col gap-3",
+        props.class,
+      )}
     >
       <style>{FLOW_CSS}</style>
       <header class="flex items-center justify-between gap-2">

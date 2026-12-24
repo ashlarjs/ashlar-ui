@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal, createMemo } from "solid-js";
 
 export type AgentLedgerProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   changes: readonly {
     id: string;
@@ -28,7 +31,10 @@ export function AgentLedger(p: AgentLedgerProps) {
       data-visualization=""
       data-slot="agent-ledger"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <For each={p.changes}>

@@ -78,6 +78,7 @@ export default {
           type: "{ agentBadge: string; userBadge: string; takeOver: string; handBack: string; pause: string; resume: string; stepsToggle: string; statusRunning: string; statusPaused: string; statusHandover: string; statusDone: string; statusError: string; browserRegion: string; }",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

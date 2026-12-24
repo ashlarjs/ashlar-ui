@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
 import { createSignal, createMemo, Show, For } from "solid-js";
@@ -23,6 +24,8 @@ export type PromptLibraryLabels = {
   varCount: (count: number) => string;
 };
 export type PromptLibraryProps = {
+  /** Classes for the root element. */
+  class?: string;
   maxLength?: number;
   templates: PromptTemplate[];
   selectedId: string;
@@ -88,7 +91,13 @@ export function PromptLibrary(props: PromptLibraryProps) {
 
   const usable = () => allFilled() && assembled().length <= (props.maxLength ?? Infinity);
   return (
-    <section class="grid w-full min-w-0 grid-cols-1 overflow-hidden rounded-lg border border-border bg-card text-foreground md:grid-cols-[210px_minmax(0,1fr)]">
+    <section
+      data-slot="prompt-library"
+      class={cn(
+        "grid w-full min-w-0 grid-cols-1 overflow-hidden rounded-lg border border-border bg-card text-foreground md:grid-cols-[210px_minmax(0,1fr)]",
+        props.class,
+      )}
+    >
       <aside class="flex min-w-0 flex-col border-b border-border bg-muted/40 md:border-b-0 md:border-r">
         <div class="border-b border-border p-2.5">
           <Input

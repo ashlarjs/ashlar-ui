@@ -1,5 +1,7 @@
 import { createMemo, createSignal, For, Show } from "solid-js";
+import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { useLabels, type UiMessages } from "./locale-provider";
 
 type Span = { before: string; after: string; start: number };
 
@@ -76,16 +78,38 @@ export function diffText(original: string, value: string): Span[] {
 }
 
 export type InlineDiffProps = {
+  /** The unchanged source. */
   original: string;
+  /** The current text. */
   value: string;
   disabled?: boolean;
+  /** Blocks a restore that would make the text longer than this. */
   maxLength?: number;
   onChange: (value: string) => void;
-  labels: { restore: string; removed: string; added: string; tooLong: string };
+  /** Strings for translation. */
+  labels?: Partial<UiMessages["inlineDiff"]>;
+  class?: string;
 };
+
+/** Line breaks have no ink of their own, so a changed one shows a mark. */
+function Changed(props: { text: string }) {
+  return (
+    <For each={props.text.split(/(?=\r?\n)/)}>
+      {(line) => (
+        <>
+          <Show when={/^\r?\n/.test(line)}>
+            <span aria-hidden="true">↵</span>
+          </Show>
+          {line}
+        </>
+      )}
+    </For>
+  );
+}
 
 /** Select one edit, then explicitly restore it. The caller owns acceptance and history. */
 export function InlineDiff(props: InlineDiffProps) {
+  const labels = useLabels("inlineDiff", () => props.labels);
   const parts = createMemo(() => diffText(props.original, props.value));
   const changes = createMemo(() => parts().filter((part) => part.before !== part.after));
   const [selection, select] = createSignal<Span>();
@@ -103,7 +127,10 @@ export function InlineDiff(props: InlineDiffProps) {
   };
   const tooLong = () => restored().length > (props.maxLength ?? Infinity);
   return (
-    <div data-slot="inline-diff" class="min-w-0 rounded-lg bg-muted/50 px-3 py-2 text-ui">
+    <div
+      data-slot="inline-diff"
+      class={cn("min-w-0 rounded-lg bg-muted/50 px-3 py-2 text-ui", props.class)}
+    >
       <div class="max-h-52 overflow-auto leading-7 whitespace-pre-wrap [overflow-wrap:anywhere]">
         <For each={parts()}>
           {(part) => (
@@ -116,14 +143,14 @@ export function InlineDiff(props: InlineDiffProps) {
               >
                 <Show when={part.before}>
                   <del class="rounded-sm bg-destructive-subtle px-0.5 text-destructive-text">
-                    <span class="sr-only">{props.labels.removed} </span>
-                    {part.before}
+                    <span class="sr-only">{labels().removed} </span>
+                    <Changed text={part.before} />
                   </del>
                 </Show>
                 <Show when={part.after}>
                   <ins class="rounded-sm bg-success-subtle px-0.5 text-success-text underline decoration-dotted underline-offset-2">
-                    <span class="sr-only">{props.labels.added} </span>
-                    {part.after}
+                    <span class="sr-only">{labels().added} </span>
+                    <Changed text={part.after} />
                   </ins>
                 </Show>
               </button>
@@ -144,10 +171,10 @@ export function InlineDiff(props: InlineDiffProps) {
             disabled={props.disabled || tooLong()}
             onClick={() => props.onChange(restored())}
           >
-            {props.labels.restore}
+            {labels().restore}
           </Button>
           <Show when={tooLong()}>
-            <span role="status">{props.labels.tooLong}</span>
+            <span role="status">{labels().tooLong}</span>
           </Show>
         </div>
       </Show>

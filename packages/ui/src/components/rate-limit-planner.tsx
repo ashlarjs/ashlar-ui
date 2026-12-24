@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createMemo, createSignal, For, Show } from "solid-js";
 
@@ -199,8 +200,9 @@ export function RateLimitPlanner(props: RateLimitPlannerProps) {
 
   return (
     <section
+      data-slot="rate-limit-planner"
       data-visualization="rate-limit-planner"
-      class={`rounded-lg border border-border bg-card p-4 text-foreground ${props.class ?? ""}`}
+      class={cn("rounded-lg border border-border bg-card p-4 text-foreground", props.class)}
     >
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">

@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal } from "solid-js";
 
 export type ModelCascadeProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   stages: readonly { label: string; threshold: number }[];
   items: readonly { id: string; label: string; scores: number[] }[];
@@ -20,7 +23,10 @@ export function ModelCascade(p: ModelCascadeProps) {
       data-visualization=""
       data-slot="model-cascade"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <For each={p.stages}>

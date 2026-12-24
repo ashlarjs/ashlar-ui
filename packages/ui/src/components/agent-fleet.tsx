@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Progress } from "./progress";
 import { Button } from "./button";
 import { NativeCollapsible } from "./collapsible";
@@ -16,7 +17,12 @@ type Job = {
   actions?: readonly Action[];
 };
 
-export type AgentFleetProps = { title: string; jobs: readonly Job[] };
+export type AgentFleetProps = {
+  title: string;
+  jobs: readonly Job[];
+  /** Classes for the root element. */
+  class?: string;
+};
 export function AgentFleet(p: AgentFleetProps) {
   const [id, pick] = createSignal<string>();
   const owners = () => [...new Set(p.jobs.map((n) => n.owner))];
@@ -26,7 +32,10 @@ export function AgentFleet(p: AgentFleetProps) {
       data-visualization=""
       data-slot="agent-fleet"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex flex-wrap gap-1">

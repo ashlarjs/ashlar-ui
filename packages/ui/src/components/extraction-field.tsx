@@ -1,18 +1,26 @@
 import { createSignal, createUniqueId, Show } from "solid-js";
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { InlineDiff, type InlineDiffProps } from "./inline-diff";
+import { useLabels, type UiMessages } from "./locale-provider";
 import { Textarea } from "./textarea";
 
 export type ExtractionFieldProps = Omit<InlineDiffProps, "labels"> & {
+  /** The visible field name. */
   label: string;
+  /** A short reference to where the text came from, such as a page. */
   source: string;
+  /** Shows the source. Keep the field to return focus to it. */
   onSource: (field: HTMLTextAreaElement) => void;
-  labels: InlineDiffProps["labels"] & { changes: string; undo: string };
+  /** Strings for translation, including the ones for the comparison. */
+  labels?: Partial<UiMessages["extractionField"] & UiMessages["inlineDiff"]>;
 };
 
 /** A transcription and its provenance. Compare against the imported value on demand. */
 export function ExtractionField(props: ExtractionFieldProps) {
+  const labels = useLabels("extractionField", () => props.labels);
   const id = createUniqueId();
+  const diffId = createUniqueId();
   let field!: HTMLTextAreaElement;
   const [open, setOpen] = createSignal(false);
   const [last, remember] = createSignal<{ before: string; after: string }>();
@@ -24,7 +32,7 @@ export function ExtractionField(props: ExtractionFieldProps) {
     if (value === props.original) field.focus();
   }
   return (
-    <div data-slot="extraction-field" class="grid min-w-0 gap-1">
+    <div data-slot="extraction-field" class={cn("grid min-w-0 gap-1", props.class)}>
       <div class="flex flex-wrap items-center justify-between gap-x-2">
         <label for={id} class="font-medium">
           {props.label}
@@ -61,9 +69,10 @@ export function ExtractionField(props: ExtractionFieldProps) {
               class="px-1 text-ui-sm"
               data-review-toggle=""
               aria-expanded={open() ? "true" : "false"}
+              aria-controls={open() ? diffId : undefined}
               onClick={() => setOpen(!open())}
             >
-              {props.labels.changes} <span aria-hidden="true">{open() ? "−" : "+"}</span>
+              {labels().changes} <span aria-hidden="true">{open() ? "−" : "+"}</span>
             </Button>
           </Show>
           <Show when={canUndo()}>
@@ -82,19 +91,21 @@ export function ExtractionField(props: ExtractionFieldProps) {
                 field.focus();
               }}
             >
-              {props.labels.undo}
+              {labels().undo}
             </Button>
           </Show>
         </div>
         <Show when={open() && changed()}>
-          <InlineDiff
-            original={props.original}
-            value={props.value}
-            labels={props.labels}
-            disabled={props.disabled}
-            maxLength={props.maxLength}
-            onChange={restore}
-          />
+          <div id={diffId} class="min-w-0">
+            <InlineDiff
+              original={props.original}
+              value={props.value}
+              labels={props.labels}
+              disabled={props.disabled}
+              maxLength={props.maxLength}
+              onChange={restore}
+            />
+          </div>
         </Show>
       </Show>
     </div>

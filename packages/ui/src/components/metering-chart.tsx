@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Point = { label: string; value: number };
 export type MeteringChartProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   data: readonly Point[];
   format: (n: number) => string;
@@ -24,7 +27,7 @@ export function MeteringChart(p: MeteringChartProps) {
       data-visualization=""
       data-slot="metering-chart"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl bg-card p-4 text-ui-sm shadow-border"
+      class={cn("grid min-w-0 gap-3 rounded-xl bg-card p-4 text-ui-sm shadow-border", p.class)}
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <strong class="text-ui font-medium">{p.title}</strong>
@@ -33,7 +36,7 @@ export function MeteringChart(p: MeteringChartProps) {
             <span class="size-2 rounded-full bg-success motion-safe:animate-pulse" />
             {p.liveLabel}
           </Show>
-          {p.format(data().reduce((t, v) => t + v.value, 0))}
+          <span class="tabular-nums">{p.format(data().reduce((t, v) => t + v.value, 0))}</span>
         </span>
       </div>
       <Show when={selected()}>

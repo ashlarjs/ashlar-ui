@@ -26,6 +26,7 @@ export default {
           type: "number",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

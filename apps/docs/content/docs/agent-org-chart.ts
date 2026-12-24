@@ -21,6 +21,7 @@ export default {
           type: "readonly { id: string; label: string; owner?: string; role: string; detail?: string }[]",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

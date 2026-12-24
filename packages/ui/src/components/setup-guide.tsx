@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Progress } from "./progress";
 import { Checkbox } from "./checkbox";
 import { NativeCollapsible } from "./collapsible";
@@ -5,6 +6,8 @@ import { ChevronDownIcon } from "../icons";
 import { For } from "solid-js";
 
 export type SetupGuideProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   tasks: readonly { id: string; group: string; label: string; done: boolean; disabled?: boolean }[];
   onToggle: (id: string, done: boolean) => void;
@@ -17,7 +20,10 @@ export function SetupGuide(p: SetupGuideProps) {
       data-visualization=""
       data-slot="setup-guide"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex items-center gap-2">
@@ -47,17 +53,18 @@ export function SetupGuide(p: SetupGuideProps) {
           >
             <For each={p.tasks.filter((t) => t.group === name)}>
               {(t) => (
-                <Checkbox
-                  class="min-h-9"
-                  checked={t.done}
-                  disabled={t.disabled}
-                  onChange={(checked) => p.onToggle(t.id, checked)}
-                  label={
-                    <span class={t.done ? "text-muted-foreground line-through" : ""}>
-                      {t.label}
-                    </span>
-                  }
-                />
+                <div class="flex min-h-9 items-center px-2">
+                  <Checkbox
+                    checked={t.done}
+                    disabled={t.disabled}
+                    onChange={(checked) => p.onToggle(t.id, checked)}
+                    label={
+                      <span class={t.done ? "text-muted-foreground line-through" : ""}>
+                        {t.label}
+                      </span>
+                    }
+                  />
+                </div>
               )}
             </For>
           </NativeCollapsible>

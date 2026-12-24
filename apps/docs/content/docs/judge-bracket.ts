@@ -36,6 +36,7 @@ export default {
           type: "(matchId: string | null) => void",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

@@ -2,6 +2,8 @@ import { createMemo } from "solid-js";
 import { SeriesPlot } from "../lib/series-plot";
 type Point = { label: string; value: number; others: readonly number[] };
 export type KpiChartProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   headline?: string;
   delta?: string;
@@ -20,7 +22,7 @@ export function KpiChart(p: KpiChartProps) {
       : [{ label: p.title, values: data().map((v) => v.value) }],
   );
   return (
-    <div data-slot="kpi-chart">
+    <div data-slot="kpi-chart" class={p.class}>
       <SeriesPlot
         title={p.title}
         labels={data().map((v) => v.label)}

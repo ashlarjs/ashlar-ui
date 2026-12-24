@@ -71,6 +71,7 @@ export default {
           name: "onSelectRule",
           type: "(ruleId: string) => void",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

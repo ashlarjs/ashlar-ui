@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Action = { label: string; disabled?: boolean; run: () => void };
@@ -14,6 +15,8 @@ type Job = {
 };
 
 export type AgentIssueStackProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   jobs: readonly Job[];
   previous: string;
@@ -31,7 +34,10 @@ export function AgentIssueStack(p: AgentIssueStackProps) {
       data-visualization=""
       data-slot="agent-issue-stack"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex items-center justify-between">

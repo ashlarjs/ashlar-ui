@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { ArrowUpIcon, ArrowDownIcon, XIcon } from "../icons";
 import { Progress } from "./progress";
 import { Input } from "./input";
@@ -235,9 +236,13 @@ export function AgentPlan(props: AgentPlanProps) {
 
   return (
     <section
+      data-slot="agent-plan"
       data-visualization="agent-plan"
       aria-busy={props.phase === "running" ? "true" : "false"}
-      class={`bg-card text-foreground border border-border/70 rounded-xl p-3.5 flex flex-col gap-3 ${props.class ?? ""}`}
+      class={cn(
+        "bg-card text-foreground border border-border/70 rounded-xl p-3.5 flex flex-col gap-3",
+        props.class,
+      )}
     >
       <header class="flex items-center justify-between gap-2 flex-wrap">
         <div class="flex items-center gap-2 min-w-0">
@@ -420,7 +425,7 @@ export function AgentPlan(props: AgentPlanProps) {
                       </button>
                     </Show>
                     <span
-                      class={`mt-0.5 w-5 h-5 shrink-0 rounded-full border border-border flex items-center justify-center text-ui-sm tabular-nums ${step.status === "done" ? "text-success-text bg-muted" : step.status === "failed" ? "text-destructive-text bg-muted" : step.status === "running" ? "bg-primary text-primary-foreground animate-pulse motion-reduce:animate-none" : "text-muted-foreground bg-muted"}`}
+                      class={`mt-0.5 w-5 h-5 shrink-0 rounded-full border border-border flex items-center justify-center text-ui-sm tabular-nums ${step.status === "done" ? "text-foreground bg-muted" : step.status === "failed" ? "text-destructive-text bg-muted" : step.status === "running" ? "bg-primary text-primary-foreground animate-pulse motion-reduce:animate-none" : "text-muted-foreground bg-muted"}`}
                     >
                       {step.status === "done" ? "✓" : step.status === "failed" ? "✕" : index() + 1}
                     </span>

@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Progress } from "./progress";
 import { NativeCollapsible } from "./collapsible";
@@ -16,14 +17,23 @@ type Job = {
   actions?: readonly Action[];
 };
 
-export type RunningNowProps = { title: string; jobs: readonly Job[]; label: string };
+export type RunningNowProps = {
+  title: string;
+  jobs: readonly Job[];
+  label: string;
+  /** Classes for the root element. */
+  class?: string;
+};
 export function RunningNow(p: RunningNowProps) {
   return (
     <section
       data-visualization=""
       data-slot="running-now"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <NativeCollapsible

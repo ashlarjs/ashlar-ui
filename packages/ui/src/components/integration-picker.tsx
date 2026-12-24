@@ -1,9 +1,12 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
 import { createMemo, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type IntegrationPickerProps = {
+  /** Classes for the root element. */
+  class?: string;
   items: readonly {
     id: string;
     name: string;
@@ -105,10 +108,14 @@ export function IntegrationPicker(props: IntegrationPickerProps): JSX.Element {
 
   return (
     <section
+      data-slot="integration-picker"
       data-visualization=""
       aria-label={props.labels.title}
       onKeyDown={handleKeyDown}
-      class="w-full max-w-2xl overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm text-ui text-foreground"
+      class={cn(
+        "w-full max-w-2xl overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm text-ui text-foreground",
+        props.class,
+      )}
     >
       <div class="flex items-center gap-2 border-b border-border px-3 py-2.5">
         <svg

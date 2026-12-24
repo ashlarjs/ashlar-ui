@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createMemo, Show, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type VoiceSessionProps = {
+  /** Classes for the root element. */
+  class?: string;
   status: "live" | "muted" | "ended";
   speaker: "user" | "agent" | "silence";
   elapsedSec: number;
@@ -68,8 +71,12 @@ export function VoiceSession(props: VoiceSessionProps): JSX.Element {
 
   return (
     <section
+      data-slot="voice-session"
       data-visualization=""
-      class="w-full max-w-xl rounded-xl border border-border/60 bg-card shadow-sm text-foreground overflow-hidden"
+      class={cn(
+        "w-full max-w-xl rounded-xl border border-border/60 bg-card shadow-sm text-foreground overflow-hidden",
+        props.class,
+      )}
     >
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted px-3.5 py-2.5">
         <div class="flex items-center gap-2">

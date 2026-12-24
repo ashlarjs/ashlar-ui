@@ -1,6 +1,9 @@
+import { cn } from "../lib/utils";
 import { ChoiceSelect } from "./select";
 import { For, Show, createMemo, createSignal } from "solid-js";
 export type BreakdownChartProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   measures: readonly string[];
   segments: readonly string[];
@@ -47,7 +50,10 @@ export function BreakdownChart(p: BreakdownChartProps) {
       data-visualization="breakdown-chart"
       data-slot="breakdown-chart"
       aria-label={p.title}
-      class="min-w-0 overflow-hidden rounded-xl border border-border/70 bg-card text-ui-sm text-foreground shadow-sm tabular-nums"
+      class={cn(
+        "min-w-0 overflow-hidden rounded-xl border border-border/70 bg-card text-ui-sm text-foreground shadow-sm tabular-nums",
+        p.class,
+      )}
       onKeyDown={(e) => {
         if (e.key === "Escape") clear();
       }}

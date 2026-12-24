@@ -1,9 +1,16 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { ChoiceSelect } from "./select";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Tile = { id: string; label: string; value: number; detail?: string; owner?: string };
 type Box = { item: Tile; x: number; y: number; w: number; h: number };
-export type RepoMapProps = { title: string; items: readonly Tile[]; format: (n: number) => string };
+export type RepoMapProps = {
+  title: string;
+  items: readonly Tile[];
+  format: (n: number) => string;
+  /** Classes for the root element. */
+  class?: string;
+};
 export function RepoMap(p: RepoMapProps) {
   const [selected, pick] = createSignal<string>();
   const active = () => p.items.find((n) => n.id === selected());
@@ -42,7 +49,10 @@ export function RepoMap(p: RepoMapProps) {
       data-visualization=""
       data-slot="repo-map"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="relative h-52">

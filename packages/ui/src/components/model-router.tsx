@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { createSignal } from "solid-js";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type ModelRouterProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   strategies: readonly {
     label: string;
@@ -18,7 +21,7 @@ export function ModelRouter(p: ModelRouterProps) {
   const cost = () =>
     sum() ? p.format(models().reduce((n, m) => n + m.requests * m.rate, 0) / sum()) : "—";
   return (
-    <div data-slot="model-router" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="model-router" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <SegmentedControl
         size="sm"
         pill={false}

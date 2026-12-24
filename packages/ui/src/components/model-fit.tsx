@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { For, createSignal } from "solid-js";
 
 export type ModelFitProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   capacity: number;
   models: readonly { name: string; sizes: Record<string, number> }[];
@@ -15,7 +18,10 @@ export function ModelFit(p: ModelFitProps) {
       data-visualization=""
       data-slot="model-fit"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <SegmentedControl

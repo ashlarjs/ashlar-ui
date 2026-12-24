@@ -30,6 +30,7 @@ export default {
           name: "links",
           type: "readonly DiagramEdge[]",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

@@ -55,6 +55,7 @@ export default {
           type: "(assembled: string, template: PromptTemplate) => void",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

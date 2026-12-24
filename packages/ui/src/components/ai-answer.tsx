@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { For, Show, createMemo, createSignal } from "solid-js";
 
@@ -38,6 +39,8 @@ export interface AiAnswerLabels {
 }
 
 export interface AiAnswerProps {
+  /** Classes for the root element. */
+  class?: string;
   blocks: readonly AiAnswerBlock[];
   sources: readonly AiAnswerSource[];
   followUps?: readonly AiAnswerFollowUp[];
@@ -80,8 +83,12 @@ export function AiAnswer(props: AiAnswerProps) {
 
   return (
     <section
+      data-slot="ai-answer"
       data-visualization=""
-      class="rounded-xl border border-border/60 bg-card shadow-sm p-4 text-ui text-foreground"
+      class={cn(
+        "rounded-xl border border-border/60 bg-card shadow-sm p-4 text-ui text-foreground",
+        props.class,
+      )}
       aria-busy={props.streaming ? "true" : "false"}
       onKeyDown={(e) => {
         if (e.key === "Escape") {

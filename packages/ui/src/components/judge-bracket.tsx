@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createMemo, For, Show } from "solid-js";
 
@@ -35,6 +36,8 @@ export interface JudgeBracketLabels {
 }
 
 export interface JudgeBracketProps {
+  /** Classes for the root element. */
+  class?: string;
   entries: readonly BracketEntry[];
   matches: readonly BracketMatch[];
   selectedMatchId: string | null;
@@ -109,7 +112,7 @@ export function JudgeBracket(props: JudgeBracketProps) {
                     class={`flex items-center justify-between gap-2 px-2.5 py-1.5 text-ui-sm ${won ? "text-foreground font-medium" : "text-muted-foreground"}`}
                   >
                     <span class="flex items-center gap-1.5 min-w-0">
-                      <span aria-hidden="true" class={won ? "text-success-text" : "opacity-30"}>
+                      <span aria-hidden="true" class={won ? "text-foreground" : "opacity-30"}>
                         {won ? "✓" : "·"}
                       </span>
                       <span class="truncate">{entry()?.label ?? row.id}</span>
@@ -129,8 +132,12 @@ export function JudgeBracket(props: JudgeBracketProps) {
 
   return (
     <section
+      data-slot="judge-bracket"
       data-visualization=""
-      class="rounded-xl border border-border/60 bg-card shadow-sm p-4 text-foreground space-y-4"
+      class={cn(
+        "rounded-xl border border-border/60 bg-card shadow-sm p-4 text-foreground space-y-4",
+        props.class,
+      )}
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="space-y-0.5">
@@ -140,7 +147,7 @@ export function JudgeBracket(props: JudgeBracketProps) {
         <Show when={champion()}>
           {(win) => (
             <div class="rounded-lg border border-border bg-muted px-2.5 py-1 text-ui-sm flex items-center gap-1.5">
-              <span aria-hidden="true" class="text-success-text">
+              <span aria-hidden="true" class="text-foreground">
                 ★
               </span>
               <span class="text-muted-foreground">{props.labels.champion}:</span>
@@ -265,7 +272,7 @@ export function JudgeBracket(props: JudgeBracketProps) {
                               {(s) => <span class="tabular-nums text-muted-foreground">{s()}</span>}
                             </Show>
                             <span
-                              class={`rounded-lg border border-border px-2 py-0.5 font-medium ${won() ? "text-success-text bg-muted" : "text-muted-foreground bg-muted"}`}
+                              class={`rounded-lg border border-border px-2 py-0.5 font-medium ${won() ? "text-foreground bg-muted" : "text-muted-foreground bg-muted"}`}
                             >
                               {won() ? `✓ ${props.labels.winner}` : props.labels.eliminated}
                             </span>

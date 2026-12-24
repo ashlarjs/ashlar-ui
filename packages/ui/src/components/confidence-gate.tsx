@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { createSignal, createMemo, Show, For } from "solid-js";
 
 export interface ConfidenceDecision {
@@ -126,8 +127,9 @@ export function ConfidenceGate(props: ConfidenceGateProps) {
 
   return (
     <section
+      data-slot="confidence-gate"
       data-visualization="confidence-gate"
-      class={`rounded-lg border border-border bg-card p-3 sm:p-4 text-foreground ${props.class ?? ""}`}
+      class={cn("rounded-lg border border-border bg-card p-3 sm:p-4 text-foreground", props.class)}
     >
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
         <h2 class="text-ui font-semibold text-foreground">{props.labels.title}</h2>

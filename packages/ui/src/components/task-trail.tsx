@@ -1,4 +1,5 @@
 import { For, Show, createSignal, onSettled } from "solid-js";
+import { cn } from "../lib/utils";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "./collapsible";
 
 export type TaskTrailProps = {
@@ -7,6 +8,7 @@ export type TaskTrailProps = {
   count?: string;
   /** Unix milliseconds. Omit for resumed jobs without a known start time. */
   startedAt?: number;
+  class?: string;
 };
 
 function Elapsed(props: { start: number }) {
@@ -23,18 +25,20 @@ function Elapsed(props: { start: number }) {
   );
 }
 
-/** Keep live updates in the summary so the clock never triggers an announcement. */
+/**
+ * The step and count are announced from a hidden live region beside the button: screen readers
+ * can ignore live regions inside one. The clock stays outside it, so it never announces.
+ */
 export function TaskTrail(props: TaskTrailProps) {
   return (
     <Show when={props.steps.length > 0}>
-      <Collapsible data-slot="task-trail" class="min-w-0 rounded-lg bg-muted/50">
+      <Collapsible data-slot="task-trail" class={cn("min-w-0 rounded-lg bg-muted/50", props.class)}>
+        <span role="status" class="sr-only">
+          {[props.steps.at(-1), props.count].filter(Boolean).join(", ")}
+        </span>
         <CollapsibleTrigger class="h-auto min-h-10 w-full text-start text-ui-sm focus-key:shadow-none! focus-key:[&_strong]:underline">
           <span class="size-2 shrink-0 rounded-full bg-primary motion-safe:animate-pulse motion-safe:[animation-duration:2.4s]" />
-          <span
-            aria-live="polite"
-            aria-atomic="true"
-            class="flex min-w-0 flex-1 items-center gap-2"
-          >
+          <span class="flex min-w-0 flex-1 items-center gap-2">
             <strong class="flex-1 font-medium decoration-2 decoration-focus underline-offset-4 [overflow-wrap:anywhere]">
               {props.steps.at(-1)}
             </strong>

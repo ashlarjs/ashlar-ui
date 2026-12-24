@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createMemo, For, Show } from "solid-js";
 
@@ -29,6 +30,8 @@ export interface AutonomyDialLabels {
 }
 
 export interface AutonomyDialProps {
+  /** Classes for the root element. */
+  class?: string;
   level: AutonomyLevel;
   stops: readonly AutonomyStop[];
   actions: readonly AutonomyAction[];
@@ -82,8 +85,12 @@ export function AutonomyDial(props: AutonomyDialProps) {
 
   return (
     <section
+      data-slot="autonomy-dial"
       data-visualization=""
-      class="rounded-xl border border-border/60 bg-card shadow-sm p-4 text-foreground space-y-4"
+      class={cn(
+        "rounded-xl border border-border/60 bg-card shadow-sm p-4 text-foreground space-y-4",
+        props.class,
+      )}
     >
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div class="space-y-1 min-w-0">

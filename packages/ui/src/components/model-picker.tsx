@@ -1,9 +1,12 @@
+import { cn } from "../lib/utils";
 import { Switch } from "./switch";
 import { Button } from "./button";
 import { createMemo, createSignal, For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type ModelPickerProps = {
+  /** Classes for the root element. */
+  class?: string;
   models: readonly {
     id: string;
     name: string;
@@ -121,9 +124,13 @@ export function ModelPicker(props: ModelPickerProps): JSX.Element {
 
   return (
     <section
+      data-slot="model-picker"
       data-visualization=""
       aria-label={props.labels.title}
-      class="w-full max-w-md overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm text-ui text-foreground"
+      class={cn(
+        "w-full max-w-md overflow-hidden rounded-xl border border-border/60 bg-card shadow-sm text-ui text-foreground",
+        props.class,
+      )}
     >
       <div
         role="listbox"
@@ -162,7 +169,7 @@ export function ModelPicker(props: ModelPickerProps): JSX.Element {
                   </span>
                 </span>
                 <span
-                  class={`shrink-0 text-ui-sm font-medium ${selected() ? "text-success-text" : "text-muted-foreground"}`}
+                  class={`shrink-0 text-ui-sm font-medium ${selected() ? "text-foreground" : "text-muted-foreground"}`}
                 >
                   {selected() ? "✓" : ""}
                 </span>

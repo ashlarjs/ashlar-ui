@@ -9,7 +9,7 @@ export default {
   ],
   "usage": {
     "imports": "import { ExtractionField } from \"@/components/ui/extraction-field\"",
-    "code": "<ExtractionField original={original} value={draft()} onChange={setDraft} labels={labels} label=\"Question\" source=\"Page 3\" onSource={showPage} />"
+    "code": "<ExtractionField original={original} value={draft()} onChange={setDraft} label=\"Question\" source=\"Page 3\" onSource={showPage} />"
   },
   "examples": [],
   "api": [
@@ -36,9 +36,9 @@ export default {
         },
         {
           "name": "labels",
-          "type": "ExtractionFieldProps[\"labels\"]",
-          "description": "Localized actions and descriptions for insertions and deletions.",
-          "required": true
+          "type": "Partial<UiMessages[\"extractionField\"] & UiMessages[\"inlineDiff\"]>",
+          "description": "Override the built-in words. They follow LocaleProvider by default.",
+          "required": false
         },
         {
           "name": "maxLength",
@@ -69,6 +69,12 @@ export default {
           "type": "(field: HTMLTextAreaElement) => void",
           "description": "Open the evidence and retain the field for return focus.",
           "required": true
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "description": "Classes for the root element.",
+          "required": false
         }
       ]
     }

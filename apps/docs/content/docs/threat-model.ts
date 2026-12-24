@@ -26,6 +26,7 @@ export default {
           type: "readonly (DiagramEdge & { personal: boolean; redacted: boolean; fix?: string })[]",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { createMemo } from "solid-js";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type RootCauseTreeProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   causes: readonly (DiagramNode & {
     parent?: string;
@@ -18,7 +21,7 @@ export function RootCauseTree(p: RootCauseTreeProps) {
     return found;
   });
   return (
-    <div data-slot="root-cause-tree" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="root-cause-tree" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="vertical"

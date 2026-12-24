@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import { render } from "../test/render";
 import { diffText, InlineDiff } from "./inline-diff";
 import { ExtractionField } from "./extraction-field";
+import { LocaleProvider } from "./locale-provider";
 
 const labels = {
   removed: "Removed", added: "Added", restore: "Restore", tooLong: "Too long", undo: "Undo", changes: "Compare",
@@ -65,4 +66,15 @@ it("returns the field reference, restores a transcription, and clears undo on ty
   flush();
   expect(value()).toBe("new");
   expect(container.querySelector("[data-revert-undo]")).toBeNull();
+});
+
+it("marks changed line breaks and uses the provider's words", () => {
+  const { container } = render(() => (
+    <LocaleProvider messages={{ inlineDiff: { restore: "Put back" } }}>
+      <InlineDiff class="mt-4" original={"one\ntwo"} value="one two" onChange={() => {}} />
+    </LocaleProvider>
+  ));
+  expect(container.querySelector("del")?.textContent).toBe("Removed ↵\n");
+  expect(container.querySelector("[data-restore]")?.textContent).toBe("Put back");
+  expect(container.querySelector('[data-slot="inline-diff"]')?.classList).toContain("mt-4");
 });

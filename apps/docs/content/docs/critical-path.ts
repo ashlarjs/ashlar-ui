@@ -17,6 +17,7 @@ export default {
         { name: "now", type: "number" },
         { name: "hint", type: "string" },
         { name: "reset", type: "string", required: true },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Textarea } from "./textarea";
 import { Button } from "./button";
@@ -149,8 +150,12 @@ export function CommentsPanel(props: CommentsPanelProps): JSX.Element {
 
   return (
     <section
+      data-slot="comments-panel"
       data-visualization=""
-      class={`flex flex-col rounded-xl border border-border/60 bg-card shadow-sm text-foreground ${props.class ?? ""}`}
+      class={cn(
+        "flex flex-col rounded-xl border border-border/60 bg-card shadow-sm text-foreground",
+        props.class,
+      )}
     >
       <header class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2.5">
         <div class="flex items-baseline gap-2">
@@ -182,10 +187,7 @@ export function CommentsPanel(props: CommentsPanelProps): JSX.Element {
             {(item, index) => {
               const cmd = () => resolveCommand(item);
               return (
-                <article
-                  data-index={index()}
-                  class={`flex flex-col gap-2 px-3 py-2.5 ${item.resolved ? "opacity-70" : ""}`}
-                >
+                <article data-index={index()} class="flex flex-col gap-2 px-3 py-2.5">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5 min-w-0">
                       <span class="text-ui-sm font-semibold text-foreground truncate">
@@ -205,7 +207,7 @@ export function CommentsPanel(props: CommentsPanelProps): JSX.Element {
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <Show when={item.resolved}>
-                        <span class="text-ui-sm font-medium text-success-text">
+                        <span class="text-ui-sm font-medium text-foreground">
                           ✓ {t().resolvedBadge}
                         </span>
                       </Show>
@@ -250,9 +252,7 @@ export function CommentsPanel(props: CommentsPanelProps): JSX.Element {
                         >
                           <div class="flex flex-wrap items-center gap-2 text-ui-sm">
                             <Show when={command().status === "applied"}>
-                              <span class="font-medium text-success-text">
-                                ✓ {t().appliedBadge}
-                              </span>
+                              <span class="font-medium text-foreground">✓ {t().appliedBadge}</span>
                             </Show>
                             <Show when={command().status === "failed"}>
                               <span class="font-medium text-destructive-text">

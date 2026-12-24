@@ -55,6 +55,7 @@ export default {
           type: "{ title: string; searchPlaceholder: string; searchLabel: string; clearSearch: string; listLabel: string; empty: string; serviceTileTitle: string; connectionTileTitle: string; capabilitiesLabel: string; accountLabel: string; endpointLabel: string; lastSyncedLabel: string; notConnectedValue: string; statusConnected: string; statusDisconnected: string; statusError: string; connectAction: string; reconnectAction: string; configureAction: string; disconnectAction: string; }",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

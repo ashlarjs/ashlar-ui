@@ -1,6 +1,9 @@
+import { cn } from "../lib/utils";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type TokenFlowProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   nodes: readonly DiagramNode[];
   flows: readonly { from: string; to: string; tokens: number; cost: number }[];
@@ -16,7 +19,7 @@ export function TokenFlow(p: TokenFlowProps) {
     );
   };
   return (
-    <div data-slot="token-flow" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="token-flow" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="columns"

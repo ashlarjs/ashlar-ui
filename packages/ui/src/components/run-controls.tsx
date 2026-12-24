@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Textarea } from "./textarea";
 import { Button } from "./button";
 import { createMemo, Show, For } from "solid-js";
@@ -93,7 +94,11 @@ export function RunControls(props: RunControlsProps): JSX.Element {
 
   return (
     <div
-      class={`rounded-lg border border-border bg-card text-foreground overflow-hidden ${props.class ?? ""}`}
+      data-slot="run-controls"
+      class={cn(
+        "rounded-lg border border-border bg-card text-foreground overflow-hidden",
+        props.class,
+      )}
     >
       <Show when={props.status !== "idle"}>
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/50 px-3 py-2 text-ui-sm">

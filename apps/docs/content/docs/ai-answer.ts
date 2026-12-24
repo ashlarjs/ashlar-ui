@@ -62,6 +62,7 @@ export default {
           name: "onSelectSource",
           type: "(source: AiAnswerSource) => void",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

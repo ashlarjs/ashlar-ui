@@ -31,6 +31,7 @@ export default {
           type: "readonly { label: string; ids: string[] }[]",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

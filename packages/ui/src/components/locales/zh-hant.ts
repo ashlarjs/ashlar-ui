@@ -626,6 +626,16 @@ export const zhHant: UiMessages = {
     added: (tag) => `已新增 ${tag}`,
     removed: (tag) => `已移除 ${tag}`,
   },
+  extractionField: {
+    changes: "比較修改",
+    undo: "復原還原",
+  },
+  inlineDiff: {
+    restore: "還原此處修改",
+    removed: "已刪除",
+    added: "已新增",
+    tooLong: "還原後會超出字數上限",
+  },
   taskStatus: {
     steps: "步驟",
     step: (index, total) => `第 ${index} 步，共 ${total} 步`,

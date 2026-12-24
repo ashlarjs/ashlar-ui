@@ -1,9 +1,12 @@
+import { cn } from "../lib/utils";
 import { NativeCollapsible } from "./collapsible";
 import { ChevronDownIcon } from "../icons";
 import { ChoiceSelect } from "./select";
 import { Show, For, createSignal } from "solid-js";
 
 export type CommitTrailProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   events: readonly {
     id: string;
@@ -26,7 +29,10 @@ export function CommitTrail(p: CommitTrailProps) {
       data-visualization=""
       data-slot="commit-trail"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <header class="grid grid-cols-[1fr_minmax(6rem,40%)] items-center gap-2">
         <strong class="text-ui font-medium">{p.title}</strong>

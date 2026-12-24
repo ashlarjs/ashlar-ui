@@ -21,6 +21,7 @@ export default {
           type: 'readonly (DiagramNode & { parent?: string; result: "confirmed" | "dismissed" | "open"; })[]',
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

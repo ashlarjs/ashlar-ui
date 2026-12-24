@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Input } from "./input";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For } from "solid-js";
@@ -95,7 +96,11 @@ export function ResponseStream(props: ResponseStreamProps): JSX.Element {
 
   return (
     <article
-      class={`rounded-lg border border-border bg-card text-foreground overflow-hidden ${props.class ?? ""}`}
+      data-slot="response-stream"
+      class={cn(
+        "rounded-lg border border-border bg-card text-foreground overflow-hidden",
+        props.class,
+      )}
     >
       <header class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 border-b border-border bg-muted/40">
         <div class="flex items-center gap-2 text-ui-sm">

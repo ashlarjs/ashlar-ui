@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Progress } from "./progress";
 import { NativeCollapsible } from "./collapsible";
@@ -17,6 +18,8 @@ type Job = {
 };
 
 export type AgentQueueProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   jobs: readonly Job[];
   depth: readonly number[];
@@ -28,7 +31,10 @@ export function AgentQueue(p: AgentQueueProps) {
       data-visualization=""
       data-slot="agent-queue"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex h-14 items-end gap-1" aria-label={p.depthLabel}>

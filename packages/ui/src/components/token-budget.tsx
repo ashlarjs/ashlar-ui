@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Point = { label: string; value: number; series?: number };
 export type TokenBudgetProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   data: readonly Point[];
   format: (n: number) => string;
@@ -25,7 +28,7 @@ export function TokenBudget(p: TokenBudgetProps) {
       data-visualization=""
       data-slot="token-budget"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl bg-card p-4 text-ui-sm shadow-border"
+      class={cn("grid min-w-0 gap-3 rounded-xl bg-card p-4 text-ui-sm shadow-border", p.class)}
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <strong class="text-ui font-medium">{p.title}</strong>

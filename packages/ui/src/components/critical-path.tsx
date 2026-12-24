@@ -13,6 +13,8 @@ type Span = {
   tokens?: number;
 };
 export type CriticalPathProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   spans: readonly Span[];
   format: (value: number) => string;
@@ -22,7 +24,7 @@ export type CriticalPathProps = {
 };
 export function CriticalPath(props: CriticalPathProps) {
   return (
-    <div data-slot="critical-path">
+    <div data-slot="critical-path" class={props.class}>
       <SpanTimeline mode="critical" {...props} />
     </div>
   );

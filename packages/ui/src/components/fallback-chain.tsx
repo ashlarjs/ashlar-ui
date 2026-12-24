@@ -1,6 +1,9 @@
+import { cn } from "../lib/utils";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type FallbackChainProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   request: DiagramNode;
   attempts: readonly (DiagramNode & { failed: boolean })[];
@@ -13,7 +16,7 @@ export function FallbackChain(p: FallbackChainProps) {
   };
   const winner = () => tried().find((a) => !a.failed);
   return (
-    <div data-slot="fallback-chain" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="fallback-chain" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="columns"

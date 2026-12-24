@@ -35,6 +35,7 @@ export default {
           type: "string",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

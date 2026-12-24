@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For } from "solid-js";
@@ -136,8 +137,12 @@ export function FeedbackMemory(props: FeedbackMemoryProps): JSX.Element {
 
   return (
     <section
+      data-slot="feedback-memory"
       data-visualization=""
-      class={`flex flex-col gap-3 rounded-xl border border-border/60 bg-card shadow-sm p-3 text-foreground ${props.class ?? ""}`}
+      class={cn(
+        "flex flex-col gap-3 rounded-xl border border-border/60 bg-card shadow-sm p-3 text-foreground",
+        props.class,
+      )}
     >
       <header class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0">
@@ -261,7 +266,7 @@ export function FeedbackMemory(props: FeedbackMemoryProps): JSX.Element {
                     <div class="min-w-0 flex-1">
                       <p class="text-ui font-medium text-foreground">{rule.statement}</p>
                       <div class="mt-1 flex flex-wrap items-center gap-2 text-ui-sm text-muted-foreground">
-                        <span class="font-medium text-success-text">✓ {t().keptBadge}</span>
+                        <span class="font-medium text-foreground">✓ {t().keptBadge}</span>
                         <Show when={rule.scope}>
                           <span class="rounded-lg bg-muted px-1.5 py-0.5">{rule.scope}</span>
                         </Show>

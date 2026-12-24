@@ -41,6 +41,7 @@ export default {
           type: "(id: string, status: string) => void",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

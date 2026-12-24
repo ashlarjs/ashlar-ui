@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Input } from "./input";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For } from "solid-js";
@@ -88,9 +89,13 @@ export function AgentSteering(props: AgentSteeringProps) {
 
   return (
     <section
+      data-slot="agent-steering"
       data-visualization=""
       aria-busy={props.status === "working" ? "true" : "false"}
-      class={`bg-card text-foreground border border-border rounded-lg p-3.5 flex flex-col gap-3 ${props.class ?? ""}`}
+      class={cn(
+        "bg-card text-foreground border border-border rounded-lg p-3.5 flex flex-col gap-3",
+        props.class,
+      )}
     >
       <style>{KEYFRAMES}</style>
       <header class="flex items-center justify-between gap-2 flex-wrap">
@@ -122,7 +127,7 @@ export function AgentSteering(props: AgentSteeringProps) {
               class={`flex items-center gap-2 rounded-lg border border-border px-2.5 py-1.5 transition-all duration-200 motion-reduce:transition-none ${item.status === "running" ? "bg-muted" : "bg-card"} ${item.entering ? "ashlar-glide-in" : ""}`}
             >
               <span
-                class={`w-4 text-center text-ui-sm shrink-0 tabular-nums ${item.status === "done" ? "text-success-text" : item.status === "interrupted" ? "text-destructive-text" : item.status === "running" ? "text-foreground font-medium" : "text-muted-foreground"}`}
+                class={`w-4 text-center text-ui-sm shrink-0 tabular-nums ${item.status === "done" ? "text-foreground" : item.status === "interrupted" ? "text-destructive-text" : item.status === "running" ? "text-foreground font-medium" : "text-muted-foreground"}`}
               >
                 {item.status === "done"
                   ? "✓"

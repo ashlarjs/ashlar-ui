@@ -1,9 +1,12 @@
+import { cn } from "../lib/utils";
 import { Textarea } from "./textarea";
 import { Button } from "./button";
 import { createMemo, Show, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type WritingAssistantProps = {
+  /** Classes for the root element. */
+  class?: string;
   messages: readonly {
     id: string;
     role: "user" | "assistant";
@@ -58,7 +61,7 @@ export function WritingAssistant(props: WritingAssistantProps): JSX.Element {
   };
 
   return (
-    <div class="relative w-full max-w-xl">
+    <div data-slot="writing-assistant" class={cn("relative w-full max-w-xl", props.class)}>
       <style>{`@keyframes wa-blink{0%,49%{opacity:1}50%,100%{opacity:.15}}.wa-caret{animation:wa-blink .9s step-end infinite}@media(prefers-reduced-motion:reduce){.wa-caret{animation:none}}`}</style>
       <div
         aria-hidden="true"

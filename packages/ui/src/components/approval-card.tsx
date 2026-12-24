@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For, untrack, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -77,7 +78,7 @@ export function ApprovalCard(props: ApprovalCardProps): JSX.Element {
   );
   const statusTone = createMemo(() =>
     props.status === "approved"
-      ? "text-success-text"
+      ? "text-foreground"
       : props.status === "denied"
         ? "text-destructive-text"
         : "text-muted-foreground",
@@ -140,6 +141,7 @@ export function ApprovalCard(props: ApprovalCardProps): JSX.Element {
 
   return (
     <section
+      data-slot="approval-card"
       data-visualization=""
       tabindex={0}
       aria-label={props.action}
@@ -151,7 +153,10 @@ export function ApprovalCard(props: ApprovalCardProps): JSX.Element {
         if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget))
           setFocusPaused(false);
       }}
-      class={`rounded-lg border border-border bg-card text-foreground transition-all duration-200 motion-reduce:transition-none focus:outline-none focus-key:underline ${props.class ?? ""}`}
+      class={cn(
+        "rounded-lg border border-border bg-card text-foreground transition-all duration-200 motion-reduce:transition-none focus:outline-none focus-key:underline",
+        props.class,
+      )}
     >
       <div
         class={`flex items-center justify-between gap-2 px-3 transition-all duration-200 motion-reduce:transition-none ${isPending() ? "pt-3 pb-2" : "py-2"}`}
@@ -264,6 +269,7 @@ export function ApprovalCard(props: ApprovalCardProps): JSX.Element {
               <div
                 class="h-1 w-full overflow-hidden rounded-lg bg-muted"
                 role="progressbar"
+                aria-label={props.action}
                 aria-valuemin={0}
                 aria-valuemax={100}
                 aria-valuenow={Math.round(progressPct())}

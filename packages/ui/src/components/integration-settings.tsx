@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Switch } from "./switch";
 import { Input } from "./input";
 import { Button } from "./button";
@@ -6,6 +7,8 @@ import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type IntegrationSettingsProps = {
+  /** Classes for the root element. */
+  class?: string;
   serviceName: string;
   serviceGlyph: string;
   serviceSubtitle?: string;
@@ -117,8 +120,12 @@ export function IntegrationSettings(props: IntegrationSettingsProps): JSX.Elemen
 
   return (
     <form
+      data-slot="integration-settings"
       onSubmit={handleSubmit}
-      class="w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card text-ui text-foreground"
+      class={cn(
+        "w-full max-w-lg overflow-hidden rounded-lg border border-border bg-card text-ui text-foreground",
+        props.class,
+      )}
     >
       <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <div class="flex min-w-0 items-center gap-2.5">

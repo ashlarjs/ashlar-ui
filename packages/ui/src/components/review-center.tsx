@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Action = { label: string; disabled?: boolean; run: () => void };
@@ -14,6 +15,8 @@ type Job = {
 };
 
 export type ReviewCenterProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   jobs: readonly Job[];
   previous: string;
@@ -31,7 +34,10 @@ export function ReviewCenter(p: ReviewCenterProps) {
       data-visualization=""
       data-slot="review-center"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex items-center justify-between">
@@ -74,7 +80,7 @@ export function ReviewCenter(p: ReviewCenterProps) {
               <For each={p.excerpts[job.id]}>
                 {(x) => (
                   <Show when={x.flagged} fallback={x.text}>
-                    <mark class="rounded-sm bg-warning-subtle text-warning-text">{x.text}</mark>
+                    <mark class="rounded-sm bg-warning-subtle text-foreground">{x.text}</mark>
                   </Show>
                 )}
               </For>

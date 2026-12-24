@@ -56,6 +56,7 @@ export default {
           type: "{ title: string; listLabel: string; speedLabel: string; qualityLabel: string; costLabel: string; ttftLabel: string; priceLabel: string; priceUnit: string; currencySymbol: string; msUnit: string; sUnit: string; previewTag: string; selectedTag: string; thinkingLabel: string; thinkingHint: string; thinkingUnsupported: string; effortLabel: string; }",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

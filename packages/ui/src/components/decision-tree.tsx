@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Input } from "./input";
 import { Button } from "./button";
 import { createMemo, createSignal, For, Show } from "solid-js";
@@ -39,6 +40,8 @@ export interface DecisionTreeLabels {
 }
 
 export interface DecisionTreeProps {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   context?: string;
   nodes: DecisionTreeNode[];
@@ -102,7 +105,7 @@ export function DecisionTree(props: DecisionTreeProps): JSX.Element {
       return { text: `▲ ${props.labels.riskHigh}`, cls: "text-destructive-text font-medium" };
     if (risk === "medium")
       return { text: `● ${props.labels.riskMedium}`, cls: "text-muted-foreground font-medium" };
-    if (risk === "low") return { text: `✓ ${props.labels.riskLow}`, cls: "text-success-text" };
+    if (risk === "low") return { text: `○ ${props.labels.riskLow}`, cls: "text-muted-foreground" };
     return null;
   };
 
@@ -111,10 +114,7 @@ export function DecisionTree(props: DecisionTreeProps): JSX.Element {
     ancestors: string[],
     depth: number,
   ): JSX.Element => (
-    <ul
-      role={depth === 0 ? undefined : "group"}
-      class={depth === 0 ? "space-y-1.5" : "mt-1.5 ml-3 space-y-1.5 border-l border-border pl-3"}
-    >
+    <ul class={depth === 0 ? "space-y-1.5" : "mt-1.5 ml-3 space-y-1.5 border-l border-border pl-3"}>
       <For each={nodes}>
         {(node) => {
           const hasChildren = () => (node.children?.length ?? 0) > 0;
@@ -124,12 +124,7 @@ export function DecisionTree(props: DecisionTreeProps): JSX.Element {
           const risk = () => riskBadge(node.risk);
           const nextAncestors = () => [...ancestors, node.id];
           return (
-            <li
-              role="treeitem"
-              aria-selected={isLeafSelected() ? "true" : "false"}
-              aria-expanded={hasChildren() ? (isOpen() ? "true" : "false") : undefined}
-              class="relative"
-            >
+            <li class="relative">
               <div class="flex items-start gap-1.5">
                 <Show when={depth > 0}>
                   <span aria-hidden="true" class="mt-3.5 -ml-3 h-px w-2.5 shrink-0 bg-border" />
@@ -152,6 +147,7 @@ export function DecisionTree(props: DecisionTreeProps): JSX.Element {
                   variant="ghost"
                   type="button"
                   disabled={props.disabled}
+                  aria-pressed={isLeafSelected() ? "true" : "false"}
                   onClick={() => {
                     setMode("path");
                     props.onSelectNode(node.id, nextAncestors());
@@ -218,9 +214,13 @@ export function DecisionTree(props: DecisionTreeProps): JSX.Element {
 
   return (
     <section
+      data-slot="decision-tree"
       data-visualization=""
       aria-label={props.title}
-      class="w-full space-y-2.5 rounded-xl border border-border/60 bg-card shadow-sm p-3.5 text-foreground"
+      class={cn(
+        "w-full space-y-2.5 rounded-xl border border-border/60 bg-card shadow-sm p-3.5 text-foreground",
+        props.class,
+      )}
     >
       <div class="space-y-0.5">
         <span class="inline-block rounded-lg bg-muted px-2 py-0.5 text-ui-sm font-medium text-muted-foreground">
@@ -237,7 +237,7 @@ export function DecisionTree(props: DecisionTreeProps): JSX.Element {
         fallback={
           <div class="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border bg-muted px-3 py-2">
             <div class="min-w-0 space-y-0.5">
-              <p class="text-ui-sm font-medium text-success-text">✓ {decidedView()?.status}</p>
+              <p class="text-ui-sm font-medium text-foreground">✓ {decidedView()?.status}</p>
               <p class="text-ui text-foreground break-words">{decidedView()?.trail.join(" → ")}</p>
             </div>
             <Show when={props.onReset}>
@@ -255,7 +255,7 @@ export function DecisionTree(props: DecisionTreeProps): JSX.Element {
         }
       >
         <div
-          role="tree"
+          role="group"
           aria-label={props.labels.treeAriaLabel}
           class="rounded-lg border border-border p-2"
         >

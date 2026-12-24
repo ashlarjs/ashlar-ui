@@ -21,6 +21,7 @@ export default {
           type: "Job",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

@@ -1,3 +1,5 @@
+import { useFormatLocale } from "./locale-provider";
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Button } from "./button";
 import { Input } from "./input";
@@ -119,9 +121,10 @@ let nextId = 1;
 
 export function BillingSchedule(props: BillingScheduleProps) {
   const t = createMemo(() => ({ ...DEFAULTS, ...props.labels }));
+  const locale = useFormatLocale(() => props.locale);
   const fmt = createMemo(
     () =>
-      new Intl.NumberFormat(props.locale ?? "en-US", {
+      new Intl.NumberFormat(locale(), {
         style: "currency",
         currency: props.currency ?? "USD",
         maximumFractionDigits: 2,
@@ -185,8 +188,12 @@ export function BillingSchedule(props: BillingScheduleProps) {
 
   return (
     <section
+      data-slot="billing-schedule"
       data-visualization=""
-      class={`rounded-lg border border-border bg-card p-4 text-foreground ${props.class ?? ""}`}
+      class={cn(
+        "@container rounded-lg border border-border bg-card p-4 text-foreground",
+        props.class,
+      )}
     >
       <div class="flex flex-wrap items-baseline justify-between gap-2 pb-3 border-b border-border">
         <h2 class="text-ui font-medium">{t().title}</h2>
@@ -197,7 +204,7 @@ export function BillingSchedule(props: BillingScheduleProps) {
           <span class="font-medium text-foreground">{fmt().format(calc().total)}</span>
         </div>
       </div>
-      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="mt-3 grid grid-cols-1 gap-3 @md:grid-cols-2">
         <label class="flex flex-col gap-1 text-ui-sm text-muted-foreground">
           <span>{t().startDate}</span>
           <Input
@@ -216,6 +223,7 @@ export function BillingSchedule(props: BillingScheduleProps) {
             <Input
               size="sm"
               type="number"
+              aria-label={t().duration}
               min="1"
               max="120"
               class={`${inp} w-20 tabular-nums`}
@@ -252,13 +260,13 @@ export function BillingSchedule(props: BillingScheduleProps) {
           <div class="flex flex-col gap-2">
             <For each={props.value.products}>
               {(item, index) => (
-                <div class="grid grid-cols-2 gap-1.5 rounded-lg border border-border bg-muted p-2 sm:grid-cols-[minmax(0,1.4fr)_4.5rem_5.5rem_6.5rem_auto_auto] sm:items-center">
+                <div class="grid grid-cols-2 gap-1.5 rounded-lg border border-border bg-muted p-2 @2xl:grid-cols-[minmax(0,1.4fr)_4.5rem_5.5rem_6.5rem_auto_auto] @2xl:items-center">
                   <Input
                     size="sm"
                     type="text"
                     aria-label={t().productName}
                     placeholder={t().productName}
-                    class={`${inp} col-span-2 sm:col-span-1`}
+                    class={`${inp} col-span-2 @2xl:col-span-1`}
                     value={item.name}
                     onInput={(e) => patchProd(index(), { name: e.currentTarget.value })}
                   />
@@ -325,13 +333,14 @@ export function BillingSchedule(props: BillingScheduleProps) {
           </div>
         </Show>
       </div>
-      <div class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div class="mt-3 grid grid-cols-1 gap-3 @md:grid-cols-2">
         <div class="flex flex-col gap-1 text-ui-sm text-muted-foreground">
           <span>{t().discount}</span>
           <div class="flex gap-1.5">
             <Input
               size="sm"
               type="number"
+              aria-label={t().discount}
               min="0"
               max={props.value.discountType === "percent" ? 100 : undefined}
               step="0.5"
@@ -365,7 +374,7 @@ export function BillingSchedule(props: BillingScheduleProps) {
           />
         </label>
       </div>
-      <div class="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
+      <div class="mt-4 grid grid-cols-1 gap-3 border-t border-border pt-3 @md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <div class="flex flex-col justify-between gap-1.5 rounded-lg bg-muted p-2.5">
           <div class="flex items-center justify-between text-ui-sm text-muted-foreground">
             <span>{t().schedule}</span>

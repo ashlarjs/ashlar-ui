@@ -70,6 +70,7 @@ export default {
           name: "onReset",
           type: "() => void",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

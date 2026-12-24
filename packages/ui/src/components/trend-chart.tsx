@@ -2,6 +2,8 @@ import { createMemo } from "solid-js";
 import { SeriesPlot } from "../lib/series-plot";
 type Point = { label: string; value: number; previous?: number };
 export type TrendChartProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   headline?: string;
   delta?: string;
@@ -23,7 +25,7 @@ export function TrendChart(p: TrendChartProps) {
     },
   ]);
   return (
-    <div data-slot="trend-chart">
+    <div data-slot="trend-chart" class={p.class}>
       <SeriesPlot
         title={p.title}
         labels={data().map((v) => v.label)}

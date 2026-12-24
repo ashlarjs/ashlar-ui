@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { NativeCollapsible } from "./collapsible";
 import { ChevronDownIcon } from "../icons";
 import { For } from "solid-js";
 
 export type RunTransitProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   from: string;
   to: string;
@@ -17,7 +20,10 @@ export function RunTransit(p: RunTransitProps) {
       data-visualization=""
       data-slot="run-transit"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex justify-between gap-3">

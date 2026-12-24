@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Show, For, createSignal, createMemo } from "solid-js";
 
@@ -10,6 +11,8 @@ export type ModelUsageRow = {
 };
 type Metric = "tokens" | "calls" | "spend";
 export type ModelUsageProps = {
+  /** Classes for the root element. */
+  class?: string;
   rows: readonly ModelUsageRow[];
   labels: Record<Metric | "title", string>;
   format: (amount: number, metric: Metric) => string;
@@ -42,7 +45,7 @@ export function ModelUsage(props: ModelUsageProps) {
       <section
         aria-label={props.labels.title}
         data-slot="model-usage"
-        class="grid min-w-0 gap-3 py-3 text-ui-sm"
+        class={cn("grid min-w-0 gap-3 py-3 text-ui-sm", props.class)}
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <strong class="font-medium">{props.labels.title}</strong>

@@ -36,6 +36,7 @@ export default {
           type: "Record<string, { text: string; flagged: boolean }[]>",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

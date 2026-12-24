@@ -30,6 +30,7 @@ export default {
           name: "liveLabel",
           type: "string",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

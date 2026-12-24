@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Input } from "./input";
 import { Button } from "./button";
 import { ChoiceSelect } from "./select";
@@ -5,6 +6,8 @@ import { createSignal, createMemo, Show, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type ComputerUseProps = {
+  /** Classes for the root element. */
+  class?: string;
   url: string;
   pageTitle: string;
   status: "running" | "paused" | "handover" | "done" | "error";
@@ -72,8 +75,12 @@ export function ComputerUse(props: ComputerUseProps): JSX.Element {
 
   return (
     <section
+      data-slot="computer-use"
       data-visualization=""
-      class="w-full max-w-xl rounded-xl border border-border/60 bg-card shadow-sm text-foreground overflow-hidden"
+      class={cn(
+        "w-full max-w-xl rounded-xl border border-border/60 bg-card shadow-sm text-foreground overflow-hidden",
+        props.class,
+      )}
     >
       <style>{`@keyframes cu-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}@keyframes cu-ring{0%{transform:scale(.6);opacity:.85}100%{transform:scale(2);opacity:0}}.cu-shimmer{background:linear-gradient(90deg,currentColor 20%,color-mix(in oklab,currentColor 32%,transparent) 50%,currentColor 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:cu-shimmer 2.1s linear infinite}.cu-ring{animation:cu-ring .45s ease-out forwards}@media(prefers-reduced-motion:reduce){.cu-shimmer,.cu-ring{animation:none;color:inherit;background:none}}`}</style>
       <div class="flex flex-wrap items-center gap-2 border-b border-border bg-muted px-3 py-2">
@@ -236,7 +243,7 @@ export function ComputerUse(props: ComputerUseProps): JSX.Element {
               {(step, index) => (
                 <li class="flex items-center gap-2">
                   <span
-                    class={`w-4 text-center tabular-nums ${step.state === "done" ? "text-success-text" : step.state === "error" ? "text-destructive-text" : "text-muted-foreground"}`}
+                    class={`w-4 text-center tabular-nums ${step.state === "done" ? "text-foreground" : step.state === "error" ? "text-destructive-text" : "text-muted-foreground"}`}
                   >
                     {step.state === "done" ? "✓" : step.state === "error" ? "!" : index() + 1}
                   </span>

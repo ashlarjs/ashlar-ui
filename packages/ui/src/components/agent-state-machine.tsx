@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { createMemo } from "solid-js";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type AgentStateMachineProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   states: readonly DiagramNode[];
   history: readonly string[];
@@ -18,7 +21,7 @@ export function AgentStateMachine(p: AgentStateMachineProps) {
     return edges;
   });
   return (
-    <div data-slot="agent-state-machine" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="agent-state-machine" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="columns"

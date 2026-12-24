@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Input } from "./input";
 import { Button } from "./button";
 import { createMemo, createSignal, For, Show } from "solid-js";
@@ -39,6 +40,8 @@ export interface DecisionCardLabels {
 }
 
 export interface DecisionCardProps {
+  /** Classes for the root element. */
+  class?: string;
   question: string;
   context?: string;
   kicker?: string;
@@ -79,7 +82,7 @@ export function DecisionCard(props: DecisionCardProps): JSX.Element {
         symbol: "✓",
         status: props.labels.approvedStatus,
         detail: opt?.label ?? d.optionId,
-        tone: "text-success-text",
+        tone: "text-foreground",
       };
     }
     if (d.status === "declined") {
@@ -152,10 +155,14 @@ export function DecisionCard(props: DecisionCardProps): JSX.Element {
 
   return (
     <section
+      data-slot="decision-card"
       data-visualization=""
       aria-label={props.question}
       onKeyDown={handleKeyDown}
-      class="w-full rounded-xl border border-border/60 bg-card shadow-sm text-foreground shadow-sm"
+      class={cn(
+        "w-full rounded-xl border border-border/60 bg-card shadow-sm text-foreground shadow-sm",
+        props.class,
+      )}
     >
       <div class="flex flex-wrap items-start justify-between gap-2 px-3.5 pt-3 pb-2">
         <div class="min-w-0 space-y-0.5">

@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Textarea } from "./textarea";
 import { NativeCollapsible } from "./collapsible";
@@ -6,6 +7,8 @@ import { ChoiceSelect } from "./select";
 import { Show, For, createSignal } from "solid-js";
 
 export type CollaborationStreamProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   events: readonly {
     id: string;
@@ -31,7 +34,10 @@ export function CollaborationStream(p: CollaborationStreamProps) {
       data-visualization=""
       data-slot="collaboration-stream"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <header class="grid grid-cols-[1fr_minmax(6rem,40%)] items-center gap-2">
         <strong class="text-ui font-medium">{p.title}</strong>

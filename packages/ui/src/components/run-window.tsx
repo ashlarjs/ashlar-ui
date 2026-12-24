@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { createMemo, createSignal, For } from "solid-js";
 
 export interface RunWindowRange {
@@ -177,8 +178,9 @@ export function RunWindow(props: RunWindowProps) {
 
   return (
     <section
+      data-slot="run-window"
       data-visualization="run-window"
-      class={`rounded-lg border border-border bg-card p-4 text-foreground ${props.class ?? ""}`}
+      class={cn("rounded-lg border border-border bg-card p-4 text-foreground", props.class)}
     >
       <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-border">
         <div class="flex items-center gap-2">
@@ -209,25 +211,35 @@ export function RunWindow(props: RunWindowProps) {
             )}
           </For>
           <div
-            role="slider"
-            tabindex={0}
-            aria-label={t().moveWindow}
-            aria-valuemin={0}
-            aria-valuemax={1440 - (props.value.endMinute - props.value.startMinute)}
-            aria-valuenow={props.value.startMinute}
-            aria-valuetext={`${fmtTime(props.value.startMinute)} to ${fmtTime(props.value.endMinute)}`}
-            onPointerDown={(e) => startDrag("move", e)}
-            onPointerMove={onMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            onLostPointerCapture={endDrag}
-            onKeyDown={(e) => onKey("move", e)}
             style={{
               left: `${(props.value.startMinute / 1440) * 100}%`,
               width: `${Math.max(3, ((props.value.endMinute - props.value.startMinute) / 1440) * 100)}%`,
             }}
-            class={`absolute @container top-1.5 bottom-2 flex items-center justify-between rounded-lg bg-chart-3/15 text-foreground shadow-sm touch-none outline-none focus-key:underline ${mode() === "move" ? "cursor-grabbing" : "cursor-grab"}`}
+            class="absolute @container top-1.5 bottom-2 flex items-center justify-between rounded-lg bg-chart-3/15 text-foreground shadow-sm"
           >
+            <div
+              role="slider"
+              tabindex={0}
+              aria-label={t().moveWindow}
+              aria-valuemin={0}
+              aria-valuemax={1440 - (props.value.endMinute - props.value.startMinute)}
+              aria-valuenow={props.value.startMinute}
+              aria-valuetext={`${fmtTime(props.value.startMinute)} to ${fmtTime(props.value.endMinute)}`}
+              onPointerDown={(e) => startDrag("move", e)}
+              onPointerMove={onMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onLostPointerCapture={endDrag}
+              onKeyDown={(e) => onKey("move", e)}
+              class={`absolute inset-0 flex items-center justify-center rounded-lg touch-none outline-none focus-key:underline ${mode() === "move" ? "cursor-grabbing" : "cursor-grab"}`}
+            >
+              <div class="flex min-w-0 items-center gap-1.5 overflow-hidden px-1 pointer-events-none">
+                <Mark size="h-3.5 w-3.5 shrink-0" />
+                <span class="hidden @[9rem]:block truncate text-ui-sm tabular-nums">
+                  {fmtTime(props.value.startMinute)}–{fmtTime(props.value.endMinute)}
+                </span>
+              </div>
+            </div>
             <div
               role="slider"
               tabindex={0}
@@ -242,15 +254,9 @@ export function RunWindow(props: RunWindowProps) {
               onPointerCancel={endDrag}
               onLostPointerCapture={endDrag}
               onKeyDown={(e) => onKey("start", e)}
-              class="flex h-full w-5 max-w-[33%] shrink-0 cursor-ew-resize items-center justify-center text-ui-sm opacity-85 outline-none focus-key:underline"
+              class="relative flex h-full w-5 max-w-[33%] shrink-0 cursor-ew-resize touch-none items-center justify-center rounded-lg outline-none focus-key:bg-foreground/15"
             >
               <span class="h-3 w-0.5 rounded-full bg-current" />
-            </div>
-            <div class="flex min-w-0 items-center gap-1.5 overflow-hidden px-1 pointer-events-none">
-              <Mark size="h-3.5 w-3.5 shrink-0" />
-              <span class="hidden @[9rem]:block truncate text-ui-sm tabular-nums">
-                {fmtTime(props.value.startMinute)}–{fmtTime(props.value.endMinute)}
-              </span>
             </div>
             <div
               role="slider"
@@ -266,7 +272,7 @@ export function RunWindow(props: RunWindowProps) {
               onPointerCancel={endDrag}
               onLostPointerCapture={endDrag}
               onKeyDown={(e) => onKey("end", e)}
-              class="flex h-full w-5 max-w-[33%] shrink-0 cursor-ew-resize items-center justify-center text-ui-sm opacity-85 outline-none focus-key:underline"
+              class="relative flex h-full w-5 max-w-[33%] shrink-0 cursor-ew-resize touch-none items-center justify-center rounded-lg outline-none focus-key:bg-foreground/15"
             >
               <span class="h-3 w-0.5 rounded-full bg-current" />
             </div>

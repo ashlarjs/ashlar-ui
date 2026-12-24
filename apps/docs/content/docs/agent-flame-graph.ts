@@ -22,6 +22,7 @@ export default {
           name: "metrics",
           type: "{ time: string; tokens: string; cost: string; formatCost: (n: number) => string }",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

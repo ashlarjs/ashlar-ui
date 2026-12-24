@@ -21,6 +21,7 @@ export default {
           type: "readonly (DiagramNode & { parents: readonly string[]; previous?: boolean })[]",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

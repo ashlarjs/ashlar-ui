@@ -1,3 +1,4 @@
+import { useFormatLocale } from "../components/locale-provider";
 import { SegmentedControl } from "../components/segmented-control";
 import { ContinuousSlider } from "../components/slider";
 import { Input } from "../components/input";
@@ -167,12 +168,13 @@ export function SpanTimeline(p: Props) {
         }),
       ),
   );
+  const locale = useFormatLocale();
   const current = () => byId().get(picked() ?? "");
   const value = (t: TimelineSpan) =>
     metric() === "tokens" ? (t.tokens ?? 0) : metric() === "cost" ? (t.cost ?? 0) : t.duration;
   const display = (t: TimelineSpan) =>
     metric() === "tokens"
-      ? value(t).toLocaleString()
+      ? new Intl.NumberFormat(locale()).format(value(t))
       : metric() === "cost"
         ? (p.metrics?.formatCost(value(t)) ?? "")
         : p.format(

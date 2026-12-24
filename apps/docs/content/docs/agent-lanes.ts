@@ -16,6 +16,7 @@ export default {
         { name: "format", type: "(value: number) => string", required: true },
         { name: "now", type: "number" },
         { name: "hint", type: "string" },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

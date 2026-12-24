@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Textarea } from "./textarea";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For } from "solid-js";
@@ -23,6 +24,8 @@ export type PromptHistoryLabels = {
   empty: string;
 };
 export type PromptHistoryProps = {
+  /** Classes for the root element. */
+  class?: string;
   nodes: PromptNode[];
   activeLeafId: string;
   labels: PromptHistoryLabels;
@@ -155,8 +158,12 @@ export function PromptHistory(props: PromptHistoryProps) {
 
   return (
     <section
+      data-slot="prompt-history"
       data-visualization=""
-      class="w-full rounded-xl border border-border/60 bg-card shadow-sm text-foreground"
+      class={cn(
+        "w-full rounded-xl border border-border/60 bg-card shadow-sm text-foreground",
+        props.class,
+      )}
     >
       <header class="flex items-center justify-between gap-2 border-b border-border px-3.5 py-2">
         <span class="text-ui-sm font-medium text-foreground">{props.labels.heading}</span>
@@ -262,7 +269,7 @@ export function PromptHistory(props: PromptHistoryProps) {
                     </svg>
                   </div>
                   <div
-                    class={`min-w-0 flex-1 py-2 pr-1.5 transition-opacity motion-reduce:transition-none ${row.active || isEditing() ? "opacity-100" : "opacity-45 hover:opacity-85 focus-within:opacity-100"}`}
+                    class={`min-w-0 flex-1 py-2 pr-1.5 transition-opacity motion-reduce:transition-none ${row.active || isEditing() ? "text-foreground" : "text-muted-foreground hover:text-foreground focus-within:text-foreground"}`}
                   >
                     <div class="flex flex-wrap items-center justify-between gap-2">
                       <div class="flex items-center gap-1.5 text-ui-sm">
@@ -271,7 +278,7 @@ export function PromptHistory(props: PromptHistoryProps) {
                         >
                           {props.labels.versionTag(row.version)}
                         </span>
-                        <span class={row.active ? "text-success-text" : "text-muted-foreground"}>
+                        <span class={row.active ? "text-foreground" : "text-muted-foreground"}>
                           {row.active ? props.labels.active : props.labels.faded}
                         </span>
                         <Show when={row.node.timestamp}>

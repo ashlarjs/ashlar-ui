@@ -75,6 +75,7 @@ export default {
           type: "{ title: string; userVoice: string; agentVoice: string; pauseLabel: string; latencyTitle: string; budgetLabel: string; withinBudget: string; overBudget: string; mute: string; unmute: string; endCall: string; restart: string; statusLive: string; statusMuted: string; statusEnded: string; waveformAria: string; msUnit: string; }",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

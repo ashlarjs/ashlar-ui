@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Textarea } from "./textarea";
 import { Input } from "./input";
 import { Button } from "./button";
@@ -28,6 +29,8 @@ export type MailComposeLabels = {
   unresolvedCount: (count: number) => string;
 };
 export type MailComposeProps = {
+  /** Classes for the root element. */
+  class?: string;
   contacts: MailContact[];
   recipients: MailContact[];
   subject: string;
@@ -183,8 +186,12 @@ export function MailCompose(props: MailComposeProps) {
 
   return (
     <section
+      data-slot="mail-compose"
       data-visualization=""
-      class="w-full rounded-xl border border-border/60 bg-card shadow-sm text-foreground"
+      class={cn(
+        "w-full rounded-xl border border-border/60 bg-card shadow-sm text-foreground",
+        props.class,
+      )}
     >
       <header class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3.5 py-2">
         <div class="flex items-center gap-2 text-ui-sm">

@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type AgentCheckpointsProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   steps: readonly (DiagramNode & { parents: readonly string[]; previous?: boolean })[];
   onRewind: (id: string) => void;
@@ -9,7 +12,7 @@ export type AgentCheckpointsProps = {
 };
 export function AgentCheckpoints(p: AgentCheckpointsProps) {
   return (
-    <div data-slot="agent-checkpoints" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="agent-checkpoints" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="rail"

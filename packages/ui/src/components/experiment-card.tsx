@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Button } from "./button";
 import { For, createSignal } from "solid-js";
 
 export type ExperimentCardProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   metrics: readonly string[];
   variants: readonly { id: string; label: string; series: number[][] }[];
@@ -19,7 +22,10 @@ export function ExperimentCard(p: ExperimentCardProps) {
       data-visualization=""
       data-slot="experiment-card"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <SegmentedControl
@@ -40,12 +46,12 @@ export function ExperimentCard(p: ExperimentCardProps) {
             aria-pressed={v.id === p.winner ? "true" : "false"}
             onClick={() => p.onPick(v.id)}
           >
-            <span class="grid grid-cols-[1fr_1fr_1fr] items-center gap-1">
+            <span class="grid w-full grid-cols-[1fr_1fr_1fr] items-center gap-1">
               <span>
                 {v.id === p.winner ? "✓ " : ""}
                 {v.label}
               </span>
-              <svg viewBox="0 0 120 36" class="w-full" aria-hidden="true">
+              <svg viewBox="0 0 120 36" class="size-full max-h-9" aria-hidden="true">
                 <polyline
                   points={series(v)
                     .map(

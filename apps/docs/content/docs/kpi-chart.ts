@@ -19,6 +19,7 @@ export default {
         { name: "data", type: "readonly Point[]", required: true },
         { name: "format", type: "(n: number) => string", required: true },
         { name: "series", type: "readonly string[]", required: true },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

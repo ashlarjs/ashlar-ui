@@ -1,9 +1,12 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { ChoiceSelect } from "./select";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Tile = { id: string; label: string; value: number; detail?: string; owner?: string };
 type Box = { item: Tile; x: number; y: number; w: number; h: number };
 export type ContextMapProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   items: readonly Tile[];
   format: (n: number) => string;
@@ -46,7 +49,10 @@ export function ContextMap(p: ContextMapProps) {
       data-visualization=""
       data-slot="context-map"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="relative h-52">

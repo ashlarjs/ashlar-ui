@@ -34,6 +34,7 @@ export default {
           type: "CitedAnswerLabels",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

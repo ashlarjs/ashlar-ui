@@ -1,9 +1,12 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { NativeCollapsible } from "./collapsible";
 import { ChevronDownIcon } from "../icons";
 import { For, createSignal, createMemo } from "solid-js";
 
 export type AgentConsensusProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   rounds: readonly { label: string; votes: { name: string; choice: string; why: string }[] }[];
 };
@@ -24,7 +27,10 @@ export function AgentConsensus(p: AgentConsensusProps) {
       data-visualization=""
       data-slot="agent-consensus"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <svg viewBox="0 0 400 140" class="w-full" aria-hidden="true">

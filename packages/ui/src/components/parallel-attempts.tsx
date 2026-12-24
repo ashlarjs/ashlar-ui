@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Progress } from "./progress";
 import { Show, For } from "solid-js";
 type Action = { label: string; disabled?: boolean; run: () => void };
@@ -14,6 +15,8 @@ type Job = {
 };
 
 export type ParallelAttemptsProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   jobs: readonly Job[];
   winner?: string;
@@ -25,7 +28,10 @@ export function ParallelAttempts(p: ParallelAttemptsProps) {
       data-visualization=""
       data-slot="parallel-attempts"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <For each={[...p.jobs].sort((a, b) => (b.progress ?? 0) - (a.progress ?? 0))}>
@@ -48,7 +54,7 @@ export function ParallelAttempts(p: ParallelAttemptsProps) {
               />
             </Show>
             <Show when={job.id === p.winner}>
-              <strong class="text-success-text">✓ {p.winnerLabel}</strong>
+              <strong class="text-foreground">✓ {p.winnerLabel}</strong>
               <p>{job.detail}</p>
             </Show>
           </div>

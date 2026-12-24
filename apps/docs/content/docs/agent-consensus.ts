@@ -21,6 +21,7 @@ export default {
           type: "readonly { label: string; votes: { name: string; choice: string; why: string }[] }[]",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

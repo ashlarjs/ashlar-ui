@@ -23,6 +23,9 @@ it("keeps the active step and focus when repeated steps arrive", async () => {
   expect(container.querySelectorAll('[aria-current="step"]')).toHaveLength(1);
   expect(container.querySelector("li:last-child")?.textContent).toBe("Check");
   expect(button.textContent).toContain("1 / 2");
+  const status = container.querySelector('[role="status"]')!;
+  expect(status.textContent).toBe("Check, 1 / 2");
+  expect(button.contains(status)).toBe(false);
 });
 
 it("keeps elapsed time outside announcements and releases the interval", () => {
@@ -31,7 +34,7 @@ it("keeps elapsed time outside announcements and releases the interval", () => {
     const [steps, setSteps] = createSignal(["Check"]);
     const start = Date.now() - 59000;
     const { container } = render(() => <TaskTrail steps={steps()} startedAt={start} />);
-    expect(container.querySelector("[aria-live] time")).toBeNull();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe("Check");
     vi.advanceTimersByTime(1000);
     flush();
     expect(container.querySelector("time")?.textContent).toBe("1:00");

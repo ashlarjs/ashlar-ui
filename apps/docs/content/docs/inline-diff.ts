@@ -9,7 +9,7 @@ export default {
   ],
   "usage": {
     "imports": "import { InlineDiff } from \"@/components/ui/inline-diff\"",
-    "code": "<InlineDiff original={original} value={draft()} onChange={setDraft} labels={labels} />"
+    "code": "<InlineDiff original={original} value={draft()} onChange={setDraft} />"
   },
   "examples": [],
   "api": [
@@ -36,9 +36,9 @@ export default {
         },
         {
           "name": "labels",
-          "type": "InlineDiffProps[\"labels\"]",
-          "description": "Localized actions and descriptions for insertions and deletions.",
-          "required": true
+          "type": "Partial<UiMessages[\"inlineDiff\"]>",
+          "description": "Override the built-in words. They follow LocaleProvider by default.",
+          "required": false
         },
         {
           "name": "maxLength",
@@ -50,6 +50,12 @@ export default {
           "name": "disabled",
           "type": "boolean",
           "description": "Prevent edits while saving.",
+          "required": false
+        },
+        {
+          "name": "class",
+          "type": "string",
+          "description": "Classes for the root element.",
           "required": false
         }
       ]

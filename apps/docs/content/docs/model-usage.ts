@@ -28,6 +28,7 @@ export default {
           type: "(amount: number, metric: Metric) => string",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

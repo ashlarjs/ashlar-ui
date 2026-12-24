@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For } from "solid-js";
 
@@ -146,8 +147,12 @@ export function ScheduledRuns(props: ScheduledRunsProps) {
 
   return (
     <section
+      data-slot="scheduled-runs"
       data-visualization=""
-      class={`rounded-xl border border-border/60 bg-card shadow-sm p-3 sm:p-4 text-foreground ${props.class ?? ""}`}
+      class={cn(
+        "rounded-xl border border-border/60 bg-card shadow-sm p-3 sm:p-4 text-foreground",
+        props.class,
+      )}
     >
       <div class="flex flex-wrap items-baseline justify-between gap-2 mb-3">
         <h2 class="text-ui font-semibold text-foreground">{props.labels.title}</h2>

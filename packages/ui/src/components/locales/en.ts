@@ -631,6 +631,16 @@ export const en = {
     added: (tag: string) => `Added ${tag}`,
     removed: (tag: string) => `Removed ${tag}`,
   },
+  extractionField: {
+    changes: "Compare changes",
+    undo: "Undo restore",
+  },
+  inlineDiff: {
+    restore: "Restore this change",
+    removed: "Removed",
+    added: "Added",
+    tooLong: "Restoring this would make the text too long",
+  },
   taskStatus: {
     steps: "Steps",
     step: (index: number, total: number) => `Step ${index} of ${total}`,

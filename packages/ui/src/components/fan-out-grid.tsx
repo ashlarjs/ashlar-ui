@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal } from "solid-js";
 type Action = { label: string; disabled?: boolean; run: () => void };
@@ -13,7 +14,12 @@ type Job = {
   actions?: readonly Action[];
 };
 
-export type FanOutGridProps = { title: string; jobs: readonly Job[] };
+export type FanOutGridProps = {
+  title: string;
+  jobs: readonly Job[];
+  /** Classes for the root element. */
+  class?: string;
+};
 export function FanOutGrid(p: FanOutGridProps) {
   const [id, pick] = createSignal("");
   const states = () => [...new Set(p.jobs.map((j) => j.status))];
@@ -22,7 +28,10 @@ export function FanOutGrid(p: FanOutGridProps) {
       data-visualization=""
       data-slot="fan-out-grid"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="grid gap-1 [grid-template-columns:repeat(auto-fill,minmax(2rem,1fr))]">

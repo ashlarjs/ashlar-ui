@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For, onCleanup } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -178,8 +179,12 @@ export function DeepResearchProgress(props: DeepResearchProgressProps): JSX.Elem
 
   return (
     <section
+      data-slot="deep-research-progress"
       data-visualization=""
-      class={`rounded-xl border border-border/60 bg-card shadow-sm p-3 sm:p-4 text-foreground ${props.class ?? ""}`}
+      class={cn(
+        "rounded-xl border border-border/60 bg-card shadow-sm p-3 sm:p-4 text-foreground",
+        props.class,
+      )}
       onKeyDown={(e) => {
         if (e.key === "Escape" && lock()) toggle(lock()!.kind, lock()!.id);
       }}

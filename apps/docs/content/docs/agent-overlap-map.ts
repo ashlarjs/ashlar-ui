@@ -26,6 +26,7 @@ export default {
           type: "readonly { id: string; label: string; owners: readonly string[]; priority: number; detail: string; }[]",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

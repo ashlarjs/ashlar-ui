@@ -33,6 +33,7 @@ export default {
           type: "(from: number, to: number) => void",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
     {

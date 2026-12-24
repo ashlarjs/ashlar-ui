@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { For } from "solid-js";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type ToolAccessMapProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   agent: DiagramNode;
   items: readonly (DiagramNode & { calls: readonly { id: string; label: string }[] })[];
@@ -11,7 +14,7 @@ export type ToolAccessMapProps = {
 };
 export function ToolAccessMap(p: ToolAccessMapProps) {
   return (
-    <div data-slot="tool-access-map" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="tool-access-map" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="radial"

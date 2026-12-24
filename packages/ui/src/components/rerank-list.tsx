@@ -1,9 +1,12 @@
+import { cn } from "../lib/utils";
 import { ContinuousSlider } from "./slider";
 import { NativeCollapsible } from "./collapsible";
 import { ChevronDownIcon } from "../icons";
 import { For } from "solid-js";
 
 export type RerankListProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   items: readonly { label: string; similarity: number; relevance: number; excerpt: string }[];
   threshold: number;
@@ -17,7 +20,10 @@ export function RerankList(p: RerankListProps) {
       data-visualization=""
       data-slot="rerank-list"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div>

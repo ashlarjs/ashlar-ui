@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createSignal, createMemo, Show, For, onSettled } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -74,9 +75,13 @@ export function PermissionRequest(props: PermissionRequestProps): JSX.Element {
 
   return (
     <section
+      data-slot="permission-request"
       data-visualization=""
       aria-label={`${props.agent}: ${props.right}`}
-      class={`rounded-xl border border-border/60 bg-card shadow-sm text-foreground transition-all duration-200 motion-reduce:transition-none ${props.class ?? ""}`}
+      class={cn(
+        "rounded-xl border border-border/60 bg-card shadow-sm text-foreground transition-all duration-200 motion-reduce:transition-none",
+        props.class,
+      )}
     >
       <div
         class={`flex items-center justify-between gap-2 px-3 transition-all duration-200 motion-reduce:transition-none ${isPending() ? "pt-3 pb-2" : "py-2"}`}
@@ -94,7 +99,7 @@ export function PermissionRequest(props: PermissionRequestProps): JSX.Element {
             }
           >
             <span
-              class={`inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted px-2 py-0.5 text-ui-sm font-medium ${props.status === "granted" ? "text-success-text" : "text-destructive-text"}`}
+              class={`inline-flex shrink-0 items-center gap-1 rounded-lg bg-muted px-2 py-0.5 text-ui-sm font-medium ${props.status === "granted" ? "text-foreground" : "text-destructive-text"}`}
             >
               <span aria-hidden="true">{props.status === "granted" ? "✓" : "✕"}</span>
               <span>

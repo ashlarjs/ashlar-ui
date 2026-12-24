@@ -13,6 +13,8 @@ type Span = {
   tokens?: number;
 };
 export type AgentTimingProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   spans: readonly Span[];
   format: (value: number) => string;
@@ -21,7 +23,7 @@ export type AgentTimingProps = {
 };
 export function AgentTiming(props: AgentTimingProps) {
   return (
-    <div data-slot="agent-timing">
+    <div data-slot="agent-timing" class={props.class}>
       <SpanTimeline mode="timing" {...props} />
     </div>
   );

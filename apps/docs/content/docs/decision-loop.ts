@@ -61,6 +61,7 @@ export default {
           type: "(agree: boolean) => void",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

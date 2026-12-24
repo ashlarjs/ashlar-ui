@@ -21,6 +21,7 @@ export default {
           type: "readonly { name: string; days: readonly { date: string; calls: number }[] }[]",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

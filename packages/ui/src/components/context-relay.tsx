@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { Progress } from "./progress";
 import { Button } from "./button";
 import { Show, For, createSignal } from "solid-js";
 
 export type ContextRelayProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   steps: readonly {
     label: string;
@@ -24,7 +27,10 @@ export function ContextRelay(p: ContextRelayProps) {
       data-visualization=""
       data-slot="context-relay"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex flex-wrap items-center gap-1">
@@ -54,7 +60,7 @@ export function ContextRelay(p: ContextRelayProps) {
             </span>
             <Progress
               size="sm"
-
+              aria-label={step().label}
               value={step().tokens}
               max={step().limit}
             />

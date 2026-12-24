@@ -14,6 +14,8 @@ type Span = {
   tokens?: number;
 };
 export type TraceWaterfallProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   spans: readonly Span[];
   format: (value: number) => string;
@@ -22,7 +24,7 @@ export type TraceWaterfallProps = {
 };
 export function TraceWaterfall(props: TraceWaterfallProps) {
   return (
-    <div data-slot="trace-waterfall">
+    <div data-slot="trace-waterfall" class={props.class}>
       <SpanTimeline mode="trace" {...props} />
     </div>
   );

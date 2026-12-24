@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, createSignal, createMemo } from "solid-js";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type AgentTreeProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   items: readonly {
     id: string;
@@ -41,7 +44,7 @@ export function AgentTree(p: AgentTreeProps) {
       });
   });
   return (
-    <div data-slot="agent-tree" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="agent-tree" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="vertical"

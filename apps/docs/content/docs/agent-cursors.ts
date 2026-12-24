@@ -32,6 +32,7 @@ export default {
           name: "onInspect",
           type: "(id: string) => void",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

@@ -626,6 +626,16 @@ export const ja: UiMessages = {
     added: (tag) => `${tag} を追加しました`,
     removed: (tag) => `${tag} を削除しました`,
   },
+  extractionField: {
+    changes: "変更を比較",
+    undo: "復元を取り消す",
+  },
+  inlineDiff: {
+    restore: "この変更を元に戻す",
+    removed: "削除",
+    added: "追加",
+    tooLong: "元に戻すと文字数の上限を超えます",
+  },
   taskStatus: {
     steps: "ステップ",
     step: (index, total) => `ステップ ${index} / ${total}`,

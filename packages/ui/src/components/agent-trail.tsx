@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Progress } from "./progress";
 import { NativeCollapsible } from "./collapsible";
@@ -16,14 +17,23 @@ type Job = {
   actions?: readonly Action[];
 };
 
-export type AgentTrailProps = { title: string; jobs: readonly Job[]; steps: string };
+export type AgentTrailProps = {
+  title: string;
+  jobs: readonly Job[];
+  steps: string;
+  /** Classes for the root element. */
+  class?: string;
+};
 export function AgentTrail(p: AgentTrailProps) {
   return (
     <section
       data-visualization=""
       data-slot="agent-trail"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <ol aria-live="polite" class="grid gap-2 border-s border-border ps-4">

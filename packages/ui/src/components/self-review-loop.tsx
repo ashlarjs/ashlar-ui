@@ -1,7 +1,10 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Show, For, createSignal, createMemo } from "solid-js";
 
 export type SelfReviewLoopProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   rounds: readonly { label: string; score: number; critique: string; revision: string }[];
   target: number;
@@ -23,7 +26,10 @@ export function SelfReviewLoop(p: SelfReviewLoopProps) {
       data-visualization=""
       data-slot="self-review-loop"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <div class="flex flex-wrap items-center gap-3">

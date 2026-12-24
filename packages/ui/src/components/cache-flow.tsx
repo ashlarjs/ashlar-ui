@@ -1,6 +1,9 @@
+import { cn } from "../lib/utils";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
 export type CacheFlowProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   sources: readonly { id: string; label: string; hits: number; misses: number }[];
   cacheLabel: string;
@@ -13,7 +16,7 @@ export function CacheFlow(p: CacheFlowProps) {
   const percent = () =>
     hits() + misses() ? Math.round((hits() * 100) / (hits() + misses())) + "%" : "—";
   return (
-    <div data-slot="cache-flow" class="grid min-w-0 gap-2 text-ui-sm">
+    <div data-slot="cache-flow" class={cn("grid min-w-0 gap-2 text-ui-sm", p.class)}>
       <NetworkDiagram
         title={p.title}
         layout="columns"

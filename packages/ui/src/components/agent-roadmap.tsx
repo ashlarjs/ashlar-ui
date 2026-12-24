@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Span = {
   id: string;
@@ -9,6 +10,8 @@ type Span = {
   progress?: number;
 };
 export type AgentRoadmapProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   spans: readonly Span[];
   format: (value: number) => string;
@@ -36,7 +39,7 @@ export function AgentRoadmap(props: AgentRoadmapProps) {
       data-visualization=""
       data-slot="agent-roadmap"
       aria-label={props.title}
-      class="grid min-w-0 gap-2 text-ui-sm text-foreground"
+      class={cn("grid min-w-0 gap-2 text-ui-sm text-foreground", props.class)}
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <strong class="font-medium">{props.title}</strong>

@@ -1,8 +1,11 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Button } from "./button";
 import { Show, For, createSignal, createMemo } from "solid-js";
 type Part = { id: string; label: string; value: number; detail?: string };
 export type CompactBreakdownProps = {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   periods: readonly { label: string; items: readonly Part[] }[];
   format: (n: number) => string;
@@ -26,7 +29,10 @@ export function CompactBreakdown(p: CompactBreakdownProps) {
       data-visualization=""
       data-slot="compact-breakdown"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <SegmentedControl

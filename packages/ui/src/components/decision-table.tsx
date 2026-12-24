@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { createMemo, createSignal, For, onCleanup, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
@@ -51,6 +52,8 @@ export interface DecisionTableLabels {
 }
 
 export interface DecisionTableProps {
+  /** Classes for the root element. */
+  class?: string;
   title: string;
   hitPolicy: DecisionTableHitPolicy;
   hitPolicyLabel: string;
@@ -147,7 +150,7 @@ export function DecisionTable(props: DecisionTableProps): JSX.Element {
 
   const stateBadge = (state: DecisionTableRowState) => {
     if (state === "match")
-      return { text: `✓ ${props.labels.statusMatch}`, cls: "text-success-text font-medium" };
+      return { text: `✓ ${props.labels.statusMatch}`, cls: "text-foreground font-medium" };
     if (state === "miss")
       return { text: `× ${props.labels.statusMiss}`, cls: "text-destructive-text" };
     if (state === "checking")
@@ -159,9 +162,13 @@ export function DecisionTable(props: DecisionTableProps): JSX.Element {
 
   return (
     <section
+      data-slot="decision-table"
       data-visualization=""
       aria-label={props.title}
-      class="w-full space-y-2.5 rounded-xl border border-border/60 bg-card shadow-sm p-3.5 text-foreground"
+      class={cn(
+        "w-full space-y-2.5 rounded-xl border border-border/60 bg-card shadow-sm p-3.5 text-foreground",
+        props.class,
+      )}
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex min-w-0 flex-wrap items-center gap-2">
@@ -281,7 +288,7 @@ export function DecisionTable(props: DecisionTableProps): JSX.Element {
                     }}
                     class={`border-b border-border last:border-b-0 outline-none focus-key:underline transition-colors motion-reduce:transition-none cursor-pointer ${
                       isMatch() || entry.state === "checking" ? "bg-muted" : "bg-card"
-                    } ${entry.state === "pending" || entry.state === "skipped" ? "opacity-60" : ""}`}
+                    } ${entry.state === "pending" || entry.state === "skipped" ? "text-muted-foreground" : ""}`}
                   >
                     <td class="px-2.5 py-2 font-mono tabular-nums text-muted-foreground">
                       {index() + 1}
@@ -291,11 +298,19 @@ export function DecisionTable(props: DecisionTableProps): JSX.Element {
                         const cell = () => entry.rule.conditions[col.key];
                         return (
                           <td class="border-l border-border px-2.5 py-2 whitespace-nowrap font-mono tabular-nums">
-                            <span class="mr-1.5 text-foreground">{cell()?.expression ?? "—"}</span>
+                            <span
+                              class={
+                                entry.state === "pending" || entry.state === "skipped"
+                                  ? "mr-1.5"
+                                  : "mr-1.5 text-foreground"
+                              }
+                            >
+                              {cell()?.expression ?? "—"}
+                            </span>
                             <Show when={evaluated()}>
                               <span
                                 class={
-                                  cell()?.matched ? "text-success-text" : "text-destructive-text"
+                                  cell()?.matched ? "text-foreground" : "text-destructive-text"
                                 }
                               >
                                 {cell()?.matched ? "✓" : "×"}
@@ -347,7 +362,7 @@ export function DecisionTable(props: DecisionTableProps): JSX.Element {
           }
         >
           <div class="space-y-1.5">
-            <p class="text-ui-sm font-medium text-success-text">
+            <p class="text-ui-sm font-medium text-foreground">
               ✓ {props.labels.matchedOutputsHeading}
             </p>
             <div class="flex flex-wrap gap-2">

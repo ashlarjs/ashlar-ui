@@ -11,7 +11,6 @@ export default function InlineDiffDemo() {
         original="Send the first proposal by Tuesday."
         value={value()}
         onChange={setValue}
-        labels={{ restore: "Restore selection", removed: "Removed", added: "Added", tooLong: "Too long" }}
       />
       <Button variant="secondary" class="justify-self-end" onClick={() => setValue(draft)}>Reset</Button>
     </div>

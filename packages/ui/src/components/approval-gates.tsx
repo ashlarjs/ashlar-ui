@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
@@ -131,9 +132,10 @@ export function ApprovalGates(props: ApprovalGatesProps): JSX.Element {
 
   return (
     <section
+      data-slot="approval-gates"
       data-visualization=""
       aria-label={props.runLabel}
-      class={`space-y-2.5 text-foreground ${props.class ?? ""}`}
+      class={cn("space-y-2.5 text-foreground", props.class)}
     >
       <header class="flex flex-wrap items-center justify-between gap-2 px-0.5">
         <div class="flex items-center gap-2">
@@ -158,7 +160,7 @@ export function ApprovalGates(props: ApprovalGatesProps): JSX.Element {
         fallback={
           <div class="rounded-lg border border-border bg-card p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="text-ui font-medium text-success-text">✓ {props.labels.allDecided}</span>
+              <span class="text-ui font-medium text-foreground">✓ {props.labels.allDecided}</span>
               <div class="flex items-center gap-3 text-ui-sm tabular-nums">
                 <span class="text-success-text">
                   {counts().approved} {props.labels.status.approved}
@@ -208,6 +210,7 @@ export function ApprovalGates(props: ApprovalGatesProps): JSX.Element {
               return (
                 <article
                   aria-hidden={isTop() ? "false" : "true"}
+                  inert={!isTop()}
                   class={`rounded-lg border border-border bg-card p-3 space-y-2.5 transition-all duration-200 motion-reduce:transition-none ${layerClass()}`}
                 >
                   <div class="flex flex-wrap items-center justify-between gap-2">
@@ -228,7 +231,12 @@ export function ApprovalGates(props: ApprovalGatesProps): JSX.Element {
                   </Show>
 
                   <Show when={item.kind === "diff" && !isEditing()}>
-                    <div class="overflow-x-auto rounded-lg border border-border bg-muted font-mono text-ui-sm">
+                    <div
+                      role="region"
+                      aria-label={item.filePath ?? item.title}
+                      tabindex={0}
+                      class="overflow-x-auto rounded-lg border border-border bg-muted font-mono text-ui-sm outline-none focus-key:border-focus"
+                    >
                       <Show when={item.filePath}>
                         <div class="flex items-center justify-between border-b border-border px-2.5 py-1 text-ui-sm">
                           <span class="truncate text-foreground">{item.filePath}</span>
@@ -246,10 +254,10 @@ export function ApprovalGates(props: ApprovalGatesProps): JSX.Element {
                             <div
                               class={`flex gap-2 px-2.5 py-0.5 whitespace-pre ${line.type === "add" ? "text-success-text" : line.type === "remove" ? "text-destructive-text" : "text-muted-foreground"}`}
                             >
-                              <span class="w-6 shrink-0 text-right tabular-nums opacity-60">
+                              <span class="w-6 shrink-0 text-right tabular-nums">
                                 {line.oldLine ?? ""}
                               </span>
-                              <span class="w-6 shrink-0 text-right tabular-nums opacity-60">
+                              <span class="w-6 shrink-0 text-right tabular-nums">
                                 {line.newLine ?? ""}
                               </span>
                               <span class="w-3 shrink-0 select-none">

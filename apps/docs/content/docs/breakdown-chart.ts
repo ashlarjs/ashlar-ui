@@ -24,6 +24,7 @@ export default {
           name: "axes",
           type: "{ measure: string; slice: string; segment: string; groups: string; segments: string }",
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

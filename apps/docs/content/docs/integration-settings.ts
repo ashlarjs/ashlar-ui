@@ -102,6 +102,7 @@ export default {
           type: "{ toggleLabel: string; enabledStatus: string; disabledStatus: string; apiKeyLabel: string; apiKeyPlaceholder: string; apiKeyRequired: string; showKey: string; hideKey: string; copyKey: string; copiedKey: string; siteUrlLabel: string; siteUrlPlaceholder: string; siteValid: string; siteRequired: string; siteProtocolError: string; siteInvalidError: string; timeZoneLabel: string; unsavedMessage: string; savedMessage: string; savingMessage: string; cleanMessage: string; fixErrorsMessage: string; resetAction: string; saveAction: string; savingAction: string; }",
           required: true,
         },
+        { name: "class", type: "string", description: "Classes for the root element." },
       ],
     },
   ],

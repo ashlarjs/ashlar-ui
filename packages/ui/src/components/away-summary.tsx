@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Progress } from "./progress";
 import { NativeCollapsible } from "./collapsible";
@@ -16,7 +17,13 @@ type Job = {
   actions?: readonly Action[];
 };
 
-export type AwaySummaryProps = { title: string; jobs: readonly Job[]; period: string };
+export type AwaySummaryProps = {
+  title: string;
+  jobs: readonly Job[];
+  period: string;
+  /** Classes for the root element. */
+  class?: string;
+};
 export function AwaySummary(p: AwaySummaryProps) {
   const rows = () => p.jobs;
   return (
@@ -24,7 +31,10 @@ export function AwaySummary(p: AwaySummaryProps) {
       data-visualization=""
       data-slot="away-summary"
       aria-label={p.title}
-      class="grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]"
+      class={cn(
+        "grid min-w-0 gap-3 rounded-xl border border-border/60 bg-card p-4 text-ui-sm text-foreground shadow-sm [overflow-wrap:anywhere]",
+        p.class,
+      )}
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <span class="text-muted-foreground">{p.period}</span>

@@ -1,3 +1,4 @@
+import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Input } from "./input";
 import { Button } from "./button";
@@ -155,8 +156,12 @@ export function MemoryPanel(props: MemoryPanelProps): JSX.Element {
 
   return (
     <section
+      data-slot="memory-panel"
       data-visualization=""
-      class={`flex flex-col rounded-xl border border-border/60 bg-card shadow-sm text-foreground ${props.class ?? ""}`}
+      class={cn(
+        "flex flex-col rounded-xl border border-border/60 bg-card shadow-sm text-foreground",
+        props.class,
+      )}
     >
       <header class="flex flex-wrap items-center justify-between gap-2 border-b border-border px-3 py-2.5">
         <h2 class="text-ui font-semibold text-foreground">{t().title}</h2>
