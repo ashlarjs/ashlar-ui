@@ -180,7 +180,7 @@ export function Sparkline(props: SparklineProps) {
           {(a) => (
             <div
               aria-hidden="true"
-              class="pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-control-sm border border-border bg-popover text-popover-foreground shadow-surface px-1.5 py-0.5 text-ui-2xs font-medium whitespace-nowrap text-popover-foreground tabular-nums"
+              class="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-100 motion-safe:ease-out motion-safe:transition-[left] pointer-events-none absolute bottom-full z-10 mb-1 -translate-x-1/2 rounded-control-sm border border-border bg-popover text-popover-foreground shadow-surface px-1.5 py-0.5 text-ui-2xs font-medium whitespace-nowrap text-popover-foreground tabular-nums"
               style={{ left: `${a().cx}px` }}
             >
               {fmt(a().v)}

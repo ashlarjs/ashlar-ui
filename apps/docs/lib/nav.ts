@@ -1,5 +1,8 @@
 /** Recently added components, marked "New" in the header's Components menu. Trim as they settle in. */
 export const NEW = new Set([
+  "inline-diff",
+  "extraction-field",
+  "task-trail",
   "device-frame",
   "task-status",
   "floating-outline",

@@ -231,7 +231,7 @@ export function Heatmap(props: HeatmapProps) {
               return (
                 <div
                   aria-hidden="true"
-                  class="pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full frame-md border border-border bg-popover text-popover-foreground shadow-surface px-2.5 py-1.5 text-ui-sm whitespace-nowrap text-popover-foreground"
+                  class="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-100 motion-safe:ease-out motion-safe:transition-[left,top] pointer-events-none absolute z-10 -translate-x-1/2 -translate-y-full frame-md border border-border bg-popover text-popover-foreground shadow-surface px-2.5 py-1.5 text-ui-sm whitespace-nowrap text-popover-foreground"
                   style={{
                     left: `${Math.max(60, Math.min(size.width() - 60, left()))}px`,
                     top: `${labelH + c().row * step() - 6}px`,

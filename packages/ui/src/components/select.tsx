@@ -252,3 +252,40 @@ export function SelectLabel(props: KobalteAttrs<JSX.HTMLAttributes<HTMLLIElement
 }
 
 export const SelectHiddenSelect = KSelect.HiddenSelect;
+
+/** Controlled, single choice for compact filters and settings. */
+export function ChoiceSelect<T extends number | string>(props: {
+  options: readonly { value: T; label: string }[];
+  value: T;
+  label: string;
+  id?: string;
+  disabled?: boolean;
+  class?: string;
+  onChange: (value: T) => void;
+}) {
+  const options = createMemo(() =>
+    props.options.map((item) => ({ ...item, key: `choice-${item.value}` })),
+  );
+  return (
+    <Select
+      options={options()}
+      optionValue="key"
+      optionTextValue="label"
+      value={options().find((item) => item.value === props.value) ?? null}
+      disabled={props.disabled}
+      onChange={(item) => {
+        if (item) props.onChange(item.value);
+      }}
+    >
+      <SelectTrigger
+        id={props.id}
+        size="sm"
+        aria-label={props.label}
+        class={cn("min-w-0 text-foreground", props.class)}
+      >
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent />
+    </Select>
+  );
+}

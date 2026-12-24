@@ -14,7 +14,8 @@ The house look is a calm, dense desktop tool: neutral surfaces, one hairline lan
 - [ ] 1. Pick the level: control, block (one region: a KPI row, a settings group, an inbox), template (a whole screen) or marketing page. Read the matching reference.
 - [ ] 2. Compose from library parts first. A lookalike of a part that exists is a bug.
 - [ ] 3. Set density, then hierarchy, then colour, then motion, in that order.
-- [ ] 4. Screenshot in light and dark, at the stage width and at 390px. Judge it with the review list below before committing.
+- [ ] 4. For a motion review or polish pass, use [the state guide](references/motion.md#choose-by-state). Identify the affected state and observe a reversal before judging the result.
+- [ ] 5. Screenshot in light and dark, at the stage width and at 390px. Judge it with the review list below before committing.
 
 ## References
 
@@ -44,10 +45,10 @@ The house look is a calm, dense desktop tool: neutral surfaces, one hairline lan
 
 9. **Motion shows causality.** Animate where something comes from and where it goes. If the motion says nothing (a frequent toggle, a row hover), change instantly or with a 120ms fill.
 10. **One surface moves.** An indicator, highlight or thumb slides between items as one element; two elements fading in and out read as a flicker.
-11. **Springs settle without bounce.** `SPRING_THUMB` for indicators, `SPRING_PANEL` for panels and layout. Overshoot only for a small pop in place.
+11. **Springs settle without bounce.** Use the installed indicator helper. Current tabs and segmented controls use `SPRING_TABS`, other thumbs use `SPRING_THUMB`, and panels use `SPRING_PANEL`. Overshoot only for a small pop in place.
 12. **Leave quieter than you arrive.** Exits are a step faster than entrances, with a short fixed offset at most.
 13. **One eye-catching motion per area.** A card, panel or message gets at most one animated thing at a time.
-14. **Reduced motion keeps the change.** Under `prefers-reduced-motion`, cross-fade instead of moving; never drop the state change itself.
+14. **Reduced motion keeps the change.** Under `prefers-reduced-motion`, apply the new state immediately. A brief opacity change can help when content swaps.
 
 ### Layout stability
 
