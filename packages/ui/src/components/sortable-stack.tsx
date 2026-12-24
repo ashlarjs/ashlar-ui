@@ -4,6 +4,7 @@ import { animate } from "motion";
 import { GripVerticalIcon, UndoIcon } from "../icons";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * A drag-to-reorder stack. Rows move only from their handle, so the content stays clickable and
@@ -71,6 +72,7 @@ export type SortableStackProps<T extends { id: string }> = {
 };
 
 export function SortableStack<T extends { id: string }>(props: SortableStackProps<T>) {
+  const words = useLabels("sortableStack");
   const [internal, setInternal] = createSignal<T[]>(untrack(() => props.defaultItems ?? []));
   const items = createMemo(() => props.items ?? internal());
   const ids = createMemo(() => items().map((i) => i.id));
@@ -204,9 +206,9 @@ export function SortableStack<T extends { id: string }>(props: SortableStackProp
     <StackContext value={ctx}>
       <div ref={root} data-slot="sortable-stack" class={cn("flex w-full flex-col gap-2", props.class)}>
         <p id={instructionsId} class="sr-only">
-          Press the arrow keys to move this item, Home or End to send it to the start or end.
+          {words().instructions}
         </p>
-        <ul aria-label={props.label ?? "Sortable list"} data-slot="sortable-stack-list" class="relative flex flex-col gap-2">
+        <ul aria-label={props.label ?? words().label} data-slot="sortable-stack-list" class="relative flex flex-col gap-2">
           <For each={items()}>{(item) => props.children(item)}</For>
         </ul>
         {props.showUndo !== false && <SortableStackUndo />}
@@ -250,6 +252,7 @@ export function SortableStackItem(props: JSX.HTMLAttributes<HTMLLIElement> & { i
 
 /** The grip that starts a drag and owns keyboard reordering. */
 export function SortableStackHandle(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const words = useLabels("sortableStack");
   const rest = omit(props, "class", "children", "onPointerDown", "onKeyDown", "aria-label");
   const item = useContext(ItemContext);
   const stack = useStack("SortableStackHandle");
@@ -261,7 +264,7 @@ export function SortableStackHandle(props: JSX.ButtonHTMLAttributes<HTMLButtonEl
       data-slot="sortable-stack-handle"
       data-sortable-handle={item.id}
       aria-describedby={stack.instructionsId}
-      aria-label={props["aria-label"] ?? `Reorder ${stack.labelOf(item.id)}, position ${index() + 1} of ${stack.ids().length}`}
+      aria-label={props["aria-label"] ?? words().reorder(stack.labelOf(item.id), index() + 1, stack.ids().length)}
       disabled={stack.disabled()}
       onPointerDown={(e) => {
         if (typeof props.onPointerDown === "function") (props.onPointerDown as (e: PointerEvent) => void)(e);
@@ -297,6 +300,7 @@ export function SortableStackContent(props: JSX.HTMLAttributes<HTMLDivElement>) 
 
 /** Restores the order from before the last move. Hidden until there is something to undo. */
 export function SortableStackUndo(props: JSX.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const words = useLabels("sortableStack");
   const rest = omit(props, "class", "children", "onClick");
   const stack = useStack("SortableStackUndo");
   return (
@@ -321,7 +325,7 @@ export function SortableStackUndo(props: JSX.ButtonHTMLAttributes<HTMLButtonElem
       {props.children ?? (
         <>
           <UndoIcon class="size-3.5 rtl:-scale-x-100" />
-          Undo
+          {words().undo}
         </>
       )}
     </button>

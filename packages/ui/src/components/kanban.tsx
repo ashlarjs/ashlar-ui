@@ -3,6 +3,7 @@ import { Portal } from "@solidjs/web";
 import { For, Show, createMemo, createSignal, createUniqueId, flush, onCleanup, untrack } from "solid-js";
 import { reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * A board of columns with cards you move between them.
@@ -62,6 +63,7 @@ const GLIDE_MS = 240;
 type Drag = { id: string; from: string; origin: KanbanItemBase[]; dx: number; dy: number; width: number; x: number; y: number };
 
 export function Kanban<T extends KanbanItemBase>(props: KanbanProps<T>) {
+  const labels = useLabels("kanban");
   const [own, setOwn] = createSignal<T[]>(untrack(() => props.defaultItems ?? []), { ownedWrite: true });
   const items = createMemo(() => props.items ?? own());
   // While a card is in hand the board shows a draft order; dropping publishes it.
@@ -345,12 +347,12 @@ export function Kanban<T extends KanbanItemBase>(props: KanbanProps<T>) {
   return (
     <div data-slot="kanban" class={cn("relative flex min-h-0 flex-col", props.class)}>
       <p id={instructions} class="sr-only">
-        Press Space to lift a card, arrow keys to move it, Space to drop it, Escape to cancel.
+        {labels().instructions}
       </p>
       <div
         ref={board}
         role="group"
-        aria-label={props.label ?? "Board"}
+        aria-label={props.label ?? labels().label}
         data-slot="kanban-board"
         class="flex min-h-0 flex-1 snap-x gap-3 overflow-x-auto overscroll-x-contain pb-1"
       >
@@ -378,14 +380,14 @@ export function Kanban<T extends KanbanItemBase>(props: KanbanProps<T>) {
                     <span class="flex shrink-0 [&_svg]:size-3.5">{column.icon}</span>
                   </Show>
                   <span class="min-w-0 truncate">{column.title}</span>
-                  <span class="ms-auto text-ui-sm text-muted-foreground tabular-nums" aria-label={`${list().length} cards`}>
+                  <span class="ms-auto text-ui-sm text-muted-foreground tabular-nums" aria-label={labels().cardCount(list().length)}>
                     {column.limit !== undefined ? `${list().length}/${column.limit}` : list().length}
                   </span>
                 </header>
                 <ul
                   ref={(el) => lists.set(column.id, el)}
                   data-slot="kanban-list"
-                  aria-label={`${columnName(column.id)} cards`}
+                  aria-label={labels().columnCards(columnName(column.id))}
                   class="flex min-h-16 flex-1 flex-col gap-2 overflow-y-auto overscroll-y-contain px-2 pt-0.5 pb-2"
                 >
                   <For each={list()}>
@@ -396,7 +398,7 @@ export function Kanban<T extends KanbanItemBase>(props: KanbanProps<T>) {
                         <li
                           ref={(el) => cards.set(item.id, el)}
                           tabindex={props.disabled ? -1 : 0}
-                          aria-roledescription="movable card"
+                          aria-roledescription={labels().movableCard}
                           aria-describedby={instructions}
                           aria-pressed={isLifted() ? "true" : undefined}
                           data-slot="kanban-card"

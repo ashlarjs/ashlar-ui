@@ -24,7 +24,7 @@ export default function LandingGallery(props: {
     <div class="mt-8">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl
-          ariaLabel={t.liveTitle}
+          ariaLabel={t("liveTitle")}
           value={current()}
           onChange={setCurrent}
           options={props.groups.map(({ value, label }) => ({ value, label }))}

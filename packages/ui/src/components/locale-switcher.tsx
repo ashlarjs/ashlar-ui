@@ -3,7 +3,7 @@ import { CheckIcon, GlobeIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Menu, MenuContent, MenuLinkItem, MenuTrigger } from "./menu";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * The header control that lists a site's languages. Each option is a link to the same page in that
@@ -50,7 +50,7 @@ export type LocaleSwitcherProps = {
 };
 
 export function LocaleSwitcher(props: LocaleSwitcherProps) {
-  const locale = useLocale();
+  const labels = useLabels("localeSwitcher");
   const size = () => props.size ?? "default";
   const current = createMemo(() => props.locales.find((l) => l.code === props.value) ?? props.locales[0]);
   const tag = (l: LocaleOption) => l.lang ?? l.code;
@@ -66,7 +66,7 @@ export function LocaleSwitcher(props: LocaleSwitcherProps) {
             data-size={size()}
             id={props.id}
             disabled={props.disabled}
-            aria-label={locale.labels.languageCurrent(cur().label)}
+            aria-label={labels().languageCurrent(cur().label)}
             class={cn(
               "data-expanded:bg-secondary",
               size() !== "icon" && "text-muted-foreground hover:text-foreground data-expanded:text-foreground",
@@ -82,7 +82,7 @@ export function LocaleSwitcher(props: LocaleSwitcherProps) {
               </span>
             </Show>
           </MenuTrigger>
-          <MenuContent aria-label={locale.labels.language} class="min-w-44">
+          <MenuContent aria-label={labels().language} class="min-w-44">
             <For each={props.locales}>
               {(l) => {
                 const on = () => l.code === cur().code;

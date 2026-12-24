@@ -10,6 +10,7 @@ import {
   ItemTooltip,
 } from "./frame";
 import { Legend } from "./legend";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface ChoroplethFeatureProperties {
   name?: string;
@@ -76,6 +77,8 @@ export interface ChoroplethChartProps {
  * a design needs to focus single regions.
  */
 export function ChoroplethChart(props: ChoroplethChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
   const [ready, setReady] = createSignal(false, { ownedWrite: true });
   const reveal = createReveal(ready, () => true);
@@ -152,13 +155,13 @@ export function ChoroplethChart(props: ChoroplethChartProps) {
     return shade(props.color ?? "var(--chart-1)", Math.min(levels(), level));
   };
   const fmt = (v: number) =>
-    props.formatValue ? props.formatValue(v) : formatNumber(v);
+    props.formatValue ? props.formatValue(v) : formatNumber(v, locale());
   const describe = (a: number) => {
     const item = order()[a];
     if (!item) return "";
     if (item.kind === "marker") return props.markers?.[item.i]?.label ?? "";
     const f = features()[item.i];
-    return `${f.name}: ${f.value == null ? "no value" : fmt(f.value)}`;
+    return `${f.name}: ${f.value == null ? labels().noValue : fmt(f.value)}`;
   };
 
   const legendItems = () => {
@@ -167,23 +170,23 @@ export function ChoroplethChart(props: ChoroplethChartProps) {
       // Shading is symmetric around zero; the labels give the actual lowest and highest values.
       const { min, max } = extent();
       return [
-        ...(min < 0 ? [{ key: "neg", label: `Down to ${fmt(min)}`, color: shade(props.negativeColor ?? chartVars.negative, levels()) }] : []),
-        ...(max > 0 ? [{ key: "pos", label: `Up to ${fmt(max)}`, color: shade(props.positiveColor ?? chartVars.positive, levels()) }] : []),
-        { key: "none", label: "No data", color: "var(--fill-hover)" },
+        ...(min < 0 ? [{ key: "neg", label: labels().downTo(fmt(min)), color: shade(props.negativeColor ?? chartVars.negative, levels()) }] : []),
+        ...(max > 0 ? [{ key: "pos", label: labels().upTo(fmt(max)), color: shade(props.positiveColor ?? chartVars.positive, levels()) }] : []),
+        { key: "none", label: labels().noData, color: "var(--fill-hover)" },
       ];
     }
     return [
       {
         key: "low",
-        label: "Less",
+        label: labels().less,
         color: shade(props.color ?? "var(--chart-1)", 1),
       },
       {
         key: "high",
-        label: `More (to ${fmt(extent().max)})`,
+        label: labels().moreTo(fmt(extent().max)),
         color: shade(props.color ?? "var(--chart-1)", levels()),
       },
-      { key: "none", label: "No data", color: "var(--fill-hover)" },
+      { key: "none", label: labels().noData, color: "var(--fill-hover)" },
     ];
   };
 
@@ -201,7 +204,7 @@ export function ChoroplethChart(props: ChoroplethChartProps) {
       hover={hover}
       count={order().length}
       describe={describe}
-      aria-label={props["aria-label"] ?? "Map"}
+      aria-label={props["aria-label"] ?? labels().map}
       aria-description={props["aria-description"]}
       aspectRatio={props.aspectRatio ?? "16 / 9"}
       height={props.height}
@@ -305,7 +308,7 @@ export function ChoroplethChart(props: ChoroplethChartProps) {
           return {
             at: toScreen(c),
             title: f.name,
-            value: f.value == null ? "No data" : fmt(f.value),
+            value: f.value == null ? labels().noData : fmt(f.value),
           };
         });
 
@@ -413,21 +416,21 @@ export function ChoroplethChart(props: ChoroplethChartProps) {
             <Show when={props.zoom}>
               <div class="absolute right-2 bottom-2 flex flex-col overflow-hidden frame-md border border-border bg-popover text-popover-foreground shadow-surface">
                 <ZoomButton
-                  label="Zoom in"
+                  label={labels().zoomIn}
                   onClick={() => zoomAt(1.5)}
                   disabled={view().k >= (props.maxZoom ?? 6)}
                 >
                   +
                 </ZoomButton>
                 <ZoomButton
-                  label="Zoom out"
+                  label={labels().zoomOut}
                   onClick={() => zoomAt(1 / 1.5)}
                   disabled={view().k <= 1}
                 >
                   −
                 </ZoomButton>
                 <ZoomButton
-                  label="Reset zoom"
+                  label={labels().resetZoom}
                   onClick={() => setView({ k: 1, x: 0, y: 0 })}
                   disabled={view().k <= 1}
                 >

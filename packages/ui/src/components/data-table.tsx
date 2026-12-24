@@ -27,6 +27,8 @@ import { Button } from "./button";
 import { Input } from "./input";
 import { Menu, MenuCheckboxItem, MenuContent, MenuGroup, MenuItem, MenuLabel, MenuRadioGroup, MenuRadioItem, MenuSeparator, MenuTrigger } from "./menu";
 import { compareTableValues, Table, type SortState, type TableColumn, type TableRowContext, type TableSize, type TableVariant } from "./table";
+import { en, useFormatLocale, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * A table with the toolbar and footer most admin pages need, on top of <Table>: search, faceted
@@ -64,61 +66,9 @@ export type DataTableFilter<T> = {
   accessor?: (row: T) => string | readonly string[];
 };
 
-export type DataTableLabels = {
-  search: string;
-  clearSearch: string;
-  searchResults: (count: number) => string;
-  reset: string;
-  view: string;
-  columns: string;
-  filter: string;
-  filters: string;
-  filterBy: (name: string) => string;
-  filterSelection: (name: string, count: number) => string;
-  clearFilter: string;
-  clearFilters: string;
-  selectedCount: (count: number) => string;
-  clear: string;
-  noItemsYet: (noun: string) => string;
-  noMatchingItems: (noun: string) => string;
-  tryADifferentSearch: string;
-  range: (from: string, to: string, total: string, noun: string) => string;
-  rowsPerPage: string;
-  pagination: string;
-  previousPage: string;
-  nextPage: string;
-  page: (n: number) => string;
-  pageOf: (n: number, count: number) => string;
-  rowActions: string;
-};
+export type DataTableLabels = UiMessages["dataTable"];
 
-export const DATA_TABLE_LABELS: DataTableLabels = {
-  search: "Search…",
-  clearSearch: "Clear search",
-  searchResults: (n) => (n === 1 ? "1 result" : `${n} results`),
-  reset: "Reset",
-  view: "View",
-  columns: "Columns",
-  filter: "Filter",
-  filters: "Filters",
-  filterBy: (n) => `Filter by ${n}`,
-  filterSelection: (n, c) => `${n}: ${c} selected`,
-  clearFilter: "Clear filter",
-  clearFilters: "Clear filters",
-  selectedCount: (n) => `${n} selected`,
-  clear: "Clear",
-  noItemsYet: (n) => `No ${n} yet`,
-  noMatchingItems: (n) => `No matching ${n}`,
-  tryADifferentSearch: "Try a different search or remove a filter.",
-  range: (from, to, total, noun) => `${from}–${to} of ${total} ${noun}`,
-  rowsPerPage: "Rows per page",
-  pagination: "Pagination",
-  previousPage: "Previous page",
-  nextPage: "Next page",
-  page: (n) => `Page ${n}`,
-  pageOf: (n, count) => `Page ${n} of ${count}`,
-  rowActions: "Row actions",
-};
+export const DATA_TABLE_LABELS: DataTableLabels = en.dataTable;
 
 export type DataTableProps<T> = {
   data: readonly T[];
@@ -236,7 +186,8 @@ function FacetOptions<T>(props: FacetProps<T>) {
 }
 
 export function DataTable<T extends object>(props: DataTableProps<T>) {
-  const labels = createMemo(() => ({ ...DATA_TABLE_LABELS, ...props.labels }));
+  const labels = useLabels("dataTable", () => props.labels);
+  const locale = useFormatLocale();
   const size = () => props.size ?? "default";
   const noun = () => props.noun ?? "rows";
   const filters = () => props.filters ?? [];
@@ -463,11 +414,11 @@ export function DataTable<T extends object>(props: DataTableProps<T>) {
   const showSkeleton = () => !!props.loading && props.data.length === 0;
   const height = () =>
     headerHeight() + (showSkeleton() ? loadingRows() * rowHeight() : pageRows().length ? pageRows().length * rowHeight() : EMPTY_HEIGHT);
-  const nf = new Intl.NumberFormat("en-US");
+  const nf = createMemo(() => new Intl.NumberFormat(locale()));
   const rangeText = () => {
     const from = total() === 0 ? 0 : (page() - 1) * pageSize() + 1;
     const to = Math.min(total(), page() * pageSize());
-    return labels().range(nf.format(from), nf.format(to), nf.format(total()), noun());
+    return labels().range(nf().format(from), nf().format(to), nf().format(total()), noun());
   };
   const pageSizeLabelId = createUniqueId();
   const pageSizeValueId = createUniqueId();
@@ -776,11 +727,12 @@ export type DataTableRowAction = {
 
 /** "⋯" menu for a row's actions. Clicks don't reach `onRowClick`. */
 export function DataTableRowActions(props: { actions: readonly DataTableRowAction[]; label?: string }) {
+  const labels = useLabels("dataTable");
   return (
     // Only stops the row's click handler; the button inside is the control.
     <div class="flex justify-end" onClick={(e) => e.stopPropagation()}>
       <Menu align="end">
-        <MenuTrigger as={Button} variant="ghost" size="icon-xs" aria-label={props.label ?? DATA_TABLE_LABELS.rowActions}>
+        <MenuTrigger as={Button} variant="ghost" size="icon-xs" aria-label={props.label ?? labels().rowActions}>
           <MoreHorizontalIcon />
         </MenuTrigger>
         <MenuContent>

@@ -5,6 +5,8 @@ import { EyeIcon, EyeOffIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useField, useFieldControl } from "./field";
 import { inputVariants, type InputProps } from "./input";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * Password field with a show / hide button inside its end edge. Built on Kobalte's PasswordInput,
@@ -30,10 +32,11 @@ export type PasswordInputProps = Omit<InputProps, "type" | "value" | "defaultVal
    * Name of the reveal button. It stays the same in both states; `aria-pressed` says whether the
    * password is shown. `hide` is kept for compatibility and no longer used.
    */
-  labels?: { show?: string; hide?: string };
+  labels?: Partial<UiMessages["passwordInput"]>;
 };
 
 export function PasswordInput(props: PasswordInputProps) {
+  const labels = useLabels("passwordInput", () => props.labels);
   const size = useControlSize(() => props.size);
   const field = useField();
   const control = useFieldControl();
@@ -68,7 +71,7 @@ export function PasswordInput(props: PasswordInputProps) {
       visible={props.revealed}
       defaultVisible={props.defaultRevealed}
       onVisibleChange={(v: boolean) => props.onRevealedChange?.(v)}
-      translations={{ visibilityTrigger: props.labels?.show ?? "Show password" }}
+      translations={{ visibilityTrigger: labels().show }}
     >
       <KPasswordInput.Input
         id={control.id}

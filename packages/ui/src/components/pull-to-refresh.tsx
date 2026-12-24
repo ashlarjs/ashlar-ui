@@ -6,6 +6,7 @@ import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { ScrollArea, type ScrollAreaProps } from "./scroll-area";
 import { Spinner } from "./spinner";
+import { useLabels } from "./locale-provider";
 
 /*
  * A scroll container with pull-to-refresh: drag down from the top against resistance, the arrow
@@ -44,6 +45,7 @@ export type PullToRefreshProps = Omit<ScrollAreaProps, "viewportRef"> & {
 const resist = (distance: number, max: number) => max * (1 - Math.exp(-Math.max(0, distance) / max));
 
 export function PullToRefresh(props: PullToRefreshProps) {
+  const labels = useLabels("pullToRefresh");
   const rest = omit(
     props,
     "class",
@@ -191,7 +193,7 @@ export function PullToRefresh(props: PullToRefreshProps) {
     };
   });
 
-  const text = () => (busy() ? (props.refreshingLabel ?? "Refreshing…") : ready() ? (props.releaseLabel ?? "Release to refresh") : (props.pullingLabel ?? "Pull to refresh"));
+  const text = () => (busy() ? (props.refreshingLabel ?? labels().refreshing) : ready() ? (props.releaseLabel ?? labels().release) : (props.pullingLabel ?? labels().pulling));
 
   return (
     <ScrollArea
@@ -257,7 +259,7 @@ export function PullToRefresh(props: PullToRefreshProps) {
         </div>
       </div>
       <span role="status" aria-live="polite" class="sr-only">
-        {busy() ? props.refreshingLabel ?? "Refreshing…" : ""}
+        {busy() ? props.refreshingLabel ?? labels().refreshing : ""}
       </span>
     </ScrollArea>
   );

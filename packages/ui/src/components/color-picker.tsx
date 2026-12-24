@@ -8,6 +8,8 @@ import { createOverlayState } from "../lib/presence";
 import { cn, composing } from "../lib/utils";
 import { pickerPopoverClass } from "../lib/picker";
 import { useField, useFieldControl } from "./field";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * ColorPicker: a raised chip showing the colour that opens a panel with a saturation × brightness
@@ -31,7 +33,7 @@ type PanelProps = {
   /** Swatches under the sliders. A label is read out and shown as the tooltip. */
   presets?: ColorPreset[];
   disabled?: boolean;
-  labels?: { area?: string; hue?: string; alpha?: string; hex?: string; presets?: string };
+  labels?: Partial<UiMessages["colorPicker"]>;
 };
 
 export type ColorPickerPanelProps = PanelProps & { class?: string; "aria-label"?: string };
@@ -92,6 +94,7 @@ function useColorState(props: PanelProps) {
 }
 
 function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hidePresets?: boolean; class?: string; "aria-label"?: string }) {
+  const labels = useLabels("colorPicker", () => props.labels);
   const s = props.state;
   const [draft, setDraft] = createSignal<string | null>(null);
   const commitDraft = () => {
@@ -118,7 +121,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hi
         yChannel="brightness"
         disabled={props.disabled}
         class="relative"
-        aria-label={props.labels?.area ?? "Saturation and brightness"}
+        aria-label={labels().area}
       >
         <KColorArea.Background class="relative h-36 w-full touch-none rounded-lg shadow-well data-disabled:opacity-50">
           <KColorArea.Thumb class={thumb}>
@@ -127,7 +130,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hi
           </KColorArea.Thumb>
         </KColorArea.Background>
       </KColorArea>
-      <KColorSlider value={s.color()} onChange={s.set} onChangeEnd={s.end} channel="hue" colorSpace="hsb" disabled={props.disabled} aria-label={props.labels?.hue ?? "Hue"}>
+      <KColorSlider value={s.color()} onChange={s.set} onChangeEnd={s.end} channel="hue" colorSpace="hsb" disabled={props.disabled} aria-label={labels().hue}>
         <KColorSlider.Track class={track}>
           <KColorSlider.Thumb class={cn(thumb, "top-1/2 -translate-y-1/2")}>
             <KColorSlider.Input />
@@ -135,7 +138,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hi
         </KColorSlider.Track>
       </KColorSlider>
       <Show when={props.alpha}>
-        <KColorSlider value={s.color()} onChange={s.set} onChangeEnd={s.end} channel="alpha" colorSpace="hsb" disabled={props.disabled} aria-label={props.labels?.alpha ?? "Opacity"}>
+        <KColorSlider value={s.color()} onChange={s.set} onChangeEnd={s.end} channel="alpha" colorSpace="hsb" disabled={props.disabled} aria-label={labels().alpha}>
           <div class={cn("relative rounded-full", checker)}>
             <KColorSlider.Track class={track}>
               <KColorSlider.Thumb class={cn(thumb, "top-1/2 -translate-y-1/2")}>
@@ -155,7 +158,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hi
           </span>
           <input
             data-slot="color-picker-hex"
-            aria-label={props.labels?.hex ?? "Hex colour"}
+            aria-label={labels().hex}
             spellcheck="false"
             autocomplete="off"
             disabled={props.disabled}
@@ -179,7 +182,7 @@ function Panel(props: PanelProps & { state: ReturnType<typeof useColorState>; hi
         </div>
       </div>
       <Show when={props.presets?.length && !props.hidePresets}>
-        <Swatches presets={props.presets!} state={s} alpha={props.alpha} disabled={props.disabled} label={props.labels?.presets} />
+        <Swatches presets={props.presets!} state={s} alpha={props.alpha} disabled={props.disabled} label={labels().presets} />
       </Show>
     </div>
   );
@@ -236,18 +239,20 @@ function Swatches(props: {
 
 /** The panel inline, without the chip and popover. */
 export function ColorPickerPanel(props: ColorPickerPanelProps) {
+  const labels = useLabels("colorPicker");
   const state = useColorState(props);
-  return <Panel {...props} state={state} aria-label={props["aria-label"] ?? "Colour"} />;
+  return <Panel {...props} state={state} aria-label={props["aria-label"] ?? labels().colour} />;
 }
 
 export function ColorPicker(props: ColorPickerProps) {
+  const labels = useLabels("colorPicker", () => props.labels);
   const field = useField();
   const control = useFieldControl();
   const state = useColorState(props);
-  const label = () => props.label ?? "Colour";
+  const label = () => props.label ?? labels().colour;
   const opacity = () => {
     const a = state.color().getChannelValue("alpha");
-    return a < 1 ? `, ${Math.round(a * 100)}% opacity` : "";
+    return a < 1 ? `, ${labels().opacity(Math.round(a * 100))}` : "";
   };
   const small = () => props.size === "sm";
   const swatch: JSX.Element = (
@@ -295,7 +300,7 @@ export function ColorPicker(props: ColorPickerProps) {
           state={state}
           alpha={props.alpha}
           disabled={props.disabled || field?.disabled()}
-          label={props.labels?.presets ?? `${label()} presets`}
+          label={props.labels?.presets ?? labels().presetsFor(label())}
           inline
         />
       </div>

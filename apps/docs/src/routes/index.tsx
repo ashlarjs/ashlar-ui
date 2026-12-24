@@ -28,7 +28,7 @@ import LandingMarquee from "../../components/site/landing-marquee";
 import { SiteFooter } from "../../components/site/site-footer";
 import { AshlarMark } from "../../components/site/logo";
 import { COMPONENT_COUNT, getItem } from "../../lib/docs";
-import { fmt, ui, useLocalize, useSiteLocale, useT, type Locale } from "../../lib/i18n";
+import { translatorFor, useLocalize, useSiteLocale, useT, type Locale } from "../../lib/i18n";
 import { CHANGELOG_HREF, COMPONENTS_HREF, REPO_URL } from "../../lib/pages";
 import { SITE } from "../../lib/site";
 
@@ -54,18 +54,18 @@ const proBlocks = (blocks: ProBlock[]) =>
 
 /** The landing page's collections and Pro packs, in a language. */
 function homeData(locale: Locale) {
-  const t = ui(locale);
+  const t = translatorFor(locale);
   const collections = [
     {
       value: "featured",
-      label: t.featured,
+      label: t("featured"),
       demos: ["switch/settings-row", "line-chart", "timeline"],
     },
-    { value: "forms", label: t.cat.Forms, demos: ["combobox", "rating", "file-upload"] },
-    { value: "charts", label: t.cat.Charts, demos: ["gauge", "heatmap", "candlestick-chart"] },
+    { value: "forms", label: t("cat.Forms"), demos: ["combobox", "rating", "file-upload"] },
+    { value: "charts", label: t("cat.Charts"), demos: ["gauge", "heatmap", "candlestick-chart"] },
     {
       value: "agents",
-      label: t.cat.Agents,
+      label: t("cat.Agents"),
       demos: ["thinking-loader", "agent-log", "glow-border"],
     },
   ].map(({ value, label, demos }) => ({
@@ -82,31 +82,31 @@ function homeData(locale: Locale) {
       slug: "data-grid",
       fallbackTitle: "Data Grid",
       icon: TableIcon,
-      description: t.proSection.core.items["data-grid"],
+      description: t("proSection.core.items.data-grid"),
     },
     {
       slug: "query-builder",
       fallbackTitle: "Query Builder",
       icon: FilterIcon,
-      description: t.proSection.core.items["query-builder"],
+      description: t("proSection.core.items.query-builder"),
     },
     {
       slug: "sidebar-index",
       fallbackTitle: "Sidebar Index",
       icon: NavigationIcon,
-      description: t.proSection.core.items["sidebar-index"],
+      description: t("proSection.core.items.sidebar-index"),
     },
     {
       slug: "admin-dashboard",
       fallbackTitle: "Admin Dashboard",
       icon: GridIcon,
-      description: t.proSection.core.items["admin-dashboard"],
+      description: t("proSection.core.items.admin-dashboard"),
     },
     {
       slug: "mega-menu",
       fallbackTitle: "Mega Menu",
       icon: MenuIcon,
-      description: t.proSection.core.items["mega-menu"],
+      description: t("proSection.core.items.mega-menu"),
     },
   ]);
 
@@ -115,25 +115,25 @@ function homeData(locale: Locale) {
       slug: "pnl-calendar",
       fallbackTitle: "P&L Calendar",
       icon: CalendarDaysIcon,
-      description: t.proSection.trading.items["pnl-calendar"],
+      description: t("proSection.trading.items.pnl-calendar"),
     },
     {
       slug: "trade-entry",
       fallbackTitle: "Trade Entry",
       icon: SlidersIcon,
-      description: t.proSection.trading.items["trade-entry"],
+      description: t("proSection.trading.items.trade-entry"),
     },
     {
       slug: "performance-analytics",
       fallbackTitle: "Performance Analytics",
       icon: ChartIcon,
-      description: t.proSection.trading.items["performance-analytics"],
+      description: t("proSection.trading.items.performance-analytics"),
     },
     {
       slug: "trade-import",
       fallbackTitle: "Trade Import",
       icon: UploadIcon,
-      description: t.proSection.trading.items["trade-import"],
+      description: t("proSection.trading.items.trade-import"),
     },
   ]);
   return { collections, coreProBlocks, tradingProBlocks };
@@ -219,7 +219,7 @@ export default function Home() {
   return (
     <div class="min-h-svh bg-canvas">
       <Title>AshlarUI · Dense, calm, accessible components for SolidJS 2</Title>
-      <Meta name="description" content={fmt(t.heroLede, count)} />
+      <Meta name="description" content={t("heroLede", { count })} />
       <script type="application/ld+json" innerHTML={JSON.stringify(jsonLd)} />
       <SiteHeader transparent />
 
@@ -236,7 +236,7 @@ export default function Home() {
             >
               <span class="relative inline-flex flex-col items-center pe-0.5 pb-1">
                 <span class="bg-linear-to-r from-[oklch(62%_0.17_237)] via-[oklch(58%_0.24_293)] to-[oklch(63%_0.24_354)] bg-clip-text text-[14px] font-semibold italic tracking-tight text-transparent dark:from-[oklch(80%_0.12_230)] dark:via-[oklch(76%_0.15_294)] dark:to-[oklch(78%_0.16_350)]">
-                  {t.newBadge}
+                  {t("newBadge")}
                 </span>
                 <svg
                   aria-hidden="true"
@@ -261,17 +261,17 @@ export default function Home() {
                 </svg>
               </span>
               <span aria-hidden="true" class="h-3.5 w-px bg-foreground/20" />
-              <span>{t.heroBadge}</span>
+              <span>{t("heroBadge")}</span>
               <ArrowRightIcon class="size-3 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
             </a>
 
             <h1 class="mt-6 text-[clamp(2.4rem,5.2vw,4.25rem)] leading-[1.04] font-semibold tracking-[-0.042em] text-balance text-foreground">
-              {t.heroTitle}
-              <span class="block text-foreground/78">{t.heroSecond}</span>
+              {t("heroTitle")}
+              <span class="block text-foreground/78">{t("heroSecond")}</span>
             </h1>
 
             <p class="mt-5 max-w-[34rem] text-[15.5px] leading-[1.62] text-pretty text-foreground/85 sm:text-[16.5px]">
-              {fmt(t.heroLede, count)}
+              {t("heroLede", { count })}
             </p>
 
             <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
@@ -279,7 +279,7 @@ export default function Home() {
                 href={localize("/docs/installation")}
                 class={buttonVariants({ size: "lg" }) + " shadow-raised"}
               >
-                {t.getStarted} <ArrowRightIcon data-icon="inline-end" />
+                {t("getStarted")} <ArrowRightIcon data-icon="inline-end" />
               </a>
               <a
                 href={localize(COMPONENTS_HREF)}
@@ -288,7 +288,7 @@ export default function Home() {
                   " border-0 bg-foreground/12 text-foreground backdrop-blur-md hover:bg-foreground/20"
                 }
               >
-                {t.browseComponents}
+                {t("browseComponents")}
               </a>
             </div>
 
@@ -330,16 +330,16 @@ export default function Home() {
                 01 / Play in place
               </span>
               <h2 id="live" class={"mt-2.5 " + heading}>
-                {t.liveTitle}
+                {t("liveTitle")}
               </h2>
               <p class="mt-2.5 text-base leading-relaxed text-pretty text-muted-foreground">
-                {t.liveLede}
+                {t("liveLede")}
               </p>
             </div>
             <LandingGallery
               locale={locale()}
               groups={data().collections}
-              all={{ href: localize(COMPONENTS_HREF), label: fmt(t.allCount, count) }}
+              all={{ href: localize(COMPONENTS_HREF), label: t("allCount", { count }) }}
             />
           </div>
         </section>
@@ -378,11 +378,11 @@ export default function Home() {
                 03 / Architecture & Craft
               </span>
               <h2 id="why" class={"mt-2.5 " + heading}>
-                {t.whyTitle}
+                {t("whyTitle")}
               </h2>
             </div>
             <div class="mt-8">
-              <LandingFigures labels={t.figures} />
+              <LandingFigures labels={t("figures")} />
             </div>
           </div>
         </section>
@@ -394,31 +394,31 @@ export default function Home() {
                 <div class="max-w-2xl">
                   <div class="inline-flex items-center gap-2 font-mono text-[11px] tracking-[0.18em] text-muted-foreground uppercase">
                     <AshlarMark size={13} class="text-foreground" />
-                    <span>{t.proSection.eyebrow}</span>
+                    <span>{t("proSection.eyebrow")}</span>
                   </div>
                   <h2 id="pro" class={"mt-2.5 " + heading}>
-                    {t.proSection.title}
+                    {t("proSection.title")}
                   </h2>
                   <p class="mt-2.5 text-base leading-relaxed text-pretty text-muted-foreground">
-                    {t.proSection.lede}
+                    {t("proSection.lede")}
                   </p>
                 </div>
                 <a
                   href={localize("/docs/pro")}
                   class={buttonVariants({ size: "sm" }) + " shrink-0"}
                 >
-                  {t.proSection.explore} <ArrowRightIcon data-icon="inline-end" />
+                  {t("proSection.explore")} <ArrowRightIcon data-icon="inline-end" />
                 </a>
               </div>
               <div class="mt-8 grid gap-4 lg:grid-cols-2">
                 <ProList
-                  title={t.proSection.core.title}
-                  lede={t.proSection.core.description}
+                  title={t("proSection.core.title")}
+                  lede={t("proSection.core.description")}
                   items={data().coreProBlocks}
                 />
                 <ProList
-                  title={t.proSection.trading.title}
-                  lede={t.proSection.trading.description}
+                  title={t("proSection.trading.title")}
+                  lede={t("proSection.trading.description")}
                   items={data().tradingProBlocks}
                 />
               </div>
@@ -431,21 +431,21 @@ export default function Home() {
             <div class="mx-auto flex max-w-4xl flex-col items-center rounded-2xl bg-card px-6 py-14 text-center shadow-[inset_0_0_0_1px_var(--border)] sm:px-12 sm:py-16">
               <AshlarMark size={28} class="mb-5 text-foreground" />
               <h2 id="start" class={heading}>
-                {t.startTitle}
+                {t("startTitle")}
               </h2>
-              <p class="mt-3 max-w-lg text-base text-pretty text-muted-foreground">{t.startLede}</p>
+              <p class="mt-3 max-w-lg text-base text-pretty text-muted-foreground">{t("startLede")}</p>
               <div class="mt-7 w-full max-w-2xl text-start">
                 <PmCommand command={installCommand} />
               </div>
               <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
                 <a href={localize("/docs/installation")} class={buttonVariants({ size: "lg" })}>
-                  {t.startLink} <ArrowRightIcon data-icon="inline-end" />
+                  {t("startLink")} <ArrowRightIcon data-icon="inline-end" />
                 </a>
                 <a
                   href={localize("/docs/theming")}
                   class={buttonVariants({ variant: "secondary", size: "lg" })}
                 >
-                  {t.themeLink}
+                  {t("themeLink")}
                 </a>
               </div>
             </div>

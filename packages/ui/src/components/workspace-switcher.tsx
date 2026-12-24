@@ -3,7 +3,7 @@ import { createMemo, For, Show } from "solid-js";
 import { CheckIcon, ChevronsUpDownIcon, PlusIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { NavMenu, NavMenuContent, NavMenuGroup, NavMenuItem, NavMenuLabel, NavMenuSeparator, NavMenuTrigger } from "../lib/nav-menu";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * Team / workspace switcher for the top of an app sidebar: the current workspace's mark, name and
@@ -62,7 +62,7 @@ export function WorkspaceMark(props: { workspace: Workspace; class?: string }) {
 }
 
 export function WorkspaceSwitcher(props: WorkspaceSwitcherProps) {
-  const locale = useLocale();
+  const labels = useLabels("workspaceSwitcher");
   const current = createMemo(() => props.workspaces.find((w) => w.id === props.value) ?? props.workspaces[0]);
   const align = () => props.align ?? "start";
   return (
@@ -73,7 +73,7 @@ export function WorkspaceSwitcher(props: WorkspaceSwitcherProps) {
             data-slot="workspace-switcher"
             id={props.id}
             disabled={props.disabled}
-            aria-label={props["aria-label"] ?? locale.labels.workspaceSwitch(cur().name)}
+            aria-label={props["aria-label"] ?? labels().workspaceSwitch(cur().name)}
             class={cn(
               "frame-inner frame-inset-2 flex h-10 w-full min-w-0 cursor-pointer items-center gap-2.5 px-2 text-start text-ui outline-none transition-colors duration-instant hover:bg-secondary focus-key:focus-border data-expanded:bg-secondary",
               props.collapsed && "justify-center gap-0 px-0",
@@ -98,7 +98,7 @@ export function WorkspaceSwitcher(props: WorkspaceSwitcherProps) {
           </NavMenuTrigger>
           <NavMenuContent class="w-60">
             <NavMenuGroup>
-              <NavMenuLabel>{locale.labels.workspaces}</NavMenuLabel>
+              <NavMenuLabel>{labels().workspaces}</NavMenuLabel>
               <For each={props.workspaces}>
                 {(w, i) => (
                   <NavMenuItem onSelect={() => props.onValueChange(w.id)} textValue={w.name} class="min-h-8">
@@ -117,7 +117,7 @@ export function WorkspaceSwitcher(props: WorkspaceSwitcherProps) {
               <NavMenuSeparator />
               <NavMenuItem onSelect={() => props.onCreate?.()}>
                 <PlusIcon />
-                {props.createLabel ?? locale.labels.createWorkspace}
+                {props.createLabel ?? labels().createWorkspace}
               </NavMenuItem>
             </Show>
           </NavMenuContent>

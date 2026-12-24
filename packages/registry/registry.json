@@ -200,7 +200,8 @@
    "title": "Recurrence",
    "description": "Repeating-event rules: daily, weekly, monthly and yearly.",
    "registryDependencies": [
-    "dates"
+    "dates",
+    "locale-provider"
    ],
    "files": [
     {
@@ -350,7 +351,8 @@
    ],
    "registryDependencies": [
     "theme",
-    "utils"
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {
@@ -372,7 +374,8 @@
    ],
    "registryDependencies": [
     "theme",
-    "utils"
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {
@@ -701,7 +704,8 @@
    ],
    "registryDependencies": [
     "theme",
-    "utils"
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {
@@ -800,7 +804,8 @@
     "utils",
     "icons",
     "presence",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -996,7 +1001,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1020,7 +1026,8 @@
     "theme",
     "utils",
     "icons",
-    "badge"
+    "badge",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1108,7 +1115,8 @@
     "icons",
     "virtual",
     "checkbox",
-    "spinner"
+    "spinner",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1134,7 +1142,8 @@
     "utils",
     "icons",
     "table",
-    "menu"
+    "menu",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1157,7 +1166,8 @@
     "icons",
     "table",
     "button",
-    "progress"
+    "progress",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1186,7 +1196,8 @@
     "input",
     "table",
     "solid-table",
-    "menu"
+    "menu",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1206,7 +1217,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1231,7 +1243,8 @@
     "recurrence",
     "tint",
     "button",
-    "segmented-control"
+    "segmented-control",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1255,7 +1268,8 @@
     "dates",
     "tint",
     "button",
-    "segmented-control"
+    "segmented-control",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1286,7 +1300,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1455,7 +1470,8 @@
     "utils",
     "chart",
     "bar-chart",
-    "line-chart"
+    "line-chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1558,7 +1574,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1589,7 +1606,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1621,7 +1639,8 @@
     "theme",
     "utils",
     "chart",
-    "bar-chart"
+    "bar-chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1652,7 +1671,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1683,7 +1703,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1714,7 +1735,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1747,7 +1769,8 @@
     "utils",
     "chart",
     "line-chart",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1814,7 +1837,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1845,7 +1869,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1877,7 +1902,8 @@
     "theme",
     "utils",
     "chart",
-    "bar-chart"
+    "bar-chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1908,7 +1934,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1941,7 +1968,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -1972,7 +2000,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2003,7 +2032,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2064,7 +2094,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "chart"
+    "chart",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2138,7 +2169,8 @@
     "theme",
     "utils",
     "icons",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2161,7 +2193,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2185,7 +2218,8 @@
     "theme",
     "utils",
     "badge",
-    "code-block"
+    "code-block",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2234,7 +2268,8 @@
     "utils",
     "icons",
     "motion",
-    "button"
+    "button",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2281,7 +2316,8 @@
     "utils",
     "icons",
     "motion",
-    "segmented-control"
+    "segmented-control",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2304,7 +2340,8 @@
    ],
    "registryDependencies": [
     "theme",
-    "utils"
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2352,7 +2389,8 @@
     "button",
     "generated-avatar",
     "input",
-    "segmented-control"
+    "segmented-control",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2374,7 +2412,8 @@
     "theme",
     "utils",
     "icons",
-    "badge"
+    "badge",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2438,7 +2477,8 @@
    ],
    "registryDependencies": [
     "theme",
-    "utils"
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2523,7 +2563,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2545,7 +2586,8 @@
    ],
    "registryDependencies": [
     "theme",
-    "utils"
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2588,7 +2630,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "window-frame"
+    "window-frame",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2636,7 +2679,8 @@
     "utils",
     "icons",
     "motion",
-    "button"
+    "button",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2656,7 +2700,8 @@
    "dependencies": [],
    "registryDependencies": [
     "theme",
-    "utils"
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2680,7 +2725,8 @@
     "theme",
     "utils",
     "icons",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2701,7 +2747,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2723,7 +2770,8 @@
     "theme",
     "utils",
     "icons",
-    "button"
+    "button",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2749,7 +2797,8 @@
     "icons",
     "button",
     "presence",
-    "menu"
+    "menu",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2769,7 +2818,8 @@
    "dependencies": [],
    "registryDependencies": [
     "theme",
-    "utils"
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2816,7 +2866,8 @@
     "utils",
     "icons",
     "spinner",
-    "thinking-loader"
+    "thinking-loader",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2841,7 +2892,8 @@
     "icons",
     "text-shimmer",
     "thinking-loader",
-    "virtual-items"
+    "virtual-items",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2884,7 +2936,8 @@
     "theme",
     "utils",
     "motion",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2907,7 +2960,8 @@
     "theme",
     "utils",
     "icons",
-    "glow-border"
+    "glow-border",
+    "locale-provider"
    ],
    "files": [
     {
@@ -2931,7 +2985,8 @@
     "utils",
     "icons",
     "menu",
-    "virtual-items"
+    "virtual-items",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3060,7 +3115,8 @@
     "icons",
     "motion",
     "scroll-area",
-    "tabs"
+    "tabs",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3086,7 +3142,8 @@
     "utils",
     "motion",
     "code-block",
-    "tabs"
+    "tabs",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3172,7 +3229,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3195,7 +3253,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3411,7 +3470,8 @@
     "theme",
     "utils",
     "motion",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3439,7 +3499,8 @@
     "auto-height",
     "button",
     "progress",
-    "textarea"
+    "textarea",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3463,7 +3524,8 @@
     "theme",
     "utils",
     "icons",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3489,7 +3551,8 @@
     "icons",
     "motion",
     "spinner",
-    "scroll-area"
+    "scroll-area",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3535,7 +3598,8 @@
     "theme",
     "utils",
     "motion",
-    "smooth-scroll"
+    "smooth-scroll",
+    "locale-provider"
    ],
    "files": [
     {
@@ -3670,7 +3734,7 @@
    "name": "locale-provider",
    "type": "registry:ui",
    "title": "Locale Provider",
-   "description": "Sets the language of every built-in component label, with per-key overrides.",
+   "description": "One locale for every component: built-in words, Intl formatting and direction, on @solid-primitives/i18n.",
    "registryDependencies": [
     "theme",
     "utils"
@@ -3679,6 +3743,72 @@
     {
      "path": "packages/ui/src/components/locale-provider.tsx",
      "type": "registry:ui"
+    },
+    {
+     "path": "packages/ui/src/components/locales/en.ts",
+     "type": "registry:ui",
+     "target": "components/ui/locales/en.ts"
+    }
+   ],
+   "meta": {
+    "category": "Foundations"
+   },
+   "dependencies": [
+    "@kobalte/core",
+    "@solid-primitives/i18n"
+   ]
+  },
+  {
+   "name": "locale-ja",
+   "type": "registry:lib",
+   "title": "Locale: Japanese",
+   "description": "Japanese words for every component. Pass it to LocaleProvider's `messages`.",
+   "registryDependencies": [
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/locales/ja.ts",
+     "type": "registry:lib",
+     "target": "components/ui/locales/ja.ts"
+    }
+   ],
+   "meta": {
+    "category": "Foundations"
+   }
+  },
+  {
+   "name": "locale-zh-hans",
+   "type": "registry:lib",
+   "title": "Locale: Simplified Chinese",
+   "description": "Simplified Chinese words for every component. Pass it to LocaleProvider's `messages`.",
+   "registryDependencies": [
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/locales/zh-hans.ts",
+     "type": "registry:lib",
+     "target": "components/ui/locales/zh-hans.ts"
+    }
+   ],
+   "meta": {
+    "category": "Foundations"
+   }
+  },
+  {
+   "name": "locale-zh-hant",
+   "type": "registry:lib",
+   "title": "Locale: Traditional Chinese",
+   "description": "Traditional Chinese words for every component. Pass it to LocaleProvider's `messages`.",
+   "registryDependencies": [
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/locales/zh-hant.ts",
+     "type": "registry:lib",
+     "target": "components/ui/locales/zh-hant.ts"
     }
    ],
    "meta": {
@@ -4141,7 +4271,8 @@
     "icons",
     "presence",
     "motion",
-    "hover-open"
+    "hover-open",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4252,7 +4383,8 @@
    "registryDependencies": [
     "utils",
     "icons",
-    "motion"
+    "motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4299,7 +4431,8 @@
    "registryDependencies": [
     "utils",
     "icons",
-    "drawer-motion"
+    "drawer-motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4322,7 +4455,8 @@
    ],
    "registryDependencies": [
     "utils",
-    "drawer-motion"
+    "drawer-motion",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4348,7 +4482,8 @@
     "icons",
     "motion",
     "presence",
-    "hover-open"
+    "hover-open",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4373,7 +4508,8 @@
     "utils",
     "icons",
     "motion",
-    "presence"
+    "presence",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4398,7 +4534,8 @@
     "icons",
     "presence",
     "motion",
-    "virtual-items"
+    "virtual-items",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4478,7 +4615,8 @@
    "description": "Asks once for analytics consent and remembers the answer.",
    "registryDependencies": [
     "bottom-stack",
-    "button"
+    "button",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4499,7 +4637,8 @@
     "tooltip",
     "auto-width",
     "bottom-stack",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4520,7 +4659,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "control-size"
+    "control-size",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4645,7 +4785,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4696,7 +4837,8 @@
     "control-size",
     "icons",
     "input",
-    "field"
+    "field",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4814,7 +4956,8 @@
    "registryDependencies": [
     "theme",
     "utils",
-    "icons"
+    "icons",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4838,7 +4981,8 @@
     "theme",
     "utils",
     "icons",
-    "field"
+    "field",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4860,7 +5004,8 @@
     "theme",
     "utils",
     "icons",
-    "button"
+    "button",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4933,7 +5078,8 @@
     "field",
     "select",
     "presence",
-    "virtual-listbox"
+    "virtual-listbox",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4962,7 +5108,8 @@
     "field",
     "select",
     "motion",
-    "presence"
+    "presence",
+    "locale-provider"
    ],
    "files": [
     {
@@ -4991,7 +5138,8 @@
     "field",
     "select",
     "presence",
-    "picker"
+    "picker",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5021,7 +5169,8 @@
     "field",
     "select",
     "presence",
-    "picker"
+    "picker",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5046,7 +5195,8 @@
     "utils",
     "picker",
     "field",
-    "presence"
+    "presence",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5145,7 +5295,8 @@
     "theme",
     "utils",
     "icons",
-    "field"
+    "field",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5169,7 +5320,8 @@
     "icons",
     "field",
     "motion",
-    "presence"
+    "presence",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5199,7 +5351,8 @@
     "field",
     "select",
     "presence",
-    "virtual-listbox"
+    "virtual-listbox",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5224,7 +5377,8 @@
     "utils",
     "control-size",
     "icons",
-    "field"
+    "field",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5247,7 +5401,8 @@
     "utils",
     "icons",
     "motion",
-    "presence"
+    "presence",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5347,7 +5502,8 @@
     "icons",
     "field",
     "motion",
-    "presence"
+    "presence",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5378,7 +5534,8 @@
     "light-rays",
     "password-input",
     "separator",
-    "stat-card"
+    "stat-card",
+    "locale-provider"
    ],
    "files": [
     {
@@ -5406,7 +5563,8 @@
     "motion",
     "dialog",
     "tooltip",
-    "code-block"
+    "code-block",
+    "locale-provider"
    ],
    "files": [
     {

@@ -1,0 +1,183 @@
+---
+title: Internationalization
+description: One locale for every component's words, dates, numbers and reading direction, built on @solid-primitives/i18n.
+order: 5
+---
+
+Every component reads its built-in words and its formatting locale from one place: the nearest `LocaleProvider`. Without one, components speak English. Wrap your app once and they all switch together, in place, when the language changes.
+
+The provider is built on [`@solid-primitives/i18n`](https://primitives.solidjs.community/package/i18n), the Solid 2 i18n primitives that Kobalte also uses. A dictionary is a plain nested object and `t` is its translator, so the same tools translate your own content.
+
+## Set up
+
+<PmCommand command="pnpm dlx shadcn@latest add https://ashlarui.com/r/locale-provider.json" />
+<PmCommand command="pnpm dlx shadcn@latest add https://ashlarui.com/r/locale-ja.json" />
+
+`locale-provider` installs `components/ui/locale-provider.tsx` and the English words in `components/ui/locales/en.ts`. Every component that has built-in words lists it as a dependency, so it is usually installed already. `locale-ja`, `locale-zh-hant` and `locale-zh-hans` each add one full translation.
+
+```tsx
+// app.tsx
+import { LocaleProvider } from "@/components/ui/locale-provider";
+import { ja } from "@/components/ui/locales/ja";
+
+export default function App() {
+  return (
+    <LocaleProvider locale="ja" messages={ja}>
+      <Routes />
+    </LocaleProvider>
+  );
+}
+```
+
+The two props do different jobs:
+
+- `locale` is a BCP 47 tag (`ja`, `zh-Hant`, `ar-EG`). Calendars, charts, tables and relative times give it to `Intl`, so month names, number separators and week starts follow it. Kobalte gets it too, so arrow keys and sliders follow right-to-left languages.
+- `messages` holds the words: aria-labels, "Page 2 of 9", "Clear", "No results".
+
+Without a `locale`, components format with en-US on the server and on the first client render, then with the browser's language. Server and client markup always match.
+
+## Follow the router
+
+With AshlarJS i18n routing, take the locale from the URL. Import the languages you ship, so server-rendered and prerendered pages have their words in the HTML:
+
+```tsx
+// site-locale.tsx
+import type { JSX } from "@solidjs/web";
+import { useLocale } from "ashlarjs/i18n";
+import { LocaleProvider, type UiMessagesInput } from "@/components/ui/locale-provider";
+import { ja } from "@/components/ui/locales/ja";
+import { zhHant } from "@/components/ui/locales/zh-hant";
+
+const MESSAGES: Record<string, UiMessagesInput | undefined> = { ja, "zh-hant": zhHant };
+// URL segments are lowercase; Intl wants BCP 47 casing.
+const TAGS: Record<string, string> = { "zh-hant": "zh-Hant" };
+
+export function SiteLocale(props: { children: JSX.Element }) {
+  const locale = useLocale();
+  return (
+    <LocaleProvider locale={TAGS[locale()] ?? locale()} messages={MESSAGES[locale()]}>
+      {props.children}
+    </LocaleProvider>
+  );
+}
+```
+
+Put it inside the router, around the layout. Switching language then updates every component in place.
+
+### Loading a language on demand
+
+In an app rendered only in the browser, load each language when it is first picked: read an async memo into `messages` and wrap the provider in `<Loading>`. The first language waits in the fallback. Later switches keep the old words up while the next set loads (`isPending` is true), then every component updates at once.
+
+```tsx
+const LOADERS: Record<string, () => Promise<UiMessagesInput | undefined>> = {
+  en: async () => undefined,
+  ja: () => import("@/components/ui/locales/ja").then((m) => m.ja),
+};
+
+const messages = createMemo(() => (LOADERS[locale()] ?? LOADERS.en)());
+
+<Loading fallback={<Spinner />}>
+  <LocaleProvider locale={locale()} messages={messages()}>…</LocaleProvider>
+</Loading>
+```
+
+<Callout title="Not across server rendering">
+  Solid sends an async memo's value from the server to the browser for hydration, and functions
+  can't be sent. The locale files hold functions (`pageOf: (page, count) => …`), so on
+  server-rendered and prerendered pages import them statically, as above.
+</Callout>
+
+## Change a few words
+
+`messages` is deep-merged over the parent provider's, so a provider only needs the keys that change. Nest one to reword a single part of the page:
+
+```tsx
+<LocaleProvider messages={{ pagination: { pageOf: (n, count) => `${n} / ${count}` } }}>
+  <Pagination page={page()} pageCount={9} onPageChange={setPage} />
+</LocaleProvider>
+```
+
+Components with a `labels` prop take the same keys for one instance. It wins over every provider, and a text prop such as `placeholder` or `aria-label` wins over `labels`:
+
+```tsx
+<PasswordInput labels={{ show: "Reveal passphrase" }} />
+```
+
+## How the words are organised
+
+`locales/en.ts` is the source of truth. It holds one namespace per component, named after the component's file in camelCase:
+
+```ts
+// components/ui/locales/en.ts (excerpt)
+export const en = {
+  pagination: {
+    previousPage: "Previous page",
+    nextPage: "Next page",
+    pageOf: (page: number, count: number) => `Page ${page} of ${count}`,
+    itemRange: (from: string, to: string, total: string, noun: string) => `${from}–${to} of ${total} ${noun}`,
+  },
+  datePicker: { /* … */ },
+};
+export type UiMessages = typeof en;
+```
+
+- Each namespace is flat: strings, or functions for words that carry a value. Functions keep word order and plurals in the translator's hands, and their arguments are typed.
+- Every other language is typed `UiMessages`, so TypeScript fails when a key is missing.
+- `labels` props are `Partial<UiMessages["<namespace>"]>`.
+
+## Add a language
+
+Copy `locales/en.ts` to `locales/fr.ts`, rename the export, type it and translate every value:
+
+```ts
+// components/ui/locales/fr.ts
+import type { UiMessages } from "./en";
+
+export const fr: UiMessages = {
+  pagination: {
+    previousPage: "Page précédente",
+    nextPage: "Page suivante",
+    pageOf: (page, count) => `Page ${page} sur ${count}`,
+    // …
+  },
+  // …
+};
+```
+
+To start from another language and change a few words, use `mergeMessages(zhHant, { … })`.
+
+## Your own components
+
+Read the same locale, direction and words with the hooks the components use:
+
+```tsx
+import { useFormatLocale, useI18n, useLabels } from "@/components/ui/locale-provider";
+
+function Summary(props: { total: number }) {
+  const { t, dir } = useI18n();
+  const locale = useFormatLocale(); // safe for Intl during hydration
+  return (
+    <p dir={dir()}>
+      {t("pagination.results")}: {props.total.toLocaleString(locale())}
+    </p>
+  );
+}
+```
+
+| Hook | Returns |
+| --- | --- |
+| `useI18n()` | `{ locale, dir, messages, t }`. `t("pagination.pageOf", 2, 9)` looks a word up by its dotted path. |
+| `useLabels(ns, own?)` | An accessor for one namespace, with the defined keys of `own()` on top. |
+| `useFormatLocale(own?)` | The tag for `Intl`: `own()`, else the provider's, else en-US until hydrated and the browser's after. |
+
+For your app's own words, make a dictionary the same way and use `@solid-primitives/i18n` directly: `flatten` it, then call `translator(() => flat, resolveTemplate)`. Templates take named values: `"Welcome, {{ name }}"`.
+
+## Rules for contributors and AI assistants
+
+When a component gets a new built-in word:
+
+1. Add the key to the component's namespace in `locales/en.ts`. Use a function if the word carries a value.
+2. Add the same key to every file in `locales/`. The test suite fails when a locale misses a key.
+3. Read it with `const labels = useLabels("myComponent", () => props.labels)`, then `labels().key`. Never hardcode English in the component.
+4. Format dates and numbers with `useFormatLocale(() => props.locale)`. Never call `toLocaleString()` without a locale.
+5. If the component takes `labels`, type it `Partial<UiMessages["myComponent"]>`.

@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { Show, omit } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 export const skeletonVariants = cva("block max-w-full min-w-0 bg-foreground/6 motion-reduce:animate-none", {
   variants: {
@@ -63,13 +64,14 @@ export type SkeletonGroupProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "role"
  * beat late, so a fast load never flashes them. Give it the real layout's class.
  */
 export function SkeletonGroup(props: SkeletonGroupProps) {
+  const labels = useLabels("skeleton");
   const rest = omit(props, "label", "class");
   return (
     <div
       data-slot="skeleton-group"
       role="status"
       aria-busy="true"
-      aria-label={props.label ?? "Loading"}
+      aria-label={props.label ?? labels().loading}
       class={cn("animate-in fade-in-0 delay-150 duration-standard fill-mode-both", props.class)}
       {...rest}
     />
