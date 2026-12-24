@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { reducedMotion } from "../lib/motion";
 import { Button, type ButtonProps } from "./button";
+import { useLabels } from "./locale-provider";
 
 /*
  * Slides on native scroll snapping: touch, trackpad and wheel scroll as the platform does, arrow
@@ -235,6 +236,7 @@ export function CarouselItem(props: JSX.HTMLAttributes<HTMLDivElement>) {
 }
 
 export function CarouselPrevious(props: ButtonProps) {
+  const labels = useLabels("carousel");
   const rest = omit(props, "class", "variant", "size", "aria-label");
   const { state, loop, scrollPrev, orientation } = useCarousel();
   return (
@@ -244,7 +246,7 @@ export function CarouselPrevious(props: ButtonProps) {
       size={props.size ?? "icon-sm"}
       disabled={!state().canPrev && !loop()}
       onClick={scrollPrev}
-      aria-label={props["aria-label"] ?? "Previous slide"}
+      aria-label={props["aria-label"] ?? labels().previous}
       class={cn("rounded-control", orientation() === "vertical" && "rotate-90", props.class)}
       {...rest}
     >
@@ -254,6 +256,7 @@ export function CarouselPrevious(props: ButtonProps) {
 }
 
 export function CarouselNext(props: ButtonProps) {
+  const labels = useLabels("carousel");
   const rest = omit(props, "class", "variant", "size", "aria-label");
   const { state, loop, scrollNext, orientation } = useCarousel();
   return (
@@ -263,7 +266,7 @@ export function CarouselNext(props: ButtonProps) {
       size={props.size ?? "icon-sm"}
       disabled={!state().canNext && !loop()}
       onClick={scrollNext}
-      aria-label={props["aria-label"] ?? "Next slide"}
+      aria-label={props["aria-label"] ?? labels().next}
       class={cn("rounded-control", orientation() === "vertical" && "rotate-90", props.class)}
       {...rest}
     >
@@ -277,6 +280,7 @@ export function CarouselNext(props: ButtonProps) {
  * so each one's 24px target meets its neighbour's without overlapping.
  */
 export function CarouselDots(props: JSX.HTMLAttributes<HTMLDivElement>) {
+  const labels = useLabels("carousel");
   const rest = omit(props, "class");
   const { state, scrollTo } = useCarousel();
   return (
@@ -285,7 +289,7 @@ export function CarouselDots(props: JSX.HTMLAttributes<HTMLDivElement>) {
         {(i) => (
           <button
             type="button"
-            aria-label={`Go to slide ${i + 1}`}
+            aria-label={labels().goTo(i + 1)}
             aria-current={i === state().index ? "true" : undefined}
             onClick={() => scrollTo(i)}
             class="relative size-1.5 cursor-pointer rounded-full bg-foreground/16 transition-[background-color,width] duration-standard ease-ash outline-none after:absolute after:-inset-[9px] hover:bg-foreground/32 focus-key:bg-focus aria-current:w-4 aria-current:bg-foreground/72 motion-reduce:transition-none"

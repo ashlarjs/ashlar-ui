@@ -2,6 +2,7 @@ import { Show, createEffect, createSignal, type Accessor } from "solid-js";
 import { reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { useSmoothScroll } from "./smooth-scroll";
+import { useLabels } from "./locale-provider";
 
 /*
  * How far through the page (or a SmoothScroll) the reader is, as a bar along an edge or a ring.
@@ -88,6 +89,7 @@ export function ScrollProgress(props: ScrollProgressProps) {
 }
 
 function ScrollProgressBar(props: ScrollProgressBarProps) {
+  const labels = useLabels("scrollProgress");
   const value = useProgress(props);
   const top = () => (props.side ?? "top") === "top";
   const sticky = () => props.position === "sticky";
@@ -98,7 +100,7 @@ function ScrollProgressBar(props: ScrollProgressBarProps) {
   return (
     <div
       role="progressbar"
-      aria-label={props.label ?? "Reading progress"}
+      aria-label={props.label ?? labels().label}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(value() * 100)}
@@ -133,6 +135,7 @@ function ScrollProgressBar(props: ScrollProgressBarProps) {
 }
 
 function ScrollProgressRing(props: ScrollProgressRingProps) {
+  const labels = useLabels("scrollProgress");
   const value = useProgress(props);
   const size = () => props.size ?? 44;
   const thickness = () => props.thickness ?? 3;
@@ -142,7 +145,7 @@ function ScrollProgressRing(props: ScrollProgressRingProps) {
   return (
     <div
       role="progressbar"
-      aria-label={props.label ?? "Reading progress"}
+      aria-label={props.label ?? labels().label}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(value() * 100)}

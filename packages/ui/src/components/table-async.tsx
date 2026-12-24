@@ -21,6 +21,8 @@ import { CheckCircleIcon, RefreshIcon } from "../icons";
 import { Button } from "./button";
 import { Progress } from "./progress";
 import { Table, TableLoadingFooter, type TableHandle, type TableProps } from "./table";
+import { useFormatLocale, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * A table that loads page by page, built on Solid 2's async graph rather than a hand-written
@@ -176,23 +178,7 @@ export function createAsyncPages<T>(loadPage: LoadPage<T>): AsyncPages<T> {
   };
 }
 
-export type AsyncTableLabels = {
-  couldNotLoadMore: string;
-  retry: string;
-  couldNotLoad: string;
-  tryAgain: string;
-  refreshing: string;
-  allRowsLoaded: (count: string) => string;
-};
-
-const ASYNC_LABELS: AsyncTableLabels = {
-  couldNotLoadMore: "Couldn't load more rows.",
-  retry: "Retry",
-  couldNotLoad: "Couldn't load this table.",
-  tryAgain: "Try again",
-  refreshing: "Refreshing",
-  allRowsLoaded: (n) => `All ${n} rows loaded`,
-};
+export type AsyncTableLabels = UiMessages["tableAsync"];
 
 export type AsyncTableProps<T> = Omit<TableProps<T>, "data" | "loading" | "onEndReached" | "footer" | "ref"> & {
   /** Receives the table handle plus `reload`. */
@@ -213,7 +199,8 @@ export type AsyncTableHandle = TableHandle & {
 
 export function AsyncTable<T>(props: AsyncTableProps<T>) {
   const rest = omit(props, "loadPage", "endMessage", "onStatusChange", "asyncLabels", "ref", "emptyState");
-  const words = createMemo(() => ({ ...ASYNC_LABELS, ...props.asyncLabels }));
+  const words = useLabels("tableAsync", () => props.asyncLabels);
+  const locale = useFormatLocale();
   const list = createAsyncPages<T>((page, signal) => props.loadPage(page, signal));
 
   let inner: TableHandle | undefined;
@@ -260,7 +247,7 @@ export function AsyncTable<T>(props: AsyncTableProps<T>) {
       return (
         <div class="flex h-full items-center justify-center gap-1.5 text-ui-sm text-muted-foreground">
           <CheckCircleIcon class="size-3.5 text-foreground" />
-          {words().allRowsLoaded(count.toLocaleString("en-US"))}
+          {words().allRowsLoaded(count.toLocaleString(locale()))}
         </div>
       );
     }

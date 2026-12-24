@@ -1,6 +1,7 @@
 import { createMemo, For } from "solid-js";
 import { chartVars, num, useChart, type Row } from "./chart";
 import { Bar } from "./bar";
+import { useLabels } from "../locale-provider";
 
 export interface WaterfallRow extends Row {
   /** Running start of the step. */
@@ -44,6 +45,7 @@ export interface WaterfallProps {
 
 /** Floating steps from `waterfallData`, inside a `BarChart`. */
 export function Waterfall(props: WaterfallProps) {
+  const labels = useLabels("chart");
   const chart = useChart();
   const fill = (row: Row) => {
     const kind = row.waterfallKind as WaterfallRow["waterfallKind"];
@@ -66,7 +68,7 @@ export function Waterfall(props: WaterfallProps) {
       <Bar
         dataKey="waterfallEnd"
         baseKey="waterfallBase"
-        label={props.label ?? "Change"}
+        label={props.label ?? labels().change}
         fillBy={fill}
         radius={props.radius ?? 2}
         formatValue={(_, row) => {

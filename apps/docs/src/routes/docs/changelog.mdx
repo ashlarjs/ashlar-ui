@@ -4,6 +4,40 @@ description: Updates to AshlarUI.
 order: 9
 ---
 
+## v0.6.2 — 2026-12-21
+
+### Fixed
+
+- **Checkbox**: corner radius now scales with `--radius-max` and respects `--control-radius-sm`, so checkboxes follow squircle scaling and custom radius tokens instead of clamping early.
+
+## v0.6.1 — 2026-12-19
+
+### Fixed
+
+- **Code Block**, **Command Copy** and **Endpoint**: the copy buttons' "Copied" announcement, "Copy command" and "Copy URL" now follow the Locale Provider instead of staying English. Endpoint has a new `copyUrl` key in every locale.
+- **Docs**: the Traditional Chinese and Japanese pages are translated around the content too: search, the Copy page menu, the sidebar filter, heading anchors, the theme menu, the Install steps, the example bar and the Customize drawer.
+
+## v0.6.0 — 2026-12-19
+
+### Breaking
+
+- **Locale Provider**: one locale now drives every component. `<LocaleProvider locale="ja" messages={ja}>` sets every component's built-in words (aria-labels, "Page 2 of 9", "Clear"), the locale its dates and numbers are formatted in, and the reading direction of its keyboard behaviour. It is built on `@solid-primitives/i18n`, the library Kobalte uses.
+  - Removed: `useLocale`, `LocaleLabels`, `localeLabels` and the provider's `labels` prop. Use `messages` for words, `useLabels` and `useI18n` in your own components.
+  - The built-in `zh-CN` set is replaced by full **Traditional Chinese** and **Simplified Chinese** translations, installed as `locale-zh-hant` and `locale-zh-hans`. **Japanese** is `locale-ja`.
+  - `LocaleText` takes a dotted `path` (`"outline.backToTop"`) instead of `label`.
+  - Components with a `labels` prop take the same keys as their part of the provider's messages, typed `Partial<UiMessages["<component>"]>`.
+
+### Added
+
+- **Docs**: a new Internationalization guide covering setup, following the router, changing a few words, adding a language and building your own components. The Locale Provider page has examples for dates, overrides, loading a language on demand and your own components.
+- **Docs**: the site's Traditional Chinese and Japanese pages now show component words, including the docs pager and outline, in the page's language.
+
+## v0.5.1 — 2026-12-19
+
+### Changed
+
+- **Docs**: Using with AI has an MCP server section. With the `@ashlar` namespace in `components.json`, one `shadcn mcp init` lets Claude Code, Cursor, VS Code, Codex or opencode search AshlarUI and install components by name.
+
 ## v0.5.0 — 2026-12-18
 
 ### Added

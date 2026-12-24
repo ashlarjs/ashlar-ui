@@ -5,6 +5,7 @@ import { PinFilledIcon, PinIcon } from "../icons";
 import { DURATION, EASE_OUT, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
 import { WithTooltip } from "./tooltip";
+import { useLabels } from "./locale-provider";
 
 /*
  * A list with a "Pinned" section on top. Pinning an item glides it from its place into the pinned
@@ -53,6 +54,7 @@ export type PinnedListProps<T extends { id: string }> = {
 };
 
 export function PinnedList<T extends { id: string }>(props: PinnedListProps<T>) {
+  const labels = useLabels("pinnedList");
   const uid = createUniqueId();
   const [own, setOwn] = createSignal<string[]>(untrack(() => [...(props.defaultPinned ?? [])]), { ownedWrite: true });
   const [announcement, setAnnouncement] = createSignal("", { ownedWrite: true });
@@ -148,7 +150,7 @@ export function PinnedList<T extends { id: string }>(props: PinnedListProps<T>) 
     <div ref={root} data-slot="pinned-list" role="group" aria-label={props.label} class={cn("flex flex-col", props.class)}>
       <Show when={showPinned()}>
         <section data-slot="pinned-list-pinned" aria-labelledby={props.pinnedTitle === null ? undefined : `${uid}-pinned`}>
-          <Show when={props.pinnedTitle !== null}>{title("title:pinned", `${uid}-pinned`, props.pinnedTitle ?? "Pinned")}</Show>
+          <Show when={props.pinnedTitle !== null}>{title("title:pinned", `${uid}-pinned`, props.pinnedTitle ?? labels().pinned)}</Show>
           <ul class="flex flex-col">
             <For each={pinnedItems()} keyed={(i) => i.id}>
               {(item) => <>{row(item())}</>}
@@ -163,7 +165,7 @@ export function PinnedList<T extends { id: string }>(props: PinnedListProps<T>) 
       </Show>
       <section data-slot="pinned-list-rest" aria-labelledby={props.restTitle === null ? undefined : `${uid}-rest`}>
         <Show when={props.restTitle !== null && (showPinned() || props.restTitle !== undefined)}>
-          {title("title:rest", `${uid}-rest`, props.restTitle ?? "All")}
+          {title("title:rest", `${uid}-rest`, props.restTitle ?? labels().all)}
         </Show>
         <ul class="flex flex-col">
           <For each={restItems()} keyed={(i) => i.id}>
@@ -191,15 +193,16 @@ export type PinToggleProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, "
 
 /** A small pin button: outline when unpinned, filled when pinned. */
 export function PinToggle(props: PinToggleProps) {
+  const labels = useLabels("pinnedList");
   const rest = omit(props, "pinned", "label", "reveal", "class");
   return (
     <WithTooltip
       type="button"
-      tip={props.label ? (props.pinned ? "Unpin" : "Pin") : "Pin"}
+      tip={props.label ? (props.pinned ? labels().unpin : labels().pin) : labels().pin}
       data-pin-toggle=""
       data-pinned={props.pinned ? "" : undefined}
       aria-pressed={props.pinned ? "true" : "false"}
-      aria-label={props.label ? `Pin ${props.label}` : "Pin"}
+      aria-label={props.label ? labels().pinNamed(props.label) : labels().pin}
       {...rest}
       class={cn(
         "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none transition-[color,background-color,opacity] duration-quick ease-ash hover:bg-fill-hover hover:text-foreground focus-key:focus-border data-pinned:text-foreground",

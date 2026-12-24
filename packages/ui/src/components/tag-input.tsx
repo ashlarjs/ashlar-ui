@@ -4,6 +4,8 @@ import { itemExitMotion } from "../lib/motion";
 import { removeWithExit } from "../lib/presence";
 import { cn, composing } from "../lib/utils";
 import { useField, useFieldControl } from "./field";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * TagInput: free-form values that become chips. Enter, comma (and space with `splitOnSpace`)
@@ -31,12 +33,13 @@ export type TagInputProps = {
   name?: string;
   disabled?: boolean;
   invalid?: boolean;
-  labels?: { remove?: (tag: string) => string; added?: (tag: string) => string; removed?: (tag: string) => string };
+  labels?: Partial<UiMessages["tagInput"]>;
   class?: string;
   "aria-label"?: string;
 };
 
 export function TagInput(props: TagInputProps) {
+  const labels = useLabels("tagInput", () => props.labels);
   const field = useField();
   const control = useFieldControl();
   const id = createUniqueId();
@@ -68,7 +71,7 @@ export function TagInput(props: TagInputProps) {
       if (next.includes(tag)) continue;
       if (props.max !== undefined && next.length >= props.max) {
         left.push(tag);
-        message = `You can add up to ${props.max}.`;
+        message = labels().limit(props.max);
         continue;
       }
       const ok = props.validate?.(tag) ?? true;
@@ -78,7 +81,7 @@ export function TagInput(props: TagInputProps) {
         continue;
       }
       next.push(tag);
-      setAnnounce(props.labels?.added?.(tag) ?? `Added ${tag}`);
+      setAnnounce(labels().added(tag));
     }
     if (next.length !== tags().length) commit(next);
     setError(message);
@@ -94,7 +97,7 @@ export function TagInput(props: TagInputProps) {
       const at = tags().indexOf(tag);
       if (at < 0) return;
       commit(tags().filter((_, j) => j !== at));
-      setAnnounce(props.labels?.removed?.(tag) ?? `Removed ${tag}`);
+      setAnnounce(labels().removed(tag));
     });
   };
 
@@ -130,7 +133,7 @@ export function TagInput(props: TagInputProps) {
                 ref={(el) => (chips[i()] = el)}
                 type="button"
                 tabindex="-1"
-                aria-label={props.labels?.remove?.(tag) ?? `Remove ${tag}`}
+                aria-label={labels().remove(tag)}
                 disabled={disabled()}
                 onClick={() => {
                   remove(i());
@@ -161,7 +164,7 @@ export function TagInput(props: TagInputProps) {
           aria-label={props["aria-label"]}
           disabled={disabled()}
           value={text()}
-          placeholder={full() ? undefined : tags().length ? "Add more…" : (props.placeholder ?? "Add…")}
+          placeholder={full() ? undefined : tags().length ? labels().addMore : (props.placeholder ?? labels().add)}
           onInput={(e) => {
             const v = e.currentTarget.value;
             setMarked(null);

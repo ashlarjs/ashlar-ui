@@ -3,6 +3,7 @@ import { Show, createEffect, createSignal, omit, onSettled } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { ArrowRightIcon, XIcon } from "../icons";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * A site-wide announcement bar above the app header. With `storageKey` the dismiss button writes
@@ -110,6 +111,7 @@ export type BannerProps = Omit<JSX.HTMLAttributes<HTMLDivElement>, "children"> &
 
 /** An announcement bar for the top of a site, above the app header. */
 export function Banner(props: BannerProps) {
+  const labels = useLabels("banner");
   const rest = omit(props, "class", "tone", "href", "linkProps", "storageKey", "dismissible", "dismissLabel", "onDismiss", "children", "aria-label");
   const [state, setState] = createSignal<"shown" | "leaving" | "gone">("shown");
   const tone = () => props.tone ?? "primary";
@@ -136,7 +138,7 @@ export function Banner(props: BannerProps) {
     <Show when={state() !== "gone"}>
       <div
         role="region"
-        aria-label={props["aria-label"] ?? "Announcement"}
+        aria-label={props["aria-label"] ?? labels().announcement}
         data-slot="banner"
         data-tone={tone()}
         data-banner-key={props.storageKey}
@@ -170,7 +172,7 @@ export function Banner(props: BannerProps) {
               <button
                 type="button"
                 data-slot="banner-dismiss"
-                aria-label={props.dismissLabel ?? "Dismiss announcement"}
+                aria-label={props.dismissLabel ?? labels().dismiss}
                 class={dismissVariants({ tone: tone() })}
                 onClick={dismiss}
               >

@@ -18,6 +18,7 @@ import { SegmentedControl } from "@ashlar-ui/ui/components/segmented-control";
 import { Slider } from "@ashlar-ui/ui/components/slider";
 import { MonitorIcon, MoonIcon, SlidersIcon, SunIcon } from "@ashlar-ui/ui/icons";
 import { applyTheme, onThemeChange, storedTheme, type ThemeMode } from "@/lib/theme";
+import { useT } from "@/lib/i18n";
 import { applyTokens, storedTokens, TOKEN_DEFAULTS, tokenCss, type TokenSettings } from "@/lib/customizer";
 
 /*
@@ -32,6 +33,7 @@ import { applyTokens, storedTokens, TOKEN_DEFAULTS, tokenCss, type TokenSettings
 const headerIcon =
   "grid size-8 place-items-center rounded-full text-foreground/85 outline-none transition-colors duration-instant hover:bg-foreground/[0.07] hover:text-foreground focus-key:bg-focus-highlight focus-key:text-foreground data-expanded:bg-foreground/[0.07]";
 export function Customizer() {
+  const t = useT();
   const [tokens, setTokens] = createSignal<TokenSettings>({ ...TOKEN_DEFAULTS }, { ownedWrite: true });
   const [mode, setMode] = createSignal<ThemeMode>("system", { ownedWrite: true });
   const [squircle, setSquircle] = createSignal(true, { ownedWrite: true });
@@ -59,22 +61,22 @@ export function Customizer() {
 
   return (
     <Drawer side="right" modal={false} open={open()} onOpenChange={setOpen}>
-      <DrawerTrigger as={WithTooltip} tip="Customize" tipDisabled={open()} aria-label="Customize" class={headerIcon}>
+      <DrawerTrigger as={WithTooltip} tip={t("customizer.title")} tipDisabled={open()} aria-label={t("customizer.title")} class={headerIcon}>
         <SlidersIcon class="size-4" />
       </DrawerTrigger>
       <DrawerContent class="w-[22rem] max-w-[calc(100vw-1rem)]">
         <DrawerHeader>
-          <DrawerTitle>Customize</DrawerTitle>
-          <DrawerDescription>Changes apply across the site and stay in this browser.</DrawerDescription>
+          <DrawerTitle>{t("customizer.title")}</DrawerTitle>
+          <DrawerDescription>{t("customizer.description")}</DrawerDescription>
         </DrawerHeader>
         <DrawerBody class="flex flex-col gap-section">
-          <Field label="Accent">
-            <AccentPicker aria-label="Accent" class="justify-between gap-2 [&_.ring-offset-background]:ring-offset-popover" />
+          <Field label={t("accent")}>
+            <AccentPicker aria-label={t("accent")} class="justify-between gap-2 [&_.ring-offset-background]:ring-offset-popover" />
           </Field>
 
-          <Field label="Mode">
+          <Field label={t("customizer.mode")}>
             <SegmentedControl
-              ariaLabel="Mode"
+              ariaLabel={t("customizer.mode")}
               block
               value={mode()}
               onChange={(m) => {
@@ -82,43 +84,43 @@ export function Customizer() {
                 applyTheme(m);
               }}
               options={[
-                { value: "light", label: <SunIcon class="size-4" />, ariaLabel: "Light" },
-                { value: "dark", label: <MoonIcon class="size-4" />, ariaLabel: "Dark" },
-                { value: "system", label: <MonitorIcon class="size-4" />, ariaLabel: "System" },
+                { value: "light", label: <SunIcon class="size-4" />, ariaLabel: t("light") },
+                { value: "dark", label: <MoonIcon class="size-4" />, ariaLabel: t("dark") },
+                { value: "system", label: <MonitorIcon class="size-4" />, ariaLabel: t("system") },
               ]}
             />
           </Field>
 
-          <Field label="Font" hint="Interface text">
+          <Field label={t("customizer.font")} hint={t("customizer.fontHint")}>
             <SegmentedControl
-              ariaLabel="Font"
+              ariaLabel={t("customizer.font")}
               block
               value={tokens().font}
               onChange={(v) => set("font", v)}
               options={[
                 { value: "inter", label: <span class="font-[Inter_Variable]">Inter</span> },
-                { value: "system", label: <span class="font-[system-ui]">System</span> },
+                { value: "system", label: <span class="font-[system-ui]">{t("customizer.systemFont")}</span> },
               ]}
             />
           </Field>
 
-          <Field label="Heading" hint="Titles and page headings">
+          <Field label={t("customizer.heading")} hint={t("customizer.headingHint")}>
             <SegmentedControl
-              ariaLabel="Heading font"
+              ariaLabel={t("customizer.headingFont")}
               block
               value={tokens().heading}
               onChange={(v) => set("heading", v)}
               options={[
                 { value: "inter", label: <span class="font-[Inter_Variable]">Inter</span> },
-                { value: "system", label: <span class="font-[system-ui]">System</span> },
-                { value: "serif", label: <span class="font-serif">Serif</span> },
+                { value: "system", label: <span class="font-[system-ui]">{t("customizer.systemFont")}</span> },
+                { value: "serif", label: <span class="font-serif">{t("customizer.serif")}</span> },
               ]}
             />
           </Field>
 
-          <Field label="Radius" value={`×${tokens().radius.toFixed(2)}`}>
+          <Field label={t("customizer.radius")} value={`×${tokens().radius.toFixed(2)}`}>
             <Slider
-              aria-label="Radius"
+              aria-label={t("customizer.radius")}
               min={0}
               max={1.6}
               step={0.05}
@@ -127,9 +129,9 @@ export function Customizer() {
             />
           </Field>
 
-          <Field label="Panel radius" hint="Menus, popovers, the palette">
+          <Field label={t("customizer.panelRadius")} hint={t("customizer.panelRadiusHint")}>
             <SegmentedControl
-              ariaLabel="Panel radius"
+              ariaLabel={t("customizer.panelRadius")}
               block
               value={tokens().overlay}
               onChange={(v) => set("overlay", v)}
@@ -142,37 +144,37 @@ export function Customizer() {
             />
           </Field>
 
-          <Field label="Panel material" hint={tokens().material === "frosted" ? "Page blurs through" : "Opaque"}>
+          <Field label={t("customizer.material")} hint={tokens().material === "frosted" ? t("customizer.frostedHint") : t("customizer.opaqueHint")}>
             <SegmentedControl
-              ariaLabel="Panel material"
+              ariaLabel={t("customizer.material")}
               block
               value={tokens().material}
               onChange={(v) => set("material", v)}
               options={[
-                { value: "solid", label: "Solid" },
-                { value: "frosted", label: "Frosted" },
+                { value: "solid", label: t("customizer.solid") },
+                { value: "frosted", label: t("customizer.frosted") },
               ]}
             />
           </Field>
 
           <Show when={squircle()}>
-            <Field label="Corners">
+            <Field label={t("customizer.corners")}>
               <SegmentedControl
-                ariaLabel="Corners"
+                ariaLabel={t("customizer.corners")}
                 block
                 value={tokens().corners}
                 onChange={(v) => set("corners", v)}
                 options={[
-                  { value: "squircle", label: "Squircle" },
-                  { value: "round", label: "Round" },
+                  { value: "squircle", label: t("customizer.squircle") },
+                  { value: "round", label: t("customizer.round") },
                 ]}
               />
             </Field>
           </Show>
 
-          <Field label="Dark page" value={hexOf(tokens().darkPage)} hint="Surfaces step up from it">
+          <Field label={t("customizer.darkPage")} value={hexOf(tokens().darkPage)} hint={t("customizer.darkPageHint")}>
             <Slider
-              aria-label="Dark page lightness"
+              aria-label={t("customizer.darkPageLightness")}
               min={10}
               max={28}
               step={0.5}
@@ -185,14 +187,14 @@ export function Customizer() {
         <DrawerFooter class="flex-col items-stretch gap-3">
           <div class="relative rounded-xl bg-well">
             <pre class="max-h-40 overflow-auto p-3 pe-11 font-mono text-ui-xs leading-relaxed text-muted-foreground">
-              {changed() ? css() : "/* Defaults: nothing to copy yet. */"}
+              {changed() ? css() : t("customizer.noCss")}
             </pre>
             <Show when={changed()}>
-              <CodeCopyButton value={css} label="Copy CSS" class="absolute end-1.5 top-1.5" />
+              <CodeCopyButton value={css} label={t("customizer.copyCss")} class="absolute end-1.5 top-1.5" />
             </Show>
           </div>
           <Button variant="secondary" disabled={!changed()} onClick={reset}>
-            Reset to defaults
+            {t("customizer.reset")}
           </Button>
         </DrawerFooter>
       </DrawerContent>
@@ -215,11 +217,12 @@ function Field(props: { label: string; value?: string; hint?: string; children: 
 
 /** The dark tone ladder the slider sets: well, page, code, card. */
 function Ladder(props: { page: number }) {
+  const t = useT();
   const steps = () => [
-    { name: "Well", d: -2.5 },
-    { name: "Page", d: 0 },
-    { name: "Code", d: 3 },
-    { name: "Card", d: 6 },
+    { name: t("customizer.well"), d: -2.5 },
+    { name: t("customizer.page"), d: 0 },
+    { name: t("customizer.code"), d: 3 },
+    { name: t("customizer.card"), d: 6 },
   ];
   return (
     <div class="grid grid-cols-4 gap-1.5" aria-hidden="true">

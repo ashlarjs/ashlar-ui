@@ -2,9 +2,8 @@ import { animate } from "motion";
 import { DURATION, EASE_OUT, reducedMotion } from "@ashlar-ui/ui/lib/motion";
 import { FloatingOutline } from "@ashlar-ui/ui/components/floating-outline";
 import { createSignal, onSettled, Show } from "solid-js";
-import { LocaleProvider } from "@ashlar-ui/ui/components/locale-provider";
 import { Outline, OutlinePopover, type OutlineItem } from "@ashlar-ui/ui/components/outline";
-import { ui, type Locale } from "@/lib/i18n";
+import { translatorFor, type Locale } from "@/lib/i18n";
 
 export type TocItem = { depth: number; slug: string; text: string };
 
@@ -19,7 +18,7 @@ function toItems(items: TocItem[]): OutlineItem[] {
 export default function Toc(props: { items: TocItem[]; locale?: Locale }) {
   return (
     <Show when={props.items.length > 1}>
-      <Outline items={toItems(props.items)} title={ui(props.locale ?? "en").onThisPage} class="text-ui" />
+      <Outline items={toItems(props.items)} title={translatorFor(props.locale ?? "en")("onThisPage")} class="text-ui" />
     </Show>
   );
 }
@@ -27,7 +26,7 @@ export default function Toc(props: { items: TocItem[]; locale?: Locale }) {
 /** Keep the article wide between the compact and three-column layouts. */
 export function TocFloating(props: { items: TocItem[]; locale: Locale }) {
   return (
-    <FloatingOutline items={toItems(props.items)} title={ui(props.locale).onThisPage}
+    <FloatingOutline items={toItems(props.items)} title={translatorFor(props.locale)("onThisPage")}
       offset={6} class="max-md:hidden xl:hidden z-20" />
   );
 }
@@ -89,9 +88,7 @@ export function TocPopover(props: { title: string; items: TocItem[]; locale?: Lo
   });
   return (
     <Show when={compact() && props.items.length > 1}>
-      <LocaleProvider locale={props.locale} labels={props.locale === "zh-hant" ? { backToTop: "回到頂端" } : undefined}>
-        <OutlinePopover presentation="header" backToTop={false} items={toItems(props.items)} title={props.title} aria-label={ui(props.locale ?? "en").onThisPage} activeLine={104} class="w-full" />
-      </LocaleProvider>
+        <OutlinePopover presentation="header" backToTop={false} items={toItems(props.items)} title={props.title} aria-label={translatorFor(props.locale ?? "en")("onThisPage")} activeLine={104} class="w-full" />
     </Show>
   );
 }

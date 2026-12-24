@@ -3,6 +3,7 @@ import { scaleLinear } from "d3-scale";
 import { area as d3area, curveMonotoneX, line as d3line } from "d3-shape";
 import { cn } from "../../lib/utils";
 import { chartVars, createParentSize, formatNumber, isFiniteNumber, num, type Row } from "./chart";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface SparklineProps {
   /** Numbers, or rows with `dataKey`. */
@@ -34,6 +35,8 @@ export interface SparklineProps {
 
 /** A word-sized trend with no axes, for tables, stat cards and tickers. */
 export function Sparkline(props: SparklineProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const id = createUniqueId().replace(/[^a-zA-Z0-9_-]/g, "");
   let box: HTMLDivElement | undefined;
   const size = createParentSize(() => box);
@@ -93,14 +96,14 @@ export function Sparkline(props: SparklineProps) {
     const zero = y()(0);
     return points().map(([i, v]) => ({ i, x: x()(i) - w / 2, y: Math.min(zero, y()(v)), w, h: Math.max(1, Math.abs(y()(v) - zero)), v }));
   });
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   const description = createMemo(() => {
     const v = values().filter(isFiniteNumber);
-    if (!v.length) return "No data";
+    if (!v.length) return labels().noData;
     const first = v[0];
     const last = v[v.length - 1];
     const change = first !== 0 ? ((last - first) / Math.abs(first)) * 100 : 0;
-    return `From ${fmt(first)} to ${fmt(last)} (${change >= 0 ? "+" : ""}${change.toFixed(1)}%), low ${fmt(Math.min(...v))}, high ${fmt(Math.max(...v))}`;
+    return labels().trend(fmt(first), fmt(last), new Intl.NumberFormat(locale(), { style: "percent", maximumFractionDigits: 1, signDisplay: "always" }).format(change / 100), fmt(Math.min(...v)), fmt(Math.max(...v)));
   });
   const active = createMemo(() => {
     const i = hover();

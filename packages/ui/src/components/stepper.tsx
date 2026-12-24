@@ -4,6 +4,8 @@ import { For, Show, createMemo, createSignal, untrack } from "solid-js";
 import { MinusIcon, PlusIcon } from "../icons";
 import { cn } from "../lib/utils";
 import { useField } from "./field";
+import { useFormatLocale, useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 export type StepperProps = {
   value?: number;
@@ -24,7 +26,7 @@ export type StepperProps = {
   /** Accessible label for the value input. */
   "aria-label"?: string;
   /** Accessible names of the buttons. */
-  labels?: { decrement?: string; increment?: string };
+  labels?: Partial<UiMessages["stepper"]>;
 };
 
 const stepButton = (sm: boolean) =>
@@ -42,13 +44,15 @@ const stepButton = (sm: boolean) =>
  * Page Up/Down and the wheel come from the NumberField primitive.
  */
 export function Stepper(props: StepperProps) {
+  const labels = useLabels("stepper", () => props.labels);
+  const locale = useFormatLocale(() => props.locale);
   const field = useField();
   // Derived from the value, so a pending async value suspends instead of being read at mount.
   const [current, setCurrent] = createSignal<number | undefined>(() => props.value ?? props.defaultValue);
   const [direction, setDirection] = createSignal<1 | -1>(1);
   const [editing, setEditing] = createSignal(false);
   const value = () => (props.value !== undefined ? props.value : current());
-  const formatter = createMemo(() => new Intl.NumberFormat(props.locale, props.format));
+  const formatter = createMemo(() => new Intl.NumberFormat(locale(), props.format));
   const chars = () => {
     const v = value();
     return Array.from(v == null || Number.isNaN(v) ? "–" : formatter().format(v));
@@ -129,10 +133,10 @@ export function Stepper(props: StepperProps) {
           </span>
         </div>
         <div class="flex shrink-0 items-center gap-0.5">
-          <KNumberField.DecrementTrigger data-slot="stepper-decrement" class={stepButton(sm())} aria-label={props.labels?.decrement ?? "Decrease"}>
+          <KNumberField.DecrementTrigger data-slot="stepper-decrement" class={stepButton(sm())} aria-label={labels().decrement}>
             <MinusIcon />
           </KNumberField.DecrementTrigger>
-          <KNumberField.IncrementTrigger data-slot="stepper-increment" class={stepButton(sm())} aria-label={props.labels?.increment ?? "Increase"}>
+          <KNumberField.IncrementTrigger data-slot="stepper-increment" class={stepButton(sm())} aria-label={labels().increment}>
             <PlusIcon />
           </KNumberField.IncrementTrigger>
         </div>

@@ -19,6 +19,8 @@ import {
 } from "../icons";
 import { backdropMotion, DURATION, EASE_DRAWER, EASE_OUT, FADE_REDUCED, reducedMotion } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * Glance: a transient, origin-anchored quick-peek window inspired by Zen Browser.
@@ -40,16 +42,7 @@ export type GlanceOrigin = {
   height: number;
 };
 
-export type GlanceLabels = {
-  close?: string;
-  expand?: string;
-  openInNewTab?: string;
-  copyLink?: string;
-  copyCode?: string;
-  copied?: string;
-  reload?: string;
-  preview?: string;
-};
+export type GlanceLabels = Partial<UiMessages["glance"]>;
 
 export type GlanceTarget = {
   /** Destination URL. Used for iframe preview (when `render` is omitted), Expand, Open in new tab and Copy link. */
@@ -269,16 +262,7 @@ export function Glance(props: GlanceProps) {
   let copyTimer: number | undefined;
   onCleanup(() => clearTimeout(copyTimer));
 
-  const labels = createMemo(() => ({
-    close: props.labels?.close ?? "Close glance",
-    expand: props.labels?.expand ?? "Expand to full page",
-    openInNewTab: props.labels?.openInNewTab ?? "Open in new tab",
-    copyLink: props.labels?.copyLink ?? "Copy link",
-    copyCode: props.labels?.copyCode ?? "Copy code",
-    copied: props.labels?.copied ?? "Copied",
-    reload: props.labels?.reload ?? "Reload preview",
-    preview: props.labels?.preview ?? "Quick preview",
-  }));
+  const labels = useLabels("glance", () => props.labels);
 
   const hrefInfo = createMemo(() => formatHref(props.href));
   const iframeSrc = createMemo(() => {
@@ -292,7 +276,7 @@ export function Glance(props: GlanceProps) {
   const isIframeMode = createMemo(() => !isCodeMode() && !props.render && resolvedChildren() == null && Boolean(props.embedHref ?? props.href));
   const loading = () => isIframeMode() && Boolean(iframeSrc()) && loadedSrc() !== iframeSrc();
   const codeLineCount = createMemo(() => (props.code ? props.code.replace(/\n$/, "").split("\n").length : 0));
-  const displayTitle = () => props.title || hrefInfo().label || (isCodeMode() ? props.language || "Code" : labels().preview);
+  const displayTitle = () => props.title || hrefInfo().label || (isCodeMode() ? props.language || labels().code : labels().preview);
   const displaySubtitle = () =>
     props.subtitle ??
     (isCodeMode()

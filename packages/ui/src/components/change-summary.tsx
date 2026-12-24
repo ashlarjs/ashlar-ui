@@ -2,6 +2,7 @@ import type { JSX } from "@solidjs/web";
 import { For, Show, omit } from "solid-js";
 import { ArrowDownIcon, ArrowUpIcon, MinusIcon } from "../icons";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * What moved since last time, one metric per row, in a tray with a raised card.
@@ -37,8 +38,9 @@ const ChangesIcon = () => (
 );
 
 export function ChangeSummary(props: ChangeSummaryProps) {
+  const labels = useLabels("changeSummary");
   const rest = omit(props, "title", "period", "icon", "changes", "class");
-  const title = () => props.title ?? "What's changed";
+  const title = () => props.title ?? labels().title;
   return (
     <section
       data-slot="change-summary"

@@ -1,5 +1,6 @@
 import { createMemo, For } from "solid-js";
 import { chartVars, isFiniteNumber, num, useChart, useChartHover, type Row } from "./chart";
+import { useLabels } from "../locale-provider";
 
 export interface CandlestickProps {
   openKey?: string;
@@ -37,7 +38,7 @@ export function Candlestick(props: CandlestickProps) {
     return {
       dataKey: k.close,
       kind: "candle",
-      label: props.label ?? "Price",
+      label: props.label ?? chart.labels().price,
       color: up(),
       yAxisId: props.yAxisId,
       domainKeys: [k.high, k.low, k.open],
@@ -48,10 +49,10 @@ export function Candlestick(props: CandlestickProps) {
           return isFiniteNumber(v) ? chart.formatValue(v) : "–";
         };
         return [
-          { label: "Open", value: f(k.open), color },
-          { label: "High", value: f(k.high) },
-          { label: "Low", value: f(k.low) },
-          { label: "Close", value: f(k.close) },
+          { label: chart.labels().open, value: f(k.open), color },
+          { label: chart.labels().high, value: f(k.high) },
+          { label: chart.labels().low, value: f(k.low) },
+          { label: chart.labels().close, value: f(k.close) },
         ];
       },
     };

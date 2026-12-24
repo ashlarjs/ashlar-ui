@@ -4,7 +4,7 @@ import { cn } from "../lib/utils";
 import { NavMenu, NavMenuContent, NavMenuGroup, NavMenuItem, NavMenuLabel, NavMenuTrigger } from "../lib/nav-menu";
 import { Badge } from "./badge";
 import { buttonVariants } from "./button";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * The docs version picker at the top of a sidebar. Each version is a link, with an optional tag.
@@ -53,12 +53,12 @@ const TAG_VARIANT: Record<VersionTag, "success" | "primary" | "outline"> = {
 };
 
 export function VersionTagBadge(props: { tag: string }) {
-  const locale = useLocale();
+  const labels = useLabels("versionSwitcher");
   const preset = () => (props.tag in TAG_VARIANT ? (props.tag as VersionTag) : undefined);
   const text = () => {
     const p = preset();
     if (!p) return props.tag;
-    return { latest: locale.labels.versionLatest, beta: locale.labels.versionBeta, archived: locale.labels.versionArchived }[p];
+    return { latest: labels().versionLatest, beta: labels().versionBeta, archived: labels().versionArchived }[p];
   };
   return (
     <Badge data-tag={props.tag} size="sm" variant={preset() ? TAG_VARIANT[preset()!] : "chip"}>
@@ -68,7 +68,7 @@ export function VersionTagBadge(props: { tag: string }) {
 }
 
 export function VersionSwitcher(props: VersionSwitcherProps) {
-  const locale = useLocale();
+  const labels = useLabels("versionSwitcher");
   const size = () => props.size ?? "default";
   const current = createMemo(() => props.versions.find((v) => v.value === props.value) ?? props.versions[0]);
   return (
@@ -80,7 +80,7 @@ export function VersionSwitcher(props: VersionSwitcherProps) {
             data-size={size()}
             id={props.id}
             disabled={props.disabled}
-            aria-label={locale.labels.versionCurrent(cur().label)}
+            aria-label={labels().versionCurrent(cur().label)}
             class={cn(
               buttonVariants({ variant: "secondary", size: size() === "compact" ? "sm" : "default" }),
               "justify-between font-normal data-expanded:bg-foreground/6",
@@ -89,14 +89,14 @@ export function VersionSwitcher(props: VersionSwitcherProps) {
             )}
           >
             <span class="flex min-w-0 items-center gap-2">
-              <span class="text-muted-foreground">{locale.labels.version}</span>
+              <span class="text-muted-foreground">{labels().version}</span>
               <span class="truncate font-medium">{cur().label}</span>
             </span>
             <ChevronsUpDownIcon data-icon="inline-end" class="size-3.5 text-muted-foreground" />
           </NavMenuTrigger>
           <NavMenuContent class={size() === "compact" ? "min-w-40" : undefined}>
             <NavMenuGroup>
-              <NavMenuLabel class="sr-only">{locale.labels.version}</NavMenuLabel>
+              <NavMenuLabel class="sr-only">{labels().version}</NavMenuLabel>
               <For each={props.versions}>
                 {(v) => (
                   <NavMenuItem

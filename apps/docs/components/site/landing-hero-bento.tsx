@@ -79,7 +79,7 @@ function AnalyticsStage(props: { labels: Labels }) {
 
 export default function LandingHeroBento(props: { locale: Locale }) {
   const t = tOf(() => props.locale);
-  const labels = t.showcase;
+  const labels = t("showcase");
   const [mode, setMode] = createQueryState<string>("stage", {
     defaultValue: "analytics",
     parse: (raw) => (raw === "analytics" || raw === "board" || raw === "agent" ? raw : null),
@@ -137,7 +137,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
           }
         >
           <Show when={mode() === "agent"}>
-            <HeroApp caption={t.heroCaption} />
+            <HeroApp caption={t("heroCaption")} />
           </Show>
           <Show when={mode() === "analytics"}>
             <AnalyticsStage labels={labels} />
@@ -154,7 +154,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
           {/* Cell 01: Live Token & Accent Studio */}
           <div data-demo class="flex flex-col justify-between rounded-2xl bg-surface p-5 shadow-raised">
             <div class="flex items-center justify-between font-mono text-[11px] tracking-wide text-muted-foreground uppercase">
-              <span>01 / {t.accent}</span>
+              <span>01 / {t("accent")}</span>
               <ThemeSwitch locale={props.locale} />
             </div>
             <div class="my-4 flex flex-col gap-3">
@@ -166,7 +166,7 @@ export default function LandingHeroBento(props: { locale: Locale }) {
               </div>
             </div>
             <p class="text-ui-xs leading-relaxed text-muted-foreground">
-              {t.themeLede}
+              {t("themeLede")}
             </p>
           </div>
 

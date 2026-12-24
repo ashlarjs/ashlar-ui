@@ -1,6 +1,7 @@
 import type { JSX } from "@solidjs/web";
 import { Match, Switch, createUniqueId, omit, onSettled } from "solid-js";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * Cover artwork: an image, a still mesh gradient, or an animated field of ASCII characters, in a
@@ -99,6 +100,7 @@ function resolvePalette(palette: CoverArtProps["palette"], seed: string | undefi
 
 /** Cover artwork for a post, a project or a file tile. */
 export function CoverArt(props: CoverArtProps) {
+  const labels = useLabels("coverArt");
   const rest = omit(props, "class", "image", "palette", "seed", "renderer", "label");
   const fallbackSeed = createUniqueId();
   const layout = () => props.seed ?? fallbackSeed;
@@ -106,7 +108,7 @@ export function CoverArt(props: CoverArtProps) {
   return (
     <div
       role="img"
-      aria-label={props["aria-labelledby"] ? undefined : (props.label ?? "Cover art")}
+      aria-label={props["aria-labelledby"] ? undefined : (props.label ?? labels().label)}
       data-slot="cover-art"
       data-variant={variant()}
       class={cn("@container relative isolate overflow-hidden bg-muted", props.class)}

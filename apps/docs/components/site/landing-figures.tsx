@@ -6,6 +6,7 @@ import { Kbd } from "@ashlar-ui/ui/components/kbd";
 import { BoltIcon } from "@ashlar-ui/ui/icons";
 import { reducedMotion } from "@ashlar-ui/ui/lib/motion";
 import { cn } from "@ashlar-ui/ui/lib/utils";
+import { fill } from "@/lib/i18n";
 
 /*
  * Four hands-on figures for the landing page, one idea each:
@@ -184,8 +185,8 @@ function Reactivity(props: { l: FiguresLabels["reactivity"]; figure: string }) {
             aria-live="polite"
             class="flex h-8 items-center justify-between gap-2 bg-well px-3 font-mono text-[11px] text-muted-foreground tabular-nums"
           >
-            <span>{props.l.renders.replace("{0}", String(treeRenders))}</span>
-            <span class={cn(patches() > 0 && "text-foreground")}>{props.l.patches.replace("{0}", String(patches()))}</span>
+            <span>{fill(props.l.renders, { count: String(treeRenders) })}</span>
+            <span class={cn(patches() > 0 && "text-foreground")}>{fill(props.l.patches, { count: String(patches()) })}</span>
           </div>
         </div>
       </div>
@@ -232,7 +233,7 @@ function Density(props: { l: FiguresLabels["density"]; figure: string }) {
           </For>
         </div>
         <span class="font-mono text-[11px] text-muted-foreground tabular-nums">
-          {props.l.rows.replace("{0}", String(fit())).replace("{1}", String(h()))}
+          {fill(props.l.rows, { count: String(fit()), size: String(h()) })}
         </span>
       </div>
     </Frame>
@@ -266,7 +267,7 @@ function Keyboard(props: { l: FiguresLabels["keyboard"]; figure: string }) {
                       <button
                         type="button"
                         tabindex={pos() === i ? 0 : -1}
-                        aria-label={props.l.position.replace("{0}", String(row + 1)).replace("{1}", String((i % COLS) + 1))}
+                        aria-label={fill(props.l.position, { row: String(row + 1), column: String((i % COLS) + 1) })}
                         onClick={() => void setPos(i)}
                         class={cn(
                           "block size-8 cursor-pointer rounded-lg outline-none transition-colors duration-150 motion-reduce:transition-none",
@@ -294,7 +295,7 @@ function Keyboard(props: { l: FiguresLabels["keyboard"]; figure: string }) {
             <Kbd size="sm">→</Kbd>
           </span>
           <span aria-live="polite" class="font-mono text-[11px] text-muted-foreground tabular-nums">
-            {props.l.position.replace("{0}", String(Math.floor(pos() / COLS) + 1)).replace("{1}", String((pos() % COLS) + 1))}
+            {fill(props.l.position, { row: String(Math.floor(pos() / COLS) + 1), column: String((pos() % COLS) + 1) })}
           </span>
         </div>
       </div>

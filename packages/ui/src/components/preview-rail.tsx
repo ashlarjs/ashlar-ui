@@ -3,7 +3,7 @@ import { createEffect, createMemo, createSignal, For, omit, Show } from "solid-j
 import { animate } from "motion";
 import { cn } from "../lib/utils";
 import { reducedMotion, SPRING_PANEL, SPRING_THUMB } from "../lib/motion";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * A navigation rail of compact ticks. Pointing at the rail grows the ticks into a pyramid around the
@@ -76,7 +76,7 @@ function DefaultPreview(props: { item: PreviewRailItem }) {
 }
 
 export function PreviewRail(props: PreviewRailProps) {
-  const locale = useLocale();
+  const labels = useLabels("previewRail");
   const rest = omit(
     props,
     "items", "value", "defaultValue", "onValueChange", "orientation", "side", "renderPreview", "preview", "showActive",
@@ -160,7 +160,7 @@ export function PreviewRail(props: PreviewRailProps) {
     >
       <div class={cn("relative", horizontal() ? "w-fit" : "h-fit self-center")}>
         <nav
-          aria-label={props.label ?? locale.labels.sections}
+          aria-label={props.label ?? labels().sections}
           data-slot="preview-rail-rail"
           onPointerLeave={(e) => e.pointerType === "mouse" && setHovered(null)}
           class={cn("relative z-10 flex", horizontal() ? "flex-row items-end" : "flex-col", props.railClass)}

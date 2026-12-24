@@ -4,6 +4,7 @@ import { animate } from "motion";
 import { cn } from "../../lib/utils";
 import { DURATION, EASE_OUT, reducedMotion } from "../../lib/motion";
 import { createParentSize, type HoverSource } from "./chart";
+import { useLabels } from "../locale-provider";
 
 /** Which item (slice, node, task) is active, and whether a pointer or the keyboard chose it. */
 export function createItemHover() {
@@ -64,6 +65,7 @@ export interface ItemChartFrameProps {
  * the active item, Escape clears it, and a polite live region reads the item out.
  */
 export function ItemChartFrame(props: ItemChartFrameProps) {
+  const labels = useLabels("chart");
   let box: HTMLDivElement | undefined;
   const size = createParentSize(() => box);
   const [announcement, setAnnouncement] = createSignal("");
@@ -94,7 +96,7 @@ export function ItemChartFrame(props: ItemChartFrameProps) {
         data-slot="chart-plot"
         role="group"
         aria-roledescription="chart"
-        aria-label={props["aria-label"] ?? "Chart"}
+        aria-label={props["aria-label"] ?? labels().chart}
         aria-description={props["aria-description"]}
         tabindex={0}
         onKeyDown={onKeyDown}

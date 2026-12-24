@@ -3,7 +3,7 @@ import { omit } from "solid-js";
 import { cva, type VariantProps } from "class-variance-authority";
 import { XIcon } from "../icons";
 import { cn } from "../lib/utils";
-import { useLocale } from "./locale-provider";
+import { useLabels } from "./locale-provider";
 
 /*
  * The small × that closes a dialog, panel, tab or chip. Quiet until hovered, with a hit area at
@@ -32,13 +32,13 @@ export type CloseButtonProps = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>,
   };
 
 export function CloseButton(props: CloseButtonProps) {
-  const locale = useLocale();
+  const labels = useLabels("closeButton");
   const rest = omit(props, "class", "size", "shape", "label");
   return (
     <button
       type="button"
       data-slot="close-button"
-      aria-label={props.label ?? locale.labels.close}
+      aria-label={props.label ?? labels().close}
       class={cn(closeButtonVariants({ size: props.size, shape: props.shape }), props.class)}
       {...rest}
     >

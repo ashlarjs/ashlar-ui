@@ -1,7 +1,8 @@
 import { createMemo, For, Show } from "solid-js";
 import { scaleTime } from "d3-scale";
-import { chartColor, chartVars, formatShortDate, toDate } from "./chart";
+import { chartColor, chartVars, formatDate, formatShortDate, toDate } from "./chart";
 import { createItemHover, createReveal, ItemChartFrame, ItemTooltip } from "./frame";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface GanttTask {
   id: string;
@@ -29,10 +30,12 @@ export interface GanttChartProps {
   class?: string;
 }
 
-const dayFmt = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric" });
+const DAY: Intl.DateTimeFormatOptions = { month: "short", day: "numeric", year: "numeric" };
 
 /** Tasks as bars along a timeline, one row each, e.g. a release or a strategy roll-out plan. */
 export function GanttChart(props: GanttChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
   const rowH = () => props.rowHeight ?? 32;
   const labelW = () => props.labelWidth ?? 160;
@@ -42,7 +45,7 @@ export function GanttChart(props: GanttChartProps) {
   const describe = (i: number) => {
     const t = props.tasks[i];
     if (!t) return "";
-    const when = t.milestone ? dayFmt.format(toDate(t.start)) : `${dayFmt.format(toDate(t.start))} to ${dayFmt.format(toDate(t.end))}`;
+    const when = t.milestone ? formatDate(toDate(t.start), locale(), DAY) : labels().dateRange(formatDate(toDate(t.start), locale(), DAY), formatDate(toDate(t.end), locale(), DAY));
     return `${t.name}: ${when}${t.progress != null ? `, ${Math.round(t.progress * 100)}% done` : ""}`;
   };
   return (
@@ -50,7 +53,7 @@ export function GanttChart(props: GanttChartProps) {
       hover={hover}
       count={props.tasks.length}
       describe={describe}
-      aria-label={props["aria-label"] ?? "Gantt chart"}
+      aria-label={props["aria-label"] ?? labels().gantt}
       height={axisH + rowH() * props.tasks.length + 4}
       class={props.class}
     >
@@ -85,7 +88,7 @@ export function GanttChart(props: GanttChartProps) {
                   <>
                     <line x1={x()(t)} x2={x()(t)} y1={axisH - 6} y2={size.height()} stroke={chartVars.grid} stroke-dasharray="4 4" />
                     <text x={x()(t)} y={12} text-anchor="middle" class="fill-muted-foreground text-ui-2xs">
-                      {formatShortDate(t)}
+                      {formatShortDate(t, locale())}
                     </text>
                   </>
                 )}
@@ -143,7 +146,7 @@ export function GanttChart(props: GanttChartProps) {
                   <ItemTooltip x={bar(t()).x + bar(t()).w} y={y(i()) + rowH() / 2} width={size.width()}>
                     <div class="font-medium">{t().name}</div>
                     <div class="text-ui-xs text-muted-foreground tabular-nums">
-                      {t().milestone ? dayFmt.format(toDate(t().start)) : `${formatShortDate(toDate(t().start))} – ${formatShortDate(toDate(t().end))}`}
+                      {t().milestone ? formatDate(toDate(t().start), locale(), DAY) : `${formatShortDate(toDate(t().start), locale())} – ${formatShortDate(toDate(t().end), locale())}`}
                       {t().progress != null ? ` · ${Math.round(t().progress! * 100)}% done` : ""}
                     </div>
                   </ItemTooltip>

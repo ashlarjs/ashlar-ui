@@ -24,6 +24,8 @@ import {
   type TableProps,
 } from "./table";
 import { WithTooltip } from "./tooltip";
+import { useLabels } from "./locale-provider";
+import type { UiMessages } from "./locale-provider";
 
 /*
  * Spreadsheet-style table on the virtualized Table core. Cells edit in place (double-click, Enter
@@ -49,47 +51,7 @@ export type EditableColumn = {
   placeholder?: string;
 };
 
-export type EditableTableLabels = {
-  columnN: (n: number) => string;
-  columnName: string;
-  columnHeaderHint: string;
-  columnOptions: (column: string) => string;
-  insertBefore: string;
-  insertAfter: string;
-  insertColumnAfter: (column: string) => string;
-  rename: string;
-  deleteColumn: string;
-  rowOptions: (row: number) => string;
-  insertAbove: string;
-  insertBelow: string;
-  insertRowBelow: (row: number) => string;
-  deleteRow: string;
-  noRows: string;
-  addFirstRow: string;
-  newRow: string;
-  cellLabel: (column: string, row: number) => string;
-};
-
-const EDITABLE_LABELS: EditableTableLabels = {
-  columnN: (n) => `Column ${n}`,
-  columnName: "Column name",
-  columnHeaderHint: "Enter renames, Alt plus arrow keys moves the column",
-  columnOptions: (c) => `${c} column options`,
-  insertBefore: "Insert before",
-  insertAfter: "Insert after",
-  insertColumnAfter: (c) => `Insert column after ${c}`,
-  rename: "Rename",
-  deleteColumn: "Delete column",
-  rowOptions: (r) => `Row ${r} options`,
-  insertAbove: "Insert above",
-  insertBelow: "Insert below",
-  insertRowBelow: (r) => `Insert row below row ${r}`,
-  deleteRow: "Delete row",
-  noRows: "No rows",
-  addFirstRow: "Add the first row",
-  newRow: "New row",
-  cellLabel: (c, r) => `${c}, row ${r}`,
-};
+export type EditableTableLabels = UiMessages["tableEditable"];
 
 type PassThrough = Pick<
   TableProps<EditableRow>,
@@ -226,7 +188,7 @@ export function EditableTable(props: EditableTableProps) {
     "rows", "defaultRows", "onRowsChange", "columns", "defaultColumns", "onColumnsChange", "onCellEdit", "createRow", "createColumn",
     "showAddRow", "readOnly", "reorderable", "rowHeight", "editableLabels", "ref", "emptyState",
   );
-  const labels = createMemo(() => ({ ...EDITABLE_LABELS, ...props.editableLabels }));
+  const labels = useLabels("tableEditable", () => props.editableLabels);
   const readOnly = () => !!props.readOnly;
 
   const [rows, setRows] = createControllableState<readonly EditableRow[]>(

@@ -1,3 +1,7 @@
+import * as i18n from "@solid-primitives/i18n";
+import type { UiMessagesInput } from "@ashlar-ui/ui/components/locale-provider";
+import { ja as uiJa } from "@ashlar-ui/ui/components/locales/ja";
+import { zhHant as uiZhHant } from "@ashlar-ui/ui/components/locales/zh-hant";
 import { useLocale } from "ashlarjs/i18n";
 import type { Accessor } from "solid-js";
 import { ja, zhHant } from "./i18n-translations";
@@ -10,7 +14,10 @@ import { stripBase, withBase } from "./url";
  *
  * AshlarJS routes the prefixes (`i18n` in vite.config.ts): /ja/docs/x renders src/routes/docs/x,
  * and every prerendered page is written once per language. Components read the language from the
- * URL with useSiteLocale(), useT() and useLocalize().
+ * URL with useSiteLocale(), useT() and useLocalize(). Words are looked up with @solid-primitives/i18n,
+ * the same library the ui package's LocaleProvider uses: `const t = useT(); t("docs")`.
+ * Add a word to `en` below, then to every dictionary in i18n-translations.ts (TypeScript checks
+ * they match). Templates use named values: "All {{ count }} components".
  */
 
 export const LOCALES = [
@@ -107,7 +114,7 @@ const en = {
   copied: "Copied",
   morePageActions: "More page actions",
   viewMarkdown: "View as Markdown",
-  openIn: "Open in {0}",
+  openIn: "Open in {{ name }}",
   previous: "Previous",
   next: "Next",
   pagination: "Pagination",
@@ -160,18 +167,18 @@ const en = {
   share: "Share",
   linkCopied: "Link copied",
   copyInstall: "Copy install",
-  componentsLede: "{0} free components and blocks, plus Pro previews. Open one for its examples, install command and API.",
+  componentsLede: "{{ count }} free components and blocks, plus Pro previews. Open one for its examples, install command and API.",
   categories: "Categories",
   filterAll: "All",
   menuAll: "All components",
-  menuSummary: "{0} components in {1}, each a live preview",
-  menuSummaryOne: "1 component in {1}, with a live preview",
-  menuExplore: "Explore {0}",
+  menuSummary: "{{ count }} components in {{ category }}, each a live preview",
+  menuSummaryOne: "1 component in {{ category }}, with a live preview",
+  menuExplore: "Explore {{ category }}",
   // Landing
   heroBadge: "Kanban, Event Calendar and Gantt",
   heroTitle: "Native SolidJS 2 UI",
   heroSecond: "crafted for desktop density.",
-  heroLede: "{0} free components and blocks built natively for SolidJS 2—desktop-dense, token-driven, and copied straight into your codebase so you own every line.",
+  heroLede: "{{ count }} free components and blocks built natively for SolidJS 2—desktop-dense, token-driven, and copied straight into your codebase so you own every line.",
   showcase: {
     "title": "Live examples",
     "analytics": "Analytics",
@@ -198,7 +205,7 @@ const en = {
   calendar: { previousMonth: "Previous month", nextMonth: "Next month", empty: "No date selected" },
   liveTitle: "Try the components.",
   liveLede: "Change a setting, inspect a chart or open a component to see its code.",
-  allCount: "All {0} components",
+  allCount: "All {{ count }} components",
   whyTitle: "Made for tools people use all day.",
   whyLede: "Every figure below runs live on SolidJS 2 signals, Kobalte keyboard semantics, and semantic CSS variables.",
   principles: [
@@ -215,7 +222,7 @@ const en = {
     title: "Production blocks, owned in full.",
     lede: "Built purely from free AshlarUI primitives and delivered as readable TypeScript files. Copy a block into your repo, inspect every line, and adapt it to your domain.",
     explore: "Explore AshlarUI Pro",
-    blocksCount: "{0} blocks",
+    blocksCount: "{{ count }} blocks",
     ownership: "100% TypeScript source · Built only on MIT AshlarUI primitives · Edit every line",
     previewSoon: "Preview soon",
     core: {
@@ -255,12 +262,12 @@ const en = {
       hint: "Live signals",
       patchOne: "Update 1 signal",
       burst: "Burst ×4",
-      renders: "Tree renders: {0}",
-      patches: "Nodes patched: {0}",
+      renders: "Tree renders: {{ count }}",
+      patches: "Nodes patched: {{ count }}",
       metrics: { latency: "Latency", throughput: "Throughput", queue: "Queue", uptime: "Uptime" },
     },
-    density: { title: "Dense by default", body: "Rows are 28px. Switch to the roomier size and count how much of the list falls off the screen.", hint: "Click", compact: "Compact", comfortable: "Comfortable", rows: "{0} rows fit · {1}px each" },
-    keyboard: { title: "The keyboard goes first", body: "Focus the grid and use the arrow keys. Every composite part moves like this, with names screen readers can say.", hint: "Arrow keys", position: "Row {0} · column {1}" },
+    density: { title: "Dense by default", body: "Rows are 28px. Switch to the roomier size and count how much of the list falls off the screen.", hint: "Click", compact: "Compact", comfortable: "Comfortable", rows: "{{ count }} rows fit · {{ size }}px each" },
+    keyboard: { title: "The keyboard goes first", body: "Focus the grid and use the arrow keys. Every composite part moves like this, with names screen readers can say.", hint: "Arrow keys", position: "Row {{ row }} · column {{ column }}" },
     tokens: { title: "One token, every part", body: "Swap the role or the radius. The badge and buttons read the same variables, so they change together.", hint: "Click", roles: { primary: "Primary", success: "Success", warning: "Warning", destructive: "Danger" }, radius: "radius", save: "Save", cancel: "Cancel", shipped: "Shipped" },
   },
   // Category names
@@ -280,15 +287,98 @@ const en = {
     Templates: "Templates",
   } as Record<string, string>,
   accents: { neutral: "Neutral", blue: "Blue", green: "Green", orange: "Orange", rose: "Rose", violet: "Violet" } as Record<string, string>,
+  previousExample: "Previous example",
+  nextExample: "Next example",
+  installer: {
+    how: "How to install",
+    cli: "CLI",
+    manual: "Manual",
+    loadError: "Could not load the source files.",
+    retry: "Retry",
+    deps: "Install dependencies",
+    shared: "Add shared files",
+    sharedNote: "Skip any file you already added for another component. Paths are relative to {{ src }} (where {{ alias }} points).",
+    file: "1 file",
+    files: "{{ count }} files",
+    theme: "Import the theme stylesheet",
+    themeNote: "Once per project, import the theme tokens in your app's global stylesheet (for example {{ file }}).",
+    copyOne: "Copy the component",
+    copyMany: "Copy the component files",
+    saveOne: "Save this file under {{ src }} at the path shown.",
+    saveMany: "Save these files under {{ src }} at the paths shown.",
+    lines: "{{ count }} lines",
+    copyFile: "Copy {{ path }}",
+    copyAll: "Copy all",
+  },
+  customizer: {
+    title: "Customize",
+    description: "Changes apply across the site and stay in this browser.",
+    mode: "Mode",
+    font: "Font",
+    fontHint: "Interface text",
+    systemFont: "System",
+    heading: "Heading",
+    headingHint: "Titles and page headings",
+    headingFont: "Heading font",
+    serif: "Serif",
+    radius: "Radius",
+    panelRadius: "Panel radius",
+    panelRadiusHint: "Menus, popovers, the palette",
+    material: "Panel material",
+    frostedHint: "Page blurs through",
+    opaqueHint: "Opaque",
+    solid: "Solid",
+    frosted: "Frosted",
+    corners: "Corners",
+    squircle: "Squircle",
+    round: "Round",
+    darkPage: "Dark page",
+    darkPageHint: "Surfaces step up from it",
+    darkPageLightness: "Dark page lightness",
+    well: "Well",
+    page: "Page",
+    code: "Code",
+    card: "Card",
+    noCss: "/* Defaults: nothing to copy yet. */",
+    copyCss: "Copy CSS",
+    reset: "Reset to defaults",
+  },
 };
 
-export type Dict = typeof en;
+/** The site's own words, in English. Every other language is a full copy of this shape. */
+export type SiteMessages = typeof en;
+/** @deprecated Use SiteMessages. */
+export type Dict = SiteMessages;
+/** Every key, nested ones joined with dots: "showcase.title", "figures.density.rows". */
+export type SiteFlatMessages = i18n.Flatten<SiteMessages>;
+/**
+ * Looks a word up by key: `t("onThisPage")`. Templates take named values:
+ * `t("allCount", { count: 42 })` fills "All {{ count }} components".
+ */
+export type SiteTranslator = i18n.Translator<SiteFlatMessages>;
 
-const DICTS: Record<Locale, Dict> = { en, "zh-hant": zhHant, ja };
+const DICTS: Record<Locale, SiteMessages> = { en, "zh-hant": zhHant, ja };
+const FLAT = new Map<Locale, SiteFlatMessages>();
 
-/** The site's words in a language. */
-export function ui(locale: Locale): Dict {
+/** The site's words in a language, as the nested object. Prefer a translator. */
+export function messagesOf(locale: Locale): SiteMessages {
   return DICTS[locale] ?? en;
+}
+
+function flatOf(locale: Locale): SiteFlatMessages {
+  let flat = FLAT.get(locale);
+  if (!flat) FLAT.set(locale, (flat = i18n.flatten(messagesOf(locale))));
+  return flat;
+}
+
+/** A translator for a fixed language, for code that runs once per page (meta tags, static paths). */
+export function translatorFor(locale: Locale): SiteTranslator {
+  return i18n.translator(() => flatOf(locale), i18n.resolveTemplate);
+}
+
+/** A translator for a changing language. It looks the word up again each time it is called. */
+export function tOf(locale: () => Locale): SiteTranslator {
+  return i18n.translator(() => flatOf(locale()), i18n.resolveTemplate);
 }
 
 /** The current page's language, from its URL prefix. */
@@ -298,35 +388,19 @@ export function useSiteLocale(): Accessor<Locale> {
 }
 
 /**
- * The site's words in the current page's language. Read its fields where they render (JSX, a
- * memo) and they follow the language when the visitor switches it.
+ * The site's words in the current page's language. Call `t()` where the word renders (JSX, a memo)
+ * and it follows the language when the visitor switches it.
  */
-export function useT(): Dict {
+export function useT(): SiteTranslator {
   return tOf(useSiteLocale());
 }
 
-/**
- * The site's words in a changing language. Every field read, nested groups included
- * (`t.showcase.title`), looks the word up again, so it follows `locale` where it is read.
- */
-export function tOf(locale: () => Locale): Dict {
-  return lazy(() => ui(locale()));
-}
-
-function lazy<T extends object>(read: () => T): T {
-  return new Proxy({} as T, {
-    get(_, key) {
-      const value = (read() as Record<PropertyKey, unknown>)[key];
-      return value && typeof value === "object" && !Array.isArray(value)
-        ? lazy(() => (read() as Record<PropertyKey, object>)[key]!)
-        : value;
-    },
-  });
-}
+/** Fills `{{ name }}` in a string that came from messagesOf(). */
+export const fill = i18n.resolveTemplate;
 
 /** A sidebar group's name (vite.config.ts `groups`) in a language. */
-export function groupLabel(t: Dict, title: string): string {
-  return title === "Getting started" ? t.gettingStarted : (t.cat[title] ?? title);
+export function groupLabel(t: SiteTranslator, title: string): string {
+  return title === "Getting started" ? t("gettingStarted") : (t("cat")[title] ?? title);
 }
 
 /** Puts site paths into the current page's language (see localize). */
@@ -335,7 +409,8 @@ export function useLocalize(): (path: string) => string {
   return (path) => localize(path, locale());
 }
 
-/** Fill "{0}", "{1}"… in a string. */
-export function fmt(s: string, ...args: (string | number)[]): string {
-  return s.replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)] ?? ""));
-}
+/**
+ * The locale and messages for the ui package's LocaleProvider, so component words
+ * (pagination, close buttons, the language menu) follow the page's language.
+ */
+export const UI_MESSAGES: Record<Locale, UiMessagesInput | undefined> = { en: undefined, "zh-hant": uiZhHant, ja: uiJa };

@@ -15,7 +15,7 @@ import type { JSX } from "@solidjs/web";
 import { ChevronLeftIcon, ChevronRightIcon, CodeIcon, EyeIcon, GridIcon, MonitorIcon, SmartphoneIcon, TabletIcon, MaximizeIcon } from "@ashlar-ui/ui/icons";
 import { Demo, type DemoLoader } from "./demo";
 import { CodeFiles } from "./code-files";
-import { tOf, useSiteLocale, type Locale } from "@/lib/i18n";
+import { tOf, useSiteLocale, useT, type Locale } from "@/lib/i18n";
 import { createQueryState, useSetQuery } from "@/lib/query-state";
 
 /** One thing the stage can show: the main demo or a named example, with its source. */
@@ -174,7 +174,7 @@ export default function ComponentStudio(props: StudioProps) {
 
   return (
     <TooltipProvider delay={400}>
-    <section id="preview" aria-label={t.preview} class="@container flex min-w-0 scroll-mt-20 flex-col gap-3">
+    <section id="preview" aria-label={t("preview")} class="@container flex min-w-0 scroll-mt-20 flex-col gap-3">
       <Show when={!triggersKnown() && idle()}>
         <TriggerMeasure entries={candidates()} onDone={() => setTriggersKnown(true)} />
       </Show>
@@ -184,11 +184,11 @@ export default function ComponentStudio(props: StudioProps) {
           group={triggerGroup()}
           active={key()}
           select={select}
-          label={t.examples}
-          allLabel={t.allExamples}
-          groupLabel={t.variants}
+          label={t("examples")}
+          allLabel={t("allExamples")}
+          groupLabel={t("variants")}
           code={showCode}
-          codeLabel={t.code}
+          codeLabel={t("code")}
         />
       </Show>
 
@@ -196,12 +196,12 @@ export default function ComponentStudio(props: StudioProps) {
         <Show when={hasSource()}>
           <SegmentedControl
             size="sm"
-            ariaLabel={`${t.preview} / ${t.code}`}
+            ariaLabel={`${t("preview")} / ${t("code")}`}
             value={code() ? "code" : "preview"}
             onChange={(v) => setCode(v === "code")}
             options={[
-              { value: "preview", label: <EyeIcon />, ariaLabel: t.preview },
-              { value: "code", label: <CodeIcon />, ariaLabel: t.code },
+              { value: "preview", label: <EyeIcon />, ariaLabel: t("preview") },
+              { value: "code", label: <CodeIcon />, ariaLabel: t("code") },
             ]}
           />
         </Show>
@@ -226,19 +226,19 @@ export default function ComponentStudio(props: StudioProps) {
               </span>
               <SegmentedControl
                 size="sm"
-                ariaLabel={t.viewport}
+                ariaLabel={t("viewport")}
                 value={viewport()}
                 onChange={setViewport}
                 options={[
-                  { value: "fit", label: <MaximizeIcon />, ariaLabel: t.fit },
-                  { value: "desktop", label: <MonitorIcon />, ariaLabel: t.desktop },
-                  { value: "tablet", label: <TabletIcon />, ariaLabel: t.tablet },
-                  { value: "mobile", label: <SmartphoneIcon />, ariaLabel: t.mobile },
+                  { value: "fit", label: <MaximizeIcon />, ariaLabel: t("fit") },
+                  { value: "desktop", label: <MonitorIcon />, ariaLabel: t("desktop") },
+                  { value: "tablet", label: <TabletIcon />, ariaLabel: t("tablet") },
+                  { value: "mobile", label: <SmartphoneIcon />, ariaLabel: t("mobile") },
                 ]}
               />
               {/* Modifiers of the chosen device: toggles, not choices, so they sit outside the control and slide in when they apply. */}
               <Reveal show={rotatable()}>
-                <ToolButton label={t.rotate} pressed={landscape()} onClick={() => setLandscape(!landscape())}>
+                <ToolButton label={t("rotate")} pressed={landscape()} onClick={() => setLandscape(!landscape())}>
                   <RotateIcon />
                 </ToolButton>
               </Reveal>
@@ -248,9 +248,9 @@ export default function ComponentStudio(props: StudioProps) {
             <span aria-hidden="true" class="mx-1 h-3.5 w-px bg-border @max-lg:hidden" />
             <Tooltip side="bottom">
               <TooltipTrigger as="span" class="inline-grid">
-                <CodeCopyButton value={source} label={t.copyExample} />
+                <CodeCopyButton value={source} label={t("copyExample")} />
               </TooltipTrigger>
-              <TooltipContent>{t.copyExample}</TooltipContent>
+              <TooltipContent>{t("copyExample")}</TooltipContent>
             </Tooltip>
           </Show>
         </div>
@@ -286,7 +286,7 @@ export default function ComponentStudio(props: StudioProps) {
                         <TriggerPanel
                           entries={triggerGroup()}
                           options={demoOptions}
-                          codeLabel={t.code}
+                          codeLabel={t("code")}
                           code={showCode}
                         />
                       </Show>
@@ -306,15 +306,15 @@ export default function ComponentStudio(props: StudioProps) {
               </div>
               <Show when={tooltip()}>
                 <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-t border-border bg-well px-3 py-2 text-ui-sm text-muted-foreground">
-                  <label class="flex items-center gap-2">{t.tooltipPlacement}
+                  <label class="flex items-center gap-2">{t("tooltipPlacement")}
                     <NativeSelect size="sm" class="w-auto text-foreground" value={side()} onChange={(e) => setSide(e.currentTarget.value as ReturnType<typeof side>)}>
-                      <option value="top">{t.tooltipTop}</option>
-                      <option value="right">{t.tooltipRight}</option>
-                      <option value="bottom">{t.tooltipBottom}</option>
-                      <option value="left">{t.tooltipLeft}</option>
+                      <option value="top">{t("tooltipTop")}</option>
+                      <option value="right">{t("tooltipRight")}</option>
+                      <option value="bottom">{t("tooltipBottom")}</option>
+                      <option value="left">{t("tooltipLeft")}</option>
                     </NativeSelect>
                   </label>
-                  <label class="flex items-center gap-2">{t.tooltipDelay}
+                  <label class="flex items-center gap-2">{t("tooltipDelay")}
                     <NativeSelect size="sm" class="w-auto text-foreground" value={String(delay())} onChange={(e) => setDelay(Number(e.currentTarget.value))}>
                       <option value="0">0 ms</option>
                       <option value="300">300 ms</option>
@@ -413,6 +413,7 @@ function ExampleBar(props: {
   code: (key: string) => void;
   codeLabel: string;
 }) {
+  const t = useT();
   let rootRef: HTMLDivElement | undefined;
   const [gallery, setGallery] = createSignal(false);
   const inGroup = (key: string) => props.group.some((e) => e.key === key);
@@ -478,13 +479,13 @@ function ExampleBar(props: {
       </Tabs>
 
       <div class="flex shrink-0 items-center gap-0.5">
-        <ToolButton label="Previous example" small onClick={() => step(-1)}>
+        <ToolButton label={t("previousExample")} small onClick={() => step(-1)}>
           <ChevronLeftIcon class="size-3.5" />
         </ToolButton>
         <span class="min-w-7 text-center font-mono text-ui-2xs text-muted-foreground tabular-nums select-none">
           {activeIndex() + 1}/{tabs().length}
         </span>
-        <ToolButton label="Next example" small onClick={() => step(1)}>
+        <ToolButton label={t("nextExample")} small onClick={() => step(1)}>
           <ChevronRightIcon class="size-3.5" />
         </ToolButton>
         <span aria-hidden="true" class="mx-1 h-3.5 w-px bg-border" />

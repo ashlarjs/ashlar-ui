@@ -5,6 +5,7 @@ import { animate } from "motion";
 import { ChevronRightIcon } from "../icons";
 import { createIndicatorMotion, DURATION, reducedMotion, SPRING_THUMB } from "../lib/motion";
 import { cn } from "../lib/utils";
+import { useLabels } from "./locale-provider";
 
 /*
  * A nested hierarchy of branches and leaves. Each branch folds from a single physical height
@@ -110,6 +111,7 @@ function phase(height: number, start: number, end: number) {
 }
 
 export function TreeView(props: TreeViewProps) {
+  const labels = useLabels("treeView");
   const rest = omit(
     props,
     "items", "expanded", "defaultExpanded", "onExpandedChange", "selected", "defaultSelected",
@@ -568,7 +570,7 @@ export function TreeView(props: TreeViewProps) {
                           class="flex h-7 items-center text-ui-sm whitespace-nowrap text-muted-foreground/70"
                           style={{ "padding-inline-start": `calc(${indentExpr(e.depth + 1)} + 1.375rem)` }}
                         >
-                          {props.emptyText ?? "Empty"}
+                          {props.emptyText ?? labels().empty}
                         </li>
                       </Show>
                     }

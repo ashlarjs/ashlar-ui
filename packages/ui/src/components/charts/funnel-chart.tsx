@@ -1,6 +1,7 @@
 import { createMemo, For } from "solid-js";
 import { chartColor, formatNumber, num, type Row } from "./chart";
 import { createItemHover, createReveal, ItemChartFrame } from "./frame";
+import { useFormatLocale, useLabels } from "../locale-provider";
 
 export interface FunnelChartProps {
   /** One row per stage, widest first. */
@@ -23,6 +24,8 @@ export interface FunnelChartProps {
 
 /** Stages that narrow as items drop out, with each stage's share of the first and of the previous. */
 export function FunnelChart(props: FunnelChartProps) {
+  const locale = useFormatLocale();
+  const labels = useLabels("chart");
   const hover = createItemHover();
   const stages = createMemo(() => {
     const rows = props.data.map((row) => ({ name: String(row[props.nameKey ?? "name"]), value: Math.max(0, num(row[props.valueKey ?? "value"]) || 0) }));
@@ -36,7 +39,7 @@ export function FunnelChart(props: FunnelChartProps) {
       opacity: props.palette || props.color ? 1 : 1 - (i / Math.max(1, rows.length)) * 0.55,
     }));
   });
-  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v));
+  const fmt = (v: number) => (props.formatValue ? props.formatValue(v) : formatNumber(v, locale()));
   const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
   const describe = (i: number) => {
     const s = stages()[i];
@@ -47,7 +50,7 @@ export function FunnelChart(props: FunnelChartProps) {
       hover={hover}
       count={stages().length}
       describe={describe}
-      aria-label={props["aria-label"] ?? "Funnel chart"}
+      aria-label={props["aria-label"] ?? labels().funnel}
       height={props.height}
       aspectRatio={props.aspectRatio ?? "2 / 1"}
       class={props.class}
