@@ -252,12 +252,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/cache-flow";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/calendar";
       page: true;
       $component: FileRouteLazyRef;
@@ -732,7 +726,7 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/model-router";
+      path: "/docs/(components)/model-slots";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -877,6 +871,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/progress";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/prompt-cache-flow";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -2243,14 +2243,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/cache-flow";
-          id: "/(components)/cache-flow";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/code-block";
           id: "/(components)/code-block";
           page: true;
@@ -2405,6 +2397,14 @@ declare module "virtual:file-routes" {
         {
           path: "/input-group";
           id: "/(components)/input-group";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/model-slots";
+          id: "/(components)/model-slots";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2637,14 +2637,6 @@ declare module "virtual:file-routes" {
         {
           path: "/funnel-chart";
           id: "/(components)/funnel-chart";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/model-router";
-          id: "/(components)/model-router";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3189,6 +3181,14 @@ declare module "virtual:file-routes" {
         {
           path: "/date-range-picker";
           id: "/(components)/date-range-picker";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/prompt-cache-flow";
+          id: "/(components)/prompt-cache-flow";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

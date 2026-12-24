@@ -120,9 +120,9 @@
     }
   },
   {
-    "name": "cache-flow",
+    "name": "prompt-cache-flow",
     "type": "registry:ui",
-    "title": "Cache Flow",
+    "title": "Prompt Cache Flow",
     "description": "Show provider token reuse. Pass only measured input tokens and their cached subset. Use null for unavailable counts.",
     "meta": {
       "category": "Charts",
@@ -130,9 +130,9 @@
     }
   },
   {
-    "name": "model-router",
+    "name": "model-slots",
     "type": "registry:ui",
-    "title": "Model Router",
+    "title": "Model Slots",
     "description": "Display configured primary and backup model slots for a capability. A configured route does not measure traffic.",
     "meta": {
       "category": "Charts",

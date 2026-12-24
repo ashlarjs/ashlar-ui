@@ -39,16 +39,19 @@ export default {
         {
           "name": "class",
           "type": "string",
+          "description": "Classes for the root element.",
           "required": false
         },
         {
           "name": "animate",
           "type": "boolean",
+          "description": "Plays a short shimmer once on load. On by default; reduced motion turns it off.",
           "required": false
         },
         {
           "name": "formatValue",
           "type": "(amount:number) => string",
+          "description": "Formats values. Follows the locale by default.",
           "required": false
         }
       ]

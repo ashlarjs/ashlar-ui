@@ -9,7 +9,9 @@
    "title": "Flow Diagram",
    "description": "Show labeled branches entering and leaving a central node.",
    "registryDependencies": [
-    "theme"
+    "theme",
+    "utils",
+    "locale-provider"
    ],
    "files": [
     {

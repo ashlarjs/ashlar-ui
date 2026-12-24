@@ -1,7 +1,10 @@
 import { createMemo, For, onSettled, Show } from "solid-js";
+import { cn } from "../lib/utils";
+import { useFormatLocale } from "./locale-provider";
 
 export interface FlowNode {
   label: string;
+  /** A finite nonnegative weight. Omit for a configuration link. */
   value?: number;
   detail?: string;
   tone?: "success" | "danger" | "muted";
@@ -12,8 +15,10 @@ export interface FlowDiagramProps {
   inputs: readonly FlowNode[];
   hub: FlowNode;
   outputs: readonly FlowNode[];
+  /** Formats values. Follows the locale by default. */
   formatValue?: (amount: number) => string;
   class?: string;
+  /** Plays a short shimmer once on load. On by default; reduced motion turns it off. */
   animate?: boolean;
 }
 
@@ -39,10 +44,19 @@ const tint = (n: FlowNode) =>
 
 // Combine dots of similar intensity into four SVG paths per branch. A stable
 // layout avoids random hydration differences and keeps DOM size independent of traffic.
-function ribbon(row: number, total: number, h: number, node: FlowNode, maximum: number, output: boolean) {
+function ribbon(
+  row: number,
+  total: number,
+  h: number,
+  node: FlowNode,
+  maximum: number,
+  output: boolean,
+) {
   const end = (h * (row + 0.5)) / total;
-  const fraction = amount(node) === undefined ? (node.tone === "muted" ? 0 : 0.65) : amount(node)! / maximum;
-  const lanes = fraction > 0 ? Math.max(2, Math.round(Math.min(13, h / total / 6) * Math.sqrt(fraction))) : 1;
+  const fraction =
+    amount(node) === undefined ? (node.tone === "muted" ? 0 : 0.65) : amount(node)! / maximum;
+  const lanes =
+    fraction > 0 ? Math.max(2, Math.round(Math.min(13, h / total / 6) * Math.sqrt(fraction))) : 1;
   const bands = ["", "", "", ""];
   for (let x = 8; x < 298; x += 7) {
     const u = x / 300;
@@ -61,6 +75,8 @@ function ribbon(row: number, total: number, h: number, node: FlowNode, maximum: 
 
 export function FlowDiagram(props: FlowDiagramProps) {
   let svg: SVGSVGElement | undefined;
+  const locale = useFormatLocale();
+  const number = createMemo(() => new Intl.NumberFormat(locale()));
   const height = () => Math.max(192, Math.max(props.inputs.length, props.outputs.length) * 76);
   const peak = createMemo(() =>
     Math.max(1, ...[...props.inputs, ...props.outputs].map((n) => amount(n) ?? 0)),
@@ -101,7 +117,7 @@ export function FlowDiagram(props: FlowDiagramProps) {
           aria-hidden="true"
           viewBox="0 0 24 24"
           class="hidden size-4 shrink-0 @lg/flow:block"
-          stroke={tint(n)}
+          stroke={n.symbol === "check" ? "currentColor" : tint(n)}
           stroke-linecap="round"
           stroke-linejoin="round"
           fill="none"
@@ -124,7 +140,7 @@ export function FlowDiagram(props: FlowDiagramProps) {
               {badge(n)}
               <Show when={amount(n) !== undefined}>
                 <span class="max-w-full px-1 text-ui font-medium tabular-nums [overflow-wrap:anywhere]">
-                  {props.formatValue?.(n.value!) ?? String(n.value)}
+                  {props.formatValue?.(n.value!) ?? number().format(n.value!)}
                 </span>
               </Show>
               <Show when={n.detail}>
@@ -142,13 +158,20 @@ export function FlowDiagram(props: FlowDiagramProps) {
     );
   }
   return (
-    <figure aria-label={props.label} class={`@container/flow min-w-0 ${props.class ?? ""}`}>
+    <figure
+      data-slot="flow-diagram"
+      aria-label={props.label}
+      class={cn("@container/flow min-w-0", props.class)}
+    >
       <div
         dir="ltr"
         class="grid grid-cols-[27%_1fr_27%] gap-x-1 @lg/flow:grid-cols-[20%_1fr_20%] @lg/flow:gap-x-3"
       >
         {side(props.inputs, false)}
-        <div class="relative grid min-w-0 place-items-center" style={{ "min-height": height() + "px" }}>
+        <div
+          class="relative grid min-w-0 place-items-center"
+          style={{ "min-height": height() + "px" }}
+        >
           <svg
             ref={svg}
             aria-hidden="true"
@@ -171,7 +194,9 @@ export function FlowDiagram(props: FlowDiagramProps) {
                               : "var(--info-text)"
                         }
                         opacity={[0.095, 0.25, 0.57, 0.98][i()]}
-                        data-spark={p.active && i() === 3 && p.node.value !== undefined ? "" : undefined}
+                        data-spark={
+                          p.active && i() === 3 && p.node.value !== undefined ? "" : undefined
+                        }
                       />
                     )}
                   </For>
@@ -198,7 +223,7 @@ export function FlowDiagram(props: FlowDiagramProps) {
             {badge(props.hub, true)}
             <Show when={amount(props.hub) !== undefined}>
               <strong class="max-w-full text-lg font-semibold tabular-nums [overflow-wrap:anywhere]">
-                {props.formatValue?.(props.hub.value!) ?? String(props.hub.value)}
+                {props.formatValue?.(props.hub.value!) ?? number().format(props.hub.value!)}
               </strong>
             </Show>
             <Show when={props.hub.detail}>
