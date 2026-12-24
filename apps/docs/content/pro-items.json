@@ -118,5 +118,35 @@
       "category": "Overlays",
       "pro": true
     }
+  },
+  {
+    "name": "prompt-cache-flow",
+    "type": "registry:ui",
+    "title": "Prompt Cache Flow",
+    "description": "Show provider token reuse. Pass only measured input tokens and their cached subset. Use null for unavailable counts.",
+    "meta": {
+      "category": "Charts",
+      "pro": true
+    }
+  },
+  {
+    "name": "model-slots",
+    "type": "registry:ui",
+    "title": "Model Slots",
+    "description": "Display configured primary and backup model slots for a capability. A configured route does not measure traffic.",
+    "meta": {
+      "category": "Charts",
+      "pro": true
+    }
+  },
+  {
+    "name": "request-flow",
+    "type": "registry:ui",
+    "title": "Request Flow",
+    "description": "Compare actual attempts across sources and outcomes. Count each fallback as a separate attempt.",
+    "meta": {
+      "category": "Charts",
+      "pro": true
+    }
   }
 ]

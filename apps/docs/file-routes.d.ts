@@ -498,6 +498,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/flow-diagram";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/fluted-glass";
       page: true;
       $component: FileRouteLazyRef;
@@ -720,6 +726,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/model-slots";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/morphing-modal";
       page: true;
       $component: FileRouteLazyRef;
@@ -864,6 +876,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/prompt-cache-flow";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/pull-to-refresh";
       page: true;
       $component: FileRouteLazyRef;
@@ -907,6 +925,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/rating";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/request-flow";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -2379,6 +2403,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/model-slots";
+          id: "/(components)/model-slots";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/page-header";
           id: "/(components)/page-header";
           page: true;
@@ -2587,6 +2619,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/flow-diagram";
+          id: "/(components)/flow-diagram";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/fluted-glass";
           id: "/(components)/fluted-glass";
           page: true;
@@ -2645,6 +2685,14 @@ declare module "virtual:file-routes" {
         {
           path: "/radial-chart";
           id: "/(components)/radial-chart";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/request-flow";
+          id: "/(components)/request-flow";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3133,6 +3181,14 @@ declare module "virtual:file-routes" {
         {
           path: "/date-range-picker";
           id: "/(components)/date-range-picker";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/prompt-cache-flow";
+          id: "/(components)/prompt-cache-flow";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
