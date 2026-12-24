@@ -1,7 +1,9 @@
 import { cn } from "../lib/utils";
+import { Button } from "./button";
 import { NativeCollapsible } from "./collapsible";
 import { ChevronDownIcon } from "../icons";
 import { ChoiceSelect } from "./select";
+import { Textarea } from "./textarea";
 import { Show, For, createSignal } from "solid-js";
 
 export type AgentActivityLogProps = {
@@ -19,10 +21,16 @@ export type AgentActivityLogProps = {
     tag?: string;
   }[];
   all: string;
+  /** Totals how often each label occurs, for runs that revisit a stage. */
+  counts?: boolean;
+  /** Label of the reply box and its button. Shown together with `onReply`. */
+  reply?: string;
+  onReply?: (id: string, text: string) => void;
 };
 export function AgentActivityLog(p: AgentActivityLogProps) {
   const [filter, set] = createSignal("");
   const selected = () => p.events.filter((n) => !filter() || n.owner === filter());
+  const [draft, edit] = createSignal<Record<string, string>>({});
   const parent = (id?: string) => p.events.find((n) => n.id === id);
   return (
     <section
@@ -50,10 +58,21 @@ export function AgentActivityLog(p: AgentActivityLogProps) {
           ]}
         />
       </header>
+      <Show when={p.counts}>
+        <div class="flex flex-wrap gap-2">
+          <For each={[...new Set(selected().map((n) => n.label))]}>
+            {(name) => (
+              <span class="rounded-lg bg-muted px-2 py-1">
+                {name} × {selected().filter((n) => n.label === name).length}
+              </span>
+            )}
+          </For>
+        </div>
+      </Show>
       <ol class="grid gap-2 border-s border-border ps-3" aria-live="polite">
         <For each={selected()}>
           {(n) => (
-            <li class="relative data-[branch=true]:ms-4" data-branch={!!n.parent}>
+            <li class="relative data-branch:ms-4" data-branch={!!n.parent}>
               <span class="absolute -start-4 top-3 size-2 rounded-full bg-primary" />
               <NativeCollapsible
                 triggerClass="h-auto min-h-8 w-full justify-between text-start text-ui-sm font-normal cursor-pointer rounded-lg px-2 py-1 hover:bg-muted gap-2"
@@ -72,6 +91,30 @@ export function AgentActivityLog(p: AgentActivityLogProps) {
                 <div class="grid gap-1 rounded-lg bg-muted p-2">
                   <Show when={parent(n.parent)}>{(a) => <span>↳ {a().label}</span>}</Show>
                   <p class="whitespace-pre-wrap">{n.body}</p>
+                  <Show when={p.onReply && p.reply}>
+                    {(reply) => (
+                      <>
+                        <Textarea
+                          class="rounded-md bg-card p-2"
+                          aria-label={reply()}
+                          value={draft()[n.id] ?? ""}
+                          onInput={(e) => edit({ ...draft(), [n.id]: e.currentTarget.value })}
+                        />
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          type="button"
+                          disabled={!draft()[n.id]?.trim()}
+                          onClick={() => {
+                            p.onReply?.(n.id, draft()[n.id]);
+                            edit({ ...draft(), [n.id]: "" });
+                          }}
+                        >
+                          {reply()}
+                        </Button>
+                      </>
+                    )}
+                  </Show>
                 </div>
               </NativeCollapsible>
             </li>

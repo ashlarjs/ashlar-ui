@@ -117,6 +117,7 @@ export default function PromptHistoryDemo() {
           type="text"
           value={nextPrompt()}
           placeholder="Append a follow-up prompt on the active branch…"
+          aria-label="Follow-up prompt"
           onInput={(e) => setNextPrompt(e.currentTarget.value)}
           class="min-w-0 flex-1"
         />

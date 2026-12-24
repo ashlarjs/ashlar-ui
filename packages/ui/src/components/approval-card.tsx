@@ -1,6 +1,6 @@
 import { cn } from "../lib/utils";
 import { Button } from "./button";
-import { createSignal, createMemo, Show, For, untrack, onSettled } from "solid-js";
+import { createSignal, createMemo, createEffect, Show, For, untrack } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type ApprovalRisk = "low" | "medium" | "high";
@@ -87,18 +87,19 @@ export function ApprovalCard(props: ApprovalCardProps): JSX.Element {
     props.status === "approved" ? "✓" : props.status === "denied" ? "✕" : "◷",
   );
 
-  let prevResetKey = untrack(() => `${props.id}:${props.status}:${props.timeoutSeconds ?? 0}`);
-  onSettled(() => {
-    const nextKey = `${props.id}:${props.status}:${props.timeoutSeconds ?? 0}`;
-    if (props.status === "pending" && nextKey !== prevResetKey) {
-      setRemainingMs((props.timeoutSeconds ?? 0) * 1000);
+  // A new request, or one that is pending again, starts with its full time.
+  createEffect(
+    () => [props.id, props.status, totalMs()] as const,
+    ([, status, total]) => {
+      if (status !== "pending") return;
+      setRemainingMs(total);
       setManualPaused(false);
-    }
-    prevResetKey = nextKey;
-  });
+    },
+  );
 
-  onSettled(() => {
-    if (!isPending() || !hasTimer() || isPaused()) return;
+  const running = createMemo(() => isPending() && hasTimer() && !isPaused());
+  createEffect(running, (on) => {
+    if (!on) return;
     const timer = setInterval(() => {
       let expired = false;
       setRemainingMs((prev) => {
@@ -133,11 +134,14 @@ export function ApprovalCard(props: ApprovalCardProps): JSX.Element {
     }
   };
 
-  onSettled(() => {
-    if (!props.globalShortcuts || !isPending()) return;
-    window.addEventListener("keydown", handleShortcut);
-    return () => window.removeEventListener("keydown", handleShortcut);
-  });
+  createEffect(
+    () => !!props.globalShortcuts && isPending(),
+    (on) => {
+      if (!on) return;
+      window.addEventListener("keydown", handleShortcut);
+      return () => window.removeEventListener("keydown", handleShortcut);
+    },
+  );
 
   return (
     <section
@@ -225,7 +229,7 @@ export function ApprovalCard(props: ApprovalCardProps): JSX.Element {
       </div>
 
       <div
-        aria-hidden={isPending() ? "false" : "true"}
+        inert={!isPending()}
         class={`grid transition-[grid-template-rows,opacity] duration-200 motion-reduce:transition-none ${isPending() ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"}`}
       >
         <div class="overflow-hidden">

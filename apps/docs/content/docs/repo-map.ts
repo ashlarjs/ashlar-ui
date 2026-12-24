@@ -1,7 +1,10 @@
 import type { ComponentDoc } from "@/lib/doc-types";
 
 export default {
-  whenToUse: ["Size files by line count and inspect their assigned workers."],
+  whenToUse: [
+    "Size files by line count and inspect their assigned workers.",
+    "Explore context by weight and inspect individual sources.",
+  ],
   usage: {
     imports: 'import { RepoMap } from "@/components/ui/repo-map"',
     code: "<RepoMap title={title} items={items} format={format} />",

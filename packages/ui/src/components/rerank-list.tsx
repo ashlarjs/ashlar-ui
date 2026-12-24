@@ -41,7 +41,7 @@ export function RerankList(p: RerankListProps) {
         {(n) => (
           <NativeCollapsible
             data-muted={n.relevance < p.threshold}
-            class="data-[muted=true]:text-muted-foreground"
+            class="data-muted:text-muted-foreground"
             triggerClass="h-auto min-h-8 w-full justify-between text-start text-ui-sm font-normal cursor-pointer py-1 gap-2"
             trigger={
               <>

@@ -1,7 +1,10 @@
 import type { ComponentDoc } from "@/lib/doc-types";
 
 export default {
-  whenToUse: ["Compare the information passed between workers and detect dropped context."],
+  whenToUse: [
+    "Compare the information passed between workers and detect dropped context.",
+    "Compare token use with the limit at each handoff.",
+  ],
   usage: {
     imports: 'import { AgentHandoff } from "@/components/ui/agent-handoff"',
     code: "<AgentHandoff title={title} steps={steps} previous={previous} next={next} lost={lost} />",

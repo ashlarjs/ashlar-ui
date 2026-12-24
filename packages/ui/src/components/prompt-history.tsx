@@ -334,6 +334,7 @@ export function PromptHistory(props: PromptHistoryProps) {
                           autofocus
                           value={draft()}
                           placeholder={props.labels.editPlaceholder}
+                          aria-label={props.labels.editPlaceholder}
                           onInput={(e) => setDraft(e.currentTarget.value)}
                           onKeyDown={(e) => {
                             if (e.key === "Escape") setEditingId(null);

@@ -6,7 +6,14 @@ export default {
     imports: 'import { ContextWindow } from "@/components/ui/context-window"',
     code: "<ContextWindow title={title} items={items} limit={limit} compact={compact} onCompact={onCompact} remove={remove} onRemove={onRemove} format={format} />",
   },
-  examples: [],
+  examples: [
+    {
+      id: "summary-preview",
+      title: "Summary preview",
+      description:
+        "`summarySize` shows the size before and after a summary. Leave out `onRemove` when items are fixed.",
+    },
+  ],
   api: [
     {
       name: "ContextWindow",
@@ -39,17 +46,20 @@ export default {
         {
           name: "remove",
           type: "string",
-          required: true,
         },
         {
           name: "onRemove",
           type: "(id: string) => void",
-          required: true,
         },
         {
           name: "format",
           type: "(n: number) => string",
           required: true,
+        },
+        {
+          name: "summarySize",
+          type: "number",
+          description: "Expected size after a summary.",
         },
         { name: "class", type: "string", description: "Classes for the root element." },
       ],

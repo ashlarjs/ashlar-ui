@@ -2961,6 +2961,8 @@
     "collapsible",
     "select",
     "utils",
+    "button",
+    "textarea",
     "icons"
    ],
    "files": [
@@ -2990,27 +2992,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/agent-board.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "agent-branches",
-   "type": "registry:ui",
-   "title": "Agent Branches",
-   "description": "Trace forks, joins and completed branches in one run.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "network-diagram",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/agent-branches.tsx",
      "type": "registry:ui"
     }
    ],
@@ -3222,6 +3203,7 @@
    "registryDependencies": [
     "theme",
     "button",
+    "progress",
     "utils"
    ],
    "files": [
@@ -3283,27 +3265,6 @@
    }
   },
   {
-   "name": "agent-issue-stack",
-   "type": "registry:ui",
-   "title": "Agent Issue Stack",
-   "description": "Step through an issue queue and inspect the selected issue and owner.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "button",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/agent-issue-stack.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
    "name": "agent-lanes",
    "type": "registry:ui",
    "title": "Agent Lanes",
@@ -3337,51 +3298,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/agent-ledger.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "agent-loop",
-   "type": "registry:ui",
-   "title": "Agent Loop",
-   "description": "Inspect revisited stages and replay each iteration.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "collapsible",
-    "select",
-    "utils",
-    "icons"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/agent-loop.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "agent-mailroom",
-   "type": "registry:ui",
-   "title": "Agent Mailroom",
-   "description": "Review messages by destination and redirect uncertain assignments.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "progress",
-    "button",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/agent-mailroom.tsx",
      "type": "registry:ui"
     }
    ],
@@ -3869,30 +3785,6 @@
    }
   },
   {
-   "name": "away-summary",
-   "type": "registry:ui",
-   "title": "Away Summary",
-   "description": "Summarize outcomes since the last visit and return to individual tasks.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "button",
-    "progress",
-    "collapsible",
-    "utils",
-    "icons"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/away-summary.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
    "name": "belief-trail",
    "type": "registry:ui",
    "title": "Belief Trail",
@@ -3931,26 +3823,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/billing-schedule.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "blocked-on-you",
-   "type": "registry:ui",
-   "title": "Blocked on You",
-   "description": "Locate waits for approval and compare time blocked across owners.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/blocked-on-you.tsx",
      "type": "registry:ui"
     }
    ],
@@ -4043,31 +3915,6 @@
    }
   },
   {
-   "name": "collaboration-stream",
-   "type": "registry:ui",
-   "title": "Collaboration Stream",
-   "description": "Read messages by sender and respond to a selected thread.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "button",
-    "textarea",
-    "collapsible",
-    "select",
-    "utils",
-    "icons"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/collaboration-stream.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
    "name": "comments-panel",
    "type": "registry:ui",
    "title": "Comments Panel",
@@ -4083,29 +3930,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/comments-panel.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "commit-trail",
-   "type": "registry:ui",
-   "title": "Commit Trail",
-   "description": "Inspect revisions, authors, tags and parent links.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "collapsible",
-    "select",
-    "utils",
-    "icons"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/commit-trail.tsx",
      "type": "registry:ui"
     }
    ],
@@ -4192,71 +4016,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/conflict-radar.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "context-compaction",
-   "type": "registry:ui",
-   "title": "Context Compaction",
-   "description": "Preview context savings and request compaction.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "button",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/context-compaction.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "context-map",
-   "type": "registry:ui",
-   "title": "Context Map",
-   "description": "Explore context by weight and inspect individual sources.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "button",
-    "select",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/context-map.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "context-relay",
-   "type": "registry:ui",
-   "title": "Context Relay",
-   "description": "Review token limits, handoff notes and outstanding work between sessions.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "progress",
-    "button",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/context-relay.tsx",
      "type": "registry:ui"
     }
    ],
@@ -4626,47 +4385,6 @@
    }
   },
   {
-   "name": "handoff-relay",
-   "type": "registry:ui",
-   "title": "Handoff Relay",
-   "description": "Replay ownership changes and inspect each handoff note.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "button",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/handoff-relay.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "handoff-swimlanes",
-   "type": "registry:ui",
-   "title": "Handoff Swimlanes",
-   "description": "Trace handoffs and approval points between participants.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/handoff-swimlanes.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
    "name": "inference-trace",
    "type": "registry:ui",
    "title": "Inference Trace",
@@ -4810,27 +4528,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/mail-compose.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "memory-graph",
-   "type": "registry:ui",
-   "title": "Memory Graph",
-   "description": "Explore memory sources around a central agent.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "network-diagram",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/memory-graph.tsx",
      "type": "registry:ui"
     }
    ],
@@ -5183,27 +4880,6 @@
    }
   },
   {
-   "name": "reasoning-summary",
-   "type": "registry:ui",
-   "title": "Reasoning Summary",
-   "description": "Review visible milestones, model labels and duration per step.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "button",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/reasoning-summary.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
    "name": "repo-map",
    "type": "registry:ui",
    "title": "Repo Map",
@@ -5284,28 +4960,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/review-center.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "rewind-branches",
-   "type": "registry:ui",
-   "title": "Rewind Branches",
-   "description": "Start a new attempt at a previous branch while preserving earlier paths.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "network-diagram",
-    "button",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/rewind-branches.tsx",
      "type": "registry:ui"
     }
    ],
@@ -5524,27 +5178,6 @@
    "files": [
     {
      "path": "packages/ui/src/components/stepper-form.tsx",
-     "type": "registry:ui"
-    }
-   ],
-   "meta": {
-    "category": "Agents"
-   }
-  },
-  {
-   "name": "taint-flow",
-   "type": "registry:ui",
-   "title": "Taint Flow",
-   "description": "Inspect the propagation of untrusted content and the points where it is blocked.",
-   "dependencies": [],
-   "registryDependencies": [
-    "theme",
-    "button",
-    "utils"
-   ],
-   "files": [
-    {
-     "path": "packages/ui/src/components/taint-flow.tsx",
      "type": "registry:ui"
     }
    ],

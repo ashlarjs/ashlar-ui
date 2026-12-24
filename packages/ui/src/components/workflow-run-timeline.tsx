@@ -16,6 +16,8 @@ export type WorkflowRunTimelineProps = {
   title: string;
   spans: readonly Span[];
   format: (value: number) => string;
+  /** Totals the spans marked `wait` under this label and colours them. */
+  waitLabel?: string;
 };
 export function WorkflowRunTimeline(props: WorkflowRunTimelineProps) {
   const [selected, choose] = createSignal<string>();
@@ -41,6 +43,16 @@ export function WorkflowRunTimeline(props: WorkflowRunTimelineProps) {
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <strong class="font-medium">{props.title}</strong>
+        <Show when={props.waitLabel}>
+          <span>
+            {props.waitLabel} ·{" "}
+            {props.format(
+              rows()
+                .filter((t) => t.wait)
+                .reduce((sum, t) => sum + t.duration, 0),
+            )}
+          </span>
+        </Show>
       </div>
       <div class="relative">
         <For each={groups()}>
@@ -61,13 +73,14 @@ export function WorkflowRunTimeline(props: WorkflowRunTimelineProps) {
                   {(t) => (
                     <button
                       type="button"
+                      data-wait={!!(props.waitLabel && t.wait)}
                       title={detail(t)}
                       aria-label={detail(t)}
                       aria-pressed={selected() === t.id ? "true" : "false"}
                       onClick={() => {
                         choose(t.id);
                       }}
-                      class="absolute inset-y-1 z-10 overflow-hidden rounded-sm text-start text-ui-sm text-primary-foreground outline-none focus-key:ring-2 focus-key:ring-focus aria-pressed:ring-2 aria-pressed:ring-focus motion-safe:transition-[width,height,top,left,opacity,background-color,transform] bg-primary"
+                      class="absolute inset-y-1 z-10 overflow-hidden rounded-sm text-start text-ui-sm text-primary-foreground outline-none focus-key:ring-2 focus-key:ring-focus aria-pressed:ring-2 aria-pressed:ring-focus motion-safe:transition-[width,height,top,left,opacity,background-color,transform] bg-primary data-wait:bg-destructive"
                       style={{ left: x(t.start), width: w(t.duration), "min-width": "3px" }}
                     >
                       <span class="block truncate px-1">

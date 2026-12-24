@@ -3,7 +3,7 @@ import { ArrowUpIcon, ArrowDownIcon, XIcon } from "../icons";
 import { Progress } from "./progress";
 import { Input } from "./input";
 import { Button } from "./button";
-import { createSignal, createMemo, Show, For, onCleanup, onSettled } from "solid-js";
+import { createSignal, createMemo, createEffect, Show, For, onCleanup } from "solid-js";
 
 export type AgentPlanStepStatus = "pending" | "running" | "done" | "failed";
 export type AgentPlanPhase = "review" | "running" | "completed" | "failed";
@@ -166,42 +166,42 @@ export function AgentPlan(props: AgentPlanProps) {
     releaseCapture();
   });
 
-  onSettled(() => {
-    if (!hasRunning()) return;
+  createEffect(hasRunning, (running) => {
+    if (!running) return;
     setNow(Date.now());
     const id = setInterval(() => setNow(Date.now()), 100);
     return () => clearInterval(id);
   });
 
-  onSettled(() => {
-    if (!canEdit()) {
-      if (dragMode() !== null) cancelDrag();
-      if (editingId() !== null) setEditingId(null);
-    }
+  createEffect(canEdit, (editable) => {
+    if (editable) return;
+    cancelDrag();
+    setEditingId(null);
   });
 
-  onSettled(() => {
-    if (dragMode() === null) return;
-    if (
-      props.steps.length !== order.length ||
-      props.steps.some((step, i) => step.id !== order[i])
-    ) {
-      cancelDrag();
-      return;
-    }
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      e.preventDefault();
-      cancelDrag();
-    };
-    const onBlur = () => cancelDrag();
-    window.addEventListener("keydown", onKeyDown, true);
-    window.addEventListener("blur", onBlur);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown, true);
-      window.removeEventListener("blur", onBlur);
-    };
-  });
+  // While a step is dragged: a changed list, Escape or leaving the window cancels the drag.
+  createEffect(
+    () => [dragMode(), props.steps.map((step) => step.id)] as const,
+    ([mode, ids]) => {
+      if (mode === null) return;
+      if (ids.length !== order.length || ids.some((id, i) => id !== order[i])) {
+        cancelDrag();
+        return;
+      }
+      const onKeyDown = (e: KeyboardEvent) => {
+        if (e.key !== "Escape") return;
+        e.preventDefault();
+        cancelDrag();
+      };
+      const onBlur = () => cancelDrag();
+      window.addEventListener("keydown", onKeyDown, true);
+      window.addEventListener("blur", onBlur);
+      return () => {
+        window.removeEventListener("keydown", onKeyDown, true);
+        window.removeEventListener("blur", onBlur);
+      };
+    },
+  );
 
   const stepMs = (s: AgentPlanStep): number | undefined =>
     s.status === "running" && s.startedAt !== undefined
@@ -452,6 +452,7 @@ export function AgentPlan(props: AgentPlanProps) {
                           size="sm"
                           type="text"
                           value={editDraft()}
+                          aria-label={`${l().rename} · ${step.title}`}
                           autofocus
                           onInput={(e) => setEditDraft(e.currentTarget.value)}
                           onBlur={() => commitEdit(step.id)}
@@ -546,6 +547,7 @@ export function AgentPlan(props: AgentPlanProps) {
             type="text"
             value={newTitle()}
             placeholder={l().addPlaceholder}
+            aria-label={l().addPlaceholder}
             onInput={(e) => setNewTitle(e.currentTarget.value)}
             class="flex-1 min-w-0"
           />

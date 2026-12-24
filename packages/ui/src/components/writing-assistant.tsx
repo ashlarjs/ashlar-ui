@@ -183,6 +183,7 @@ export function WritingAssistant(props: WritingAssistantProps): JSX.Element {
               rows={2}
               value={props.draft}
               placeholder={props.labels.placeholder}
+              aria-label={props.labels.placeholder}
               onInput={(e) => props.onDraftChange(e.currentTarget.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter" && !e.shiftKey) {

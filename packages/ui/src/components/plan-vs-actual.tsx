@@ -65,7 +65,7 @@ export function PlanVsActual(props: PlanVsActualProps) {
               />
               <span
                 data-late={t.plan != null && t.duration > t.plan}
-                class="absolute inset-y-2 rounded-sm motion-safe:transition-[width,height,top,left,opacity,background-color,transform] bg-primary data-[late=true]:bg-warning"
+                class="absolute inset-y-2 rounded-sm motion-safe:transition-[width,height,top,left,opacity,background-color,transform] bg-primary data-late:bg-warning"
                 style={{ left: x(t.start), width: w(t.duration), "min-width": "2px" }}
               ></span>
             </span>

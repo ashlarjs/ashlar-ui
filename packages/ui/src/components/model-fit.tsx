@@ -43,7 +43,7 @@ export function ModelFit(p: ModelFitProps) {
               </span>
               <div class="h-2 overflow-hidden rounded-full bg-muted">
                 <div
-                  class="h-full rounded-full bg-success data-[over=true]:bg-destructive motion-safe:transition-[width,height,top,left,opacity,background-color,transform]"
+                  class="h-full rounded-full bg-success data-over:bg-destructive motion-safe:transition-[width,height,top,left,opacity,background-color,transform]"
                   data-over={n() > p.capacity}
                   style={{
                     width:

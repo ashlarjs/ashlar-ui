@@ -263,6 +263,7 @@ export function MailCompose(props: MailComposeProps) {
             type="text"
             value={query()}
             placeholder={props.labels.toPlaceholder}
+            aria-label={props.labels.toPlaceholder}
             role="combobox"
             aria-expanded={pickerOpen() ? "true" : "false"}
             aria-autocomplete="list"
@@ -325,6 +326,7 @@ export function MailCompose(props: MailComposeProps) {
           type="text"
           value={props.subject}
           placeholder={props.labels.subjectPlaceholder}
+          aria-label={props.labels.subjectPlaceholder}
           onInput={(e) => props.onSubjectChange(e.currentTarget.value)}
           class="min-w-0 flex-1"
         />
@@ -411,6 +413,7 @@ export function MailCompose(props: MailComposeProps) {
             rows={7}
             value={props.body}
             placeholder={props.labels.bodyPlaceholder}
+            aria-label={props.labels.bodyPlaceholder}
             onInput={(e) => props.onBodyChange(e.currentTarget.value)}
             class="w-full resize-y rounded-lg border border-border bg-muted p-2.5 text-ui leading-relaxed text-foreground placeholder:text-muted-foreground outline-none focus-key:underline"
           />

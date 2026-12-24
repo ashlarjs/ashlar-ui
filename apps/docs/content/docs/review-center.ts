@@ -6,7 +6,13 @@ export default {
     imports: 'import { ReviewCenter } from "@/components/ui/review-center"',
     code: "<ReviewCenter title={title} jobs={jobs} previous={previous} next={next} excerpts={excerpts} />",
   },
-  examples: [],
+  examples: [
+    {
+      id: "priority",
+      title: "Priority queue",
+      description: "`priority` labels each job's priority; excerpts are optional.",
+    },
+  ],
   api: [
     {
       name: "ReviewCenter",
@@ -34,7 +40,11 @@ export default {
         {
           name: "excerpts",
           type: "Record<string, { text: string; flagged: boolean }[]>",
-          required: true,
+        },
+        {
+          name: "priority",
+          type: "string",
+          description: "Label shown before each job's priority.",
         },
         { name: "class", type: "string", description: "Classes for the root element." },
       ],

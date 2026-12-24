@@ -1,12 +1,21 @@
 import type { ComponentDoc } from "@/lib/doc-types";
 
 export default {
-  whenToUse: ["Select a saved step to inspect it and request a new run from that checkpoint."],
+  whenToUse: [
+    "Select a saved step to inspect it and request a new run from that checkpoint.",
+    "Trace forks, joins and completed branches in one run.",
+  ],
   usage: {
     imports: 'import { AgentCheckpoints } from "@/components/ui/agent-checkpoints"',
     code: "<AgentCheckpoints title={title} steps={steps} onRewind={onRewind} rewind={rewind} />",
   },
-  examples: [],
+  examples: [
+    {
+      id: "read-only",
+      title: "Read only",
+      description: "Leave out `rewind` and `onRewind` to show forks and joins without actions.",
+    },
+  ],
   api: [
     {
       name: "AgentCheckpoints",
@@ -24,12 +33,10 @@ export default {
         {
           name: "onRewind",
           type: "(id: string) => void",
-          required: true,
         },
         {
           name: "rewind",
           type: "string",
-          required: true,
         },
         { name: "class", type: "string", description: "Classes for the root element." },
       ],

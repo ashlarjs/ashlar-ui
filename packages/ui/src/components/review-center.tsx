@@ -21,7 +21,10 @@ export type ReviewCenterProps = {
   jobs: readonly Job[];
   previous: string;
   next: string;
-  excerpts: Record<string, { text: string; flagged: boolean }[]>;
+  /** Label shown before each job's priority. */
+  priority?: string;
+  /** Text to check per job id, with the flagged parts highlighted. */
+  excerpts?: Record<string, { text: string; flagged: boolean }[]>;
 };
 export function ReviewCenter(p: ReviewCenterProps) {
   const ordered = createMemo(() =>
@@ -76,15 +79,22 @@ export function ReviewCenter(p: ReviewCenterProps) {
                 {job.owner} · {job.status}
               </span>
             </span>
-            <p>
-              <For each={p.excerpts[job.id]}>
-                {(x) => (
-                  <Show when={x.flagged} fallback={x.text}>
-                    <mark class="rounded-sm bg-warning-subtle text-foreground">{x.text}</mark>
-                  </Show>
-                )}
-              </For>
-            </p>
+            <Show when={p.priority && job.priority != null}>
+              <p>
+                {p.priority} · {job.priority}
+              </p>
+            </Show>
+            <Show when={p.excerpts?.[job.id]?.length}>
+              <p>
+                <For each={p.excerpts?.[job.id]}>
+                  {(x) => (
+                    <Show when={x.flagged} fallback={x.text}>
+                      <mark class="rounded-sm bg-warning-subtle text-foreground">{x.text}</mark>
+                    </Show>
+                  )}
+                </For>
+              </p>
+            </Show>
             <p class="text-muted-foreground">{job.detail}</p>
             <ol class="grid gap-1 ps-4">
               <For each={job.steps}>{(step) => <li class="list-disc">{step}</li>}</For>
