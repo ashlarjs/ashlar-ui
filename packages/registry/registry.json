@@ -4,6 +4,27 @@
  "homepage": "https://github.com/ashlarjs/ashlar-ui",
  "items": [
   {
+   "name": "flow-diagram",
+   "type": "registry:ui",
+   "title": "Flow Diagram",
+   "description": "Show labeled branches entering and leaving a central node.",
+   "registryDependencies": [
+    "theme",
+    "utils",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/flow-diagram.tsx",
+     "type": "registry:ui",
+     "target": "components/ui/flow-diagram.tsx"
+    }
+   ],
+   "meta": {
+    "category": "Charts"
+   }
+  },
+  {
    "name": "theme",
    "type": "registry:style",
    "title": "Theme",
