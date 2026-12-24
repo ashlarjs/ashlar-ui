@@ -2,7 +2,7 @@ import { cn } from "../lib/utils";
 import { Button } from "./button";
 import { Input } from "./input";
 import { Textarea } from "./textarea";
-import { createSignal, createMemo, Show, For, onSettled } from "solid-js";
+import { createSignal, createMemo, createEffect, Show, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type GateRisk = "low" | "medium" | "high";
@@ -83,10 +83,13 @@ export function ApprovalGates(props: ApprovalGatesProps): JSX.Element {
     return { approved, changed, rejected };
   });
 
-  onSettled(() => {
-    const active = pending()[0]?.id;
-    if (editingId() && editingId() !== active) setEditingId(null);
-  });
+  // An edit belongs to the request on top; it ends when that request is decided elsewhere.
+  createEffect(
+    () => pending()[0]?.id,
+    () => {
+      setEditingId(null);
+    },
+  );
 
   const startEdit = (item: ApprovalGateItem) => {
     if (item.kind === "args") {
@@ -296,6 +299,7 @@ export function ApprovalGates(props: ApprovalGatesProps): JSX.Element {
                         fallback={
                           <Textarea
                             rows={5}
+                            aria-label={props.labels.editLabel}
                             value={draftDiff()}
                             onInput={(e) => setDraftDiff(e.currentTarget.value)}
                             class="w-full rounded-lg border border-border bg-card p-2 font-mono text-ui-sm text-foreground focus:outline-none focus-key:underline"

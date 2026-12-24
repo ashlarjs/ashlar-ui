@@ -19,6 +19,8 @@ export type AgentRouterProps = {
   review: string;
   threshold: number;
   onAssign: (id: string, team: string) => void;
+  /** Lists the requests under each destination. */
+  showRequests?: boolean;
 };
 export function AgentRouter(p: AgentRouterProps) {
   const [id, pick] = createSignal<string>();
@@ -61,10 +63,15 @@ export function AgentRouter(p: AgentRouterProps) {
             {(to) => (
               <div
                 data-active={current() && target(current()) === to}
-                class="rounded-lg bg-muted p-2 data-[active=true]:bg-primary data-[active=true]:text-primary-foreground"
+                class="rounded-lg bg-muted p-2 data-active:bg-primary data-active:text-primary-foreground"
               >
                 {current() && target(current()) === to ? "→ " : ""}
                 {to} · {p.requests.filter((v) => target(v) === to).length}
+                <Show when={p.showRequests}>
+                  <For each={p.requests.filter((v) => target(v) === to)}>
+                    {(v) => <span class="block truncate">{v.label}</span>}
+                  </For>
+                </Show>
               </div>
             )}
           </For>

@@ -159,6 +159,7 @@ export function FlowBuilder(props: FlowBuilderProps) {
             autofocus
             value={insertTitle()}
             placeholder={l().stepPlaceholder}
+            aria-label={l().stepPlaceholder}
             onInput={(e) => setInsertTitle(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape") setOpenEdge(null);
@@ -239,6 +240,7 @@ export function FlowBuilder(props: FlowBuilderProps) {
                     size="sm"
                     type="text"
                     autofocus
+                    aria-label={l().stepPlaceholder}
                     value={editDraft()}
                     onInput={(e) => setEditDraft(e.currentTarget.value)}
                     onBlur={() => {
@@ -291,6 +293,7 @@ export function FlowBuilder(props: FlowBuilderProps) {
                               size="sm"
                               type="text"
                               autofocus
+                              aria-label={l().stepPlaceholder}
                               value={editDraft()}
                               onInput={(e) => setEditDraft(e.currentTarget.value)}
                               onBlur={() => {

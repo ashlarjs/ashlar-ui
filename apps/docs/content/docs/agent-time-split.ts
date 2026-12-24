@@ -1,7 +1,10 @@
 import type { ComponentDoc } from "@/lib/doc-types";
 
 export default {
-  whenToUse: ["Inspect the time spent working, using tools or waiting."],
+  whenToUse: [
+    "Inspect the time spent working, using tools or waiting.",
+    "Review the duration of each milestone in a run.",
+  ],
   usage: {
     imports: 'import { AgentTimeSplit } from "@/components/ui/agent-time-split"',
     code: "<AgentTimeSplit title={title} steps={steps} format={format} />",

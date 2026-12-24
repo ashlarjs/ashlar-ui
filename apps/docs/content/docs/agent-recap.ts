@@ -6,7 +6,13 @@ export default {
     imports: 'import { AgentRecap } from "@/components/ui/agent-recap"',
     code: "<AgentRecap title={title} jobs={jobs} period={period} events={events} />",
   },
-  examples: [],
+  examples: [
+    {
+      id: "without-chart",
+      title: "Without the activity chart",
+      description: "Leave out `events` to list the jobs by status only.",
+    },
+  ],
   api: [
     {
       name: "AgentRecap",
@@ -29,7 +35,6 @@ export default {
         {
           name: "events",
           type: "readonly { label: string; ids: string[] }[]",
-          required: true,
         },
         { name: "class", type: "string", description: "Classes for the root element." },
       ],

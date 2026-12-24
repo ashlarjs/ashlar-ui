@@ -1,4 +1,5 @@
 import { cn } from "../lib/utils";
+import { Show } from "solid-js";
 import { Button } from "./button";
 import { NetworkDiagram, type DiagramNode, type DiagramEdge } from "../lib/network-diagram";
 
@@ -7,8 +8,9 @@ export type AgentCheckpointsProps = {
   class?: string;
   title: string;
   steps: readonly (DiagramNode & { parents: readonly string[]; previous?: boolean })[];
-  onRewind: (id: string) => void;
-  rewind: string;
+  /** Without it, the steps are read only. */
+  onRewind?: (id: string) => void;
+  rewind?: string;
 };
 export function AgentCheckpoints(p: AgentCheckpointsProps) {
   return (
@@ -27,9 +29,11 @@ export function AgentCheckpoints(p: AgentCheckpointsProps) {
           })),
         )}
         renderDetail={(n) => (
-          <Button size="sm" variant="ghost" type="button" onClick={() => p.onRewind(n.id)}>
-            {p.rewind}
-          </Button>
+          <Show when={p.onRewind}>
+            <Button size="sm" variant="ghost" type="button" onClick={() => p.onRewind?.(n.id)}>
+              {p.rewind}
+            </Button>
+          </Show>
         )}
       />
     </div>

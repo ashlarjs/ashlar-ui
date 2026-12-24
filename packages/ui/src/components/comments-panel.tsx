@@ -310,6 +310,7 @@ export function CommentsPanel(props: CommentsPanelProps): JSX.Element {
             rows={2}
             value={draft()}
             placeholder={t().composerPlaceholder}
+            aria-label={t().composerPlaceholder}
             onInput={(e) => setDraft(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey) {

@@ -1,12 +1,21 @@
 import type { ComponentDoc } from "@/lib/doc-types";
 
 export default {
-  whenToUse: ["Follow live calls between an agent and its tools."],
+  whenToUse: [
+    "Follow live calls between an agent and its tools.",
+    "Explore memory sources around a central agent.",
+  ],
   usage: {
     imports: 'import { AgentGraph } from "@/components/ui/agent-graph"',
     code: "<AgentGraph title={title} agent={agent} items={items} />",
   },
-  examples: [],
+  examples: [
+    {
+      id: "memory-sources",
+      title: "Memory sources",
+      description: "The same graph for the sources around an agent's memory.",
+    },
+  ],
   api: [
     {
       name: "AgentGraph",

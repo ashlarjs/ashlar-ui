@@ -1,7 +1,7 @@
 import { cn } from "../lib/utils";
 import { SegmentedControl } from "./segmented-control";
 import { Button } from "./button";
-import { For, Show, createMemo, createSignal, onSettled } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, onSettled, untrack } from "solid-js";
 
 export interface SourceSpan {
   start: number;
@@ -152,11 +152,11 @@ export function SourceMap(props: SourceMapProps) {
     setLines(next);
   };
 
+  createEffect(
+    () => [props.documentText, visibleFields()] as const,
+    () => untrack(measure),
+  );
   onSettled(() => {
-    void props.documentText;
-    void props.fields;
-    void filter();
-    measure();
     const ro =
       typeof ResizeObserver !== "undefined" && rootRef ? new ResizeObserver(measure) : undefined;
     if (ro && rootRef) ro.observe(rootRef);

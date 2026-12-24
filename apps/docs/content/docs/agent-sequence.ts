@@ -6,7 +6,13 @@ export default {
     imports: 'import { AgentSequence } from "@/components/ui/agent-sequence"',
     code: "<AgentSequence title={title} actors={actors} events={events} />",
   },
-  examples: [],
+  examples: [
+    {
+      id: "untrusted-content",
+      title: "Untrusted content",
+      description: "Trace where untrusted content travels and where it is blocked.",
+    },
+  ],
   api: [
     {
       name: "AgentSequence",

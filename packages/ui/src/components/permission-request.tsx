@@ -1,6 +1,6 @@
 import { cn } from "../lib/utils";
 import { Button } from "./button";
-import { createSignal, createMemo, Show, For, onSettled } from "solid-js";
+import { createSignal, createMemo, createEffect, Show, For } from "solid-js";
 import type { JSX } from "@solidjs/web";
 
 export type PermissionGrant = "once" | "hour" | "always";
@@ -62,16 +62,22 @@ export function PermissionRequest(props: PermissionRequestProps): JSX.Element {
     return props.labels.remainingMinutes(Math.max(1, Math.ceil(diffMs / 60000)));
   });
 
-  onSettled(() => {
-    if (props.status !== "pending") setDetailsOpen(false);
-  });
+  createEffect(
+    () => props.status,
+    () => {
+      setDetailsOpen(false);
+    },
+  );
 
-  onSettled(() => {
-    if (props.status !== "granted" || props.grant !== "hour" || !props.expiresAt) return;
-    setNow(Date.now());
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  });
+  createEffect(
+    () => props.status === "granted" && props.grant === "hour" && !!props.expiresAt,
+    (counting) => {
+      if (!counting) return;
+      setNow(Date.now());
+      const timer = setInterval(() => setNow(Date.now()), 1000);
+      return () => clearInterval(timer);
+    },
+  );
 
   return (
     <section
@@ -152,7 +158,7 @@ export function PermissionRequest(props: PermissionRequestProps): JSX.Element {
       </div>
 
       <div
-        aria-hidden={isExpanded() ? "false" : "true"}
+        inert={!isExpanded()}
         class={`grid transition-[grid-template-rows,opacity] duration-200 motion-reduce:transition-none ${isExpanded() ? "grid-rows-[1fr] opacity-100" : "pointer-events-none grid-rows-[0fr] opacity-0"}`}
       >
         <div class="overflow-hidden">

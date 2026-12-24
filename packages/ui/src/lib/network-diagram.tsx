@@ -215,7 +215,7 @@ export function NetworkDiagram(props: NetworkProps) {
                   select(p.node.id);
                   props.onSelect?.(p.node);
                 }}
-                class="absolute grid w-32 -translate-x-1/2 -translate-y-1/2 gap-0.5 rounded-lg border border-border/70 bg-card px-3 py-2 text-start shadow-sm outline-none transition-[opacity,background-color,border-color] duration-150 hover:bg-accent focus-key:underline aria-pressed:bg-chart-3/10 aria-pressed:border-chart-3/50 data-[warning=true]:bg-destructive-subtle data-[warning=true]:text-destructive-text motion-reduce:transition-none"
+                class="absolute grid w-32 -translate-x-1/2 -translate-y-1/2 gap-0.5 rounded-lg border border-border/70 bg-card px-3 py-2 text-start shadow-sm outline-none transition-[opacity,background-color,border-color] duration-150 hover:bg-accent focus-key:underline aria-pressed:bg-chart-3/10 aria-pressed:border-chart-3/50 data-warning:bg-destructive-subtle data-warning:text-destructive-text motion-reduce:transition-none"
               >
                 <span class="truncate font-medium" title={p.node.label}>
                   {p.node.active ? "● " : p.node.warning ? "! " : ""}

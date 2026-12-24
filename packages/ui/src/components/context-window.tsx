@@ -10,8 +10,12 @@ export type ContextWindowProps = {
   limit: number;
   compact: string;
   onCompact: () => void;
-  remove: string;
-  onRemove: (id: string) => void;
+  /** Accessible name of the remove button, before the item's label. */
+  remove?: string;
+  /** Without it, no item can be removed. */
+  onRemove?: (id: string) => void;
+  /** Expected size after a summary, shown next to the current size. */
+  summarySize?: number;
   format: (n: number) => string;
 };
 export function ContextWindow(p: ContextWindowProps) {
@@ -90,14 +94,14 @@ export function ContextWindow(p: ContextWindowProps) {
                 <span>{v.label}</span>
               </Button>
               <span class="ms-auto tabular-nums">{p.format(v.value)}</span>
-              <Show when={v.removable}>
+              <Show when={v.removable && p.onRemove}>
                 <Button
                   size="sm"
                   variant="ghost"
                   type="button"
                   class="aria-pressed:bg-secondary aria-pressed:text-foreground"
-                  aria-label={p.remove + " " + v.label}
-                  onClick={() => p.onRemove(v.id)}
+                  aria-label={[p.remove, v.label].filter(Boolean).join(" ")}
+                  onClick={() => p.onRemove?.(v.id)}
                 >
                   ×
                 </Button>
@@ -106,6 +110,11 @@ export function ContextWindow(p: ContextWindowProps) {
           )}
         </For>
       </div>
+      <Show when={p.summarySize != null}>
+        <span class="tabular-nums">
+          {p.format(sum())} → {p.format(p.summarySize!)}
+        </span>
+      </Show>
       <div aria-hidden="true" class="grid grid-cols-10 gap-1">
         <For each={Array.from({ length: 50 }, (_, i) => i)}>
           {(i) => {

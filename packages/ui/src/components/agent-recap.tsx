@@ -23,11 +23,12 @@ export type AgentRecapProps = {
   title: string;
   jobs: readonly Job[];
   period: string;
-  events: readonly { label: string; ids: string[] }[];
+  /** Activity per interval. Without it, only the jobs are listed. */
+  events?: readonly { label: string; ids: string[] }[];
 };
 export function AgentRecap(p: AgentRecapProps) {
   const [chosen, set] = createSignal<number>();
-  const rows = () => p.jobs.filter((n) => p.events[chosen() ?? -1]?.ids.includes(n.id) ?? true);
+  const rows = () => p.jobs.filter((n) => p.events?.[chosen() ?? -1]?.ids.includes(n.id) ?? true);
   return (
     <section
       data-visualization=""
@@ -40,31 +41,35 @@ export function AgentRecap(p: AgentRecapProps) {
     >
       <strong class="text-ui font-medium">{p.title}</strong>
       <span class="text-muted-foreground">{p.period}</span>
-      <div class="flex h-20 items-end gap-1">
-        <For each={p.events}>
-          {(v, i) => (
-            <Button
-              size="sm"
-              variant="ghost"
-              type="button"
-              class="aria-pressed:bg-secondary aria-pressed:text-foreground"
-              aria-label={v.label}
-              aria-pressed={chosen() === i() ? "true" : "false"}
-              style={{
-                flex: "1",
-                padding: "0",
-                height:
-                  (v.ids.length * 100) / Math.max(1, ...p.events.map((a) => a.ids.length)) + "%",
-                background: "var(--chart-" + (1 + (i() % 5)) + ")",
-              }}
-              onClick={() => set(chosen() === i() ? undefined : i())}
-            >
-              {v.ids.length}
-            </Button>
-          )}
-        </For>
-      </div>
-      <span>{p.events[chosen() ?? -1]?.label}</span>
+      <Show when={p.events?.length}>
+        <div class="flex h-20 items-end gap-1">
+          <For each={p.events}>
+            {(v, i) => (
+              <Button
+                size="sm"
+                variant="ghost"
+                type="button"
+                class="aria-pressed:bg-secondary aria-pressed:text-foreground"
+                aria-label={v.label}
+                aria-pressed={chosen() === i() ? "true" : "false"}
+                style={{
+                  flex: "1",
+                  padding: "0",
+                  height:
+                    (v.ids.length * 100) /
+                      Math.max(1, ...(p.events ?? []).map((a) => a.ids.length)) +
+                    "%",
+                  background: "var(--chart-" + (1 + (i() % 5)) + ")",
+                }}
+                onClick={() => set(chosen() === i() ? undefined : i())}
+              >
+                {v.ids.length}
+              </Button>
+            )}
+          </For>
+        </div>
+        <span>{p.events?.[chosen() ?? -1]?.label}</span>
+      </Show>
       <For each={[...new Set(rows().map((n) => n.status))]}>
         {(status) => (
           <NativeCollapsible

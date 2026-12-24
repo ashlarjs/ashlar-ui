@@ -273,6 +273,7 @@ export function ResponseStream(props: ResponseStreamProps): JSX.Element {
             type="text"
             value={draft()}
             placeholder={props.labels.inputPlaceholder}
+            aria-label={props.labels.inputPlaceholder}
             onInput={(e) => setDraft(e.currentTarget.value)}
             onKeyDown={(e) => {
               if (e.key === "Enter" && trimmed()) {

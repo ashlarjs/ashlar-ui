@@ -217,6 +217,7 @@ export function AgentSteering(props: AgentSteeringProps) {
           type="text"
           value={draft()}
           placeholder={l().placeholder}
+          aria-label={l().placeholder}
           onInput={(e) => setDraft(e.currentTarget.value)}
           class="flex-1 min-w-0"
         />

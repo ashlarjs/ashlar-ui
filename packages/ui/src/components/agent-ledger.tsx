@@ -40,7 +40,7 @@ export function AgentLedger(p: AgentLedgerProps) {
       <For each={p.changes}>
         {(n) => (
           <div
-            class="grid gap-1 rounded-lg p-2 data-[affected=true]:bg-warning-subtle"
+            class="grid gap-1 rounded-lg p-2 data-affected:bg-warning-subtle"
             data-affected={affected().has(n.id)}
             onPointerEnter={() => pick(n.id)}
           >

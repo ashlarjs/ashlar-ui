@@ -114,12 +114,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/agent-branches";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/agent-checkpoints";
       page: true;
       $component: FileRouteLazyRef;
@@ -192,12 +186,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/agent-issue-stack";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/agent-lanes";
       page: true;
       $component: FileRouteLazyRef;
@@ -211,18 +199,6 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/agent-log";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/agent-loop";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/agent-mailroom";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -432,12 +408,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/away-summary";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/badge";
       page: true;
       $component: FileRouteLazyRef;
@@ -463,12 +433,6 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/billing-schedule";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/blocked-on-you";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -624,12 +588,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/collaboration-stream";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/collapsible";
       page: true;
       $component: FileRouteLazyRef;
@@ -661,12 +619,6 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/comments-panel";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/commit-trail";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -714,25 +666,7 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/context-compaction";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/context-map";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/context-menu";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/context-relay";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1038,18 +972,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/handoff-relay";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/handoff-swimlanes";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/heatmap";
       page: true;
       $component: FileRouteLazyRef;
@@ -1231,12 +1153,6 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/mega-menu";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/memory-graph";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1560,12 +1476,6 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
-      path: "/docs/(components)/reasoning-summary";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
       path: "/docs/(components)/repo-map";
       page: true;
       $component: FileRouteLazyRef;
@@ -1597,12 +1507,6 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/review-center";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/rewind-branches";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1897,12 +1801,6 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/tag-input";
-      page: true;
-      $component: FileRouteLazyRef;
-      $$route?: undefined;
-    },
-    {
-      path: "/docs/(components)/taint-flow";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -3061,14 +2959,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/agent-loop";
-          id: "/(components)/agent-loop";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/agent-plan";
           id: "/(components)/agent-plan";
           page: true;
@@ -3237,14 +3127,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/taint-flow";
-          id: "/(components)/taint-flow";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/task-trail";
           id: "/(components)/task-trail";
           page: true;
@@ -3351,14 +3233,6 @@ declare module "virtual:file-routes" {
         {
           path: "/collapsible";
           id: "/(components)/collapsible";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/context-map";
-          id: "/(components)/context-map";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3653,14 +3527,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/away-summary";
-          id: "/(components)/away-summary";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/belief-trail";
           id: "/(components)/belief-trail";
           page: true;
@@ -3741,14 +3607,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/commit-trail";
-          id: "/(components)/commit-trail";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/computer-use";
           id: "/(components)/computer-use";
           page: true;
@@ -3815,14 +3673,6 @@ declare module "virtual:file-routes" {
         {
           path: "/mail-compose";
           id: "/(components)/mail-compose";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/memory-graph";
-          id: "/(components)/memory-graph";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -4093,14 +3943,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/context-relay";
-          id: "/(components)/context-relay";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/critical-path";
           id: "/(components)/critical-path";
           page: true;
@@ -4143,14 +3985,6 @@ declare module "virtual:file-routes" {
         {
           path: "/generative-ui";
           id: "/(components)/generative-ui";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/handoff-relay";
-          id: "/(components)/handoff-relay";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -4317,24 +4151,8 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/agent-branches";
-          id: "/(components)/agent-branches";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/agent-findings";
           id: "/(components)/agent-findings";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/agent-mailroom";
-          id: "/(components)/agent-mailroom";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -4359,14 +4177,6 @@ declare module "virtual:file-routes" {
         {
           path: "/approval-gates";
           id: "/(components)/approval-gates";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/blocked-on-you";
-          id: "/(components)/blocked-on-you";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -4701,14 +4511,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/rewind-branches";
-          id: "/(components)/rewind-branches";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/root-cause-tree";
           id: "/(components)/root-cause-tree";
           page: true;
@@ -4909,14 +4711,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/agent-issue-stack";
-          id: "/(components)/agent-issue-stack";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/agent-overlap-map";
           id: "/(components)/agent-overlap-map";
           page: true;
@@ -4957,14 +4751,6 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
-          path: "/handoff-swimlanes";
-          id: "/(components)/handoff-swimlanes";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
           path: "/parallel-attempts";
           id: "/(components)/parallel-attempts";
           page: true;
@@ -4975,14 +4761,6 @@ declare module "virtual:file-routes" {
         {
           path: "/prompt-cache-flow";
           id: "/(components)/prompt-cache-flow";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/reasoning-summary";
-          id: "/(components)/reasoning-summary";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -5007,14 +4785,6 @@ declare module "virtual:file-routes" {
         {
           path: "/agent-activity-log";
           id: "/(components)/agent-activity-log";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/context-compaction";
-          id: "/(components)/context-compaction";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -5079,14 +4849,6 @@ declare module "virtual:file-routes" {
         {
           path: "/range-slider-inline";
           id: "/(components)/range-slider-inline";
-          page: true;
-          $component: FileRouteLazyRef;
-          $$route?: undefined;
-          children?: undefined;
-        },
-        {
-          path: "/collaboration-stream";
-          id: "/(components)/collaboration-stream";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

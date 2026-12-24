@@ -1,5 +1,6 @@
 import { cn } from "../lib/utils";
 import { Button } from "./button";
+import { Progress } from "./progress";
 import { Show, For, createSignal } from "solid-js";
 
 export type AgentHandoffProps = {
@@ -56,6 +57,17 @@ export function AgentHandoff(p: AgentHandoffProps) {
           <div class="grid gap-2 rounded-lg bg-muted/50 p-3" aria-live="polite">
             <strong>{step().label}</strong>
             <p>{step().note}</p>
+            <Show when={step().tokens != null && step().limit}>
+              <span class="tabular-nums">
+                {step().tokens} / {step().limit}
+              </span>
+              <Progress
+                size="sm"
+                aria-label={step().label}
+                value={step().tokens}
+                max={step().limit}
+              />
+            </Show>
             <For each={step().items}>{(item) => <span>✓ {item}</span>}</For>
             <Show when={lost().length}>
               <strong>{p.lost}</strong>
