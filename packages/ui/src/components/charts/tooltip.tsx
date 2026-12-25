@@ -1,9 +1,9 @@
 import type { JSX } from "@solidjs/web";
-import { createEffect, createMemo, For, onCleanup, Show, untrack } from "solid-js";
+import { createEffect, createMemo, createSignal, For, onCleanup, Show, untrack } from "solid-js";
 import { animate } from "motion";
 import type { ScaleBand } from "d3-scale";
 import { cn } from "../../lib/utils";
-import { SPRING_THUMB } from "../../lib/motion";
+import { EASE_OUT, reducedMotion } from "../../lib/motion";
 import { chartVars, isFiniteNumber, num, useChart, useChartHover, type ResolvedSeries, type Row } from "./chart";
 
 export interface TooltipRow {
@@ -125,7 +125,7 @@ interface Pose {
  * and a panel listing every series at that point.
  *
  * Every moving part lives in the HTML overlay and moves by `transform` alone, so a hover never
- * repaints the SVG. One spring drives them all, so the crosshair, dots, pill and panel glide together.
+ * repaints the SVG. Use a short, non-overshooting interpolation while scrubbing.
  */
 export function ChartTooltip(props: ChartTooltipProps) {
   const chart = useChart();
@@ -138,6 +138,18 @@ export function ChartTooltip(props: ChartTooltipProps) {
     if (!row) return null;
     return { index: i, row, x: chart.x(row) };
   });
+
+  // Retain the last row during the opacity exit so the card never collapses to an empty box.
+  const [exiting, hold] = createSignal<ReturnType<typeof active>>(null);
+  createEffect(active, (value) => {
+    if (value) {
+      hold(value);
+      return;
+    }
+    const timer = setTimeout(() => hold(null), 110);
+    return () => clearTimeout(timer);
+  });
+  const displayed = () => active() ?? exiting();
 
   const dots = createMemo(() => {
     const a = active();
@@ -206,13 +218,13 @@ export function ChartTooltip(props: ChartTooltipProps) {
       const to: Pose = { x: t.x, ys: t.ys, left };
 
       const from = pose;
-      if (!from || !untrack(chart.animated)) {
+      if (!from || !untrack(chart.animated) || reducedMotion()) {
         pose = to;
         apply(to);
         return;
       }
       const controls = animate(0, 1, {
-        ...SPRING_THUMB,
+        duration: 0.105, ease: EASE_OUT,
         onUpdate: (k) => {
           const ys: Record<string, number> = {};
           for (const key in to.ys) {
@@ -228,17 +240,17 @@ export function ChartTooltip(props: ChartTooltipProps) {
   );
 
   const title = () => {
-    const a = active();
+    const a = displayed();
     if (!a) return "";
     return props.title ? props.title(a.row, a.index) : chart.formatX(chart.xValue(a.row));
   };
   const rows = () => {
-    const a = active();
+    const a = displayed();
     if (!a) return [];
     return props.rows ? props.rows(a.row, a.index) : defaultTooltipRows(chart.visibleSeries(), a.row, a.index, chart.formatValue);
   };
 
-  const fade = "transition-opacity duration-quick ease-ash motion-reduce:transition-none";
+  const fade = "motion-safe:transition-opacity motion-safe:duration-100 motion-safe:ease-out";
 
   chart.registerSlot("overlay", () => (
     <>
@@ -285,9 +297,9 @@ export function ChartTooltip(props: ChartTooltipProps) {
         ref={box}
         data-slot="chart-tooltip"
         aria-hidden="true"
-        class={cn("absolute top-0 left-0 z-10 overflow-hidden frame-md border border-border bg-popover text-popover-foreground shadow-surface will-change-transform", fade, active() ? "opacity-100" : "opacity-0", props.class)}
+        class={cn("pointer-events-none absolute top-0 left-0 z-10 overflow-hidden frame-md border border-border/60 bg-popover text-popover-foreground shadow-surface will-change-transform", fade, active() ? "opacity-100" : "opacity-0", props.class)}
       >
-        <Show when={active()}>
+        <Show when={displayed()}>
           {(a) => (props.content ? props.content(a().row, a().index) : <TooltipContent title={title()} rows={rows()} />)}
         </Show>
       </div>

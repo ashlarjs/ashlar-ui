@@ -4,6 +4,34 @@ description: Updates to AshlarUI.
 order: 9
 ---
 
+## v0.7.0 — 2026-12-25
+
+### Added
+
+- **Agent, AI and workflow components**: 119 new components for building agent products, each with its own page and examples.
+  - **Chat and answers**: AI Answer, Cited Answer, Response Stream, Writing Assistant, Mail Compose, Voice Session, Comments Panel, Prompt History, Prompt Library, Memory Panel, Feedback Memory and Context Window.
+  - **Approvals and decisions**: Approval Card, Approval Gates, Permission Request, Autonomy Dial, Confidence Gate, Decision Card, Decision Loop, Decision Pipeline, Decision Table, Decision Tree, Review Center, Conflict Radar, Guardrail Funnel and Threat Model.
+  - **Running agents**: Agent Board, Agent Crew, Agent Cursors, Agent Fleet, Agent Inbox, Agent Island, Agent Monitor, Agent Org Chart, Agent Overlap Map, Agent Plan, Agent Queue, Agent Roadmap, Agent Steering, Agent Task Queue, Agent Workbench, Computer Use, Delegate Board, Fan-out Grid, Run Controls, Running Now, Task Trail and Tool Activity.
+  - **Traces and timelines**: Agent Activity Log, Agent Checkpoints, Agent Finder, Agent Findings, Agent Flame Graph, Agent Lanes, Agent Ledger, Agent Recap, Agent Time Split, Agent Timing, Agent Trail, Agent Tree, Critical Path, Inference Trace, Plan vs Actual, Tool Access Map, Tool Calls Network, Trace Waterfall and Workflow Run Timeline.
+  - **Workflows and diagrams**: Agent Consensus, Agent Graph, Agent Handoff, Agent Metro Map, Agent Router, Agent Sequence, Agent State Machine, Belief Trail, Case Model, Deep Research Progress, Fallback Chain, Flow Builder, Flow Diagram, Judge Bracket, Parallel Attempts, Petri Net, Root Cause Tree, Run Transit and Self-Review Loop.
+  - **Models, tokens and cost**: Billing Schedule, Cache Flow, Cost Waterfall, Metering Chart, Model Cascade, Model Fit, Model Picker, Model Pull, Model Router, Model Usage, Rate Limit Planner, Token Budget, Token Flow and Token Forecast.
+  - **Text, data and setup**: Breakdown Chart, Compact Breakdown, Diff Timeline, Experiment Card, Extraction Field, Inline Diff, Integration Picker, Integration Settings, KPI Chart, Latency Range, Project Card, Repo Map, Rerank List, Run Window, Scheduled Runs, Setup Guide, Source Map, Stepper Form and Trend Chart.
+- **Prompt Cache Flow** (Pro), **Model Slots** (Pro) and **Request Flow** (Pro): charts for reused prompt tokens, primary and backup models, and where request attempts end up.
+- **Usage Meter**: `segments` splits the filled part by weight with a legend, `history` draws past values, and `action` renders a control for the current level.
+- **Select**: `ChoiceSelect`, a compact single choice for filters and settings.
+- **Slider**: `ContinuousSlider`, a native single thumb for continuous values.
+
+### Changed
+
+- **Slider**: when stops are at least 24px apart, the thumb glides to the next one instead of jumping. Closer stops still follow the pointer directly.
+- **Hover Card**: opens after 350ms instead of 600ms and closes after 160ms instead of 300ms, with a plain fade. Set `openDelay` and `closeDelay` to keep the old timing.
+- **Charts**: tooltips follow the pointer faster, without overshoot, and fade in and out.
+- **Tabs** and **Segmented Control**: the indicator moves faster. Tab panels fade in without sliding.
+
+### Fixed
+
+- **Slider**: dragging the thumb and pressing the track work again.
+
 ## v0.6.2 — 2026-12-21
 
 ### Fixed

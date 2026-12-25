@@ -24,6 +24,9 @@ export default {
       name: "UsageMeter",
       extends: "div",
       props: [
+        { name: "segments", type: "readonly {label: string, value: number}[]", description: "Weights within the used portion, shown with a category key." },
+        { name: "history", type: "{label: string, values: readonly number[]}", description: "Samples in chronological order for the sparkline." },
+        { name: "action", type: "(level: 'ok' | 'warn' | 'danger') => JSX.Element", description: "Render an action for the current threshold." },
         {
           name: "label",
           type: "JSX.Element",

@@ -102,7 +102,217 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/agent-activity-log";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-board";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-checkpoints";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-consensus";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-crew";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-cursors";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-finder";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-findings";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-flame-graph";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-fleet";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-graph";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-handoff";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-inbox";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-island";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-lanes";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-ledger";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/agent-log";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-metro-map";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-monitor";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-org-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-overlap-map";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-plan";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-queue";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-recap";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-roadmap";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-router";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-sequence";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-state-machine";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-steering";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-task-queue";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-time-split";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-timing";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-trail";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-tree";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/agent-workbench";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/ai-answer";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -127,6 +337,18 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/app-shell";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/approval-card";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/approval-gates";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -168,6 +390,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/autonomy-dial";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/avatar-generator";
       page: true;
       $component: FileRouteLazyRef;
@@ -193,6 +421,18 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/bar-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/belief-trail";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/billing-schedule";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -234,6 +474,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/breakdown-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/button-group";
       page: true;
       $component: FileRouteLazyRef;
@@ -247,6 +493,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/button";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/cache-flow";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -271,6 +523,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/carousel";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/case-model";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -307,6 +565,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/choropleth-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/cited-answer";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -354,6 +618,18 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/comments-panel";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/compact-breakdown";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/comparison-table";
       page: true;
       $component: FileRouteLazyRef;
@@ -361,6 +637,24 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/composed-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/computer-use";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/confidence-gate";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/conflict-radar";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -378,7 +672,25 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/context-window";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/cost-waterfall";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/cover-art";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/critical-path";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -408,6 +720,48 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/decision-card";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/decision-loop";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/decision-pipeline";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/decision-table";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/decision-tree";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/deep-research-progress";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/delegate-board";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/device-frame";
       page: true;
       $component: FileRouteLazyRef;
@@ -415,6 +769,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/dialog";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/diff-timeline";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -468,6 +828,36 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/experiment-card";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/extraction-field";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/fallback-chain";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/fan-out-grid";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/feedback-memory";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/field";
       page: true;
       $component: FileRouteLazyRef;
@@ -493,6 +883,18 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/floating-outline";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/flow-builder";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/flow-diagram";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -558,6 +960,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/guardrail-funnel";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/halo";
       page: true;
       $component: FileRouteLazyRef;
@@ -594,6 +1002,18 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/inference-trace";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/inline-diff";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/input-group";
       page: true;
       $component: FileRouteLazyRef;
@@ -612,7 +1032,25 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/integration-picker";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/integration-settings";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/item";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/judge-bracket";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -630,7 +1068,19 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/kpi-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/label";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/latency-range";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -684,6 +1134,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/mail-compose";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/marquee";
       page: true;
       $component: FileRouteLazyRef;
@@ -702,6 +1158,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/memory-panel";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/menu-list";
       page: true;
       $component: FileRouteLazyRef;
@@ -715,6 +1177,54 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/menubar";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/metering-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/model-cascade";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/model-fit";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/model-picker";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/model-pull";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/model-router";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/model-slots";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/model-usage";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -786,6 +1296,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/parallel-attempts";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/particle-line";
       page: true;
       $component: FileRouteLazyRef;
@@ -804,6 +1320,18 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/permission-request";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/petri-net";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/pie-chart";
       page: true;
       $component: FileRouteLazyRef;
@@ -811,6 +1339,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/pinned-list";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/plan-vs-actual";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -864,6 +1398,30 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/project-card";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/prompt-cache-flow";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/prompt-history";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/prompt-library";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/pull-to-refresh";
       page: true;
       $component: FileRouteLazyRef;
@@ -906,7 +1464,31 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/rate-limit-planner";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/rating";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/repo-map";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/request-flow";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/rerank-list";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -918,7 +1500,49 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/response-stream";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/review-center";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/ring-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/root-cause-tree";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/run-controls";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/run-transit";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/run-window";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/running-now";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -931,6 +1555,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/scatter-chart";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/scheduled-runs";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -996,6 +1626,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/self-review-loop";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/separator";
       page: true;
       $component: FileRouteLazyRef;
@@ -1003,6 +1639,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/settings-section";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/setup-guide";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1056,6 +1698,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/source-map";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/sparkline";
       page: true;
       $component: FileRouteLazyRef;
@@ -1075,6 +1723,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/stat-card";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/stepper-form";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1158,6 +1812,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/task-trail";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/text-cascade";
       page: true;
       $component: FileRouteLazyRef;
@@ -1212,6 +1872,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/threat-model";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/time-picker";
       page: true;
       $component: FileRouteLazyRef;
@@ -1242,6 +1908,42 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/token-budget";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/token-flow";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/token-forecast";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/tool-access-map";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/tool-activity";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/tool-calls-network";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/toolbar";
       page: true;
       $component: FileRouteLazyRef;
@@ -1260,6 +1962,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/trace-waterfall";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/trade-entry";
       page: true;
       $component: FileRouteLazyRef;
@@ -1273,6 +1981,12 @@ declare module "virtual:file-routes" {
     },
     {
       path: "/docs/(components)/tree-view";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/trend-chart";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1302,6 +2016,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/voice-session";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/waterfall-chart";
       page: true;
       $component: FileRouteLazyRef;
@@ -1314,7 +2034,19 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/workflow-run-timeline";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/workspace-switcher";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
+      path: "/docs/(components)/writing-assistant";
       page: true;
       $component: FileRouteLazyRef;
       $$route?: undefined;
@@ -1955,6 +2687,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/repo-map";
+          id: "/(components)/repo-map";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/skeleton";
           id: "/(components)/skeleton";
           page: true;
@@ -1989,6 +2729,14 @@ declare module "virtual:file-routes" {
         {
           path: "/agent-log";
           id: "/(components)/agent-log";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/ai-answer";
+          id: "/(components)/ai-answer";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2051,6 +2799,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/kpi-chart";
+          id: "/(components)/kpi-chart";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/media-bar";
           id: "/(components)/media-bar";
           page: true;
@@ -2069,6 +2825,22 @@ declare module "virtual:file-routes" {
         {
           path: "/menu-list";
           id: "/(components)/menu-list";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/model-fit";
+          id: "/(components)/model-fit";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/petri-net";
+          id: "/(components)/petri-net";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2179,6 +2951,30 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/agent-crew";
+          id: "/(components)/agent-crew";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-plan";
+          id: "/(components)/agent-plan";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-tree";
+          id: "/(components)/agent-tree";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/area-chart";
           id: "/(components)/area-chart";
           page: true;
@@ -2213,6 +3009,22 @@ declare module "virtual:file-routes" {
         {
           path: "/breadcrumb";
           id: "/(components)/breadcrumb";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/cache-flow";
+          id: "/(components)/cache-flow";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/case-model";
+          id: "/(components)/case-model";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2275,6 +3087,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/model-pull";
+          id: "/(components)/model-pull";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/pagination";
           id: "/(components)/pagination";
           page: true;
@@ -2291,8 +3111,104 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/run-window";
+          id: "/(components)/run-window";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/source-map";
+          id: "/(components)/source-map";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/task-trail";
+          id: "/(components)/task-trail";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/tips-panel";
           id: "/(components)/tips-panel";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/token-flow";
+          id: "/(components)/token-flow";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-board";
+          id: "/(components)/agent-board";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-fleet";
+          id: "/(components)/agent-fleet";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-graph";
+          id: "/(components)/agent-graph";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-inbox";
+          id: "/(components)/agent-inbox";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-lanes";
+          id: "/(components)/agent-lanes";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-queue";
+          id: "/(components)/agent-queue";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-recap";
+          id: "/(components)/agent-recap";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-trail";
+          id: "/(components)/agent-trail";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2371,8 +3287,32 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/inline-diff";
+          id: "/(components)/inline-diff";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/input-group";
           id: "/(components)/input-group";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/model-slots";
+          id: "/(components)/model-slots";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/model-usage";
+          id: "/(components)/model-usage";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2403,6 +3343,30 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/rerank-list";
+          id: "/(components)/rerank-list";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/run-transit";
+          id: "/(components)/run-transit";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/running-now";
+          id: "/(components)/running-now";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/schema-tree";
           id: "/(components)/schema-tree";
           page: true;
@@ -2413,6 +3377,14 @@ declare module "virtual:file-routes" {
         {
           path: "/scroll-area";
           id: "/(components)/scroll-area";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/setup-guide";
+          id: "/(components)/setup-guide";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2475,6 +3447,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/trend-chart";
+          id: "/(components)/trend-chart";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/usage-meter";
           id: "/(components)/usage-meter";
           page: true;
@@ -2491,6 +3471,46 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/agent-finder";
+          id: "/(components)/agent-finder";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-island";
+          id: "/(components)/agent-island";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-ledger";
+          id: "/(components)/agent-ledger";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-router";
+          id: "/(components)/agent-router";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-timing";
+          id: "/(components)/agent-timing";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/alert-dialog";
           id: "/(components)/alert-dialog";
           page: true;
@@ -2501,6 +3521,14 @@ declare module "virtual:file-routes" {
         {
           path: "/aspect-ratio";
           id: "/(components)/aspect-ratio";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/belief-trail";
+          id: "/(components)/belief-trail";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2547,6 +3575,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/cited-answer";
+          id: "/(components)/cited-answer";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/close-button";
           id: "/(components)/close-button";
           page: true;
@@ -2571,6 +3607,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/computer-use";
+          id: "/(components)/computer-use";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/context-menu";
           id: "/(components)/context-menu";
           page: true;
@@ -2587,6 +3631,30 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/fan-out-grid";
+          id: "/(components)/fan-out-grid";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/flow-builder";
+          id: "/(components)/flow-builder";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/flow-diagram";
+          id: "/(components)/flow-diagram";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/fluted-glass";
           id: "/(components)/fluted-glass";
           page: true;
@@ -2597,6 +3665,38 @@ declare module "virtual:file-routes" {
         {
           path: "/funnel-chart";
           id: "/(components)/funnel-chart";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/mail-compose";
+          id: "/(components)/mail-compose";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/memory-panel";
+          id: "/(components)/memory-panel";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/model-picker";
+          id: "/(components)/model-picker";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/model-router";
+          id: "/(components)/model-router";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2643,8 +3743,32 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/project-card";
+          id: "/(components)/project-card";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/radial-chart";
           id: "/(components)/radial-chart";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/request-flow";
+          id: "/(components)/request-flow";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/run-controls";
+          id: "/(components)/run-controls";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2683,6 +3807,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/stepper-form";
+          id: "/(components)/stepper-form";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/text-cascade";
           id: "/(components)/text-cascade";
           page: true;
@@ -2707,8 +3839,24 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/threat-model";
+          id: "/(components)/threat-model";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/toggle-group";
           id: "/(components)/toggle-group";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/token-budget";
+          id: "/(components)/token-budget";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2739,6 +3887,54 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/agent-cursors";
+          id: "/(components)/agent-cursors";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-handoff";
+          id: "/(components)/agent-handoff";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-monitor";
+          id: "/(components)/agent-monitor";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-roadmap";
+          id: "/(components)/agent-roadmap";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/approval-card";
+          id: "/(components)/approval-card";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/autonomy-dial";
+          id: "/(components)/autonomy-dial";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/chat-composer";
           id: "/(components)/chat-composer";
           page: true;
@@ -2747,8 +3943,72 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/critical-path";
+          id: "/(components)/critical-path";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/decision-card";
+          id: "/(components)/decision-card";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/decision-loop";
+          id: "/(components)/decision-loop";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/decision-tree";
+          id: "/(components)/decision-tree";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/diff-timeline";
+          id: "/(components)/diff-timeline";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/generative-ui";
           id: "/(components)/generative-ui";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/judge-bracket";
+          id: "/(components)/judge-bracket";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/latency-range";
+          id: "/(components)/latency-range";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/model-cascade";
+          id: "/(components)/model-cascade";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2811,6 +4071,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/review-center";
+          id: "/(components)/review-center";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/scatter-chart";
           id: "/(components)/scatter-chart";
           page: true;
@@ -2867,8 +4135,64 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/tool-activity";
+          id: "/(components)/tool-activity";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/voice-session";
+          id: "/(components)/voice-session";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-findings";
+          id: "/(components)/agent-findings";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-sequence";
+          id: "/(components)/agent-sequence";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-steering";
+          id: "/(components)/agent-steering";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/approval-gates";
+          id: "/(components)/approval-gates";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/change-summary";
           id: "/(components)/change-summary";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/comments-panel";
+          id: "/(components)/comments-panel";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2883,6 +4207,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/conflict-radar";
+          id: "/(components)/conflict-radar";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/consent-banner";
           id: "/(components)/consent-banner";
           page: true;
@@ -2891,8 +4223,56 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/context-window";
+          id: "/(components)/context-window";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/cost-waterfall";
+          id: "/(components)/cost-waterfall";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/decision-table";
+          id: "/(components)/decision-table";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/delegate-board";
+          id: "/(components)/delegate-board";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/event-calendar";
           id: "/(components)/event-calendar";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/fallback-chain";
+          id: "/(components)/fallback-chain";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/metering-chart";
+          id: "/(components)/metering-chart";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2909,6 +4289,38 @@ declare module "virtual:file-routes" {
         {
           path: "/password-input";
           id: "/(components)/password-input";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/plan-vs-actual";
+          id: "/(components)/plan-vs-actual";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/prompt-history";
+          id: "/(components)/prompt-history";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/prompt-library";
+          id: "/(components)/prompt-library";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/scheduled-runs";
+          id: "/(components)/scheduled-runs";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2939,8 +4351,48 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/token-forecast";
+          id: "/(components)/token-forecast";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/admin-dashboard";
           id: "/(components)/admin-dashboard";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-consensus";
+          id: "/(components)/agent-consensus";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-metro-map";
+          id: "/(components)/agent-metro-map";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-org-chart";
+          id: "/(components)/agent-org-chart";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-workbench";
+          id: "/(components)/agent-workbench";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -2955,6 +4407,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/breakdown-chart";
+          id: "/(components)/breakdown-chart";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/button-stateful";
           id: "/(components)/button-stateful";
           page: true;
@@ -2963,8 +4423,40 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/confidence-gate";
+          id: "/(components)/confidence-gate";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/experiment-card";
+          id: "/(components)/experiment-card";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/feedback-memory";
+          id: "/(components)/feedback-memory";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/grid-background";
           id: "/(components)/grid-background";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/inference-trace";
+          id: "/(components)/inference-trace";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3011,6 +4503,22 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/response-stream";
+          id: "/(components)/response-stream";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/root-cause-tree";
+          id: "/(components)/root-cause-tree";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/scroll-progress";
           id: "/(components)/scroll-progress";
           page: true;
@@ -3021,6 +4529,22 @@ declare module "virtual:file-routes" {
         {
           path: "/thinking-loader";
           id: "/(components)/thinking-loader";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/tool-access-map";
+          id: "/(components)/tool-access-map";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/trace-waterfall";
+          id: "/(components)/trace-waterfall";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3051,8 +4575,32 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/agent-task-queue";
+          id: "/(components)/agent-task-queue";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-time-split";
+          id: "/(components)/agent-time-split";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/avatar-generator";
           id: "/(components)/avatar-generator";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/billing-schedule";
+          id: "/(components)/billing-schedule";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3075,6 +4623,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/extraction-field";
+          id: "/(components)/extraction-field";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/floating-outline";
           id: "/(components)/floating-outline";
           page: true;
@@ -3085,6 +4641,14 @@ declare module "virtual:file-routes" {
         {
           path: "/generated-avatar";
           id: "/(components)/generated-avatar";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/guardrail-funnel";
+          id: "/(components)/guardrail-funnel";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3107,6 +4671,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/self-review-loop";
+          id: "/(components)/self-review-loop";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/settings-section";
           id: "/(components)/settings-section";
           page: true;
@@ -3123,8 +4695,40 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/agent-checkpoints";
+          id: "/(components)/agent-checkpoints";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-flame-graph";
+          id: "/(components)/agent-flame-graph";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-overlap-map";
+          id: "/(components)/agent-overlap-map";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/candlestick-chart";
           id: "/(components)/candlestick-chart";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/compact-breakdown";
+          id: "/(components)/compact-breakdown";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3139,8 +4743,48 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/decision-pipeline";
+          id: "/(components)/decision-pipeline";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/parallel-attempts";
+          id: "/(components)/parallel-attempts";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/prompt-cache-flow";
+          id: "/(components)/prompt-cache-flow";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/segmented-control";
           id: "/(components)/segmented-control";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/writing-assistant";
+          id: "/(components)/writing-assistant";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-activity-log";
+          id: "/(components)/agent-activity-log";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3155,6 +4799,38 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/integration-picker";
+          id: "/(components)/integration-picker";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/permission-request";
+          id: "/(components)/permission-request";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/rate-limit-planner";
+          id: "/(components)/rate-limit-planner";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/tool-calls-network";
+          id: "/(components)/tool-calls-network";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/workspace-switcher";
           id: "/(components)/workspace-switcher";
           page: true;
@@ -3163,8 +4839,24 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/agent-state-machine";
+          id: "/(components)/agent-state-machine";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/range-slider-inline";
           id: "/(components)/range-slider-inline";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/integration-settings";
+          id: "/(components)/integration-settings";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;
@@ -3189,6 +4881,22 @@ declare module "virtual:file-routes" {
         {
           path: "/performance-analytics";
           id: "/(components)/performance-analytics";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/workflow-run-timeline";
+          id: "/(components)/workflow-run-timeline";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/deep-research-progress";
+          id: "/(components)/deep-research-progress";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

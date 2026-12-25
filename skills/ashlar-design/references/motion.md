@@ -2,6 +2,20 @@
 
 Values live in `packages/tokens/styles/motion.css` (CSS) and `packages/ui/src/lib/motion.ts` (`animate()`). Use the tokens; the numbers below explain them.
 
+## Choose by state
+
+For a review, describe the observed break and a reproduction. For polish, preserve the interaction and adjust only the property causing the problem. For a new interaction, identify the trigger, the element that persists and the final state before picking a pattern from the motion map. Use the component's current implementation as the baseline.
+
+| Situation | First choice | Stress case |
+| --- | --- | --- |
+| Input gains focus or validation changes | Show focus immediately. Change the existing surface or helper text in place. | Tab away while validation is pending. Keep the value and avoid shifting the next control. |
+| Trigger opens a floating surface | Use the resolved placement after collision handling. A centred dialog stays centred. A sheet follows its edge. | Open beside a viewport edge, dismiss and reopen during exit. Check the origin, focus and backdrop. |
+| Selection moves within a track | Follow one indicator across stable options. Use independent fills for multiple simultaneous choices. | Select A, B, C rapidly, then resize or change language. Only the current selection should remain highlighted. |
+| Button waits for a request | Preserve the hit area and label width. Separate immediate press feedback from a delayed busy indicator. | Try instant success, failure during loading and retry. No spinner flash or stale success check. |
+| Text or metrics update | Keep stable text still. Animate only the changed unit when it helps comparison. Show exact values immediately for sensitive amounts. | Change sign, precision or digit count. Announce the final value once. |
+
+When refining existing motion, compare timing, easing, travel, scale and blur against the job of the transition. Pick the corresponding Ashlar token by intent. If a menu looks sluggish, inspect delays and nested animations before speeding up every transition. If text smears, remove blur or scale before changing duration. Preserve quiet states.
+
 ## Timing
 
 | Token | ms | Use |
@@ -18,9 +32,10 @@ Values live in `packages/tokens/styles/motion.css` (CSS) and `packages/ui/src/li
 
 ## Springs
 
-- `SPRING_THUMB` (stiffness 500, damping 40, mass 0.6): indicators, thumbs, highlights.
+- `SPRING_THUMB` is the default for thumbs and highlights.
+- `SPRING_TABS` drives the selected indicator in Tabs and SegmentedControl in the current source. Verify the installed version before using the helper outside this repo.
 - `SPRING_PANEL` (stiffness 380, damping 36, mass 0.8): panels, popovers, height changes.
-- A custom spring stays at 0.6 of critical damping or more: `damping ≥ 1.2 × √(stiffness × mass)`. Stiffness 300–550 and damping 30–45 cover every UI need. Panels are critically damped (no overshoot at all).
+- A custom spring stays at 0.6 of critical damping or more: `damping ≥ 1.2 × √(stiffness × mass)`. Aim for a panel that settles without visible bounce.
 - Springs are interruptible: retarget from the current value, never restart from the start.
 
 ## Transitions for states, keyframes for one-offs
@@ -28,13 +43,13 @@ Values live in `packages/tokens/styles/motion.css` (CSS) and `packages/ui/src/li
 - Hover, open, checked and pressed are transitions, which retarget when the state flips mid-way.
 - Keyframes only for loops (spinners, sheen) and one-time sequences (an entrance).
 - **Dense rows highlight instantly.** Table rows, sidebar links and long lists a pointer sweeps across change background with no transition. Short lists inside a popup (menu, select, combobox, command) share one gliding highlight instead (`trackHighlight`).
-- High-frequency actions (keystrokes, tab switches, toggles) get 160ms or less.
+- Commit frequent input and selection immediately. Keep timed feedback for typing and toggling at `quick` or shorter. Allow a retargetable tab spring to settle independently of input.
 
 ## Patterns
 
 ### Sliding indicator (tabs, segmented control, sidebar, pagination, tab bar)
 
-One element measures its target (`offsetLeft`, `offsetWidth`) and springs there on `SPRING_THUMB`. Keyboard selection animates the same as a click. Measure the target, not a mid-animation frame (background tabs pause frames). Under reduced motion, jump and fade over `FADE_REDUCED`.
+Measure the destination from stable layout. For a reversal, start from the current visual box and retarget the same element. Tabs and SegmentedControl use `createIndicatorMotion` with `SPRING_TABS`. A resize notification reporting the same destination must not interrupt the spring. Keyboard selection follows the same target. Under reduced motion, place the indicator immediately and use the component's opacity fallback.
 
 ### Hover highlight across a list
 
@@ -99,6 +114,12 @@ When a card, code block or link opens into a centered inspection window (such as
 
 Every movement, scale and blur is gated: `motion-reduce:` classes, or `reducedMotion()` before `animate()`. Under reduce, cross-fade (`FADE_REDUCED`) instead of cutting, loops slow or stop, and entrances start finished. The state change itself is never removed.
 
+## Inspect the moving state
+
+Capture the component at rest, mid-change and after interruption. Exercise rapid reversal, keyboard dismissal, disabled controls, resizing and unmount. Inspect the actual overlay in its portal. Check that the final state, hit target and focus agree and no invisible layer captures input. Repeat with reduced motion and zero duration. Report skipped checks. Screenshots with animation disabled only verify static layout.
+
+Method reference — [Transitions.dev design-system and polish skills](https://github.com/Jakubantalik/transitions.dev/tree/c9e195088f3d7018d29f859e0e6d1d7d8634355a/skills). Use Ashlar's own tokens, components and examples.
+
 ## Motion map
 
 Each component has its own motion. Every row is the best version found across the reference libraries, rebuilt with our tokens. A new component gets a row before it ships. Status: ✓ shipped, ◻ to do.
@@ -114,7 +135,7 @@ Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) a
 | Radio | One dot travels from the old choice to the new one (`trackSelected`). | Press 0.92; `SPRING_THUMB`; reduced: jump | ✓ |
 | Switch | The thumb stretches toward its destination while pressed, follows a drag and springs across; a refused change shakes once. | Stretch 4px; 300ms overshoot curve; shake ±3px over 320ms | ✓ |
 | Slider | The thumb grows on hover and more while dragged; the value label pops above it. | Hover 1.05, drag 1.1, 120ms | ✓ |
-| Segmented control, Tabs, Toggle group | One raised thumb, fill or underline springs between options; toggles dip on press; a multiple-choice toggle group fills each item in place. | `SPRING_THUMB`; keyboard moves glide (selection, not a sweep); press 0.97 | ✓ |
+| Segmented control, Tabs, Toggle group | One raised thumb, fill or underline springs between options; toggles dip on press; a multiple-choice toggle group fills each item in place. | `SPRING_TABS` for Tabs and SegmentedControl. Keep ToggleGroup on its own implementation. Keyboard selection glides. | ✓ |
 | Rating | Stars fill up to the pointer; a picked star pops. | `animate-pop` | ◻ |
 | Input, Textarea, Field | Error text drops in from above with blur; an invalid submit shakes the field. | y −4px, blur 4px, 200ms; shake once | ◻ |
 | Input OTP | The caret blinks in the active slot; each typed digit rises into its slot. | `animate-rise` | ◻ |

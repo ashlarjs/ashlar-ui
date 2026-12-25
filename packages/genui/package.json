@@ -15,7 +15,7 @@
   },
   "scripts": {
     "typecheck": "tsc -p .",
-    "test": "vitest run"
+    "test": "vitest run && node --test foundation.test.mjs"
   },
   "dependencies": {
     "@ashlar-ui/ui": "workspace:*"
