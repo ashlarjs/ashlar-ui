@@ -100,9 +100,11 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
 
   // Ticks within a thumb's reach fade out: one just past the grip's edge would peek out as a
   // half dot. Measured, so it holds for every size, orientation, variant and thumb shape.
-  let track!: HTMLDivElement;
+  // The ref sits on the wrapper: Kobalte's Track drops its own ref when given one, which breaks dragging.
+  let control!: HTMLDivElement;
   const [reach, setReach] = createSignal({ len: 0, px: 0 }, { ownedWrite: true });
   onSettled(() => {
+    const track = control.querySelector<HTMLElement>("[data-slot=slider-track]")!;
     const measure = () =>
       untrack(() => {
         const v = vertical();
@@ -150,6 +152,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
         class={cn("group/slider relative touch-none select-none data-disabled:opacity-50", vertical() ? "h-full min-h-40 w-fit" : "w-full", props.class)}
       >
         <div
+          ref={control}
           data-slot="slider-control"
           class={cn(
             "relative flex cursor-pointer items-center group-data-disabled/slider:cursor-not-allowed",
@@ -157,7 +160,6 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
           )}
         >
           <KSlider.Track
-            ref={track}
             data-slot="slider-track"
             onPointerDown={() => setPointerFocus(true)}
             class={cn(
