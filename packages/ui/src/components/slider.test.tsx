@@ -25,6 +25,18 @@ async function pointer(target: Element, type: string, clientX: number) {
   await settle();
 }
 
+describe("Slider stops", () => {
+  it.each([
+    ["glides between stops far apart", 25, true],
+    ["follows the pointer when stops are close", 5, false],
+  ])("%s", async (_, step, stepped) => {
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(200);
+    render(() => <Slider defaultValue={50} step={step} ticks aria-label="Speed" />);
+    await settle();
+    expect(slot("slider").hasAttribute("data-stepped")).toBe(stepped);
+  });
+});
+
 describe("Slider pointer input", () => {
   it.each(["contained", "line"] as const)("drags the thumb (%s)", async (variant) => {
     const onChange = vi.fn();

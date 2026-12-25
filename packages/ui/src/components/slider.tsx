@@ -123,6 +123,11 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
     return len > 0 && values().some((v) => (Math.abs(tick - v) / span()) * len < px);
   };
 
+  // Stops this far apart (px) read as a jump, so the thumb and fill glide between them. Closer ones
+  // follow the pointer directly: a transition there would only lag behind it.
+  const stepped = () => (step() / span()) * reach().len >= 24;
+  const glide = "motion-safe:group-data-stepped/slider:transition-[left,right,top,bottom] motion-safe:group-data-stepped/slider:duration-instant motion-safe:group-data-stepped/slider:ease-ash";
+
   // Kobalte's Slider reads the value once, in its body. Mount it once the value is there, so a
   // pending async value suspends instead; the memo stays true after that, so it never remounts.
   const ready = createMemo(() => (values(), true));
@@ -133,6 +138,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
         data-slot="slider"
         data-size={size()}
         data-variant={variant()}
+        data-stepped={stepped() ? "" : undefined}
         value={values()}
         onChange={(v: number[]) => {
           setInner(v);
@@ -180,6 +186,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
               data-slot="slider-indicator"
               class={cn(
                 "pointer-events-none absolute",
+                glide,
                 vertical() ? "inset-x-0" : "inset-y-0",
                 contained()
                   ? // Dark mode mixes the primary toward the well so the light thumb still stands out on a neutral (white) primary.
@@ -244,6 +251,7 @@ export function Slider<V extends number | number[]>(props: SliderProps<V>) {
                     aria-valuetext={props.formatValue ? text() : state.getThumbValueLabel(index)}
                     class={cn(
                       "group/thumb grid cursor-grab place-items-center rounded-full outline-none focus-visible:z-10 data-dragging:z-10 data-dragging:cursor-grabbing data-disabled:pointer-events-none",
+                      glide,
                       vertical() ? "left-1/2 -translate-x-1/2" : "top-1/2 -translate-y-1/2",
                       // On touch, let the full rail own single-value drags. Browser hit correction
                       // otherwise redirects nearby taps onto the grip and discards the new value.
