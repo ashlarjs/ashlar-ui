@@ -12,7 +12,8 @@ import { useFormatLocale, useLabels } from "./locale-provider";
  * `kind="agent"` draws the agent's own 3×3 pixel mark instead of initials; `working` twinkles it.
  *
  * The root is opaque (`bg-card`) so stacked avatars never show through each other; a 1px inset
- * hairline keeps light photos from melting into the page. The status dot sits outside the clip,
+ * hairline keeps light photos from melting into the page. Inner layers inherit the corner shape with
+ * the radius, or the theme's squircle rule would square off a circle. The status dot sits outside the clip,
  * cut out of the page with a ring in `background`.
  */
 
@@ -31,7 +32,7 @@ export const avatarVariants = cva("group/avatar relative inline-flex shrink-0 it
   variants: {
     variant: {
       default:
-        "bg-card after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:ring-1 after:ring-foreground/8 after:ring-inset",
+        "bg-card after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:[corner-shape:inherit]! after:ring-1 after:ring-foreground/8 after:ring-inset",
       ghost: "bg-transparent",
     },
     size: {
@@ -220,7 +221,7 @@ export function AvatarImage(props: KobalteAttrs<Omit<JSX.ImgHTMLAttributes<HTMLI
     <KImage.Img
       data-slot="avatar-image"
       draggable={false}
-      class={cn("size-full rounded-[inherit] object-cover animate-in fade-in-0 duration-standard motion-reduce:animate-none", props.class)}
+      class={cn("size-full rounded-[inherit] [corner-shape:inherit]! object-cover animate-in fade-in-0 duration-standard motion-reduce:animate-none", props.class)}
       {...rest}
     />
   );
@@ -233,7 +234,7 @@ export function AvatarFallback(props: KobalteAttrs<JSX.HTMLAttributes<HTMLSpanEl
     <KImage.Fallback
       data-slot="avatar-fallback"
       class={cn(
-        "flex size-full items-center justify-center rounded-[inherit] bg-secondary font-medium text-muted-foreground uppercase group-data-[variant=ghost]/avatar:bg-transparent [&_svg]:size-[55%]",
+        "flex size-full items-center justify-center rounded-[inherit] [corner-shape:inherit]! bg-secondary font-medium text-muted-foreground uppercase group-data-[variant=ghost]/avatar:bg-transparent [&_svg]:size-[55%]",
         props.class,
       )}
       {...rest}
@@ -323,7 +324,7 @@ export function AvatarGroupCount(props: AvatarProps) {
   const rest = omit(props, "class", "children");
   return (
     <Avatar class={cn("tabular-nums", props.class)} {...rest}>
-      <span data-slot="avatar-group-count" class="flex size-full items-center justify-center rounded-[inherit] bg-secondary font-medium text-muted-foreground">
+      <span data-slot="avatar-group-count" class="flex size-full items-center justify-center rounded-[inherit] [corner-shape:inherit]! bg-secondary font-medium text-muted-foreground">
         {props.children}
       </span>
     </Avatar>
