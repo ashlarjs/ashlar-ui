@@ -14,6 +14,26 @@ export const ja: UiMessages = {
   agentLog: {
     working: "処理中",
   },
+  agentOrgChart: {
+    waiting: (n) => `${n}件が承認待ち`,
+    people: (n) => `${n}人`,
+    working: (n, total) => `エージェント${total}件中${n}件が稼働中`,
+    reportsTo: (name) => `報告先：${name}`,
+    asks: (name) => `${name}からの依頼`,
+    approve: "承認",
+    approveFor: (name) => `承認：${name}の依頼`,
+    decline: "却下",
+    declineFor: (name) => `却下：${name}の依頼`,
+    tools: "ツール",
+    team: "チーム",
+  },
+  agentStatus: {
+    working: "稼働中",
+    waiting: "承認待ち",
+    failed: "失敗",
+    done: "完了",
+    idle: "待機中",
+  },
   alert: {
     dismiss: "閉じる",
   },
