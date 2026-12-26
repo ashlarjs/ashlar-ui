@@ -270,6 +270,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/agent-status";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/agent-steering";
       page: true;
       $component: FileRouteLazyRef;
@@ -1944,6 +1950,12 @@ declare module "virtual:file-routes" {
       $$route?: undefined;
     },
     {
+      path: "/docs/(components)/tool-stack";
+      page: true;
+      $component: FileRouteLazyRef;
+      $$route?: undefined;
+    },
+    {
       path: "/docs/(components)/toolbar";
       page: true;
       $component: FileRouteLazyRef;
@@ -3151,6 +3163,14 @@ declare module "virtual:file-routes" {
           children?: undefined;
         },
         {
+          path: "/tool-stack";
+          id: "/(components)/tool-stack";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
           path: "/agent-board";
           id: "/(components)/agent-board";
           page: true;
@@ -3497,6 +3517,14 @@ declare module "virtual:file-routes" {
         {
           path: "/agent-router";
           id: "/(components)/agent-router";
+          page: true;
+          $component: FileRouteLazyRef;
+          $$route?: undefined;
+          children?: undefined;
+        },
+        {
+          path: "/agent-status";
+          id: "/(components)/agent-status";
           page: true;
           $component: FileRouteLazyRef;
           $$route?: undefined;

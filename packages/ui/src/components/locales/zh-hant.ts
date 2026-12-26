@@ -14,6 +14,26 @@ export const zhHant: UiMessages = {
   agentLog: {
     working: "處理中",
   },
+  agentOrgChart: {
+    waiting: (n) => `${n} 個等待處理`,
+    people: (n) => `${n} 人`,
+    working: (n, total) => `${total} 個代理中有 ${n} 個執行中`,
+    reportsTo: (name) => `回報給 ${name}`,
+    asks: (name) => `${name} 的請求`,
+    approve: "核准",
+    approveFor: (name) => `核准 ${name} 的請求`,
+    decline: "拒絕",
+    declineFor: (name) => `拒絕 ${name} 的請求`,
+    tools: "工具",
+    team: "團隊",
+  },
+  agentStatus: {
+    working: "執行中",
+    waiting: "等待處理",
+    failed: "失敗",
+    done: "完成",
+    idle: "閒置",
+  },
   alert: {
     dismiss: "關閉",
   },

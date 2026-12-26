@@ -180,6 +180,7 @@ Shared tools: `popupMotion`, `tooltipMotion`, `dialogMotion` (`lib/motion.ts`) a
 | Table | Rows highlight instantly; sorted rows slide to their new place (off while virtualised). | `duration-calm` | ◻ |
 | Number ticker, Animated number | Digits roll from the current value. | Digit wheel | ✓ |
 | Value flash | The background flashes in the success or destructive tone on a rise or a fall and fades out; a new change restarts it. | 900ms `ease-ash`; colour only, so it also plays under reduced motion | ✓ |
+| Agent Org Chart | A light runs up the line from a waiting agent to the person who answers it; working marks twinkle. | Light 2.4s linear, one per waiting line; cards `animate-rise`, staggered by level; reduced: a still amber line | ✓ |
 
 ### Effects
 

@@ -3352,16 +3352,66 @@
    "name": "agent-org-chart",
    "type": "registry:ui",
    "title": "Agent Org Chart",
-   "description": "Select a team member to trace ownership and escalation paths.",
+   "description": "People and the AI agents they own, with each waiting request traced to the person who answers it.",
    "dependencies": [],
    "registryDependencies": [
     "theme",
-    "network-diagram",
+    "agent-status",
+    "tool-stack",
+    "avatar",
+    "badge",
+    "brand-icon",
+    "button",
+    "popover",
+    "locale-provider",
     "utils"
    ],
    "files": [
     {
      "path": "packages/ui/src/components/agent-org-chart.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "agent-status",
+   "type": "registry:ui",
+   "title": "Agent Status",
+   "description": "What an agent is doing, as one word in one colour.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "badge",
+    "locale-provider"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/agent-status.tsx",
+     "type": "registry:ui"
+    }
+   ],
+   "meta": {
+    "category": "Agents"
+   }
+  },
+  {
+   "name": "tool-stack",
+   "type": "registry:ui",
+   "title": "Tool Stack",
+   "description": "The tools an agent can use, as overlapping marks.",
+   "dependencies": [],
+   "registryDependencies": [
+    "theme",
+    "brand-icon",
+    "locale-provider",
+    "utils"
+   ],
+   "files": [
+    {
+     "path": "packages/ui/src/components/tool-stack.tsx",
      "type": "registry:ui"
     }
    ],

@@ -18,6 +18,26 @@ export const en = {
   agentLog: {
     working: "Working",
   },
+  agentOrgChart: {
+    waiting: (n: number) => `${n} waiting`,
+    people: (n: number) => (n === 1 ? "1 person" : `${n} people`),
+    working: (n: number, total: number) => `${n} of ${total} agents working`,
+    reportsTo: (name: string) => `Reports to ${name}`,
+    asks: (name: string) => `${name} asks`,
+    approve: "Approve",
+    approveFor: (name: string) => `Approve ${name}'s request`,
+    decline: "Decline",
+    declineFor: (name: string) => `Decline ${name}'s request`,
+    tools: "Tools",
+    team: "Team",
+  },
+  agentStatus: {
+    working: "Working",
+    waiting: "Waiting",
+    failed: "Failed",
+    done: "Done",
+    idle: "Idle",
+  },
   alert: {
     dismiss: "Dismiss",
   },
